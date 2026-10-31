@@ -207,7 +207,7 @@ flutter doctor             # check environment
 
 ## Git
 
-- Small, focused commits with clear messages (for example `Add profile page`, `Fix token refresh loop`).
+- Small, focused commits using Conventional Commits format. Use the commit skill (`caveman-commit`) if available to generate the message, or follow the structure `<type>(<scope>): <imperative summary>` (for example `docs(agents): add AGENTS.md coding guidelines`, `feat(profile): add profile page`, `fix(network): fix token refresh loop`). Keep messages compact and terse.
 - Never commit secrets, API keys, tokens or `.env` files with real values.
 - Keep Flutter's default `.gitignore`.
 
@@ -218,3 +218,13 @@ flutter doctor             # check environment
 - If something fails, explain the cause in plain words, fix it, and continue.
 - When finished, summarize: what changed, how to run or test it, and anything the developer must do manually.
 - If a requirement is unclear, ask one short question rather than guessing on something that is hard to undo.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown files in `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context repository (`GLOSSARY.md` + `docs/adr/`). See `docs/agents/domain.md`.
