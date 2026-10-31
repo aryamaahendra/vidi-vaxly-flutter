@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/content_constraint.dart';
 import 'auth_providers.dart';
 
 /// Screen allowing the user to sign in with email and password.
@@ -43,115 +45,133 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
+    final theme = Theme.of(context);
+
+    final formContent = Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // App Icon / Logo
+          const Icon(Icons.lock_person_rounded, size: 72, color: Colors.indigo),
+          const SizedBox(height: 16),
+
+          // Title and subtitle
+          Text(
+            'Welcome Back',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Sign in to your account to continue',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: Colors.grey.shade600,
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // Error Banner
+          if (authState.errorMessage != null) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    color: Colors.red.shade700,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      authState.errorMessage!,
+                      style: TextStyle(
+                        color: Colors.red.shade900,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+
+          // Email input
+          AppTextField(
+            controller: _emailController,
+            label: 'Email Address',
+            hint: 'you@example.com',
+            keyboardType: TextInputType.emailAddress,
+            prefixIcon: const Icon(Icons.email_outlined, size: 20),
+            autofillHints: const [AutofillHints.email],
+            validator: Validators.validateEmail,
+          ),
+          const SizedBox(height: 16),
+
+          // Password input
+          AppTextField(
+            controller: _passwordController,
+            label: 'Password',
+            hint: '••••••••',
+            obscureText: true,
+            prefixIcon: const Icon(Icons.lock_outline, size: 20),
+            autofillHints: const [AutofillHints.password],
+            validator: Validators.validatePassword,
+          ),
+          const SizedBox(height: 28),
+
+          // Sign In Button
+          AppButton(
+            text: 'Sign In',
+            isLoading: authState.isLoading,
+            onPressed: _handleLogin,
+          ),
+          const SizedBox(height: 16),
+
+          // Help note
+          Text(
+            'Demo mode: mock authentication is active.\nAny valid email and password (>= 6 chars) will work.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: Colors.grey.shade500,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // App Icon / Logo
-                  const Icon(
-                    Icons.lock_person_rounded,
-                    size: 72,
-                    color: Colors.indigo,
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Title and subtitle
-                  Text(
-                    'Welcome Back',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Sign in to your account to continue',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: Colors.grey.shade600),
-                  ),
-                  const SizedBox(height: 32),
-
-                  // Error Banner
-                  if (authState.errorMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.red.shade200),
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: ContentConstraint(
+              maxWidth: 440,
+              child: context.isExpandedUp
+                  ? Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.error_outline_rounded,
-                            color: Colors.red.shade700,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              authState.errorMessage!,
-                              style: TextStyle(
-                                color: Colors.red.shade900,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ],
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: formContent,
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-
-                  // Email input
-                  AppTextField(
-                    controller: _emailController,
-                    label: 'Email Address',
-                    hint: 'you@example.com',
-                    keyboardType: TextInputType.emailAddress,
-                    prefixIcon: const Icon(Icons.email_outlined, size: 20),
-                    autofillHints: const [AutofillHints.email],
-                    validator: Validators.validateEmail,
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Password input
-                  AppTextField(
-                    controller: _passwordController,
-                    label: 'Password',
-                    hint: '••••••••',
-                    obscureText: true,
-                    prefixIcon: const Icon(Icons.lock_outline, size: 20),
-                    autofillHints: const [AutofillHints.password],
-                    validator: Validators.validatePassword,
-                  ),
-                  const SizedBox(height: 28),
-
-                  // Sign In Button
-                  AppButton(
-                    text: 'Sign In',
-                    isLoading: authState.isLoading,
-                    onPressed: _handleLogin,
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Help note
-                  Text(
-                    'Demo mode: mock authentication is active.\nAny valid email and password (>= 6 chars) will work.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: Colors.grey.shade500, height: 1.4),
-                  ),
-                ],
-              ),
+                    )
+                  : formContent,
             ),
           ),
         ),
