@@ -35,6 +35,6 @@ Widget notYetDueBadgePreview() =>
 Widget committedBadgePreview() =>
     _badgeWrapper(StatusBadge.fromStatus('COMMITTED'));
 
-@Preview(name: 'Uncommitted Draft Visit', group: 'Clinical Status Badges')
+@Preview(name: 'Uncommitted Visit', group: 'Clinical Status Badges')
 Widget uncommittedBadgePreview() =>
     _badgeWrapper(StatusBadge.fromStatus('UNCOMMITTED'));

@@ -33,13 +33,26 @@ void main() {
       expect(statusColors.committed, isNotNull);
     });
 
+    testWidgets('darkTheme has ClinicalStatusColors extension registered', (
+      tester,
+    ) async {
+      final theme = AppTheme.darkTheme;
+      expect(theme.brightness, Brightness.dark);
+      final statusColors = theme.extension<ClinicalStatusColors>();
+      expect(statusColors, isNotNull);
+      expect(statusColors!.upToDate, isNotNull);
+      expect(statusColors.overdue, isNotNull);
+      expect(statusColors.dueSoon, isNotNull);
+      expect(statusColors.draft, isNotNull);
+      expect(statusColors.committed, isNotNull);
+    });
     testWidgets('StatusBadge renders correctly with semantic colors', (
       tester,
     ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          home: const Scaffold(
+          home: Scaffold(
             body: Column(
               children: [
                 StatusBadge(
@@ -56,6 +69,9 @@ void main() {
                   label: 'COMMITTED',
                   type: StatusBadgeType.committed,
                 ),
+                StatusBadge.fromStatus('COMMITTED'),
+                StatusBadge.fromStatus('UNCOMMITTED'),
+                StatusBadge.fromStatus('draft'),
               ],
             ),
           ),
@@ -64,7 +80,9 @@ void main() {
 
       expect(find.text('Up to Date'), findsOneWidget);
       expect(find.text('Overdue'), findsOneWidget);
-      expect(find.text('COMMITTED'), findsOneWidget);
+      expect(find.text('COMMITTED'), findsNWidgets(2));
+      expect(find.text('UNCOMMITTED'), findsOneWidget);
+      expect(find.text('DRAFT'), findsOneWidget);
     });
   });
 
@@ -295,6 +313,54 @@ void main() {
           ),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'Renders wilayah without code cleanly when code is null or empty',
+      (tester) async {
+        final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
+        const testUser = CurrentUser(
+          id: 'usr_staff_wilayah_no_code',
+          name: 'Budi Santoso',
+          email: 'budi@puskesmas.go.id',
+          role: UserRole.staff,
+          status: UserStatus.active,
+          facilities: [
+            AssignedFacility(
+              id: 'fac_1',
+              name: 'Puskesmas Cilandak',
+              type: FacilityType.puskesmas,
+              wilayah: FacilityWilayahSummary(
+                id: 'wil_1',
+                name: 'Kecamatan Cilandak',
+                code: null,
+              ),
+            ),
+          ],
+        );
+
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: testUser,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepository),
+            ],
+            child: const MyApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Wilayah: Kecamatan Cilandak'), findsOneWidget);
+        expect(find.textContaining('(null)'), findsNothing);
       },
     );
   });

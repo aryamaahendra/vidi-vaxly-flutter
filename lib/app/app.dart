@@ -16,6 +16,7 @@ class MyApp extends ConsumerWidget {
       title: 'My App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
       routerConfig: router,
     );
   }

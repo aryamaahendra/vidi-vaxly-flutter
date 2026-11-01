@@ -90,9 +90,15 @@ class StatusBadge extends StatelessWidget {
         icon: Icons.lock_rounded,
         compact: compact,
       ),
-      'uncommitted' || 'draft' => StatusBadge(
-        label: 'DRAFT',
+      'uncommitted' => StatusBadge(
+        label: 'UNCOMMITTED',
         type: StatusBadgeType.uncommitted,
+        icon: Icons.edit_note_rounded,
+        compact: compact,
+      ),
+      'draft' => StatusBadge(
+        label: 'DRAFT',
+        type: StatusBadgeType.draft,
         icon: Icons.edit_note_rounded,
         compact: compact,
       ),

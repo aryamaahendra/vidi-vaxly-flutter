@@ -197,7 +197,10 @@ class ProfilePage extends ConsumerWidget {
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
-                                'Wilayah: ${facility.wilayah!.name} (${facility.wilayah!.code})',
+                                (facility.wilayah?.code != null &&
+                                        facility.wilayah!.code!.isNotEmpty)
+                                    ? 'Wilayah: ${facility.wilayah!.name} (${facility.wilayah!.code})'
+                                    : 'Wilayah: ${facility.wilayah!.name}',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
