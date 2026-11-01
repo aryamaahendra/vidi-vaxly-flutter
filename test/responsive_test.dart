@@ -279,11 +279,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Profile page
-      expect(find.text('User Profile'), findsOneWidget);
-      expect(find.text('user@example.com'), findsOneWidget);
+      expect(find.text('Test Staff'), findsOneWidget);
+      expect(find.text('staff@vidi-vaxly.local'), findsOneWidget);
+      expect(find.text('STAFF'), findsOneWidget);
+      expect(find.text('Puskesmas Test'), findsOneWidget);
 
-      // Switch back to Home tab
-      await tester.tap(find.text('Home'));
+      // Switch back to Dashboard tab
+      await tester.tap(find.text('Dashboard'));
       await tester.pumpAndSettle();
 
       expect(find.text('Home Dashboard'), findsOneWidget);

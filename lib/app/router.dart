@@ -74,6 +74,54 @@ class SplashScreen extends ConsumerWidget {
   }
 }
 
+/// Simple placeholder page for shell destinations implemented in downstream tickets.
+class RoutePlaceholderScreen extends StatelessWidget {
+  const RoutePlaceholderScreen({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 64, color: theme.colorScheme.primary),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Bridges Riverpod session status changes to GoRouter's refreshListenable.
 class RouterRefreshNotifier extends ChangeNotifier {
   RouterRefreshNotifier(Ref ref) {
@@ -119,6 +167,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return AppShell(navigationShell: navigationShell);
         },
         branches: [
+          // 1. Dashboard Branch
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -127,6 +176,48 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 2. Scanner Branch
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/scan',
+                builder: (context, state) => const RoutePlaceholderScreen(
+                  title: 'Scanner',
+                  subtitle: 'KMS barcode and QR scanner will appear here.',
+                  icon: Icons.qr_code_scanner_rounded,
+                ),
+              ),
+            ],
+          ),
+          // 3. Children Branch
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/children',
+                builder: (context, state) => const RoutePlaceholderScreen(
+                  title: 'Children',
+                  subtitle:
+                      'Children roster and registration will appear here.',
+                  icon: Icons.child_care_rounded,
+                ),
+              ),
+            ],
+          ),
+          // 4. Overdue Branch
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/overdue',
+                builder: (context, state) => const RoutePlaceholderScreen(
+                  title: 'Overdue',
+                  subtitle:
+                      'Immunization overdue outreach roster will appear here.',
+                  icon: Icons.assignment_late_rounded,
+                ),
+              ),
+            ],
+          ),
+          // 5. Profile Branch
           StatefulShellBranch(
             routes: [
               GoRoute(

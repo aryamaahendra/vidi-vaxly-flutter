@@ -3,73 +3,222 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/session_provider.dart';
 import '../../../core/utils/breakpoints.dart';
+import '../../../shared/models/user.dart';
 import '../../../shared/widgets/content_constraint.dart';
+import '../../../shared/widgets/status_badge.dart';
 
-/// Placeholder profile screen with user details and a logout button.
+/// Clinical Profile screen displaying user identity, role, account status,
+/// assigned facilities, and a sign-out action.
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final user = ref.watch(currentUserProvider);
+
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Profile'), centerTitle: true),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // User Avatar & Primary Identity
         Center(
           child: CircleAvatar(
-            radius: 48,
+            radius: 44,
             backgroundColor: theme.colorScheme.primaryContainer,
             child: Icon(
               Icons.person_rounded,
-              size: 56,
+              size: 50,
               color: theme.colorScheme.onPrimaryContainer,
             ),
           ),
         ),
         const SizedBox(height: 16),
         Text(
-          'User Profile',
+          user.name,
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Text(
-          'user@example.com',
+          user.email,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 32),
-        Card(
-          elevation: 0,
-          color: theme.colorScheme.surfaceContainerHighest.withValues(
-            alpha: 0.5,
-          ),
-          child: const Column(
-            children: [
-              ListTile(
-                leading: Icon(Icons.badge_outlined),
-                title: Text('Account ID'),
-                subtitle: Text('usr_92837482'),
-              ),
-              Divider(height: 1),
-              ListTile(
-                leading: Icon(Icons.security_outlined),
-                title: Text('Session'),
-                subtitle: Text('Active (Mock JWT stored)'),
-              ),
-            ],
+        const SizedBox(height: 12),
+
+        // Badges: Role and Status
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            StatusBadge.fromStatus(user.role.name),
+            StatusBadge.fromStatus(user.status.name),
+          ],
+        ),
+        const SizedBox(height: 24),
+
+        // Assigned Facilities Section
+        Text(
+          'Assigned Facilities',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 8),
+
+        if (user.facilities.isEmpty)
+          Card(
+            elevation: 0,
+            color: theme.colorScheme.surfaceContainerHighest.withValues(
+              alpha: 0.5,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: theme.colorScheme.error,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          ...user.facilities.map(
+            (facility) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Card(
+                elevation: 0,
+                color: theme.colorScheme.surfaceContainerLow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: theme.colorScheme.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            facility.type == FacilityType.posyandu
+                                ? Icons.home_work_outlined
+                                : Icons.local_hospital_outlined,
+                            size: 20,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              facility.name,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          StatusBadge(
+                            label: facility.type.name.toUpperCase(),
+                            type: StatusBadgeType.info,
+                            compact: true,
+                          ),
+                        ],
+                      ),
+                      if (facility.code != null &&
+                          facility.code!.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Code: ${facility.code}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                      if (facility.address != null &&
+                          facility.address!.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 14,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                facility.address!,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (facility.wilayah != null) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.map_outlined,
+                              size: 14,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Wilayah: ${facility.wilayah!.name} (${facility.wilayah!.code})',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+        const SizedBox(height: 24),
+
+        // Sign Out Button
         FilledButton.tonalIcon(
           icon: const Icon(Icons.logout_rounded),
-          label: const Text('Log Out'),
+          label: const Text('Sign Out'),
           style: FilledButton.styleFrom(
             backgroundColor: theme.colorScheme.errorContainer,
             foregroundColor: theme.colorScheme.onErrorContainer,
@@ -85,9 +234,9 @@ class ProfilePage extends ConsumerWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             child: ContentConstraint(
-              maxWidth: 500,
+              maxWidth: 540,
               child: context.isExpandedUp
                   ? Card(
                       elevation: 1,

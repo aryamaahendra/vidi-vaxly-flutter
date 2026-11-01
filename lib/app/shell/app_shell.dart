@@ -18,13 +18,31 @@ class AppDestination {
   final String route;
 }
 
-/// The single source of truth for app destinations.
+/// The single source of truth for the 5 clinical app destinations.
 const List<AppDestination> appDestinations = [
   AppDestination(
-    label: 'Home',
+    label: 'Dashboard',
     icon: Icon(Icons.home_outlined),
     selectedIcon: Icon(Icons.home_rounded),
     route: '/home',
+  ),
+  AppDestination(
+    label: 'Scanner',
+    icon: Icon(Icons.qr_code_scanner_outlined),
+    selectedIcon: Icon(Icons.qr_code_scanner_rounded),
+    route: '/scan',
+  ),
+  AppDestination(
+    label: 'Children',
+    icon: Icon(Icons.child_care_outlined),
+    selectedIcon: Icon(Icons.child_care_rounded),
+    route: '/children',
+  ),
+  AppDestination(
+    label: 'Overdue',
+    icon: Icon(Icons.assignment_late_outlined),
+    selectedIcon: Icon(Icons.assignment_late_rounded),
+    route: '/overdue',
   ),
   AppDestination(
     label: 'Profile',

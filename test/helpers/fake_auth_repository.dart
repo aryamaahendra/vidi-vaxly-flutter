@@ -14,6 +14,7 @@ class FakeAuthRepository implements AuthRepository {
     this.errorMessage = 'Invalid email or password',
     this.currentUser = defaultUser,
     this.shouldFailStartup = false,
+    this.startupException,
     this.apiClient,
   }) : tokenStorage = tokenStorage ?? FakeTokenStorage();
   static const defaultUser = CurrentUser(

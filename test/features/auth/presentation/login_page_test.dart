@@ -61,11 +61,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify title and input fields are present
-      expect(find.text('Welcome Back'), findsOneWidget);
+      expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
       expect(find.text('Email Address'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
-
       // Clear default values
       final textFields = find.byType(TextFormField);
       expect(textFields, findsNWidgets(2));
@@ -93,7 +92,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // With default pre-filled credentials, tap Sign In
+        // Enter valid credentials and tap Sign In
+        final textFields = find.byType(TextFormField);
+        await tester.enterText(textFields.at(0), 'staff@vidi-vaxly.local');
+        await tester.enterText(textFields.at(1), 'password123');
         await tester.tap(find.text('Sign In'));
         await tester.pumpAndSettle();
 
@@ -107,7 +109,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify redirected back to Login page
-        expect(find.text('Welcome Back'), findsOneWidget);
+        expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
       },
     );
   });

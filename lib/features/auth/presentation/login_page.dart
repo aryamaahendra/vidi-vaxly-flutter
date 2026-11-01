@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
@@ -9,7 +10,7 @@ import 'providers/auth_providers.dart';
 import 'widgets/app_button.dart';
 import 'widgets/app_text_field.dart';
 
-/// Screen allowing the user to sign in with email and password.
+/// Screen allowing clinical staff to sign in with email and password.
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
@@ -19,8 +20,12 @@ class LoginPage extends ConsumerStatefulWidget {
 
 class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'user@example.com');
-  final _passwordController = TextEditingController(text: 'secret123');
+  final _emailController = TextEditingController(
+    text: AppConfig.useMockAuth ? 'kader.melati@vidi-vaxly.local' : '',
+  );
+  final _passwordController = TextEditingController(
+    text: AppConfig.useMockAuth ? 'password123' : '',
+  );
 
   @override
   void dispose() {
@@ -30,7 +35,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _handleLogin() async {
-    // Hide software keyboard before triggering submission
     FocusScope.of(context).unfocus();
 
     if (_formKey.currentState?.validate() ?? false) {
@@ -63,15 +67,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         children: [
           // App Icon / Logo
           Icon(
-            Icons.lock_person_rounded,
-            size: 72,
+            Icons.local_hospital_rounded,
+            size: 64,
             color: theme.colorScheme.primary,
           ),
           const SizedBox(height: 16),
 
           // Title and subtitle
           Text(
-            'Welcome Back',
+            'Vidi-Vaxly Clinical',
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.bold,
@@ -79,13 +83,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Sign in to your account to continue',
+            'Sign in to your clinical account',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
 
           // Error Banner
           if (errorMessage != null) ...[
@@ -99,6 +103,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ),
               ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
@@ -111,6 +116,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       errorMessage,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onErrorContainer,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -124,7 +130,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           AppTextField(
             controller: _emailController,
             label: 'Email Address',
-            hint: 'you@example.com',
+            hint: 'kader@puskesmas.go.id',
             keyboardType: TextInputType.emailAddress,
             prefixIcon: const Icon(Icons.email_outlined, size: 20),
             autofillHints: const [AutofillHints.email],
@@ -142,7 +148,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             autofillHints: const [AutofillHints.password],
             validator: Validators.validatePassword,
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
 
           // Sign In Button
           AppButton(
@@ -152,15 +158,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
           const SizedBox(height: 16),
 
-          // Help note
-          Text(
-            'Demo mode: mock authentication is active.\nAny valid email and password (>= 6 chars) will work.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              height: 1.4,
+          // Demo note only when mock auth is active
+          if (AppConfig.useMockAuth)
+            Text(
+              'Demo mode: mock authentication is active.\nDefault: kader.melati@vidi-vaxly.local',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -169,7 +176,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             child: ContentConstraint(
               maxWidth: 440,
               child: context.isExpandedUp

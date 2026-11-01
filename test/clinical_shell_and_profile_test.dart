@@ -1,0 +1,425 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'package:my_app/app/app.dart';
+import 'package:my_app/app/theme.dart';
+import 'package:my_app/core/errors/app_exception.dart';
+import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:my_app/shared/widgets/status_badge.dart';
+
+import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_token_storage.dart';
+
+void main() {
+  setUp(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  group('Clinical Theme & ClinicalStatusColors', () {
+    testWidgets('lightTheme has ClinicalStatusColors extension registered', (
+      tester,
+    ) async {
+      final theme = AppTheme.lightTheme;
+      final statusColors = theme.extension<ClinicalStatusColors>();
+      expect(statusColors, isNotNull);
+      expect(statusColors!.upToDate, isNotNull);
+      expect(statusColors.overdue, isNotNull);
+      expect(statusColors.dueSoon, isNotNull);
+      expect(statusColors.draft, isNotNull);
+      expect(statusColors.committed, isNotNull);
+    });
+
+    testWidgets('StatusBadge renders correctly with semantic colors', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const Scaffold(
+            body: Column(
+              children: [
+                StatusBadge(
+                  label: 'Up to Date',
+                  type: StatusBadgeType.upToDate,
+                  icon: Icons.check_circle_rounded,
+                ),
+                StatusBadge(
+                  label: 'Overdue',
+                  type: StatusBadgeType.overdue,
+                  icon: Icons.error_rounded,
+                ),
+                StatusBadge(
+                  label: 'COMMITTED',
+                  type: StatusBadgeType.committed,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Up to Date'), findsOneWidget);
+      expect(find.text('Overdue'), findsOneWidget);
+      expect(find.text('COMMITTED'), findsOneWidget);
+    });
+  });
+
+  group('Cold-start Session & bootError Splash Screen', () {
+    testWidgets(
+      'Transient bootError shows Connection Failed and offers Retry and Sign Out',
+      (tester) async {
+        final tokenStorage = FakeTokenStorage(accessToken: 'initial_token');
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          shouldFailStartup: true,
+          startupException: const AppException('Unable to connect to server'),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepository),
+            ],
+            child: const MyApp(),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        // Verify Splash screen with bootError details
+        expect(find.text('Connection Failed'), findsOneWidget);
+        expect(find.text('Unable to connect to server'), findsOneWidget);
+        expect(find.text('Retry'), findsOneWidget);
+        expect(find.text('Sign Out'), findsOneWidget);
+
+        // Verify tapping Retry re-attempts startup check
+        authRepository.shouldFailStartup = false;
+        await tester.tap(find.text('Retry'));
+        await tester.pumpAndSettle();
+
+        // Successfully transitioned to authenticated Home Dashboard
+        expect(find.text('Home Dashboard'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Tapping Sign Out from bootError clears session and navigates to login',
+      (tester) async {
+        final tokenStorage = FakeTokenStorage(accessToken: 'initial_token');
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          shouldFailStartup: true,
+          startupException: const AppException('Offline error'),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepository),
+            ],
+            child: const MyApp(),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        // Tap Sign Out
+        await tester.tap(find.text('Sign Out'));
+        await tester.pumpAndSettle();
+
+        // Navigated to Login page and token cleared
+        expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+        expect(await tokenStorage.getToken(), isNull);
+      },
+    );
+  });
+
+  group('LoginPage Access Restriction Banner', () {
+    testWidgets(
+      'Surfaces access-restricted message when Guardian or inactive user tries to login',
+      (tester) async {
+        final tokenStorage = FakeTokenStorage();
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: const CurrentUser(
+            id: 'usr_guardian',
+            name: 'Guardian User',
+            email: 'guardian@vidi-vaxly.local',
+            role: UserRole.guardian,
+            status: UserStatus.active,
+          ),
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepository),
+            ],
+            child: const MyApp(),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        final textFields = find.byType(TextFormField);
+        await tester.enterText(textFields.at(0), 'guardian@vidi-vaxly.local');
+        await tester.enterText(textFields.at(1), 'password123');
+        await tester.tap(find.text('Sign In'));
+        await tester.pumpAndSettle();
+
+        // Verifies forbidden error banner is rendered
+        expect(
+          find.text(
+            'Access restricted to active clinical staff and administrators.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+  });
+
+  group('Profile Screen & Facility Cards', () {
+    testWidgets(
+      'Renders staff details, badges, facility cards, and handles sign out',
+      (tester) async {
+        final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
+        const testUser = CurrentUser(
+          id: 'usr_staff_1',
+          name: 'Siti Aminah',
+          email: 'siti.aminah@puskesmas.go.id',
+          role: UserRole.staff,
+          status: UserStatus.active,
+          facilities: [
+            AssignedFacility(
+              id: 'fac_1',
+              name: 'Posyandu Mawar 1',
+              type: FacilityType.posyandu,
+              code: 'POS-001',
+              address: 'Jl. Merdeka No. 12',
+              wilayah: FacilityWilayahSummary(
+                id: 'wil_1',
+                code: '32.01.01.2001',
+                name: 'Kelurahan Sukajaya',
+              ),
+            ),
+          ],
+        );
+
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: testUser,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepository),
+            ],
+            child: const MyApp(),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        // Navigate to Profile tab
+        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.pumpAndSettle();
+
+        // Verify user information
+        expect(find.text('Siti Aminah'), findsOneWidget);
+        expect(find.text('siti.aminah@puskesmas.go.id'), findsOneWidget);
+        expect(find.text('STAFF'), findsOneWidget);
+        expect(find.text('Active'), findsOneWidget);
+
+        // Verify facility details
+        expect(find.text('Posyandu Mawar 1'), findsOneWidget);
+        expect(find.text('Code: POS-001'), findsOneWidget);
+        expect(find.text('Jl. Merdeka No. 12'), findsOneWidget);
+        expect(
+          find.text('Wilayah: Kelurahan Sukajaya (32.01.01.2001)'),
+          findsOneWidget,
+        );
+
+        // Verify Sign Out from Profile page
+        await tester.tap(find.text('Sign Out'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+        expect(await tokenStorage.getToken(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Renders empty facilities callout notice when staff has zero facilities assigned',
+      (tester) async {
+        final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
+        const testUser = CurrentUser(
+          id: 'usr_staff_no_fac',
+          name: 'New Staff Member',
+          email: 'newbie@puskesmas.go.id',
+          role: UserRole.staff,
+          status: UserStatus.active,
+          facilities: [],
+        );
+
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: testUser,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepository),
+            ],
+            child: const MyApp(),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+  });
+
+  group('Adaptive Shell 5-destination rendering across breakpoints', () {
+    Future<void> pumpShell(WidgetTester tester, double width) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final tokenStorage = FakeTokenStorage(accessToken: 'token');
+      final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(tokenStorage),
+            authRepositoryProvider.overrideWithValue(authRepository),
+          ],
+          child: const MyApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'At 400px (compact): bottom NavigationBar shows 5 destinations',
+      (tester) async {
+        await pumpShell(tester, 400);
+
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+
+        expect(find.text('Dashboard'), findsOneWidget);
+        expect(find.text('Scanner'), findsOneWidget);
+        expect(find.text('Children'), findsOneWidget);
+        expect(find.text('Overdue'), findsOneWidget);
+        expect(find.text('Profile'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'At 700px (medium): compact NavigationRail shows 5 destinations',
+      (tester) async {
+        await pumpShell(tester, 700);
+
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(NavigationRail), findsOneWidget);
+
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.extended, isFalse);
+        expect(rail.destinations.length, 5);
+      },
+    );
+
+    testWidgets(
+      'At 1000px (expanded): extended NavigationRail shows 5 destinations',
+      (tester) async {
+        await pumpShell(tester, 1000);
+
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(NavigationRail), findsOneWidget);
+
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.extended, isTrue);
+        expect(rail.destinations.length, 5);
+      },
+    );
+
+    testWidgets(
+      'At 1400px (large): extended NavigationRail shows 5 destinations',
+      (tester) async {
+        await pumpShell(tester, 1400);
+
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(NavigationRail), findsOneWidget);
+
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.extended, isTrue);
+        expect(rail.destinations.length, 5);
+      },
+    );
+
+    testWidgets('Navigates across all 5 destinations cleanly', (tester) async {
+      await pumpShell(tester, 400);
+
+      // 1. Dashboard
+      expect(find.text('Home Dashboard'), findsOneWidget);
+
+      // 2. Scanner
+      await tester.tap(find.text('Scanner'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('KMS barcode and QR scanner will appear here.'),
+        findsOneWidget,
+      );
+
+      // 3. Children
+      await tester.tap(find.text('Children'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Children roster and registration will appear here.'),
+        findsOneWidget,
+      );
+
+      // 4. Overdue
+      await tester.tap(find.text('Overdue'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Immunization overdue outreach roster will appear here.'),
+        findsOneWidget,
+      );
+
+      // 5. Profile
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('Test Staff'), findsOneWidget);
+
+      // Back to Dashboard
+      await tester.tap(find.text('Dashboard'));
+      await tester.pumpAndSettle();
+      expect(find.text('Home Dashboard'), findsOneWidget);
+    });
+  });
+}
