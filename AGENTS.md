@@ -32,7 +32,7 @@ Rules (strict):
 3. **Features never import other features.** Share via `core/` or `shared/`. Feature A needs data from B? Move provider to `core/` or `shared/`, notify dev.
 4. Only `app/` imports `features/`.
 5. `core/` = app-agnostic infrastructure. `shared/` = UI or logic reused by features. Domain knowledge goes in `shared/`, not `core/`.
-6. Start features with `data/` and `presentation/` only. Add folders when crowded.
+6. Feature structure: `data/` (repositories, models) and `presentation/` (views, widgets, with `presentation/providers/` for state).
 7. Delete feature = delete feature folder + route and nav in `app/`.
 8. Layout above not complete. Run `ls` check actual files.
 
@@ -83,7 +83,7 @@ Details in `docs/agents/networking.md`. **Read before touching `core/network/`, 
 - App-wide layout (shell, navigation type): use `MediaQuery.sizeOf(context).width` with `breakpoints.dart`. Never `MediaQuery.of(context).size`.
 - Inside page or card: use `LayoutBuilder` / `ResponsiveBuilder` constraints.
 - Nav: compact = bottom `NavigationBar`, medium = `NavigationRail`, expanded+ = extended `NavigationRail`. Define destinations in single list.
-- `ResponsiveBuilder` and `ContentConstraint` are custom widgets in `core/widgets/`, not packages. Wrap forms/content in `ContentConstraint`.
+- `ResponsiveBuilder` and `ContentConstraint` are custom widgets in `shared/widgets/`, not packages. Wrap forms/content in `ContentConstraint`.
 - Rearrange same widgets per screen size. Do not clone whole pages.
 - **Design compact first**, then expand.
 

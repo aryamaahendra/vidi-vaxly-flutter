@@ -37,7 +37,9 @@ Read this before changing `core/network/`, `core/auth/`, `core/storage/`, or the
 ## Config and mock mode
 
 - Base URL, endpoints and `useMockAuth` live **only** in `core/config/app_config.dart`.
-- When `useMockAuth` is true, the repository provider returns a mock-data repository so the app runs without a backend. The real API code stays intact and is used when the flag is false.
+- Mock mode is implemented at the **repository layer**, not via an HTTP adapter mock. When `useMockAuth` is true, repository providers return a mock repository subclass (e.g. `MockAuthRepository`) that returns simulated models directly without making HTTP requests.
+- `ApiClient` and `AuthInterceptor` remain dedicated strictly to real HTTP network traffic. They are tested independently via hand-made fake adapters in `test/core/network/auth_interceptor_test.dart`.
+- Real API repository implementations remain intact and active whenever `useMockAuth` is false.
 
 ## Interceptor tests (required)
 
