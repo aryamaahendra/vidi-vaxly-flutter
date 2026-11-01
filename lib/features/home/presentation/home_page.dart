@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session_provider.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../shared/widgets/adaptive_grid.dart';
 import '../../../shared/widgets/content_constraint.dart';
-import '../../auth/presentation/auth_providers.dart';
 
 /// Responsive home screen featuring a demo grid whose column count adapts
 /// to window size classes (1 column compact, 2 medium, 3 expanded, 4 large+).
@@ -13,7 +13,6 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authNotifierProvider);
     final theme = Theme.of(context);
     final windowSize = context.windowSize;
     final columns = AdaptiveGrid.columnCount(windowSize);
@@ -23,49 +22,49 @@ class HomePage extends ConsumerWidget {
         title: 'Active Patients',
         value: '1,248',
         icon: Icons.people_alt_outlined,
-        color: Colors.blue,
+        color: theme.colorScheme.primary,
       ),
       (
         title: 'Pending Doses',
         value: '38',
         icon: Icons.medication_outlined,
-        color: Colors.amber,
+        color: theme.colorScheme.tertiary,
       ),
       (
         title: 'Completed Today',
         value: '142',
         icon: Icons.task_alt_outlined,
-        color: Colors.green,
+        color: theme.colorScheme.secondary,
       ),
       (
         title: 'Adverse Reports',
         value: '0',
         icon: Icons.shield_outlined,
-        color: Colors.teal,
+        color: theme.colorScheme.outline,
       ),
       (
         title: 'Inventory Batches',
         value: '84',
         icon: Icons.inventory_2_outlined,
-        color: Colors.indigo,
+        color: theme.colorScheme.primary,
       ),
       (
         title: 'Temperature Alerts',
         value: 'None',
         icon: Icons.thermostat_outlined,
-        color: Colors.deepPurple,
+        color: theme.colorScheme.tertiary,
       ),
       (
         title: 'Staff On Duty',
         value: '16',
         icon: Icons.badge_outlined,
-        color: Colors.orange,
+        color: theme.colorScheme.secondary,
       ),
       (
         title: 'Compliance Rate',
         value: '99.4%',
         icon: Icons.verified_outlined,
-        color: Colors.pink,
+        color: theme.colorScheme.primary,
       ),
     ];
 
@@ -77,9 +76,7 @@ class HomePage extends ConsumerWidget {
           TextButton.icon(
             icon: const Icon(Icons.logout),
             label: const Text('Log Out'),
-            onPressed: authState.isLoading
-                ? null
-                : () => ref.read(authNotifierProvider.notifier).logout(),
+            onPressed: () => ref.read(sessionProvider.notifier).logout(),
           ),
         ],
       ),

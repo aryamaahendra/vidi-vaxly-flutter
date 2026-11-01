@@ -5,7 +5,7 @@ class TokenResponse {
   final String accessToken;
   final String refreshToken;
 
-  /// Parse the JSON response received from the backend.
+  /// Parse the JSON response received from authentication endpoints.
   factory TokenResponse.fromJson(Map<String, dynamic> json) {
     return TokenResponse(
       accessToken:
@@ -13,10 +13,5 @@ class TokenResponse {
       refreshToken:
           (json['refresh_token'] ?? json['refreshToken'] ?? '') as String,
     );
-  }
-
-  /// Convert model to JSON map.
-  Map<String, dynamic> toJson() {
-    return {'access_token': accessToken, 'refresh_token': refreshToken};
   }
 }

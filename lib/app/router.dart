@@ -2,17 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/auth/presentation/auth_providers.dart';
+import '../core/auth/session_provider.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import 'shell/app_shell.dart';
 
-/// Bridges Riverpod auth state changes to GoRouter's refreshListenable.
+/// Screen displayed while checking initial authentication state on cold start.
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  }
+}
+
+/// Bridges Riverpod session status changes to GoRouter's refreshListenable.
 class RouterRefreshNotifier extends ChangeNotifier {
   RouterRefreshNotifier(Ref ref) {
-    ref.listen<AuthState>(
-      authNotifierProvider,
+    ref.listen<SessionStatus>(
+      sessionProvider,
       (previous, next) => notifyListeners(),
     );
   }
@@ -24,32 +34,35 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/splash',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
-      final authState = ref.read(authNotifierProvider);
-
-      // Don't redirect while checking initial session storage on cold start
-      if (authState.isLoading) {
-        return null;
-      }
-
+      final session = ref.read(sessionProvider);
+      final isSplash = state.matchedLocation == '/splash';
       final isLoggingIn = state.matchedLocation == '/login';
-      final isAuthenticated = authState.isAuthenticated;
+
+      // While checking session on cold start, show splash screen
+      if (session == SessionStatus.unknown) {
+        return isSplash ? null : '/splash';
+      }
 
       // Redirect unauthenticated users to /login
-      if (!isAuthenticated && !isLoggingIn) {
-        return '/login';
+      if (session == SessionStatus.unauthenticated) {
+        return isLoggingIn ? null : '/login';
       }
 
-      // Redirect authenticated users away from /login to /home
-      if (isAuthenticated && isLoggingIn) {
+      // Redirect authenticated users away from /login or /splash to /home
+      if (session == SessionStatus.authenticated && (isLoggingIn || isSplash)) {
         return '/home';
       }
 
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

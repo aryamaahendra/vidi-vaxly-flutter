@@ -36,7 +36,7 @@ const List<AppDestination> appDestinations = [
 
 /// Adaptive application shell switching between a bottom [NavigationBar] and a [NavigationRail].
 ///
-/// Layout behaviors based on available width:
+/// Layout behaviors based on screen width:
 /// - compact (< 600px): Bottom [NavigationBar].
 /// - medium (600 - 839px): Left [NavigationRail] with labels shown when selected.
 /// - expanded and up (>= 840px): Left [NavigationRail] with `extended: true` (labels always visible).
@@ -54,58 +54,52 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final windowSize = getWindowSize(constraints.maxWidth);
+    // Uses MediaQuery.sizeOf(context).width via context.windowSize
+    final windowSize = context.windowSize;
 
-        if (windowSize == WindowSize.compact) {
-          return Scaffold(
-            body: navigationShell,
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: _onDestinationSelected,
-              destinations: [
-                for (final dest in appDestinations)
-                  NavigationDestination(
-                    icon: dest.icon,
-                    selectedIcon: dest.selectedIcon,
-                    label: dest.label,
-                  ),
-              ],
-            ),
-          );
-        }
-
-        final isExtended =
-            windowSize == WindowSize.expanded ||
-            windowSize == WindowSize.large ||
-            windowSize == WindowSize.extraLarge;
-
-        return Scaffold(
-          body: Row(
-            children: [
-              NavigationRail(
-                selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _onDestinationSelected,
-                extended: isExtended,
-                labelType: isExtended
-                    ? NavigationRailLabelType.none
-                    : NavigationRailLabelType.selected,
-                destinations: [
-                  for (final dest in appDestinations)
-                    NavigationRailDestination(
-                      icon: dest.icon,
-                      selectedIcon: dest.selectedIcon,
-                      label: Text(dest.label),
-                    ),
-                ],
+    if (windowSize == WindowSize.compact) {
+      return Scaffold(
+        body: navigationShell,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: _onDestinationSelected,
+          destinations: [
+            for (final dest in appDestinations)
+              NavigationDestination(
+                icon: dest.icon,
+                selectedIcon: dest.selectedIcon,
+                label: dest.label,
               ),
-              const VerticalDivider(thickness: 1, width: 1),
-              Expanded(child: navigationShell),
+          ],
+        ),
+      );
+    }
+
+    final isExtended = context.isExpandedUp;
+
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: navigationShell.currentIndex,
+            onDestinationSelected: _onDestinationSelected,
+            extended: isExtended,
+            labelType: isExtended
+                ? NavigationRailLabelType.none
+                : NavigationRailLabelType.selected,
+            destinations: [
+              for (final dest in appDestinations)
+                NavigationRailDestination(
+                  icon: dest.icon,
+                  selectedIcon: dest.selectedIcon,
+                  label: Text(dest.label),
+                ),
             ],
           ),
-        );
-      },
+          const VerticalDivider(thickness: 1, width: 1),
+          Expanded(child: navigationShell),
+        ],
+      ),
     );
   }
 }

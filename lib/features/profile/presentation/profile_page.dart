@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session_provider.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../shared/widgets/content_constraint.dart';
-import '../../auth/presentation/auth_providers.dart';
 
 /// Placeholder profile screen with user details and a logout button.
 class ProfilePage extends ConsumerWidget {
@@ -11,7 +11,6 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authNotifierProvider);
     final theme = Theme.of(context);
 
     final content = Column(
@@ -76,9 +75,7 @@ class ProfilePage extends ConsumerWidget {
             foregroundColor: theme.colorScheme.onErrorContainer,
             minimumSize: const Size.fromHeight(48),
           ),
-          onPressed: authState.isLoading
-              ? null
-              : () => ref.read(authNotifierProvider.notifier).logout(),
+          onPressed: () => ref.read(sessionProvider.notifier).logout(),
         ),
       ],
     );

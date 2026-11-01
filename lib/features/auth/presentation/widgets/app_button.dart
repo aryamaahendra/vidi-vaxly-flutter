@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// A reusable elevated button that displays a loading spinner when busy.
+/// An elevated button that displays a loading spinner when busy.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -15,15 +15,17 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       child: isLoading
-          ? const SizedBox(
+          ? SizedBox(
               height: 20,
               width: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: Colors.white,
+                color: theme.colorScheme.onPrimary,
               ),
             )
           : Text(text),

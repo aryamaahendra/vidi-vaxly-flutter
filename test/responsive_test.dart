@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/features/auth/data/auth_repository.dart';
+
+import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_token_storage.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
@@ -11,7 +16,6 @@ import 'package:my_app/shared/widgets/responsive_builder.dart';
 
 void main() {
   setUp(() {
-    FlutterSecureStorage.setMockInitialValues({});
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
@@ -162,16 +166,21 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      // Pre-seed mock values into FlutterSecureStorage
-      FlutterSecureStorage.setMockInitialValues({
-        'auth_access_token': 'mock_access',
-        'auth_refresh_token': 'mock_refresh',
-      });
+      final tokenStorage = FakeTokenStorage(
+        accessToken: 'mock_access',
+        refreshToken: 'mock_refresh',
+      );
+      final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
 
-      await tester.pumpWidget(const ProviderScope(child: MyApp()));
-      // Allow initial session check to complete and settle router
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(tokenStorage),
+            authRepositoryProvider.overrideWithValue(authRepository),
+          ],
+          child: const MyApp(),
+        ),
+      );
       await tester.pumpAndSettle();
     }
 

@@ -1,23 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
+import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/features/auth/data/auth_repository.dart';
+
+import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_token_storage.dart';
 
 void main() {
   setUp(() {
-    FlutterSecureStorage.setMockInitialValues({});
     GoogleFonts.config.allowRuntimeFetching = false;
   });
+
+  Widget createTestApp({
+    required FakeTokenStorage tokenStorage,
+    required FakeAuthRepository authRepository,
+  }) {
+    return ProviderScope(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(tokenStorage),
+        authRepositoryProvider.overrideWithValue(authRepository),
+      ],
+      child: const MyApp(),
+    );
+  }
 
   testWidgets(
     'Verify no overflow errors when resizing window across widths from 320 to 2560',
     (tester) async {
-      FlutterSecureStorage.setMockInitialValues({
-        'auth_access_token': 'mock_access',
-        'auth_refresh_token': 'mock_refresh',
-      });
+      final tokenStorage = FakeTokenStorage(
+        accessToken: 'mock_access',
+        refreshToken: 'mock_refresh',
+      );
+      final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
 
       final widths = [
         320.0,
@@ -37,9 +54,12 @@ void main() {
         tester.view.physicalSize = Size(w, 900);
         tester.view.devicePixelRatio = 1.0;
 
-        await tester.pumpWidget(const ProviderScope(child: MyApp()));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pumpWidget(
+          createTestApp(
+            tokenStorage: tokenStorage,
+            authRepository: authRepository,
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(
@@ -75,6 +95,9 @@ void main() {
   testWidgets(
     'Verify no overflow errors on LoginPage across widths from 320 to 2560 with keyboard open',
     (tester) async {
+      final tokenStorage = FakeTokenStorage();
+      final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
+
       final widths = [320.0, 360.0, 480.0, 600.0, 750.0, 840.0, 1200.0, 1920.0];
 
       for (final w in widths) {
@@ -82,9 +105,12 @@ void main() {
         tester.view.physicalSize = Size(w, 500);
         tester.view.devicePixelRatio = 1.0;
 
-        await tester.pumpWidget(const ProviderScope(child: MyApp()));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pumpWidget(
+          createTestApp(
+            tokenStorage: tokenStorage,
+            authRepository: authRepository,
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(

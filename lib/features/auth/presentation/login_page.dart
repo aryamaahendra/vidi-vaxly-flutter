@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
-import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/content_constraint.dart';
-import 'auth_providers.dart';
+import 'providers/auth_providers.dart';
+import 'widgets/app_button.dart';
+import 'widgets/app_text_field.dart';
 
 /// Screen allowing the user to sign in with email and password.
 class LoginPage extends ConsumerStatefulWidget {
@@ -29,7 +30,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _handleLogin() async {
-    // Hide keyboard
+    // Hide software keyboard before triggering submission
     FocusScope.of(context).unfocus();
 
     if (_formKey.currentState?.validate() ?? false) {
@@ -44,8 +45,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authNotifierProvider);
+    final loginState = ref.watch(authNotifierProvider);
     final theme = Theme.of(context);
+
+    final errorMessage = loginState.hasError
+        ? (loginState.error is AppException
+              ? (loginState.error as AppException).message
+              : loginState.error.toString())
+        : null;
 
     final formContent = Form(
       key: _formKey,
@@ -55,7 +62,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // App Icon / Logo
-          const Icon(Icons.lock_person_rounded, size: 72, color: Colors.indigo),
+          Icon(
+            Icons.lock_person_rounded,
+            size: 72,
+            color: theme.colorScheme.primary,
+          ),
           const SizedBox(height: 16),
 
           // Title and subtitle
@@ -71,34 +82,35 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             'Sign in to your account to continue',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: Colors.grey.shade600,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 32),
 
           // Error Banner
-          if (authState.errorMessage != null) ...[
+          if (errorMessage != null) ...[
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: theme.colorScheme.errorContainer,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.red.shade200),
+                border: Border.all(
+                  color: theme.colorScheme.error.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
-                    color: Colors.red.shade700,
+                    color: theme.colorScheme.error,
                     size: 20,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      authState.errorMessage!,
-                      style: TextStyle(
-                        color: Colors.red.shade900,
-                        fontSize: 13,
+                      errorMessage,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onErrorContainer,
                       ),
                     ),
                   ),
@@ -135,7 +147,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           // Sign In Button
           AppButton(
             text: 'Sign In',
-            isLoading: authState.isLoading,
+            isLoading: loginState.isLoading,
             onPressed: _handleLogin,
           ),
           const SizedBox(height: 16),
@@ -145,7 +157,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             'Demo mode: mock authentication is active.\nAny valid email and password (>= 6 chars) will work.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: Colors.grey.shade500,
+              color: theme.colorScheme.onSurfaceVariant,
               height: 1.4,
             ),
           ),

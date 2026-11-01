@@ -1,26 +1,35 @@
 import 'package:dio/dio.dart';
 
+import '../auth/models/token_response.dart';
 import '../config/app_config.dart';
 import '../storage/token_storage.dart';
-import '../../features/auth/data/models/token_response.dart';
 
 /// Interceptor that attaches the Bearer token to outgoing HTTP requests
 /// and handles token refreshing when receiving a 401 Unauthorized response.
-class AuthInterceptor extends QueuedInterceptor {
+class AuthInterceptor extends Interceptor {
   AuthInterceptor({
     required this.dio,
+    required this.refreshDio,
     required this.tokenStorage,
     this.onAuthFailed,
   });
 
+  /// Main Dio instance used to retry requests.
   final Dio dio;
+
+  /// Plain Dio instance without interceptors used solely for refresh requests.
+  final Dio refreshDio;
+
   final TokenStorage tokenStorage;
 
-  /// Optional callback invoked when authentication completely fails
-  /// (e.g. refresh token expired) so the app can update the auth state.
+  /// Callback invoked when authentication completely fails
+  /// (e.g. refresh token expired or invalid) so the app can update session state.
   final void Function()? onAuthFailed;
 
-  static const String _retryKey = 'is_retry';
+  /// Single in-flight refresh Future shared across concurrent 401s.
+  Future<String?>? _inFlightRefresh;
+
+  static const String _retriedKey = 'retried';
 
   @override
   Future<void> onRequest(
@@ -56,59 +65,38 @@ class AuthInterceptor extends QueuedInterceptor {
         err.requestOptions.path.contains(AppConfig.loginEndpoint) ||
         err.requestOptions.path.contains(AppConfig.refreshEndpoint);
 
-    final alreadyRetried = err.requestOptions.extra[_retryKey] == true;
+    final alreadyRetried = err.requestOptions.extra[_retriedKey] == true;
 
-    // Avoid infinite refresh loops: if 401 came from auth endpoint or already retried
+    // Never refresh if 401 came from auth endpoint or has already been retried once
     if (isAuthEndpoint || alreadyRetried) {
-      await tokenStorage.clearTokens();
-      onAuthFailed?.call();
+      if (err.requestOptions.path.contains(AppConfig.refreshEndpoint)) {
+        await _clearAndNotify();
+      }
       return handler.next(err);
     }
 
     // Mark that this request is being retried once
-    err.requestOptions.extra[_retryKey] = true;
-
-    final refreshToken = await tokenStorage.getRefreshToken();
-    if (refreshToken == null || refreshToken.isEmpty) {
-      await tokenStorage.clearTokens();
-      onAuthFailed?.call();
-      return handler.next(err);
-    }
+    err.requestOptions.extra[_retriedKey] = true;
 
     try {
-      String newAccessToken;
+      final currentStoredToken = await tokenStorage.getAccessToken();
+      final requestAuthHeader =
+          err.requestOptions.headers['Authorization'] as String?;
+      final requestToken = requestAuthHeader?.replaceFirst('Bearer ', '');
 
-      if (AppConfig.useMockAuth) {
-        // Mock refresh for local development without backend
-        newAccessToken = 'mock_access_token_refreshed';
-        await tokenStorage.saveTokens(
-          accessToken: newAccessToken,
-          refreshToken: refreshToken,
-        );
+      String? newAccessToken;
+      if (currentStoredToken != null &&
+          currentStoredToken.isNotEmpty &&
+          currentStoredToken != requestToken) {
+        // Token was already refreshed by another concurrent request
+        newAccessToken = currentStoredToken;
       } else {
-        // Create an isolated Dio instance to avoid recursive interceptor calls
-        final refreshDio = Dio(
-          BaseOptions(
-            baseUrl: AppConfig.apiBaseUrl,
-            connectTimeout: AppConfig.connectTimeout,
-            receiveTimeout: AppConfig.receiveTimeout,
-          ),
-        );
+        newAccessToken = await _performRefresh();
+      }
 
-        final response = await refreshDio.post<Map<String, dynamic>>(
-          AppConfig.refreshEndpoint,
-          data: {'refresh_token': refreshToken},
-        );
-
-        final tokenResponse = TokenResponse.fromJson(response.data!);
-        newAccessToken = tokenResponse.accessToken;
-
-        await tokenStorage.saveTokens(
-          accessToken: tokenResponse.accessToken,
-          refreshToken: tokenResponse.refreshToken.isNotEmpty
-              ? tokenResponse.refreshToken
-              : refreshToken,
-        );
+      if (newAccessToken == null || newAccessToken.isEmpty) {
+        await _clearAndNotify();
+        return handler.next(err);
       }
 
       // Retry original request with the fresh access token
@@ -117,11 +105,60 @@ class AuthInterceptor extends QueuedInterceptor {
 
       final retryResponse = await dio.fetch(options);
       return handler.resolve(retryResponse);
-    } catch (refreshError) {
-      // Refresh failed: session is dead, clear tokens and notify
-      await tokenStorage.clearTokens();
-      onAuthFailed?.call();
+    } catch (_) {
+      await _clearAndNotify();
       return handler.next(err);
+    }
+  }
+
+  Future<void> _clearAndNotify() async {
+    await tokenStorage.clearTokens();
+    onAuthFailed?.call();
+  }
+
+  /// Manages concurrent 401s by sharing one in-flight refresh future.
+  Future<String?> _performRefresh() {
+    if (_inFlightRefresh != null) {
+      return _inFlightRefresh!;
+    }
+
+    final refreshFuture = _executeRefresh();
+    _inFlightRefresh = refreshFuture;
+
+    return refreshFuture.whenComplete(() {
+      _inFlightRefresh = null;
+    });
+  }
+
+  Future<String?> _executeRefresh() async {
+    final refreshToken = await tokenStorage.getRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return null;
+    }
+
+    try {
+      final response = await refreshDio.post<Map<String, dynamic>>(
+        AppConfig.refreshEndpoint,
+        data: {'refresh_token': refreshToken},
+      );
+
+      final data = response.data;
+      if (data == null) return null;
+
+      final tokenResponse = TokenResponse.fromJson(data);
+      final newAccessToken = tokenResponse.accessToken;
+      if (newAccessToken.isEmpty) return null;
+
+      await tokenStorage.saveTokens(
+        accessToken: newAccessToken,
+        refreshToken: tokenResponse.refreshToken.isNotEmpty
+            ? tokenResponse.refreshToken
+            : refreshToken,
+      );
+
+      return newAccessToken;
+    } catch (_) {
+      return null;
     }
   }
 }
