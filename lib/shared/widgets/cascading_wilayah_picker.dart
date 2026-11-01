@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,7 +51,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 1. Provinsi Dropdown
         DropdownButtonFormField<Wilayah>(
           key: const Key('wilayah_picker_provinsi'),
-          initialValue: state.selectedProvinsi,
+          value: state.selectedProvinsi,
           decoration: const InputDecoration(
             labelText: 'Provinsi',
             border: OutlineInputBorder(),
@@ -74,7 +76,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 2. Kabupaten / Kota Dropdown
         DropdownButtonFormField<Wilayah>(
           key: const Key('wilayah_picker_kabupaten_kota'),
-          initialValue: state.selectedKabupatenKota,
+          value: state.selectedKabupatenKota,
           decoration: const InputDecoration(
             labelText: 'Kabupaten / Kota',
             border: OutlineInputBorder(),
@@ -99,7 +101,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 3. Kecamatan Dropdown
         DropdownButtonFormField<Wilayah>(
           key: const Key('wilayah_picker_kecamatan'),
-          initialValue: state.selectedKecamatan,
+          value: state.selectedKecamatan,
           decoration: const InputDecoration(
             labelText: 'Kecamatan',
             border: OutlineInputBorder(),
@@ -124,7 +126,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 4. Desa / Kelurahan Dropdown (Leaf Level)
         DropdownButtonFormField<Wilayah>(
           key: const Key('wilayah_picker_desa_kelurahan'),
-          initialValue: state.selectedDesaKelurahan,
+          value: state.selectedDesaKelurahan,
           decoration: const InputDecoration(
             labelText: 'Desa / Kelurahan (Wajib)',
             border: OutlineInputBorder(),

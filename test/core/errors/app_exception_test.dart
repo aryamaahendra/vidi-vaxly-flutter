@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 
@@ -73,6 +74,72 @@ void main() {
       expect(exception.code, AppErrorCode.notFound);
       expect(exception.statusCode, 404);
       expect(exception.message, 'Child record not found');
+    });
+  });
+
+  group('AppException.fromDio', () {
+    test('Translates connection error into networkError', () {
+      final dioException = DioException(
+        requestOptions: RequestOptions(path: '/test'),
+        type: DioExceptionType.connectionError,
+      );
+
+      final appException = AppException.fromDio(dioException);
+      expect(appException.code, AppErrorCode.networkError);
+      expect(
+        appException.message,
+        'No internet connection. Please check your network and try again.',
+      );
+    });
+
+    test('Translates timeouts into networkError', () {
+      final dioException = DioException(
+        requestOptions: RequestOptions(path: '/test'),
+        type: DioExceptionType.receiveTimeout,
+      );
+
+      final appException = AppException.fromDio(dioException);
+      expect(appException.code, AppErrorCode.networkError);
+    });
+
+    test('Translates 404 with custom notFoundMessage', () {
+      final dioException = DioException(
+        requestOptions: RequestOptions(path: '/test'),
+        response: Response(
+          requestOptions: RequestOptions(path: '/test'),
+          statusCode: 404,
+        ),
+        type: DioExceptionType.badResponse,
+      );
+
+      final appException = AppException.fromDio(
+        dioException,
+        notFoundMessage: 'Facility not found',
+      );
+      expect(appException.code, AppErrorCode.notFound);
+      expect(appException.statusCode, 404);
+      expect(appException.message, 'Facility not found');
+    });
+
+    test('Translates structured ApiV1Error response body', () {
+      final dioException = DioException(
+        requestOptions: RequestOptions(path: '/test'),
+        response: Response(
+          requestOptions: RequestOptions(path: '/test'),
+          statusCode: 400,
+          data: {
+            'error': {
+              'code': 'VALIDATION_ERROR',
+              'message': 'Field is required',
+            },
+          },
+        ),
+        type: DioExceptionType.badResponse,
+      );
+
+      final appException = AppException.fromDio(dioException);
+      expect(appException.code, AppErrorCode.validationError);
+      expect(appException.message, 'Field is required');
     });
   });
 }

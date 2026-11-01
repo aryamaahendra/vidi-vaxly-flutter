@@ -82,6 +82,61 @@ void main() {
       expect(catalogs.vaccines.length, 1);
       expect(catalogs.reactionTypes.length, 1);
     });
+
+    test(
+      'Catalogs.activeOnly filters inactive vaccines, schedules, and reactions',
+      () {
+        const activeSchedule = VaccineDoseSchedule(
+          id: 's_1',
+          vaccineId: 'v_1',
+          doseNumber: 1,
+          recommendedAgeMonths: 0,
+          active: true,
+        );
+        const inactiveSchedule = VaccineDoseSchedule(
+          id: 's_2',
+          vaccineId: 'v_1',
+          doseNumber: 2,
+          recommendedAgeMonths: 1,
+          active: false,
+        );
+        const activeVaccine = Vaccine(
+          id: 'v_1',
+          name: 'HepB',
+          active: true,
+          doses: [activeSchedule, inactiveSchedule],
+        );
+        const inactiveVaccine = Vaccine(
+          id: 'v_2',
+          name: 'OldVaccine',
+          active: false,
+          doses: [activeSchedule],
+        );
+        const activeReaction = ReactionType(
+          id: 'r_1',
+          name: 'Demam',
+          active: true,
+        );
+        const inactiveReaction = ReactionType(
+          id: 'r_2',
+          name: 'DeprecatedReaction',
+          active: false,
+        );
+
+        const catalogs = Catalogs(
+          vaccines: [activeVaccine, inactiveVaccine],
+          reactionTypes: [activeReaction, inactiveReaction],
+        );
+
+        final filtered = catalogs.activeOnly();
+        expect(filtered.vaccines.length, 1);
+        expect(filtered.vaccines.first.id, 'v_1');
+        expect(filtered.vaccines.first.doses.length, 1);
+        expect(filtered.vaccines.first.doses.first.id, 's_1');
+        expect(filtered.reactionTypes.length, 1);
+        expect(filtered.reactionTypes.first.id, 'r_1');
+      },
+    );
   });
 
   group('Facility Models', () {

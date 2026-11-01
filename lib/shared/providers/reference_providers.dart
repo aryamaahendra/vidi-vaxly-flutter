@@ -29,7 +29,8 @@ final catalogsProvider = FutureProvider<Catalogs>((ref) async {
   }
 
   final repository = ref.watch(catalogsRepositoryProvider);
-  return repository.getCatalogs();
+  final rawCatalogs = await repository.getCatalogs();
+  return rawCatalogs.activeOnly();
 }, retry: (retryCount, error) => null);
 
 // =============================================================================
@@ -368,22 +369,31 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
   /// Pre-fills all 4 levels from a known target Wilayah (e.g. `DESA_KELURAHAN` or `KECAMATAN`).
   ///
   /// Resolves ancestor chains via `V1WilayahResponse.parent` and populates sibling options
-  /// at each tier per ADR 0002.
-  Future<void> prefillFromWilayahId(String wilayahId) async {
+  /// at each tier per ADR 0002 and spec line 99 (`GET /api/v1/wilayah?level=DESA_KELURAHAN&search=...`).
+  Future<void> prefillFromWilayahId(
+    String wilayahId, {
+    WilayahLevel level = WilayahLevel.desaKelurahan,
+  }) async {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      // 1. Look up the wilayah record by searching its ID or querying
-      final res = await _repository.getWilayah(search: wilayahId, pageSize: 50);
+      // Query target level with search per spec: GET /api/v1/wilayah?level=DESA_KELURAHAN&search=...
+      final res = await _repository.getWilayah(
+        level: level,
+        search: wilayahId,
+        pageSize: 50,
+      );
 
       var matched = res.items.where((w) => w.id == wilayahId).firstOrNull;
 
-      // If search by ID didn't return direct match, try fetching desa level with search
+      // Fallback: search without level restriction if not found under specified level
       if (matched == null) {
-        final broadRes = await _repository.getWilayah(pageSize: 100);
-        matched = broadRes.items.where((w) => w.id == wilayahId).firstOrNull;
+        final fallbackRes = await _repository.getWilayah(
+          search: wilayahId,
+          pageSize: 50,
+        );
+        matched = fallbackRes.items.where((w) => w.id == wilayahId).firstOrNull;
       }
-
       if (matched == null) {
         state = state.copyWith(
           isLoading: false,

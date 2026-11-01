@@ -224,6 +224,27 @@ void main() {
         expect(state.leafWilayahId, 'wil_desa_kabobona');
       },
     );
+
+    test('prefillFromWilayahId queries DESA_KELURAHAN level with search and resolves chain', () async {
+      final fakeWilayahRepo = FakeWilayahRepository();
+      final container = ProviderContainer(
+        overrides: [
+          wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final controller = container.read(wilayahCascadeProvider.notifier);
+      await controller.prefillFromWilayahId('wil_desa_kabobona');
+
+      final state = container.read(wilayahCascadeProvider);
+      expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+      expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+      expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+      expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
+      expect(state.isComplete, isTrue);
+      expect(state.leafWilayahId, 'wil_desa_kabobona');
+    });
   });
 
   group('immunizationStatusProvider', () {

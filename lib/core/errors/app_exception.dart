@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 /// Standard HTTP error codes surfaced in ApiV1Error envelopes.
 enum AppErrorCode {
   validationError,
@@ -53,6 +55,70 @@ class AppException implements Exception {
       code: _mapStatusCode(statusCode),
       statusCode: statusCode,
       details: json['details'],
+    );
+  }
+
+  /// Factory constructing [AppException] from a caught [DioException].
+  ///
+  /// Handles network timeouts, translates server errors (`ApiV1Error`),
+  /// and maps standard HTTP status codes (401, 403, 404, 5xx) cleanly.
+  factory AppException.fromDio(
+    DioException e, {
+    String? notFoundMessage,
+    String? unauthorizedMessage,
+  }) {
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.sendTimeout ||
+        e.type == DioExceptionType.receiveTimeout ||
+        e.type == DioExceptionType.connectionError) {
+      return const AppException(
+        'No internet connection. Please check your network and try again.',
+        code: AppErrorCode.networkError,
+      );
+    }
+
+    final statusCode = e.response?.statusCode;
+    final data = e.response?.data;
+
+    if (data is Map<String, dynamic>) {
+      return AppException.fromApiV1Error(data, statusCode: statusCode);
+    }
+
+    if (statusCode == 401) {
+      return AppException(
+        unauthorizedMessage ?? 'Unauthorized access',
+        code: AppErrorCode.unauthorized,
+        statusCode: 401,
+      );
+    }
+
+    if (statusCode == 403) {
+      return const AppException(
+        'Access denied',
+        code: AppErrorCode.forbidden,
+        statusCode: 403,
+      );
+    }
+
+    if (statusCode == 404) {
+      return AppException(
+        notFoundMessage ?? 'Resource not found',
+        code: AppErrorCode.notFound,
+        statusCode: 404,
+      );
+    }
+
+    if (statusCode != null && statusCode >= 500) {
+      return AppException(
+        'Server error. Please try again later.',
+        code: AppErrorCode.internalError,
+        statusCode: statusCode,
+      );
+    }
+
+    return AppException(
+      'Something went wrong. Please try again.',
+      statusCode: statusCode,
     );
   }
 

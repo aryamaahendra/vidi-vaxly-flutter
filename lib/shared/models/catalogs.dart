@@ -181,6 +181,27 @@ class Vaccine {
     if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
     'doses': doses.map((d) => d.toJson()).toList(),
   };
+
+  /// Returns a copy of this vaccine with specified fields replaced.
+  Vaccine copyWith({
+    String? id,
+    String? name,
+    String? description,
+    bool? active,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    List<VaccineDoseSchedule>? doses,
+  }) {
+    return Vaccine(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      active: active ?? this.active,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      doses: doses ?? this.doses,
+    );
+  }
 }
 
 /// Standardized category of adverse post-immunization reaction (KIPI).
@@ -272,4 +293,18 @@ class Catalogs {
     'vaccines': vaccines.map((v) => v.toJson()).toList(),
     'reactionTypes': reactionTypes.map((r) => r.toJson()).toList(),
   };
+
+  /// Returns a copy of [Catalogs] containing only active vaccines, active dose schedules,
+  /// and active reaction types per reference caching specification.
+  Catalogs activeOnly() {
+    return Catalogs(
+      vaccines: vaccines
+          .where((v) => v.active)
+          .map(
+            (v) => v.copyWith(doses: v.doses.where((s) => s.active).toList()),
+          )
+          .toList(),
+      reactionTypes: reactionTypes.where((r) => r.active).toList(),
+    );
+  }
 }

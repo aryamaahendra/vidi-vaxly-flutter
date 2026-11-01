@@ -27,7 +27,7 @@ class CatalogsRepository {
   Future<Catalogs> getCatalogs() async {
     try {
       final response = await _client.dio.get<Map<String, dynamic>>(
-        '/api/v1/meta/catalogs',
+        AppConfig.catalogsEndpoint,
       );
       final data = response.data;
       if (data == null) {
@@ -38,7 +38,7 @@ class CatalogsRepository {
       }
       return Catalogs.fromJson(data);
     } on DioException catch (e) {
-      throw _mapDioException(e);
+      throw AppException.fromDio(e);
     }
   }
 
@@ -59,7 +59,7 @@ class CatalogsRepository {
         if (sortOrder != null && sortOrder.isNotEmpty) 'sortOrder': sortOrder,
       };
       final response = await _client.dio.get<Map<String, dynamic>>(
-        '/api/v1/vaccines',
+        AppConfig.vaccinesEndpoint,
         queryParameters: queryParams,
       );
 
@@ -85,7 +85,7 @@ class CatalogsRepository {
         totalPages: (data['totalPages'] as num?)?.toInt() ?? 1,
       );
     } on DioException catch (e) {
-      throw _mapDioException(e);
+      throw AppException.fromDio(e);
     }
   }
 
@@ -106,7 +106,7 @@ class CatalogsRepository {
         if (sortOrder != null && sortOrder.isNotEmpty) 'sortOrder': sortOrder,
       };
       final response = await _client.dio.get<Map<String, dynamic>>(
-        '/api/v1/reaction-types',
+        AppConfig.reactionTypesEndpoint,
         queryParameters: queryParams,
       );
 
@@ -132,64 +132,8 @@ class CatalogsRepository {
         totalPages: (data['totalPages'] as num?)?.toInt() ?? 1,
       );
     } on DioException catch (e) {
-      throw _mapDioException(e);
+      throw AppException.fromDio(e);
     }
-  }
-
-  AppException _mapDioException(DioException e) {
-    if (e.type == DioExceptionType.connectionTimeout ||
-        e.type == DioExceptionType.sendTimeout ||
-        e.type == DioExceptionType.receiveTimeout ||
-        e.type == DioExceptionType.connectionError) {
-      return const AppException(
-        'No internet connection. Please check your network and try again.',
-        code: AppErrorCode.networkError,
-      );
-    }
-
-    final statusCode = e.response?.statusCode;
-    final data = e.response?.data;
-
-    if (data is Map<String, dynamic>) {
-      return AppException.fromApiV1Error(data, statusCode: statusCode);
-    }
-
-    if (statusCode == 401) {
-      return const AppException(
-        'Unauthorized access',
-        code: AppErrorCode.unauthorized,
-        statusCode: 401,
-      );
-    }
-
-    if (statusCode == 403) {
-      return const AppException(
-        'Access denied',
-        code: AppErrorCode.forbidden,
-        statusCode: 403,
-      );
-    }
-
-    if (statusCode == 404) {
-      return const AppException(
-        'Resource not found',
-        code: AppErrorCode.notFound,
-        statusCode: 404,
-      );
-    }
-
-    if (statusCode != null && statusCode >= 500) {
-      return AppException(
-        'Server error. Please try again later.',
-        code: AppErrorCode.internalError,
-        statusCode: statusCode,
-      );
-    }
-
-    return AppException(
-      'Something went wrong. Please try again.',
-      statusCode: statusCode,
-    );
   }
 }
 

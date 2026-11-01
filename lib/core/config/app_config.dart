@@ -67,8 +67,11 @@ class AppConfig {
   static const String overdueImmunizationsEndpoint =
       '/api/v1/immunizations/overdue';
 
-  static String immunizationStatusEndpoint(String childId) =>
-      '/api/v1/immunizations/status/$childId';
+  static const String immunizationStatusEndpoint =
+      '/api/v1/immunizations/status';
+
+  static String childImmunizationStatusEndpoint(String childId) =>
+      '$immunizationStatusEndpoint/$childId';
 
   /// Network timeouts
   static const Duration connectTimeout = Duration(seconds: 10);

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/shared/models/wilayah.dart';
 import 'package:my_app/shared/repositories/wilayah_repository.dart';
+import 'package:my_app/shared/providers/reference_providers.dart';
 import 'package:my_app/shared/widgets/cascading_wilayah_picker.dart';
 
 import '../../helpers/fake_wilayah_repository.dart';
@@ -75,6 +76,43 @@ void main() {
 
       expect(chosenDesa?.name, 'KABOBONA');
       expect(chosenDesa?.level, WilayahLevel.desaKelurahan);
+    },
+  );
+
+  testWidgets(
+    'CascadingWilayahPicker updates dropdown value dynamically when prefilled',
+    (tester) async {
+      final fakeWilayahRepo = FakeWilayahRepository();
+      final container = ProviderContainer(
+        overrides: [
+          wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: Scaffold(
+              body: CascadingWilayahPicker(labelText: 'Wilayah Domicile'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Trigger prefill
+      await container
+          .read(wilayahCascadeProvider.notifier)
+          .prefillFromWilayah(FakeWilayahRepository.defaultDesa);
+      await tester.pumpAndSettle();
+
+      // Check dropdown displayed values
+      expect(find.text('SULAWESI TENGAH'), findsOneWidget);
+      expect(find.text('KABUPATEN SIGI'), findsOneWidget);
+      expect(find.text('KECAMATAN DOLO'), findsOneWidget);
+      expect(find.text('KABOBONA'), findsOneWidget);
     },
   );
 }
