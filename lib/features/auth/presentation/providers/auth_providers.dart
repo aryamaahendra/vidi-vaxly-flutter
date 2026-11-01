@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../data/auth_repository.dart';
+import '../../../../shared/repositories/auth_repository.dart';
 
 /// Notifier managing the login UI submission state (idle, loading, error).
 class AuthNotifier extends Notifier<AsyncValue<void>> {

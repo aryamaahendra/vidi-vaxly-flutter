@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/auth/auth_repository.dart';
+import 'package:my_app/shared/repositories/auth_repository.dart';
 
 import 'helpers/fake_auth_repository.dart';
 import 'helpers/fake_token_storage.dart';

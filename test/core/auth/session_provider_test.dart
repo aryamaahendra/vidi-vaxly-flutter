@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/auth/auth_repository.dart';
+import 'package:my_app/shared/repositories/auth_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_token_storage.dart';
@@ -112,6 +112,41 @@ void main() {
 
     expect(container.read(sessionProvider), const SessionUnauthenticated());
     expect(await tokenStorage.hasToken(), isFalse);
+  });
+
+  test(
+    'Cold-start 403 / ineligible error wipes token and sets unauthenticated',
+    () async {
+      await tokenStorage.saveToken('forbidden_token');
+      authRepository.shouldFailStartup = true;
+      authRepository.startupException = const AppException(
+        'Access restricted to active clinical staff and administrators.',
+        code: AppErrorCode.forbidden,
+        statusCode: 403,
+      );
+
+      final container = createContainer();
+      await container.read(sessionProvider.notifier).initFuture;
+
+      expect(container.read(sessionProvider), const SessionUnauthenticated());
+      expect(await tokenStorage.hasToken(), isFalse);
+    },
+  );
+
+  test('Cold-start unexpected exception preserves token and transitions to SessionBootError', () async {
+    await tokenStorage.saveToken('valid_token');
+    authRepository.shouldFailStartup = true;
+    authRepository.startupException = const AppException(
+      'Something unexpected occurred',
+      code: AppErrorCode.unknown,
+    );
+
+    final container = createContainer();
+    await container.read(sessionProvider.notifier).initFuture;
+
+    final state = container.read(sessionProvider);
+    expect(state, isA<SessionBootError>());
+    expect(await tokenStorage.hasToken(), isTrue);
   });
 
   test('Logout wipes token and sets unauthenticated', () async {

@@ -72,6 +72,9 @@ class AppException implements Exception {
   final dynamic details;
 
   /// Resolves conflicting `guardianProfileId` if details contains a conflict payload.
+  ///
+  /// Explicit contract requirement per spec.md line 79 and Issue #1 criterion 22
+  /// for interactive conflict recovery without inspecting raw HTTP status codes.
   String? get conflictingGuardianProfileId {
     if (details is Map<String, dynamic>) {
       final map = details as Map<String, dynamic>;
@@ -81,6 +84,9 @@ class AppException implements Exception {
   }
 
   /// Resolves conflicting `medicalRecordId` if details contains a duplicate child conflict.
+  ///
+  /// Explicit contract requirement per spec.md line 79 and Issue #1 criterion 22
+  /// for interactive conflict recovery without inspecting raw HTTP status codes.
   String? get conflictingMedicalRecordId {
     if (details is Map<String, dynamic>) {
       final map = details as Map<String, dynamic>;

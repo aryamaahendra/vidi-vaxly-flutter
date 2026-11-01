@@ -81,6 +81,8 @@ class AuthInterceptor extends Interceptor {
         onAuthFailed?.call();
       } finally {
         completer.complete();
+        await Future<void>.delayed(Duration.zero);
+        _activeWipe = null;
       }
     }();
 

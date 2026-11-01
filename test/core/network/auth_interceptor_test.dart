@@ -141,6 +141,33 @@ void main() {
       expect(authFailedCount, 1);
     },
   );
+  test('Sequential 401s across sessions can re-trigger wipe after active wipe resets', () async {
+    dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      return jsonResponse({
+        'error': {'code': 'UNAUTHORIZED', 'message': 'Invalid token'},
+      }, 401);
+    });
+
+    try {
+      await dio.get<Map<String, dynamic>>('/api/v1/children');
+    } on DioException {
+      // expected
+    }
+    expect(authFailedCount, 1);
+
+    // Simulate user logging back in with a new token
+    await tokenStorage.saveToken('new_session_token');
+    expect(await tokenStorage.hasToken(), isTrue);
+
+    // Second 401 in a future session should trigger wipe and callback again
+    try {
+      await dio.get<Map<String, dynamic>>('/api/v1/children');
+    } on DioException {
+      // expected
+    }
+    expect(authFailedCount, 2);
+    expect(await tokenStorage.hasToken(), isFalse);
+  });
 
   test(
     'A 401 from sign-in endpoint does not clear token or call onAuthFailed',

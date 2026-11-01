@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../shared/models/user.dart';
 import '../errors/app_exception.dart';
 import '../storage/token_storage.dart';
-import 'auth_repository.dart';
+import '../../shared/repositories/auth_repository.dart';
 
 /// Sealed class representing the 4 states of the session lifecycle.
 sealed class SessionState {
@@ -105,23 +105,24 @@ class SessionNotifier extends Notifier<SessionState> {
       state = SessionAuthenticated(user);
     } on AppException catch (e) {
       if (!ref.mounted) return;
-      final isServerError =
-          e.code == AppErrorCode.internalError ||
-          (e.statusCode != null && e.statusCode! >= 500);
-      final isNetworkError = e.code == AppErrorCode.networkError;
+      final isAuthIneligible =
+          e.statusCode == 401 ||
+          e.statusCode == 403 ||
+          e.code == AppErrorCode.unauthorized ||
+          e.code == AppErrorCode.forbidden;
 
-      if (isNetworkError || isServerError) {
-        // Transient network/5xx server error: transition to bootError without clearing token
-        state = SessionBootError(e.message);
-      } else {
-        // 401, 403, invalid role: wipe token and set unauthenticated
+      if (isAuthIneligible) {
+        // 401, 403, or ineligible role/status: wipe token and set unauthenticated
         await ref.read(tokenStorageProvider).clearToken();
         if (!ref.mounted) return;
         state = const SessionUnauthenticated();
+      } else {
+        // Network errors, timeouts, 5xx server errors, or unexpected failures: preserve token
+        state = SessionBootError(e.message);
       }
     } catch (e) {
       if (!ref.mounted) return;
-      // Other unknown network or client errors on startup: treat as boot error
+      // Other unexpected client/runtime errors on startup: preserve token and treat as boot error
       state = SessionBootError(e.toString());
     }
   }
