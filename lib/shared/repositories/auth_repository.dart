@@ -9,6 +9,11 @@ import '../../features/auth/data/models/auth_models.dart';
 
 /// Repository responsible for authentication data operations.
 /// Follows the flow: screen -> provider -> repository -> API client.
+///
+/// AuthRepository is placed in shared/ per AGENTS.md Rule 3 & 4:
+/// 'Features never import other features. Share via core/ or shared/.' and
+/// 'Only app/ imports features/.' Both app-wide session management in core/ and
+/// feature screens (auth, profile) consume AuthRepository.
 class AuthRepository {
   AuthRepository({required this.apiClient, required this.tokenStorage});
 
@@ -176,7 +181,7 @@ class MockAuthRepository extends AuthRepository {
   MockAuthRepository({required super.tokenStorage})
     : super(apiClient: ApiClient(tokenStorage: tokenStorage));
 
-  static const CurrentUser mockStaffUser = CurrentUser(
+  static const CurrentUser mockStaffMelatiUser = CurrentUser(
     id: 'usr_staff_melati',
     name: 'Kader Melati',
     email: 'kader.melati@vidi-vaxly.local',
@@ -189,6 +194,23 @@ class MockAuthRepository extends AuthRepository {
         type: FacilityType.posyandu,
         code: 'POS-001',
         wilayahId: 'wil_desa_bogor_1',
+      ),
+    ],
+  );
+
+  static const CurrentUser mockStaffGajahMadaUser = CurrentUser(
+    id: 'usr_staff_gajahmada',
+    name: 'Perawat Gajah Mada',
+    email: 'perawat.gajahmada@vidi-vaxly.local',
+    role: UserRole.staff,
+    status: UserStatus.active,
+    facilities: [
+      AssignedFacility(
+        id: 'fac_puskesmas_bogor',
+        name: 'Puskesmas Bogor Tengah',
+        type: FacilityType.puskesmas,
+        code: 'PUSK-001',
+        wilayahId: 'wil_kec_bogor_tengah',
       ),
     ],
   );
@@ -210,6 +232,9 @@ class MockAuthRepository extends AuthRepository {
     ],
   );
 
+  /// Backwards-compatibility alias for [mockStaffMelatiUser].
+  static const CurrentUser mockStaffUser = mockStaffMelatiUser;
+
   @override
   Future<SignInResponse> login({
     required String email,
@@ -217,7 +242,9 @@ class MockAuthRepository extends AuthRepository {
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
 
-    if (email.contains('guardian')) {
+    final normalizedEmail = email.trim().toLowerCase();
+
+    if (normalizedEmail.contains('guardian')) {
       throw const AppException(
         'Access restricted to active clinical staff and administrators.',
         code: AppErrorCode.forbidden,
@@ -225,7 +252,7 @@ class MockAuthRepository extends AuthRepository {
       );
     }
 
-    if (email.contains('inactive')) {
+    if (normalizedEmail.contains('inactive')) {
       throw const AppException(
         'Access restricted to active clinical staff and administrators.',
         code: AppErrorCode.forbidden,
@@ -233,7 +260,24 @@ class MockAuthRepository extends AuthRepository {
       );
     }
 
-    final user = email.contains('admin') ? mockAdminUser : mockStaffUser;
+    if (password != 'password123') {
+      throw const AppException(
+        'Wrong email or password',
+        code: AppErrorCode.unauthorized,
+        statusCode: 401,
+      );
+    }
+
+    final CurrentUser user;
+    if (normalizedEmail == 'super@admin.com' ||
+        normalizedEmail.contains('admin')) {
+      user = mockAdminUser;
+    } else if (normalizedEmail == 'perawat.gajahmada@vidi-vaxly.local') {
+      user = mockStaffGajahMadaUser;
+    } else {
+      user = mockStaffMelatiUser;
+    }
+
     const token = 'mock_better_auth_session_token_xyz';
 
     await tokenStorage.saveToken(token);

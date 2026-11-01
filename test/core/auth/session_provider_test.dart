@@ -98,7 +98,7 @@ void main() {
     expect(container.read(sessionProvider), isA<SessionAuthenticated>());
   });
 
-  test('Cold-start 401 error wipes token and sets unauthenticated', () async {
+  test('Cold-start 401 error performs sign-out, wipes token, and sets unauthenticated', () async {
     await tokenStorage.saveToken('expired_token');
     authRepository.shouldFailStartup = true;
     authRepository.startupException = const AppException(
@@ -112,6 +112,7 @@ void main() {
 
     expect(container.read(sessionProvider), const SessionUnauthenticated());
     expect(await tokenStorage.hasToken(), isFalse);
+    expect(authRepository.logoutCallCount, 1);
   });
 
   test(

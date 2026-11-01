@@ -244,4 +244,83 @@ void main() {
       expect(health.uptime, 123.45);
     });
   });
+
+  group('MockAuthRepository', () {
+    late FakeTokenStorage mockTokenStorage;
+    late MockAuthRepository mockRepo;
+
+    setUp(() {
+      mockTokenStorage = FakeTokenStorage();
+      mockRepo = MockAuthRepository(tokenStorage: mockTokenStorage);
+    });
+
+    test(
+      'Allows login with seeded staff kader.melati and password123',
+      () async {
+        final res = await mockRepo.login(
+          email: 'kader.melati@vidi-vaxly.local',
+          password: 'password123',
+        );
+        expect(res.user.email, 'kader.melati@vidi-vaxly.local');
+        expect(res.user.role, UserRole.staff);
+        expect(await mockTokenStorage.hasToken(), isTrue);
+      },
+    );
+
+    test(
+      'Allows login with seeded staff perawat.gajahmada and password123',
+      () async {
+        final res = await mockRepo.login(
+          email: 'perawat.gajahmada@vidi-vaxly.local',
+          password: 'password123',
+        );
+        expect(res.user.email, 'perawat.gajahmada@vidi-vaxly.local');
+        expect(res.user.role, UserRole.staff);
+        expect(await mockTokenStorage.hasToken(), isTrue);
+      },
+    );
+
+    test(
+      'Allows login with seeded admin super@admin.com and password123',
+      () async {
+        final res = await mockRepo.login(
+          email: 'super@admin.com',
+          password: 'password123',
+        );
+        expect(res.user.email, 'super@admin.com');
+        expect(res.user.role, UserRole.admin);
+        expect(await mockTokenStorage.hasToken(), isTrue);
+      },
+    );
+
+    test('Rejects invalid password with 401 AppException', () async {
+      try {
+        await mockRepo.login(
+          email: 'kader.melati@vidi-vaxly.local',
+          password: 'wrong_password',
+        );
+        fail('Should throw AppException');
+      } on AppException catch (e) {
+        expect(e.statusCode, 401);
+        expect(e.code, AppErrorCode.unauthorized);
+        expect(e.message, 'Wrong email or password');
+      }
+      expect(await mockTokenStorage.hasToken(), isFalse);
+    });
+
+    test('Rejects email containing guardian with 403 AppException', () async {
+      try {
+        await mockRepo.login(
+          email: 'guardian.parent@vidi-vaxly.local',
+          password: 'password123',
+        );
+        fail('Should throw AppException');
+      } on AppException catch (e) {
+        expect(e.statusCode, 403);
+        expect(e.code, AppErrorCode.forbidden);
+        expect(e.message, contains('Access restricted'));
+      }
+      expect(await mockTokenStorage.hasToken(), isFalse);
+    });
+  });
 }

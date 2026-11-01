@@ -44,7 +44,7 @@ class FakeAuthRepository implements AuthRepository {
   CurrentUser currentUser;
   bool shouldFailStartup;
   AppException? startupException;
-
+  int logoutCallCount = 0;
   @override
   Future<SignInResponse> login({
     required String email,
@@ -101,6 +101,7 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async {
+    logoutCallCount++;
     await tokenStorage.clearToken();
   }
 

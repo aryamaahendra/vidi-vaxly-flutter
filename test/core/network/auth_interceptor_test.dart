@@ -190,4 +190,26 @@ void main() {
       expect(authFailedCount, 0);
     },
   );
+
+  test(
+    'A 401 from sign-out endpoint does not clear token or call onAuthFailed',
+    () async {
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        return jsonResponse({
+          'error': {
+            'code': 'UNAUTHORIZED',
+            'message': 'Session expired on logout',
+          },
+        }, 401);
+      });
+
+      expect(
+        () => dio.post<dynamic>(AppConfig.signOutEndpoint),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(await tokenStorage.hasToken(), isTrue);
+      expect(authFailedCount, 0);
+    },
+  );
 }

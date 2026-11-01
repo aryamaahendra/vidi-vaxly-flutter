@@ -112,7 +112,8 @@ class SessionNotifier extends Notifier<SessionState> {
           e.code == AppErrorCode.forbidden;
 
       if (isAuthIneligible) {
-        // 401, 403, or ineligible role/status: wipe token and set unauthenticated
+        // 401, 403, or ineligible role/status: best-effort sign-out, wipe token, and set unauthenticated
+        await _bestEffortSignOut();
         await ref.read(tokenStorageProvider).clearToken();
         if (!ref.mounted) return;
         state = const SessionUnauthenticated();
@@ -146,6 +147,15 @@ class SessionNotifier extends Notifier<SessionState> {
     }
     if (!ref.mounted) return;
     state = const SessionUnauthenticated();
+  }
+
+  /// Best-effort sign-out call to revoke server session on server before local wipe.
+  Future<void> _bestEffortSignOut() async {
+    try {
+      await ref.read(authRepositoryProvider).logout();
+    } catch (_) {
+      // Best-effort ignore
+    }
   }
 }
 
