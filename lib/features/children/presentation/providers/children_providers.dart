@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_provider.dart';
-import '../../../../core/config/app_config.dart';
-import '../../../../core/network/api_client.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../data/models/child_detail.dart';
@@ -17,16 +15,8 @@ import '../../data/repositories/children_repository.dart';
 // =============================================================================
 // Repository Provider
 // =============================================================================
-
-/// Provides [ChildrenRepository], switching to [MockChildrenRepository]
-/// when [AppConfig.useMockAuth] is true.
-final childrenRepositoryProvider = Provider<ChildrenRepository>((ref) {
-  if (AppConfig.useMockAuth) {
-    return MockChildrenRepository();
-  }
-  final apiClient = ref.watch(apiClientProvider);
-  return ChildrenRepository(apiClient: apiClient);
-});
+export '../../../../shared/repositories/children_repository.dart'
+    show childrenRepositoryProvider;
 
 // =============================================================================
 // Children Filter & Pagination State
