@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/shared/widgets/status_badge.dart';
+import '../../app/theme.dart';
+import 'status_badge.dart';
 
 Widget _badgeWrapper(Widget child) {
   return MaterialApp(

@@ -143,7 +143,10 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final clinicalColors =
-        theme.extension<ClinicalStatusColors>() ?? ClinicalStatusColors.light;
+        theme.extension<ClinicalStatusColors>() ??
+        (theme.brightness == Brightness.dark
+            ? ClinicalStatusColors.dark
+            : ClinicalStatusColors.light);
 
     final (background, foreground, border) = switch (type) {
       StatusBadgeType.upToDate ||
@@ -197,10 +200,9 @@ class StatusBadge extends StatelessWidget {
         ],
         Text(
           label,
-          style: theme.textTheme.labelSmall?.copyWith(
+          style: (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
             color: foreground,
             fontWeight: FontWeight.w600,
-            fontSize: compact ? 10 : 12,
             letterSpacing: 0.3,
           ),
         ),

@@ -20,12 +20,8 @@ class LoginPage extends ConsumerStatefulWidget {
 
 class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(
-    text: AppConfig.useMockAuth ? 'kader.melati@vidi-vaxly.local' : '',
-  );
-  final _passwordController = TextEditingController(
-    text: AppConfig.useMockAuth ? 'password123' : '',
-  );
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   @override
   void dispose() {
