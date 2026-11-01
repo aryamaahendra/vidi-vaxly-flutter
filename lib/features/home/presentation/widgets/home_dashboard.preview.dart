@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
+
+import '../../../../app/theme.dart';
+import '../../../../shared/models/child_guardian.dart';
+import '../../../../shared/models/child_list_item.dart';
+import '../../../../shared/models/overdue.dart';
+import 'dashboard_kpi_card.dart';
+import 'dashboard_quick_actions.dart';
+import 'no_facilities_warning_banner.dart';
+import 'recent_children_preview_card.dart';
+import 'top_overdue_preview_card.dart';
+
+Widget _dashboardPreviewWrapper(Widget child) {
+  return MaterialApp(
+    theme: AppTheme.lightTheme,
+    home: Scaffold(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+final _sampleOverdueChildren = [
+  OverdueChild(
+    id: 'ov_1',
+    name: 'Muhammad Rizky',
+    medicalRecordId: 'IMN-2024-00042',
+    facilityId: 'fac_1',
+    facilityName: 'Posyandu Mawar',
+    wilayahId: 'wil_1',
+    wilayahName: 'Kabobona',
+    dateOfBirth: DateTime(2023, 6, 15),
+    sex: ChildSex.male,
+    daysOverdue: 25,
+    overdueDoses: [
+      OverdueChildDose(
+        vaccineName: 'Polio 2',
+        doseNumber: 2,
+        dueDate: DateTime(2023, 8, 15),
+      ),
+      OverdueChildDose(
+        vaccineName: 'DPT-HB-Hib 1',
+        doseNumber: 1,
+        dueDate: DateTime(2023, 8, 15),
+      ),
+    ],
+  ),
+  OverdueChild(
+    id: 'ov_2',
+    name: 'Siti Aminah',
+    medicalRecordId: 'IMN-2024-00043',
+    facilityId: 'fac_1',
+    facilityName: 'Posyandu Mawar',
+    wilayahId: 'wil_1',
+    wilayahName: 'Kabobona',
+    dateOfBirth: DateTime(2023, 7, 20),
+    sex: ChildSex.female,
+    daysOverdue: 14,
+    overdueDoses: [
+      OverdueChildDose(
+        vaccineName: 'BCG',
+        doseNumber: 1,
+        dueDate: DateTime(2023, 8, 20),
+      ),
+    ],
+  ),
+];
+
+final _sampleRecentChildren = [
+  ChildListItem(
+    id: 'ch_1',
+    name: 'Ahmad Dahlan',
+    medicalRecordId: 'IMN-2024-00001',
+    dateOfBirth: DateTime(2023, 1, 15),
+    sex: ChildSex.male,
+    wilayah: const ChildWilayahSummary(
+      id: 'wil_1',
+      name: 'Kabobona',
+      code: '72.10.12.2011',
+      level: 'DESA_KELURAHAN',
+    ),
+    immunizationStatus: const ChildRosterImmunizationStatus(
+      childId: 'ch_1',
+      childOverallStatus: 'up_to_date',
+    ),
+  ),
+  ChildListItem(
+    id: 'ch_2',
+    name: 'Fatimah Az-Zahra',
+    medicalRecordId: 'IMN-2024-00002',
+    dateOfBirth: DateTime(2023, 4, 10),
+    sex: ChildSex.female,
+    wilayah: const ChildWilayahSummary(
+      id: 'wil_2',
+      name: 'Kotarindau',
+      code: '72.10.12.2012',
+      level: 'DESA_KELURAHAN',
+    ),
+    immunizationStatus: const ChildRosterImmunizationStatus(
+      childId: 'ch_2',
+      childOverallStatus: 'overdue',
+    ),
+  ),
+];
+
+@Preview(name: 'KPI Card Normal', group: 'Dashboard KPI')
+Widget kpiCardNormalPreview() => _dashboardPreviewWrapper(
+  const DashboardKpiCard(
+    title: 'Total Children',
+    value: '142',
+    icon: Icons.people_alt_rounded,
+  ),
+);
+
+@Preview(name: 'KPI Card Overdue Danger Tone', group: 'Dashboard KPI')
+Widget kpiCardOverduePreview() => _dashboardPreviewWrapper(
+  const DashboardKpiCard(
+    title: 'Overdue Children',
+    value: '12',
+    icon: Icons.assignment_late_rounded,
+    iconColor: Color(0xFFBA1A1A),
+    valueColor: Color(0xFFBA1A1A),
+    backgroundColor: Color(0x33FFDAD6),
+    borderColor: Color(0x66BA1A1A),
+  ),
+);
+
+@Preview(name: 'No Facilities Banner', group: 'Dashboard Banners')
+Widget noFacilitiesBannerPreview() =>
+    _dashboardPreviewWrapper(const NoFacilitiesWarningBanner());
+
+@Preview(name: 'Dashboard Quick Actions', group: 'Dashboard Actions')
+Widget dashboardQuickActionsPreview() =>
+    _dashboardPreviewWrapper(const DashboardQuickActions());
+
+@Preview(name: 'Top Overdue Preview Loaded', group: 'Dashboard Previews')
+Widget topOverdueLoadedPreview() => _dashboardPreviewWrapper(
+  TopOverduePreviewCard(
+    overdueChildren: _sampleOverdueChildren,
+    totalOverdueCount: 2,
+  ),
+);
+
+@Preview(
+  name: 'Top Overdue Preview Empty Celebration',
+  group: 'Dashboard Previews',
+)
+Widget topOverdueEmptyPreview() => _dashboardPreviewWrapper(
+  const TopOverduePreviewCard(overdueChildren: [], totalOverdueCount: 0),
+);
+
+@Preview(name: 'Recent Children Preview Loaded', group: 'Dashboard Previews')
+Widget recentChildrenLoadedPreview() => _dashboardPreviewWrapper(
+  RecentChildrenPreviewCard(children: _sampleRecentChildren),
+);
+
+@Preview(name: 'Recent Children Preview Empty', group: 'Dashboard Previews')
+Widget recentChildrenEmptyPreview() =>
+    _dashboardPreviewWrapper(const RecentChildrenPreviewCard(children: []));

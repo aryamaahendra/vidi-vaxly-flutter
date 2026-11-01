@@ -99,13 +99,14 @@ void main() {
         await tester.tap(find.text('Sign In'));
         await tester.pumpAndSettle();
 
-        // Verify Home page is now rendered
+        // Verify Dashboard page is now rendered
         expect(find.text('Home Dashboard'), findsOneWidget);
-        expect(find.text('You are logged in!'), findsOneWidget);
-        expect(find.text('Log Out'), findsOneWidget);
 
-        // Tap Log Out
-        await tester.tap(find.text('Log Out'));
+        // Navigate to Profile to Sign Out
+        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.pumpAndSettle();
+        // Tap Sign Out on profile page
+        await tester.tap(find.text('Sign Out'));
         await tester.pumpAndSettle();
 
         // Verify redirected back to Login page

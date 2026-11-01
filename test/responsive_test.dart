@@ -1,6 +1,12 @@
+import 'package:my_app/core/storage/token_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/shared/repositories/children_repository.dart';
+import 'package:my_app/shared/repositories/overdue_repository.dart';
+
+import 'helpers/fake_children_repository.dart';
+import 'helpers/fake_overdue_repository.dart';
+
 import 'package:my_app/shared/repositories/auth_repository.dart';
 
 import 'helpers/fake_auth_repository.dart';
@@ -177,6 +183,12 @@ void main() {
           overrides: [
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),
+            childrenRepositoryProvider.overrideWithValue(
+              FakeChildrenRepository(),
+            ),
+            overdueRepositoryProvider.overrideWithValue(
+              FakeOverdueRepository(),
+            ),
           ],
           child: const MyApp(),
         ),
@@ -185,7 +197,7 @@ void main() {
     }
 
     testWidgets(
-      'At 400px (compact): shows NavigationBar, hides NavigationRail, 1 grid column',
+      'At 400px (compact): shows NavigationBar, hides NavigationRail, renders Dashboard',
       (tester) async {
         await pumpAuthenticatedApp(tester, 400);
 
@@ -193,17 +205,19 @@ void main() {
         expect(find.byType(NavigationBar), findsOneWidget);
         expect(find.byType(NavigationRail), findsNothing);
 
-        // Verify home content and grid column count
-        expect(find.text('Layout: COMPACT (1 column)'), findsOneWidget);
-        final gridView = tester.widget<GridView>(find.byType(GridView));
-        final delegate =
-            gridView.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
-        expect(delegate.crossAxisCount, 1);
+        // Verify Dashboard content rendered
+        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
+        expect(find.byKey(const Key('kpi_overdue_children')), findsOneWidget);
+        expect(
+          find.byKey(const Key('kpi_assigned_facilities')),
+          findsOneWidget,
+        );
       },
     );
 
     testWidgets(
-      'At 700px (medium): shows unextended NavigationRail, hides NavigationBar, 2 grid columns',
+      'At 700px (medium): shows unextended NavigationRail, hides NavigationBar, renders Dashboard',
       (tester) async {
         await pumpAuthenticatedApp(tester, 700);
 
@@ -216,16 +230,13 @@ void main() {
         expect(navRail.extended, isFalse);
         expect(navRail.labelType, NavigationRailLabelType.selected);
 
-        expect(find.text('Layout: MEDIUM (2 columns)'), findsOneWidget);
-        final gridView = tester.widget<GridView>(find.byType(GridView));
-        final delegate =
-            gridView.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
-        expect(delegate.crossAxisCount, 2);
+        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
       },
     );
 
     testWidgets(
-      'At 1000px (expanded): shows extended NavigationRail, 3 grid columns',
+      'At 1000px (expanded): shows extended NavigationRail, renders Dashboard side-by-side',
       (tester) async {
         await pumpAuthenticatedApp(tester, 1000);
 
@@ -237,16 +248,13 @@ void main() {
         );
         expect(navRail.extended, isTrue);
 
-        expect(find.text('Layout: EXPANDED (3 columns)'), findsOneWidget);
-        final gridView = tester.widget<GridView>(find.byType(GridView));
-        final delegate =
-            gridView.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
-        expect(delegate.crossAxisCount, 3);
+        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
       },
     );
 
     testWidgets(
-      'At 1400px (large): shows extended NavigationRail, 4 grid columns',
+      'At 1400px (large): shows extended NavigationRail, renders Dashboard',
       (tester) async {
         await pumpAuthenticatedApp(tester, 1400);
 
@@ -258,14 +266,10 @@ void main() {
         );
         expect(navRail.extended, isTrue);
 
-        expect(find.text('Layout: LARGE (4 columns)'), findsOneWidget);
-        final gridView = tester.widget<GridView>(find.byType(GridView));
-        final delegate =
-            gridView.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
-        expect(delegate.crossAxisCount, 4);
+        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
       },
     );
-
     testWidgets('Tabs switch and preserve state between Home and Profile', (
       tester,
     ) async {

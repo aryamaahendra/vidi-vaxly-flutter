@@ -1,6 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+export '../../app/theme.dart' show ClinicalStatusColors;
+
+/// Helper extension to easily access [ClinicalStatusColors] from [BuildContext].
+extension ClinicalStatusColorsExtension on BuildContext {
+  ClinicalStatusColors get clinicalColors {
+    final theme = Theme.of(this);
+    return theme.extension<ClinicalStatusColors>() ??
+        (theme.brightness == Brightness.dark
+            ? ClinicalStatusColors.dark
+            : ClinicalStatusColors.light);
+  }
+}
 
 /// Semantic clinical status types supported by [StatusBadge].
 enum StatusBadgeType {
