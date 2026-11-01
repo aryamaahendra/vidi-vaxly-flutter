@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/session_provider.dart';
 import '../../../core/utils/breakpoints.dart';
-import '../../../shared/models/user.dart';
 import '../../../shared/widgets/content_constraint.dart';
 import '../../../shared/widgets/status_badge.dart';
+import 'widgets/facility_card.dart';
 
 /// Clinical Profile screen displaying user identity, role, account status,
 /// assigned facilities, and a sign-out action.
@@ -115,104 +115,7 @@ class ProfilePage extends ConsumerWidget {
           ...user.facilities.map(
             (facility) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                elevation: 0,
-                color: theme.colorScheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: theme.colorScheme.outlineVariant),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            facility.type == FacilityType.posyandu
-                                ? Icons.home_work_outlined
-                                : Icons.local_hospital_outlined,
-                            size: 20,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              facility.name,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          StatusBadge(
-                            label: facility.type.name.toUpperCase(),
-                            type: StatusBadgeType.info,
-                            compact: true,
-                          ),
-                        ],
-                      ),
-                      if (facility.code != null &&
-                          facility.code!.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Code: ${facility.code}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                      if (facility.address != null &&
-                          facility.address!.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.location_on_outlined,
-                              size: 14,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                facility.address!,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      if (facility.wilayah != null) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.map_outlined,
-                              size: 14,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                (facility.wilayah?.code != null &&
-                                        facility.wilayah!.code!.isNotEmpty)
-                                    ? 'Wilayah: ${facility.wilayah!.name} (${facility.wilayah!.code})'
-                                    : 'Wilayah: ${facility.wilayah!.name}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
+              child: FacilityCard(facility: facility),
             ),
           ),
 

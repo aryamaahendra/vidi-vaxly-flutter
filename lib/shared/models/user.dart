@@ -60,17 +60,21 @@ enum FacilityType {
 class FacilityWilayahSummary {
   const FacilityWilayahSummary({
     required this.id,
-    this.code,
+    required this.code,
     required this.name,
     this.level,
   });
 
   factory FacilityWilayahSummary.fromJson(Map<String, dynamic> json) {
     return switch (json) {
-      {'id': final String id, 'name': final String name} =>
+      {
+        'id': final String id,
+        'code': final String code,
+        'name': final String name,
+      } =>
         FacilityWilayahSummary(
           id: id,
-          code: json['code'] as String?,
+          code: code,
           name: name,
           level: json['level'] as String?,
         ),
@@ -81,13 +85,13 @@ class FacilityWilayahSummary {
   }
 
   final String id;
-  final String? code;
+  final String code;
   final String name;
   final String? level;
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    if (code != null) 'code': code,
+    'code': code,
     'name': name,
     if (level != null) 'level': level,
   };

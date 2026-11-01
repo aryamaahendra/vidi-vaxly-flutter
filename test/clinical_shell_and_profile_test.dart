@@ -316,53 +316,52 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Renders wilayah without code cleanly when code is null or empty',
-      (tester) async {
-        final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
-        const testUser = CurrentUser(
-          id: 'usr_staff_wilayah_no_code',
-          name: 'Budi Santoso',
-          email: 'budi@puskesmas.go.id',
-          role: UserRole.staff,
-          status: UserStatus.active,
-          facilities: [
-            AssignedFacility(
-              id: 'fac_1',
-              name: 'Puskesmas Cilandak',
-              type: FacilityType.puskesmas,
-              wilayah: FacilityWilayahSummary(
-                id: 'wil_1',
-                name: 'Kecamatan Cilandak',
-                code: null,
-              ),
+    testWidgets('Renders wilayah without code cleanly when code is empty', (
+      tester,
+    ) async {
+      final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
+      const testUser = CurrentUser(
+        id: 'usr_staff_wilayah_no_code',
+        name: 'Budi Santoso',
+        email: 'budi@puskesmas.go.id',
+        role: UserRole.staff,
+        status: UserStatus.active,
+        facilities: [
+          AssignedFacility(
+            id: 'fac_1',
+            name: 'Puskesmas Cilandak',
+            type: FacilityType.puskesmas,
+            wilayah: FacilityWilayahSummary(
+              id: 'wil_1',
+              name: 'Kecamatan Cilandak',
+              code: '',
             ),
-          ],
-        );
-
-        final authRepository = FakeAuthRepository(
-          tokenStorage: tokenStorage,
-          currentUser: testUser,
-        );
-
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              tokenStorageProvider.overrideWithValue(tokenStorage),
-              authRepositoryProvider.overrideWithValue(authRepository),
-            ],
-            child: const MyApp(),
           ),
-        );
-        await tester.pumpAndSettle();
+        ],
+      );
 
-        await tester.tap(find.byIcon(Icons.person_outline));
-        await tester.pumpAndSettle();
+      final authRepository = FakeAuthRepository(
+        tokenStorage: tokenStorage,
+        currentUser: testUser,
+      );
 
-        expect(find.text('Wilayah: Kecamatan Cilandak'), findsOneWidget);
-        expect(find.textContaining('(null)'), findsNothing);
-      },
-    );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(tokenStorage),
+            authRepositoryProvider.overrideWithValue(authRepository),
+          ],
+          child: const MyApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wilayah: Kecamatan Cilandak'), findsOneWidget);
+      expect(find.textContaining('(null)'), findsNothing);
+    });
   });
 
   group('Adaptive Shell 5-destination rendering across breakpoints', () {
