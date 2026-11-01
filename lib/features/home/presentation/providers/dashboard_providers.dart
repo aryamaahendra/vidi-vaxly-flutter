@@ -59,7 +59,12 @@ class DashboardNotifier extends AsyncNotifier<DashboardSummary> {
   /// Refreshes the dashboard data.
   Future<void> refresh() async {
     ref.invalidateSelf();
-    await future;
+    try {
+      await future;
+    } catch (_) {
+      // Errors during refresh are captured in AsyncNotifier.state
+      // and surfaced via AsyncValue.error to the UI without terminating the app.
+    }
   }
 }
 

@@ -111,8 +111,8 @@ class OverdueGuardian {
 
   factory OverdueGuardian.fromJson(Map<String, dynamic> json) {
     return switch (json) {
-      {'id': final String id, 'name': final String name} => OverdueGuardian(
-        id: id,
+      {'name': final String name} => OverdueGuardian(
+        id: json['id'] as String? ?? '',
         name: name,
         phone: json['phone'] as String?,
         relationship: json['relationship'] as String?,
@@ -154,10 +154,10 @@ class OverdueChild {
     required this.id,
     required this.name,
     required this.medicalRecordId,
-    required this.facilityId,
-    required this.facilityName,
-    required this.wilayahId,
-    required this.wilayahName,
+    this.facilityId,
+    this.facilityName,
+    this.wilayahId = '',
+    this.wilayahName = '',
     required this.dateOfBirth,
     required this.sex,
     required this.daysOverdue,
@@ -171,25 +171,22 @@ class OverdueChild {
         'id': final String id,
         'name': final String name,
         'medicalRecordId': final String medicalRecordId,
-        'facilityId': final String facilityId,
-        'facilityName': final String facilityName,
-        'wilayahId': final String wilayahId,
-        'wilayahName': final String wilayahName,
-        'dateOfBirth': final String dateOfBirth,
-        'sex': final String sex,
-        'daysOverdue': final num daysOverdue,
       } =>
         OverdueChild(
           id: id,
           name: name,
           medicalRecordId: medicalRecordId,
-          facilityId: facilityId,
-          facilityName: facilityName,
-          wilayahId: wilayahId,
-          wilayahName: wilayahName,
-          dateOfBirth: DateTime.parse(dateOfBirth),
-          sex: ChildSex.fromString(sex),
-          daysOverdue: daysOverdue.toInt(),
+          facilityId: json['facilityId'] as String?,
+          facilityName: json['facilityName'] as String?,
+          wilayahId: json['wilayahId'] as String? ?? '',
+          wilayahName: json['wilayahName'] as String? ?? '',
+          dateOfBirth: json['dateOfBirth'] != null
+              ? DateTime.parse(json['dateOfBirth'] as String)
+              : DateTime.now(),
+          sex: json['sex'] != null
+              ? ChildSex.fromString(json['sex'] as String)
+              : ChildSex.male,
+          daysOverdue: (json['daysOverdue'] as num?)?.toInt() ?? 0,
           guardians:
               (json['guardians'] as List<dynamic>?)
                   ?.map(
@@ -212,8 +209,8 @@ class OverdueChild {
   final String id;
   final String name;
   final String medicalRecordId;
-  final String facilityId;
-  final String facilityName;
+  final String? facilityId;
+  final String? facilityName;
   final String wilayahId;
   final String wilayahName;
   final DateTime dateOfBirth;

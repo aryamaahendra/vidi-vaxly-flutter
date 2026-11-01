@@ -135,13 +135,15 @@ class OverdueTableRow extends StatelessWidget {
                     style: theme.textTheme.bodySmall,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    child.facilityName,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  if (child.facilityName != null &&
+                      child.facilityName!.trim().isNotEmpty)
+                    Text(
+                      child.facilityName!,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
                 ],
               ),
             ),

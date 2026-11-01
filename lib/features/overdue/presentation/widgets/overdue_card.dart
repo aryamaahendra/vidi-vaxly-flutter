@@ -150,11 +150,13 @@ class OverdueCard extends StatelessWidget {
                     Icons.location_on_outlined,
                     child.wilayahName,
                   ),
-                  _infoItem(
-                    theme,
-                    Icons.local_hospital_outlined,
-                    child.facilityName,
-                  ),
+                  if (child.facilityName != null &&
+                      child.facilityName!.trim().isNotEmpty)
+                    _infoItem(
+                      theme,
+                      Icons.local_hospital_outlined,
+                      child.facilityName!,
+                    ),
                 ],
               ),
               const SizedBox(height: 12),

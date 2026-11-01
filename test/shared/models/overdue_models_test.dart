@@ -94,6 +94,13 @@ void main() {
 
       expect(() => OverdueGuardian.fromJson(const {}), throwsFormatException);
     });
+    test('OverdueGuardian parses when optional id is omitted', () {
+      final json = {'name': 'Ibu Fatimah', 'phone': '081234567890'};
+      final guardian = OverdueGuardian.fromJson(json);
+      expect(guardian.id, isEmpty);
+      expect(guardian.name, 'Ibu Fatimah');
+      expect(guardian.phone, '081234567890');
+    });
 
     test('OverdueChild parses complete JSON and round-trips correctly', () {
       final json = {
@@ -150,6 +157,40 @@ void main() {
       expect(out['overdueDoses'], isNotEmpty);
 
       expect(() => OverdueChild.fromJson(const {}), throwsFormatException);
+    });
+    test('OverdueChild parses when facilityId and facilityName are null', () {
+      final json = {
+        'id': 'child_2',
+        'name': 'Citra Kirana',
+        'medicalRecordId': 'IMN-2024-00045',
+        'facilityId': null,
+        'facilityName': null,
+        'wilayahId': 'wil_2',
+        'wilayahName': 'Desa Catchment',
+        'dateOfBirth': '2024-01-15T00:00:00.000Z',
+        'sex': 'FEMALE',
+        'daysOverdue': 12,
+        'guardians': [
+          {'name': 'Ibu Fatimah'},
+        ],
+        'overdueDoses': [
+          {
+            'vaccineName': 'DPT 1',
+            'doseNumber': 1,
+            'dueDate': '2024-03-15T00:00:00.000Z',
+          },
+        ],
+      };
+
+      final child = OverdueChild.fromJson(json);
+      expect(child.id, 'child_2');
+      expect(child.facilityId, isNull);
+      expect(child.facilityName, isNull);
+      expect(child.wilayahName, 'Desa Catchment');
+      expect(child.sex, ChildSex.female);
+      expect(child.daysOverdue, 12);
+      expect(child.guardians.length, 1);
+      expect(child.guardians.first.name, 'Ibu Fatimah');
     });
 
     test('OverdueListResponse parses paginated envelope', () {
