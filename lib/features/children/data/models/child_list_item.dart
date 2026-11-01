@@ -10,10 +10,7 @@ class ChildGrowthMeasurement {
 
   factory ChildGrowthMeasurement.fromJson(Map<String, dynamic> json) {
     return switch (json) {
-      {
-        'weightKg': final num weightKg,
-        'heightCm': final num heightCm,
-      } =>
+      {'weightKg': final num weightKg, 'heightCm': final num heightCm} =>
         ChildGrowthMeasurement(
           weightKg: weightKg.toDouble(),
           heightCm: heightCm.toDouble(),
@@ -21,8 +18,9 @@ class ChildGrowthMeasurement {
               ? DateTime.parse(json['measuredAt'] as String)
               : null,
         ),
-      _ =>
-        throw const FormatException('Failed to parse ChildGrowthMeasurement'),
+      _ => throw const FormatException(
+        'Failed to parse ChildGrowthMeasurement',
+      ),
     };
   }
 
@@ -71,7 +69,9 @@ class ChildListItem {
           wilayah: ChildWilayahSummary.fromJson(wilayah),
           guardians:
               (json['guardians'] as List<dynamic>?)
-                  ?.map((g) => ChildGuardian.fromJson(g as Map<String, dynamic>))
+                  ?.map(
+                    (g) => ChildGuardian.fromJson(g as Map<String, dynamic>),
+                  )
                   .toList() ??
               const [],
           immunizationStatus: json['immunizationStatus'] is Map<String, dynamic>
@@ -84,10 +84,10 @@ class ChildListItem {
               : null,
           latestGrowthMeasurement:
               json['latestGrowthMeasurement'] is Map<String, dynamic>
-                  ? ChildGrowthMeasurement.fromJson(
-                      json['latestGrowthMeasurement'] as Map<String, dynamic>,
-                    )
-                  : null,
+              ? ChildGrowthMeasurement.fromJson(
+                  json['latestGrowthMeasurement'] as Map<String, dynamic>,
+                )
+              : null,
         ),
       _ => throw const FormatException('Failed to parse ChildListItem'),
     };
