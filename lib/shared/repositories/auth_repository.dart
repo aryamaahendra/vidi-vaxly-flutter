@@ -5,7 +5,7 @@ import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
 import '../../core/storage/token_storage.dart';
-import '../../features/auth/data/models/auth_models.dart';
+import '../models/auth_models.dart';
 
 /// Repository responsible for authentication data operations.
 /// Follows the flow: screen -> provider -> repository -> API client.
@@ -15,9 +15,20 @@ import '../../features/auth/data/models/auth_models.dart';
 /// 'Only app/ imports features/.' Both app-wide session management in core/ and
 /// feature screens (auth, profile) consume AuthRepository.
 class AuthRepository {
-  AuthRepository({required this.apiClient, required this.tokenStorage});
+  AuthRepository({this.apiClient, required this.tokenStorage});
 
-  final ApiClient apiClient;
+  final ApiClient? apiClient;
+
+  ApiClient get _requireApiClient {
+    final client = apiClient;
+    if (client == null) {
+      throw StateError(
+        'ApiClient is required when performing network operations with AuthRepository.',
+      );
+    }
+    return client;
+  }
+
   final TokenStorage tokenStorage;
 
   /// Authenticate with email and password via `POST /api/auth/sign-in/email`.
@@ -29,7 +40,7 @@ class AuthRepository {
     required String password,
   }) async {
     try {
-      final response = await apiClient.dio.post<Map<String, dynamic>>(
+      final response = await _requireApiClient.dio.post<Map<String, dynamic>>(
         AppConfig.signInEmailEndpoint,
         data: SignInEmailRequest(email: email, password: password).toJson(),
       );
@@ -57,7 +68,7 @@ class AuthRepository {
   /// Enforces `status == ACTIVE` and `role` in `{STAFF, ADMIN}`.
   Future<CurrentUser> getCurrentUser() async {
     try {
-      final response = await apiClient.dio.get<Map<String, dynamic>>(
+      final response = await _requireApiClient.dio.get<Map<String, dynamic>>(
         AppConfig.authMeEndpoint,
       );
 
@@ -101,7 +112,7 @@ class AuthRepository {
   /// Check server health via `GET /api/health`.
   Future<HealthResponse> getHealth() async {
     try {
-      final response = await apiClient.dio.get<Map<String, dynamic>>(
+      final response = await _requireApiClient.dio.get<Map<String, dynamic>>(
         AppConfig.healthEndpoint,
       );
       final data = response.data;
@@ -120,7 +131,7 @@ class AuthRepository {
   /// Best-effort sign-out call to revoke server session without throwing on network failure.
   Future<void> _bestEffortSignOut() async {
     try {
-      await apiClient.dio.post<dynamic>(AppConfig.signOutEndpoint);
+      await _requireApiClient.dio.post<dynamic>(AppConfig.signOutEndpoint);
     } catch (_) {
       // Best effort ignore
     }
@@ -178,8 +189,7 @@ class AuthRepository {
 
 /// Simulated authentication repository used when [AppConfig.useMockAuth] is true.
 class MockAuthRepository extends AuthRepository {
-  MockAuthRepository({required super.tokenStorage})
-    : super(apiClient: ApiClient(tokenStorage: tokenStorage));
+  MockAuthRepository({required super.tokenStorage}) : super(apiClient: null);
 
   static const CurrentUser mockStaffMelatiUser = CurrentUser(
     id: 'usr_staff_melati',

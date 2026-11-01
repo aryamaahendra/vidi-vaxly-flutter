@@ -212,4 +212,24 @@ void main() {
       expect(authFailedCount, 0);
     },
   );
+
+  test('A 401 from a route containing endpoint as a prefix/substring does wipe token', () async {
+    dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      return jsonResponse({
+        'error': {'code': 'UNAUTHORIZED', 'message': 'Unauthorized'},
+      }, 401);
+    });
+
+    // Path that shares substring but is not the exact endpoint
+    try {
+      await dio.get<Map<String, dynamic>>(
+        '${AppConfig.signInEmailEndpoint}/verification-check',
+      );
+    } on DioException {
+      // expected
+    }
+
+    expect(await tokenStorage.hasToken(), isFalse);
+    expect(authFailedCount, 1);
+  });
 }

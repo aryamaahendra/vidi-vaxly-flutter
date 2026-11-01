@@ -254,6 +254,10 @@ void main() {
       mockRepo = MockAuthRepository(tokenStorage: mockTokenStorage);
     });
 
+    test('Does not instantiate ApiClient', () {
+      expect(mockRepo.apiClient, isNull);
+    });
+
     test(
       'Allows login with seeded staff kader.melati and password123',
       () async {

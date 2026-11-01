@@ -20,15 +20,29 @@ class AuthInterceptor extends Interceptor {
   /// Tracks active token wipe Future to deduplicate concurrent 401 handlers.
   Future<void>? _activeWipe;
 
+  bool _isAuthEndpoint(String path) {
+    final uri = Uri.tryParse(path);
+    final normalizedPath = uri != null && uri.path.isNotEmpty ? uri.path : path;
+    return normalizedPath == AppConfig.signInEmailEndpoint ||
+        normalizedPath == AppConfig.signOutEndpoint ||
+        normalizedPath.endsWith(AppConfig.signInEmailEndpoint) ||
+        normalizedPath.endsWith(AppConfig.signOutEndpoint);
+  }
+
+  bool _isSignInEndpoint(String path) {
+    final uri = Uri.tryParse(path);
+    final normalizedPath = uri != null && uri.path.isNotEmpty ? uri.path : path;
+    return normalizedPath == AppConfig.signInEmailEndpoint ||
+        normalizedPath.endsWith(AppConfig.signInEmailEndpoint);
+  }
+
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
     // Exclude sign-in endpoint from Authorization header injection
-    final isSignInEndpoint = options.path.contains(
-      AppConfig.signInEmailEndpoint,
-    );
+    final isSignInEndpoint = _isSignInEndpoint(options.path);
 
     if (!isSignInEndpoint && !options.headers.containsKey('Authorization')) {
       final token = await tokenStorage.getToken();
@@ -52,9 +66,7 @@ class AuthInterceptor extends Interceptor {
 
     // Never wipe token or trigger callback if 401 came from sign-in or sign-out endpoints
     final path = err.requestOptions.path;
-    final isAuthEndpoint =
-        path.contains(AppConfig.signInEmailEndpoint) ||
-        path.contains(AppConfig.signOutEndpoint);
+    final isAuthEndpoint = _isAuthEndpoint(path);
 
     if (isAuthEndpoint) {
       return handler.next(err);

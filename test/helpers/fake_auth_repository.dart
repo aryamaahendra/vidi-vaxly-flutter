@@ -1,7 +1,7 @@
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/network/api_client.dart';
 import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/features/auth/data/models/auth_models.dart';
+import 'package:my_app/shared/models/auth_models.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 
 import 'fake_token_storage.dart';
@@ -14,10 +14,8 @@ class FakeAuthRepository implements AuthRepository {
     this.errorMessage = 'Invalid email or password',
     this.currentUser = defaultUser,
     this.shouldFailStartup = false,
-    this.startupException,
-  }) : tokenStorage = tokenStorage ?? FakeTokenStorage(),
-       apiClient = ApiClient(tokenStorage: tokenStorage ?? FakeTokenStorage());
-
+    this.apiClient,
+  }) : tokenStorage = tokenStorage ?? FakeTokenStorage();
   static const defaultUser = CurrentUser(
     id: 'usr_test_staff',
     name: 'Test Staff',
@@ -37,8 +35,7 @@ class FakeAuthRepository implements AuthRepository {
   final TokenStorage tokenStorage;
 
   @override
-  final ApiClient apiClient;
-
+  final ApiClient? apiClient;
   final bool shouldFailLogin;
   final String errorMessage;
   CurrentUser currentUser;
