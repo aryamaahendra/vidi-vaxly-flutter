@@ -8,20 +8,76 @@ import '../features/home/presentation/home_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import 'shell/app_shell.dart';
 
-/// Screen displayed while checking initial authentication state on cold start.
-class SplashScreen extends StatelessWidget {
+/// Screen displayed while checking initial authentication state on cold start,
+/// or when cold-start encounters a transient network error (`bootError`).
+class SplashScreen extends ConsumerWidget {
   const SplashScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sessionState = ref.watch(sessionProvider);
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: Center(
+        child: switch (sessionState) {
+          SessionBootError(:final message) => Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.cloud_off_rounded,
+                  size: 64,
+                  color: theme.colorScheme.error,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Connection Failed',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () =>
+                          ref.read(sessionProvider.notifier).logout(),
+                      child: const Text('Sign Out'),
+                    ),
+                    const SizedBox(width: 16),
+                    FilledButton(
+                      onPressed: () => ref
+                          .read(sessionProvider.notifier)
+                          .retryStartupCheck(),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          _ => const CircularProgressIndicator(),
+        },
+      ),
+    );
   }
 }
 
 /// Bridges Riverpod session status changes to GoRouter's refreshListenable.
 class RouterRefreshNotifier extends ChangeNotifier {
   RouterRefreshNotifier(Ref ref) {
-    ref.listen<SessionStatus>(
+    ref.listen<SessionState>(
       sessionProvider,
       (previous, next) => notifyListeners(),
     );
@@ -41,22 +97,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isSplash = state.matchedLocation == '/splash';
       final isLoggingIn = state.matchedLocation == '/login';
 
-      // While checking session on cold start, show splash screen
-      if (session == SessionStatus.unknown) {
-        return isSplash ? null : '/splash';
-      }
+      return switch (session) {
+        // While checking session or holding boot error, stay on splash screen
+        SessionUnknown() || SessionBootError() => isSplash ? null : '/splash',
 
-      // Redirect unauthenticated users to /login
-      if (session == SessionStatus.unauthenticated) {
-        return isLoggingIn ? null : '/login';
-      }
+        // Redirect unauthenticated users to /login
+        SessionUnauthenticated() => isLoggingIn ? null : '/login',
 
-      // Redirect authenticated users away from /login or /splash to /home
-      if (session == SessionStatus.authenticated && (isLoggingIn || isSplash)) {
-        return '/home';
-      }
-
-      return null;
+        // Redirect authenticated users away from /login or /splash to /home
+        SessionAuthenticated() => (isLoggingIn || isSplash) ? '/home' : null,
+      };
     },
     routes: [
       GoRoute(

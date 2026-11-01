@@ -14,14 +14,61 @@ class AppConfig {
 
   /// Set to true to run the app with simulated mock authentication
   /// without needing a running backend. Set to false to use real API endpoints.
-  static const bool useMockAuth = true;
+  /// Defaults to `false` via `bool.fromEnvironment`.
+  static const bool useMockAuth = bool.fromEnvironment(
+    'USE_MOCK_AUTH',
+    defaultValue: false,
+  );
 
   /// Base URL of your backend API.
-  static const String apiBaseUrl = 'https://api.example.com';
+  /// Defaults to `http://localhost:3099` via `String.fromEnvironment`.
+  static const String apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://localhost:3099',
+  );
 
-  /// Endpoints
-  static const String loginEndpoint = '/auth/login';
-  static const String refreshEndpoint = '/auth/refresh';
+  // --- Auth & System Endpoints ---
+  static const String signInEmailEndpoint = '/api/auth/sign-in/email';
+  static const String signOutEndpoint = '/api/auth/sign-out';
+  static const String authMeEndpoint = '/api/v1/auth/me';
+  static const String healthEndpoint = '/api/health';
+
+  // --- Reference & Tenancy Endpoints ---
+  static const String catalogsEndpoint = '/api/v1/meta/catalogs';
+  static const String facilitiesEndpoint = '/api/v1/facilities';
+  static const String myFacilitiesEndpoint = '/api/v1/facilities/my';
+  static const String wilayahEndpoint = '/api/v1/wilayah';
+  static const String vaccinesEndpoint = '/api/v1/vaccines';
+  static const String reactionTypesEndpoint = '/api/v1/reaction-types';
+
+  // --- Children, Triage & KMS Card Endpoints ---
+  static const String childrenEndpoint = '/api/v1/children';
+  static const String childrenLookupPrefix = '/api/v1/children/lookup';
+
+  static String childLookupEndpoint(String medicalRecordId) =>
+      '$childrenLookupPrefix/$medicalRecordId';
+
+  static String childDetailEndpoint(String id) => '/api/v1/children/$id';
+
+  static String childBarcodeEndpoint(String id) =>
+      '/api/v1/children/$id/card/barcode';
+
+  static String childQrcodeEndpoint(String id) =>
+      '/api/v1/children/$id/card/qrcode';
+
+  // --- Visits Endpoints ---
+  static const String visitsEndpoint = '/api/v1/visits';
+
+  static String visitDetailEndpoint(String id) => '/api/v1/visits/$id';
+
+  static String visitCommitEndpoint(String id) => '/api/v1/visits/$id/commit';
+
+  // --- Immunizations Endpoints ---
+  static const String overdueImmunizationsEndpoint =
+      '/api/v1/immunizations/overdue';
+
+  static String immunizationStatusEndpoint(String childId) =>
+      '/api/v1/immunizations/status/$childId';
 
   /// Network timeouts
   static const Duration connectTimeout = Duration(seconds: 10);

@@ -41,195 +41,126 @@ ResponseBody jsonResponse(Map<String, dynamic> data, int statusCode) {
 
 void main() {
   late FakeTokenStorage tokenStorage;
-  late Dio mainDio;
-  late Dio refreshDio;
-  late List<String> requestedPaths;
-  bool authFailedCalled = false;
+  late Dio dio;
+  int authFailedCount = 0;
 
   setUp(() {
-    tokenStorage = FakeTokenStorage(
-      accessToken: 'initial_access',
-      refreshToken: 'initial_refresh',
-    );
-    requestedPaths = [];
-    authFailedCalled = false;
+    tokenStorage = FakeTokenStorage(token: 'active_session_token_123');
+    authFailedCount = 0;
 
-    mainDio = Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl));
-    refreshDio = Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl));
-
-    mainDio.interceptors.add(
+    dio = Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl));
+    dio.interceptors.add(
       AuthInterceptor(
-        dio: mainDio,
-        refreshDio: refreshDio,
         tokenStorage: tokenStorage,
         onAuthFailed: () {
-          authFailedCalled = true;
+          authFailedCount++;
         },
       ),
     );
   });
 
   test(
-    'A 401 triggers exactly one refresh, then retries the original request',
+    'Attaches Authorization: Bearer <token> on authenticated routes',
     () async {
-      int testAttempts = 0;
-      int refreshAttempts = 0;
+      RequestOptions? capturedOptions;
 
-      mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        requestedPaths.add(options.path);
-        if (options.path == '/protected') {
-          testAttempts++;
-          if (testAttempts == 1) {
-            // First attempt fails with 401
-            return jsonResponse({'message': 'Unauthorized'}, 401);
-          }
-          // Retried attempt succeeds with new token
-          expect(options.headers['Authorization'], 'Bearer new_access_token');
-          return jsonResponse({'success': true}, 200);
-        }
-        return jsonResponse({}, 404);
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        capturedOptions = options;
+        return jsonResponse({'status': 'ok'}, 200);
       });
 
-      refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        if (options.path == AppConfig.refreshEndpoint) {
-          refreshAttempts++;
-          return jsonResponse({
-            'access_token': 'new_access_token',
-            'refresh_token': 'new_refresh_token',
-          }, 200);
-        }
-        return jsonResponse({}, 404);
-      });
+      await dio.get<Map<String, dynamic>>('/api/v1/auth/me');
 
-      final response = await mainDio.get<Map<String, dynamic>>('/protected');
-
-      expect(response.statusCode, 200);
-      expect(response.data?['success'], isTrue);
-      expect(refreshAttempts, 1);
-      expect(testAttempts, 2);
-      expect(await tokenStorage.getAccessToken(), 'new_access_token');
-      expect(await tokenStorage.getRefreshToken(), 'new_refresh_token');
+      expect(capturedOptions, isNotNull);
+      expect(
+        capturedOptions!.headers['Authorization'],
+        'Bearer active_session_token_123',
+      );
     },
   );
 
-  test('Concurrent 401s share one refresh', () async {
-    int refreshCallCount = 0;
-    int protectedCallCount = 0;
+  test('Skips Authorization header on sign-in endpoint', () async {
+    RequestOptions? capturedOptions;
 
-    mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-      if (options.path.startsWith('/item/')) {
-        protectedCallCount++;
-        if (!options.headers['Authorization'].toString().contains(
-          'shared_new_token',
-        )) {
-          // Fail before token refresh
-          return jsonResponse({'message': 'Unauthorized'}, 401);
-        }
-        return jsonResponse({'id': options.path}, 200);
-      }
-      return jsonResponse({}, 404);
+    dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      capturedOptions = options;
+      return jsonResponse({'token': 'new_token'}, 200);
     });
 
-    refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-      if (options.path == AppConfig.refreshEndpoint) {
-        refreshCallCount++;
-        // Small delay to ensure concurrent requests overlap during refresh
-        await Future<void>.delayed(const Duration(milliseconds: 30));
-        return jsonResponse({
-          'access_token': 'shared_new_token',
-          'refresh_token': 'shared_new_refresh',
-        }, 200);
-      }
-      return jsonResponse({}, 404);
-    });
-
-    // Fire two requests concurrently
-    final results = await Future.wait([
-      mainDio.get<Map<String, dynamic>>('/item/1'),
-      mainDio.get<Map<String, dynamic>>('/item/2'),
-    ]);
-
-    expect(results[0].statusCode, 200);
-    expect(results[1].statusCode, 200);
-    expect(
-      refreshCallCount,
-      1,
-      reason: 'Concurrent 401s must share a single refresh call',
+    await dio.post<Map<String, dynamic>>(
+      AppConfig.signInEmailEndpoint,
+      data: {'email': 'test@test.com', 'password': 'pass'},
     );
-    expect(protectedCallCount, 4); // 2 initial 401s + 2 retried 200s
+
+    expect(capturedOptions, isNotNull);
+    expect(capturedOptions!.headers.containsKey('Authorization'), isFalse);
+  });
+
+  test('A 401 on an authenticated route clears token storage and calls onAuthFailed', () async {
+    dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      return jsonResponse({
+        'error': {'code': 'UNAUTHORIZED', 'message': 'Session expired'},
+      }, 401);
+    });
+
+    expect(await tokenStorage.hasToken(), isTrue);
+
+    try {
+      await dio.get<Map<String, dynamic>>('/api/v1/children');
+      fail('Should throw DioException');
+    } on DioException {
+      // expected
+    }
+
+    // Verify token cleared and callback invoked once
+    expect(await tokenStorage.hasToken(), isFalse);
+    expect(authFailedCount, 1);
   });
 
   test(
-    'A failed refresh clears tokens and sets the session to unauthenticated',
+    'Concurrent 401s deduplicate and trigger only one storage clear',
     () async {
-      mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        return jsonResponse({'message': 'Unauthorized'}, 401);
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        return jsonResponse({
+          'error': {'code': 'UNAUTHORIZED', 'message': 'Invalid token'},
+        }, 401);
       });
 
-      refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        return jsonResponse({'message': 'Invalid refresh token'}, 401);
-      });
+      final futures = [
+        dio.get<Map<String, dynamic>>('/api/v1/children'),
+        dio.get<Map<String, dynamic>>('/api/v1/facilities/my'),
+        dio.get<Map<String, dynamic>>('/api/v1/meta/catalogs'),
+      ];
 
-      expect(
-        () => mainDio.get<Map<String, dynamic>>('/protected'),
-        throwsA(isA<DioException>()),
+      await Future.wait(
+        futures.map((f) => f.then<dynamic>((v) => v, onError: (_) => null)),
       );
 
-      // Wait a tick for async error handlers to settle
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-
-      expect(authFailedCalled, isTrue);
-      expect(await tokenStorage.getAccessToken(), isNull);
-      expect(await tokenStorage.getRefreshToken(), isNull);
+      expect(await tokenStorage.hasToken(), isFalse);
+      expect(authFailedCount, 1);
     },
   );
 
-  test('A 401 from the refresh endpoint itself does not loop', () async {
-    int mainRefreshAttempts = 0;
+  test(
+    'A 401 from sign-in endpoint does not clear token or call onAuthFailed',
+    () async {
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        return jsonResponse({
+          'error': {'code': 'UNAUTHORIZED', 'message': 'Invalid credentials'},
+        }, 401);
+      });
 
-    mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-      if (options.path == AppConfig.refreshEndpoint) {
-        mainRefreshAttempts++;
-        return jsonResponse({'message': 'Refresh expired'}, 401);
-      }
-      return jsonResponse({}, 404);
-    });
+      expect(
+        () => dio.post<Map<String, dynamic>>(
+          AppConfig.signInEmailEndpoint,
+          data: {'email': 'test@test.com', 'password': 'wrong'},
+        ),
+        throwsA(isA<DioException>()),
+      );
 
-    expect(
-      () => mainDio.post<Map<String, dynamic>>(AppConfig.refreshEndpoint),
-      throwsA(isA<DioException>()),
-    );
-
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-
-    // Must attempt only once, not recursively retry
-    expect(mainRefreshAttempts, 1);
-    expect(authFailedCalled, isTrue);
-    expect(await tokenStorage.getAccessToken(), isNull);
-  });
-
-  test('A request already marked retried is not retried again', () async {
-    int calls = 0;
-
-    mainDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-      calls++;
-      return jsonResponse({'message': 'Still unauthorized'}, 401);
-    });
-
-    refreshDio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-      fail('Refresh should not be called when request is already retried');
-    });
-
-    expect(
-      () => mainDio.get<Map<String, dynamic>>(
-        '/protected',
-        options: Options(extra: {'retried': true}),
-      ),
-      throwsA(isA<DioException>()),
-    );
-
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-
-    expect(calls, 1);
-  });
+      expect(await tokenStorage.hasToken(), isTrue);
+      expect(authFailedCount, 0);
+    },
+  );
 }

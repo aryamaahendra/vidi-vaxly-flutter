@@ -16,7 +16,7 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
     state = const AsyncLoading();
 
     try {
-      await ref
+      final response = await ref
           .read(authRepositoryProvider)
           .login(email: email, password: password);
 
@@ -24,7 +24,7 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
       if (!ref.mounted) return false;
 
       // Update global session state to authenticated
-      ref.read(sessionProvider.notifier).setAuthenticated();
+      ref.read(sessionProvider.notifier).setAuthenticated(response.user);
       state = const AsyncData(null);
       return true;
     } catch (e, st) {

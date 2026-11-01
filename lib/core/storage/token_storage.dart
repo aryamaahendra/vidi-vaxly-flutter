@@ -1,51 +1,41 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Wraps FlutterSecureStorage to securely persist authentication tokens.
-/// We use secure storage instead of SharedPreferences so tokens are encrypted
-/// using the platform's keychain/keystore.
+/// Wraps [FlutterSecureStorage] to securely persist a single Better Auth session token.
+///
+/// Tokens are encrypted using the platform's keychain or keystore.
+/// On desktop and web platforms, treat secure storage as development only.
 class TokenStorage {
   TokenStorage({FlutterSecureStorage? storage})
     : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 
-  static const String _accessTokenKey = 'auth_access_token';
-  static const String _refreshTokenKey = 'auth_refresh_token';
+  static const String _sessionTokenKey = 'better_auth_session_token';
 
-  /// Save both tokens at once after a successful login or refresh.
-  Future<void> saveTokens({
-    required String accessToken,
-    required String refreshToken,
-  }) async {
-    await _storage.write(key: _accessTokenKey, value: accessToken);
-    await _storage.write(key: _refreshTokenKey, value: refreshToken);
+  /// Saves the single Better Auth session token.
+  Future<void> saveToken(String token) async {
+    await _storage.write(key: _sessionTokenKey, value: token);
   }
 
-  /// Retrieve the saved access token.
-  Future<String?> getAccessToken() async {
-    return _storage.read(key: _accessTokenKey);
+  /// Retrieves the saved session token, or null if not stored.
+  Future<String?> getToken() async {
+    return _storage.read(key: _sessionTokenKey);
   }
 
-  /// Retrieve the saved refresh token.
-  Future<String?> getRefreshToken() async {
-    return _storage.read(key: _refreshTokenKey);
+  /// Deletes the saved session token on logout, expiration, or unauthorized access.
+  Future<void> clearToken() async {
+    await _storage.delete(key: _sessionTokenKey);
   }
 
-  /// Delete both tokens on logout or session expiration.
-  Future<void> clearTokens() async {
-    await _storage.delete(key: _accessTokenKey);
-    await _storage.delete(key: _refreshTokenKey);
-  }
-
-  /// Quick check whether an access token exists.
-  Future<bool> hasAccessToken() async {
-    final token = await getAccessToken();
+  /// Whether a session token currently exists in secure storage.
+  Future<bool> hasToken() async {
+    final token = await getToken();
     return token != null && token.isNotEmpty;
   }
 }
 
-/// Riverpod provider for TokenStorage instance.
+/// Riverpod provider for the [TokenStorage] singleton instance.
 final tokenStorageProvider = Provider<TokenStorage>((ref) {
   return TokenStorage();
 });

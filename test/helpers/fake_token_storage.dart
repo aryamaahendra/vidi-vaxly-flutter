@@ -2,34 +2,29 @@ import 'package:my_app/core/storage/token_storage.dart';
 
 /// In-memory fake for TokenStorage avoiding FlutterSecureStorage platform channels in tests.
 class FakeTokenStorage implements TokenStorage {
-  FakeTokenStorage({this.accessToken, this.refreshToken});
+  FakeTokenStorage({String? token, String? accessToken, String? refreshToken})
+    : token = token ?? accessToken;
 
-  String? accessToken;
-  String? refreshToken;
-
+  String? token;
+  String? get accessToken => token;
+  set accessToken(String? val) => token = val;
+  String? get refreshToken => null;
+  set refreshToken(String? _) {}
   @override
-  Future<void> saveTokens({
-    required String accessToken,
-    required String refreshToken,
-  }) async {
-    this.accessToken = accessToken;
-    this.refreshToken = refreshToken;
+  Future<void> saveToken(String token) async {
+    this.token = token;
   }
 
   @override
-  Future<String?> getAccessToken() async => accessToken;
+  Future<String?> getToken() async => token;
 
   @override
-  Future<String?> getRefreshToken() async => refreshToken;
-
-  @override
-  Future<void> clearTokens() async {
-    accessToken = null;
-    refreshToken = null;
+  Future<void> clearToken() async {
+    token = null;
   }
 
   @override
-  Future<bool> hasAccessToken() async {
-    return accessToken != null && accessToken!.isNotEmpty;
+  Future<bool> hasToken() async {
+    return token != null && token!.isNotEmpty;
   }
 }
