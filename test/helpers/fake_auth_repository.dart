@@ -1,8 +1,8 @@
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/network/api_client.dart';
 import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/features/auth/data/auth_repository.dart';
-import 'package:my_app/features/auth/data/models/auth_models.dart';
+import 'package:my_app/core/auth/auth_repository.dart';
+import 'package:my_app/shared/models/user.dart';
 
 import 'fake_token_storage.dart';
 

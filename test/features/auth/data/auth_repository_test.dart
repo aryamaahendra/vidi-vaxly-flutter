@@ -1,11 +1,10 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/config/app_config.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/features/auth/data/auth_repository.dart';
-import 'package:my_app/features/auth/data/models/auth_models.dart';
+import 'package:my_app/core/auth/auth_repository.dart';
+import 'package:my_app/shared/models/user.dart';
 
 import '../../../core/network/auth_interceptor_test.dart';
 import '../../../helpers/fake_token_storage.dart';
@@ -200,6 +199,34 @@ void main() {
       }
       expect(await tokenStorage.hasToken(), isFalse);
     });
+  });
+
+  test('Captures status code on badResponse even with empty body', () async {
+    dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      return ResponseBody.fromString('', 502);
+    });
+
+    try {
+      await authRepository.getCurrentUser();
+      fail('Should throw AppException');
+    } on AppException catch (e) {
+      expect(e.statusCode, 502);
+      expect(e.code, AppErrorCode.internalError);
+    }
+  });
+
+  test('Captures 404 status code on badResponse with empty body', () async {
+    dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      return ResponseBody.fromString('', 404);
+    });
+
+    try {
+      await authRepository.getCurrentUser();
+      fail('Should throw AppException');
+    } on AppException catch (e) {
+      expect(e.statusCode, 404);
+      expect(e.message, 'Something went wrong. Please try again.');
+    }
   });
 
   group('AuthRepository.getHealth', () {

@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/utils/validators.dart';
-import 'package:my_app/features/auth/data/auth_repository.dart';
+import 'package:my_app/core/auth/auth_repository.dart';
 
 import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/fake_token_storage.dart';

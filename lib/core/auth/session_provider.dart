@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/auth/data/auth_repository.dart';
-import '../../features/auth/data/models/auth_models.dart';
+import '../../shared/models/user.dart';
 import '../errors/app_exception.dart';
 import '../storage/token_storage.dart';
+import 'auth_repository.dart';
 
 /// Sealed class representing the 4 states of the session lifecycle.
 sealed class SessionState {
@@ -105,8 +105,13 @@ class SessionNotifier extends Notifier<SessionState> {
       state = SessionAuthenticated(user);
     } on AppException catch (e) {
       if (!ref.mounted) return;
-      if (e.code == AppErrorCode.networkError) {
-        // Transient network error: transition to bootError without clearing token
+      final isServerError =
+          e.code == AppErrorCode.internalError ||
+          (e.statusCode != null && e.statusCode! >= 500);
+      final isNetworkError = e.code == AppErrorCode.networkError;
+
+      if (isNetworkError || isServerError) {
+        // Transient network/5xx server error: transition to bootError without clearing token
         state = SessionBootError(e.message);
       } else {
         // 401, 403, invalid role: wipe token and set unauthenticated

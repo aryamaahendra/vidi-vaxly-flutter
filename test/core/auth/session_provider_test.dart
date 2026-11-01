@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/features/auth/data/auth_repository.dart';
+import 'package:my_app/core/auth/auth_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_token_storage.dart';
@@ -69,6 +69,29 @@ void main() {
     expect(await tokenStorage.hasToken(), isTrue);
 
     // Retrying after network returns restores authenticated state
+    authRepository.shouldFailStartup = false;
+    await container.read(sessionProvider.notifier).retryStartupCheck();
+
+    expect(container.read(sessionProvider), isA<SessionAuthenticated>());
+  });
+
+  test('Cold-start 5xx server error transitions to SessionBootError without wiping token', () async {
+    await tokenStorage.saveToken('valid_token');
+    authRepository.shouldFailStartup = true;
+    authRepository.startupException = const AppException(
+      'Server error. Please try again later.',
+      code: AppErrorCode.internalError,
+      statusCode: 500,
+    );
+
+    final container = createContainer();
+    await container.read(sessionProvider.notifier).initFuture;
+
+    final state = container.read(sessionProvider);
+    expect(state, isA<SessionBootError>());
+    expect(await tokenStorage.hasToken(), isTrue);
+
+    // Retrying after server returns restores authenticated state
     authRepository.shouldFailStartup = false;
     await container.read(sessionProvider.notifier).retryStartupCheck();
 
