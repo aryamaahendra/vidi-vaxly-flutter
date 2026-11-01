@@ -180,10 +180,7 @@ class FakeVisitsRepository implements VisitsRepository {
 
     final visit = _visits.where((v) => v.id == id && v.active).firstOrNull;
     if (visit == null) {
-      throw const AppException(
-        'Kunjungan tidak ditemukan',
-        code: AppErrorCode.notFound,
-      );
+      throw const AppException('Visit not found', code: AppErrorCode.notFound);
     }
     return visit;
   }
@@ -200,16 +197,13 @@ class FakeVisitsRepository implements VisitsRepository {
 
     final index = _visits.indexWhere((v) => v.id == id && v.active);
     if (index == -1) {
-      throw const AppException(
-        'Kunjungan tidak ditemukan',
-        code: AppErrorCode.notFound,
-      );
+      throw const AppException('Visit not found', code: AppErrorCode.notFound);
     }
 
     final current = _visits[index];
     if (current.status == VisitStatus.committed) {
       throw const AppException(
-        'Kunjungan sudah dikomit dan tidak dapat diubah',
+        'Visit is already committed and cannot be modified',
         code: AppErrorCode.validationError,
       );
     }
@@ -338,16 +332,13 @@ class FakeVisitsRepository implements VisitsRepository {
 
     final index = _visits.indexWhere((v) => v.id == id && v.active);
     if (index == -1) {
-      throw const AppException(
-        'Kunjungan tidak ditemukan',
-        code: AppErrorCode.notFound,
-      );
+      throw const AppException('Visit not found', code: AppErrorCode.notFound);
     }
 
     final current = _visits[index];
     if (current.status == VisitStatus.committed) {
       throw const AppException(
-        'Kunjungan sudah dikomit',
+        'Visit is already committed',
         code: AppErrorCode.validationError,
       );
     }

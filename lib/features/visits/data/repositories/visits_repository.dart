@@ -79,10 +79,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      throw AppException.fromDio(
-        e,
-        notFoundMessage: 'Data anak tidak ditemukan',
-      );
+      throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
   }
 
@@ -103,10 +100,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      throw AppException.fromDio(
-        e,
-        notFoundMessage: 'Kunjungan tidak ditemukan',
-      );
+      throw AppException.fromDio(e, notFoundMessage: 'Visit not found');
     }
   }
 
@@ -128,10 +122,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      throw AppException.fromDio(
-        e,
-        notFoundMessage: 'Kunjungan tidak ditemukan',
-      );
+      throw AppException.fromDio(e, notFoundMessage: 'Visit not found');
     }
   }
 
@@ -152,10 +143,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      throw AppException.fromDio(
-        e,
-        notFoundMessage: 'Kunjungan tidak ditemukan',
-      );
+      throw AppException.fromDio(e, notFoundMessage: 'Visit not found');
     }
   }
 }
@@ -287,10 +275,7 @@ class MockVisitsRepository extends VisitsRepository {
     await Future<void>.delayed(const Duration(milliseconds: 80));
     final visit = _visits.where((v) => v.id == id && v.active).firstOrNull;
     if (visit == null) {
-      throw const AppException(
-        'Kunjungan tidak ditemukan',
-        code: AppErrorCode.notFound,
-      );
+      throw const AppException('Visit not found', code: AppErrorCode.notFound);
     }
     return visit;
   }
@@ -300,16 +285,13 @@ class MockVisitsRepository extends VisitsRepository {
     await Future<void>.delayed(const Duration(milliseconds: 150));
     final index = _visits.indexWhere((v) => v.id == id && v.active);
     if (index == -1) {
-      throw const AppException(
-        'Kunjungan tidak ditemukan',
-        code: AppErrorCode.notFound,
-      );
+      throw const AppException('Visit not found', code: AppErrorCode.notFound);
     }
 
     final current = _visits[index];
     if (current.status == VisitStatus.committed) {
       throw const AppException(
-        'Kunjungan sudah dikomit dan tidak dapat diubah',
+        'Visit is already committed and cannot be modified',
         code: AppErrorCode.validationError,
       );
     }
@@ -437,16 +419,13 @@ class MockVisitsRepository extends VisitsRepository {
     await Future<void>.delayed(const Duration(milliseconds: 150));
     final index = _visits.indexWhere((v) => v.id == id && v.active);
     if (index == -1) {
-      throw const AppException(
-        'Kunjungan tidak ditemukan',
-        code: AppErrorCode.notFound,
-      );
+      throw const AppException('Visit not found', code: AppErrorCode.notFound);
     }
 
     final current = _visits[index];
     if (current.status == VisitStatus.committed) {
       throw const AppException(
-        'Kunjungan sudah dikomit',
+        'Visit is already committed',
         code: AppErrorCode.validationError,
       );
     }

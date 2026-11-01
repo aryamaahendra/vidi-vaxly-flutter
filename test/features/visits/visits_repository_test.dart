@@ -279,19 +279,66 @@ void main() {
       expect(committed.isCommitted, isTrue);
       expect(committed.status, equals(VisitStatus.committed));
 
-      // Committing already committed visit throws AppException
+      // Committing already committed visit throws AppException with English message
       expect(
         () => mockRepo.commitVisit(created.id),
-        throwsA(isA<AppException>()),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.message,
+            'message',
+            equals('Visit is already committed'),
+          ),
+        ),
       );
 
-      // Updating committed visit throws AppException
+      // Updating committed visit throws AppException with English message
       expect(
         () => mockRepo.updateVisit(
           created.id,
           const UpdateVisitRequest(temperature: 36.8),
         ),
-        throwsA(isA<AppException>()),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.message,
+            'message',
+            equals('Visit is already committed and cannot be modified'),
+          ),
+        ),
+      );
+
+      // Not found checks
+      expect(
+        () => mockRepo.getVisit('non_existent'),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.message,
+            'message',
+            equals('Visit not found'),
+          ),
+        ),
+      );
+      expect(
+        () => mockRepo.commitVisit('non_existent'),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.message,
+            'message',
+            equals('Visit not found'),
+          ),
+        ),
+      );
+      expect(
+        () => mockRepo.updateVisit(
+          'non_existent',
+          const UpdateVisitRequest(temperature: 36.8),
+        ),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.message,
+            'message',
+            equals('Visit not found'),
+          ),
+        ),
       );
     });
   });

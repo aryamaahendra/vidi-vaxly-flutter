@@ -6,7 +6,7 @@ import '../../../../core/utils/uuid_utils.dart';
 import '../../../../shared/models/facility.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/repositories/immunization_status_repository.dart';
-import '../../../children/presentation/providers/children_providers.dart';
+import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../data/models/create_visit_request.dart';
 import '../../data/models/growth_measurement.dart';
 import '../../data/models/immunization_record.dart';
@@ -396,8 +396,7 @@ class VisitSubmissionNotifier extends Notifier<VisitSubmissionState> {
     ref.invalidate(childVisitsProvider(childId));
     ref.invalidate(childPriorImmunizationsProvider(childId));
     ref.invalidate(childGrowthHistoryProvider(childId));
-    ref.invalidate(childDetailProvider(childId));
-    ref.invalidate(childrenRosterProvider);
+    ref.read(clinicalEpochProvider.notifier).notifyMutation();
   }
 }
 

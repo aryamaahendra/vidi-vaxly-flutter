@@ -10,6 +10,7 @@ import 'package:my_app/features/visits/presentation/providers/visits_providers.d
 import 'package:my_app/shared/models/facility.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/repositories/immunization_status_repository.dart';
+import 'package:my_app/shared/providers/clinical_events_provider.dart';
 
 import '../../helpers/fake_immunization_status_repository.dart';
 import '../../helpers/fake_visits_repository.dart';
@@ -392,6 +393,32 @@ void main() {
       expect(committed, isNotNull);
       expect(committed!.isCommitted, isTrue);
       expect(committed.status, equals(VisitStatus.committed));
+    });
+
+    test('submission actions increment clinicalEpochProvider', () async {
+      final notifier = container.read(visitSubmissionProvider.notifier);
+      expect(container.read(clinicalEpochProvider), equals(0));
+
+      final createReq = CreateVisitRequest(
+        childId: 'ch_epoch_1',
+        facilityId: 'fac_1',
+        visitDate: DateTime.parse('2026-05-10T08:00:00.000Z'),
+        commit: false,
+      );
+
+      final created = await notifier.submitVisit(createReq);
+      expect(created, isNotNull);
+      expect(container.read(clinicalEpochProvider), equals(1));
+
+      await notifier.updateDraft(
+        created!.id,
+        const UpdateVisitRequest(temperature: 37.0),
+        childId: 'ch_epoch_1',
+      );
+      expect(container.read(clinicalEpochProvider), equals(2));
+
+      await notifier.commitDraft(created.id, childId: 'ch_epoch_1');
+      expect(container.read(clinicalEpochProvider), equals(3));
     });
   });
 }

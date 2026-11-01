@@ -4,6 +4,7 @@ import '../../../../core/auth/session_provider.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../shared/models/immunization_status.dart';
+import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../data/models/child_detail.dart';
 import '../../data/models/child_guardian.dart';
 import '../../data/models/child_registration_result.dart';
@@ -166,6 +167,7 @@ final childrenFilterProvider =
 /// Paginated children roster future provider driven by [childrenFilterProvider].
 /// Auto-retry disabled per Riverpod 3 standards (`retry: (retryCount, error) => null`).
 final childrenRosterProvider = FutureProvider<PaginatedChildren>((ref) async {
+  ref.watch(clinicalEpochProvider);
   final session = ref.watch(sessionProvider);
   if (session is! SessionAuthenticated) {
     throw StateError('Cannot fetch children roster when unauthenticated');
@@ -173,7 +175,6 @@ final childrenRosterProvider = FutureProvider<PaginatedChildren>((ref) async {
 
   final filter = ref.watch(childrenFilterProvider);
   final repository = ref.watch(childrenRepositoryProvider);
-
   return repository.getChildren(
     page: filter.page,
     pageSize: filter.pageSize,
@@ -195,6 +196,7 @@ final childDetailProvider = FutureProvider.family<ChildDetail, String>((
   ref,
   id,
 ) async {
+  ref.watch(clinicalEpochProvider);
   final session = ref.watch(sessionProvider);
   if (session is! SessionAuthenticated) {
     throw StateError('Cannot fetch child detail when unauthenticated');
