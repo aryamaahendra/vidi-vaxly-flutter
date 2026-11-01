@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/breakpoints.dart';
+
 import '../../../../shared/models/paginated_children.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
@@ -48,12 +50,19 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: FilledButton.icon(
-              key: const Key('register_child_button'),
-              icon: const Icon(Icons.person_add_outlined),
-              label: const Text('Register Child'),
-              onPressed: () => context.push('/children/new'),
-            ),
+            child: context.isCompact
+                ? IconButton.filled(
+                    key: const Key('register_child_button'),
+                    icon: const Icon(Icons.person_add_outlined),
+                    tooltip: 'Register Child',
+                    onPressed: () => context.push('/children/new'),
+                  )
+                : FilledButton.icon(
+                    key: const Key('register_child_button'),
+                    icon: const Icon(Icons.person_add_outlined),
+                    label: const Text('Register Child'),
+                    onPressed: () => context.push('/children/new'),
+                  ),
           ),
         ],
       ),

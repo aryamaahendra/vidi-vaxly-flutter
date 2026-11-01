@@ -118,13 +118,16 @@ class KmsCard extends ConsumerWidget {
                                 color: colorScheme.primary,
                               ),
                               const SizedBox(width: 6),
-                              Text(
-                                child.medicalRecordId,
-                                key: const Key('kms_child_mrid'),
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'monospace',
-                                  color: colorScheme.onSurface,
+                              Flexible(
+                                child: Text(
+                                  child.medicalRecordId,
+                                  key: const Key('kms_child_mrid'),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontFamily: 'monospace',
+                                    color: colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 6),
@@ -316,22 +319,26 @@ class KmsCard extends ConsumerWidget {
       children: [
         Icon(icon, size: 16, color: theme.colorScheme.primary),
         const SizedBox(width: 6),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            Text(
-              value,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+              Text(
+                value,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );

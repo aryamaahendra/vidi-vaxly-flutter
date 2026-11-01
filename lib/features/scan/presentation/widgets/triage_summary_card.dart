@@ -572,10 +572,12 @@ class TriageSummaryCard extends ConsumerWidget {
           ...triage.guardians.map((guardian) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                runSpacing: 4,
                 children: [
                   const Icon(Icons.person_outline_rounded, size: 16),
-                  const SizedBox(width: 6),
                   Text(
                     '${guardian.name} (${guardian.relationship})',
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -584,7 +586,6 @@ class TriageSummaryCard extends ConsumerWidget {
                   ),
                   if (guardian.phone != null &&
                       guardian.phone!.trim().isNotEmpty) ...[
-                    const SizedBox(width: 8),
                     Text(
                       guardian.phone!,
                       style: theme.textTheme.bodySmall?.copyWith(
