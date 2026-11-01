@@ -1,11 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/features/visits/data/models/create_visit_request.dart';
-import 'package:my_app/features/visits/data/models/growth_measurement.dart';
-import 'package:my_app/features/visits/data/models/immunization_record.dart';
-import 'package:my_app/features/visits/data/models/update_visit_request.dart';
-import 'package:my_app/features/visits/data/models/visit.dart';
 import 'package:my_app/features/visits/presentation/providers/visits_providers.dart';
 import 'package:my_app/shared/models/facility.dart';
 import 'package:my_app/shared/models/user.dart';
