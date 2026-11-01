@@ -104,6 +104,41 @@ void main() {
       // Auto-retry is disabled, so only 1 attempt
       expect(fakeCatalogsRepo.getCatalogsCallCount, 1);
     });
+
+    test('vaccinesProvider returns paginated vaccines', () async {
+      final fakeCatalogsRepo = FakeCatalogsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          catalogsRepositoryProvider.overrideWithValue(fakeCatalogsRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final result = await container.read(
+        vaccinesProvider(const VaccineListQuery(search: 'BCG')).future,
+      );
+      expect(result.items.length, 1);
+      expect(result.items.first.name, 'Polio (bOPV)');
+      expect(fakeCatalogsRepo.getVaccinesCallCount, 1);
+    });
+
+    test('reactionTypesProvider returns paginated reaction types', () async {
+      final fakeCatalogsRepo = FakeCatalogsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          catalogsRepositoryProvider.overrideWithValue(fakeCatalogsRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final result = await container.read(
+        reactionTypesProvider(const ReactionTypeListQuery(search: 'Fever'))
+            .future,
+      );
+      expect(result.items.length, 1);
+      expect(result.items.first.name, 'Demam Ringan');
+      expect(fakeCatalogsRepo.getReactionTypesCallCount, 1);
+    });
   });
 
   group('facilityProviders', () {
@@ -236,6 +271,30 @@ void main() {
 
       final controller = container.read(wilayahCascadeProvider.notifier);
       await controller.prefillFromWilayahId('wil_desa_kabobona');
+
+      final state = container.read(wilayahCascadeProvider);
+      expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+      expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+      expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+      expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
+      expect(state.isComplete, isTrue);
+      expect(state.leafWilayahId, 'wil_desa_kabobona');
+    });
+
+    test('prefillFromWilayahId with searchName searches by name and resolves chain', () async {
+      final fakeWilayahRepo = FakeWilayahRepository();
+      final container = ProviderContainer(
+        overrides: [
+          wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final controller = container.read(wilayahCascadeProvider.notifier);
+      await controller.prefillFromWilayahId(
+        'wil_desa_kabobona',
+        searchName: 'KABOBONA',
+      );
 
       final state = container.read(wilayahCascadeProvider);
       expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');

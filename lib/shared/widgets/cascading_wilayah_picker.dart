@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,9 +49,9 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 1. Provinsi Dropdown
         DropdownButtonFormField<Wilayah>(
           key: const Key('wilayah_picker_provinsi'),
-          value: state.selectedProvinsi,
+          initialValue: state.selectedProvinsi,
           decoration: const InputDecoration(
-            labelText: 'Provinsi',
+            labelText: 'Province',
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.map_outlined),
           ),
@@ -76,9 +74,9 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 2. Kabupaten / Kota Dropdown
         DropdownButtonFormField<Wilayah>(
           key: const Key('wilayah_picker_kabupaten_kota'),
-          value: state.selectedKabupatenKota,
+          initialValue: state.selectedKabupatenKota,
           decoration: const InputDecoration(
-            labelText: 'Kabupaten / Kota',
+            labelText: 'Regency / City',
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.location_city_outlined),
           ),
@@ -101,9 +99,9 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 3. Kecamatan Dropdown
         DropdownButtonFormField<Wilayah>(
           key: const Key('wilayah_picker_kecamatan'),
-          value: state.selectedKecamatan,
+          initialValue: state.selectedKecamatan,
           decoration: const InputDecoration(
-            labelText: 'Kecamatan',
+            labelText: 'District',
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.holiday_village_outlined),
           ),
@@ -126,12 +124,12 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 4. Desa / Kelurahan Dropdown (Leaf Level)
         DropdownButtonFormField<Wilayah>(
           key: const Key('wilayah_picker_desa_kelurahan'),
-          value: state.selectedDesaKelurahan,
+          initialValue: state.selectedDesaKelurahan,
           decoration: const InputDecoration(
-            labelText: 'Desa / Kelurahan (Wajib)',
+            labelText: 'Village / Ward (Required)',
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.home_outlined),
-            helperText: 'Pilih wilayah tingkat Desa/Kelurahan',
+            helperText: 'Select a village or ward',
           ),
           items: state.desaKelurahanList.map((desa) {
             return DropdownMenuItem<Wilayah>(

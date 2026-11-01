@@ -32,7 +32,7 @@ class ImmunizationStatusRepository {
         if (asOf != null) 'asOf': asOf.toIso8601String(),
       };
       final response = await _client.dio.get<Map<String, dynamic>>(
-        '${AppConfig.immunizationStatusEndpoint}/$childId',
+        AppConfig.childImmunizationStatusEndpoint(childId),
         queryParameters: queryParams,
       );
 

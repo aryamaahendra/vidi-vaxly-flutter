@@ -34,6 +34,101 @@ final catalogsProvider = FutureProvider<Catalogs>((ref) async {
 }, retry: (retryCount, error) => null);
 
 // =============================================================================
+// Vaccines & Reaction Types Paginated Providers
+// =============================================================================
+
+/// Query parameters for listing vaccines.
+class VaccineListQuery {
+  const VaccineListQuery({
+    this.page = 1,
+    this.pageSize = 50,
+    this.search,
+    this.sortBy,
+    this.sortOrder,
+  });
+
+  final int page;
+  final int pageSize;
+  final String? search;
+  final String? sortBy;
+  final String? sortOrder;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VaccineListQuery &&
+          runtimeType == other.runtimeType &&
+          page == other.page &&
+          pageSize == other.pageSize &&
+          search == other.search &&
+          sortBy == other.sortBy &&
+          sortOrder == other.sortOrder;
+
+  @override
+  int get hashCode => Object.hash(page, pageSize, search, sortBy, sortOrder);
+}
+
+/// Fetches paginated vaccines via `GET /api/v1/vaccines`.
+final vaccinesProvider = FutureProvider.autoDispose
+    .family<PaginatedList<Vaccine>, VaccineListQuery>((ref, query) async {
+      final repository = ref.watch(catalogsRepositoryProvider);
+      return repository.getVaccines(
+        page: query.page,
+        pageSize: query.pageSize,
+        search: query.search,
+        sortBy: query.sortBy,
+        sortOrder: query.sortOrder,
+      );
+    }, retry: (retryCount, error) => null);
+
+/// Query parameters for listing reaction types.
+class ReactionTypeListQuery {
+  const ReactionTypeListQuery({
+    this.page = 1,
+    this.pageSize = 15,
+    this.search,
+    this.sortBy,
+    this.sortOrder,
+  });
+
+  final int page;
+  final int pageSize;
+  final String? search;
+  final String? sortBy;
+  final String? sortOrder;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReactionTypeListQuery &&
+          runtimeType == other.runtimeType &&
+          page == other.page &&
+          pageSize == other.pageSize &&
+          search == other.search &&
+          sortBy == other.sortBy &&
+          sortOrder == other.sortOrder;
+
+  @override
+  int get hashCode => Object.hash(page, pageSize, search, sortBy, sortOrder);
+}
+
+/// Fetches paginated reaction types via `GET /api/v1/reaction-types`.
+final reactionTypesProvider = FutureProvider.autoDispose
+    .family<PaginatedList<ReactionType>, ReactionTypeListQuery>((
+      ref,
+      query,
+    ) async {
+      final repository = ref.watch(catalogsRepositoryProvider);
+      return repository.getReactionTypes(
+        page: query.page,
+        pageSize: query.pageSize,
+        search: query.search,
+        sortBy: query.sortBy,
+        sortOrder: query.sortOrder,
+      );
+    }, retry: (retryCount, error) => null);
+
+// =============================================================================
 // Facility Providers
 // =============================================================================
 
@@ -372,27 +467,50 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
   /// at each tier per ADR 0002 and spec line 99 (`GET /api/v1/wilayah?level=DESA_KELURAHAN&search=...`).
   Future<void> prefillFromWilayahId(
     String wilayahId, {
+    String? searchName,
     WilayahLevel level = WilayahLevel.desaKelurahan,
   }) async {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      // Query target level with search per spec: GET /api/v1/wilayah?level=DESA_KELURAHAN&search=...
-      final res = await _repository.getWilayah(
-        level: level,
-        search: wilayahId,
-        pageSize: 50,
-      );
+      // If searchName is provided, search with searchName; otherwise query with level
+      final res = searchName != null && searchName.isNotEmpty
+          ? await _repository.getWilayah(search: searchName, pageSize: 50)
+          : await _repository.getWilayah(
+              level: level,
+              search: wilayahId,
+              pageSize: 50,
+            );
 
       var matched = res.items.where((w) => w.id == wilayahId).firstOrNull;
+
+      if (matched == null && searchName != null && searchName.isNotEmpty) {
+        matched = res.items
+            .where(
+              (w) =>
+                  w.name.trim().toLowerCase() ==
+                  searchName.trim().toLowerCase(),
+            )
+            .firstOrNull;
+      }
 
       // Fallback: search without level restriction if not found under specified level
       if (matched == null) {
         final fallbackRes = await _repository.getWilayah(
-          search: wilayahId,
+          search: searchName ?? wilayahId,
           pageSize: 50,
         );
-        matched = fallbackRes.items.where((w) => w.id == wilayahId).firstOrNull;
+        matched =
+            fallbackRes.items.where((w) => w.id == wilayahId).firstOrNull ??
+            (searchName != null && searchName.isNotEmpty
+                ? fallbackRes.items
+                      .where(
+                        (w) =>
+                            w.name.trim().toLowerCase() ==
+                            searchName.trim().toLowerCase(),
+                      )
+                      .firstOrNull
+                : null);
       }
       if (matched == null) {
         state = state.copyWith(
