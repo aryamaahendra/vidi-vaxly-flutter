@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/features/children/data/models/child_guardian.dart';
+import 'package:my_app/shared/models/child_guardian.dart';
 import 'package:my_app/features/overdue/presentation/providers/overdue_providers.dart';
 import 'package:my_app/shared/models/overdue.dart';
 import 'package:my_app/shared/providers/clinical_events_provider.dart';

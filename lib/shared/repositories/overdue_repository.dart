@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
-import '../../features/children/data/models/child_guardian.dart';
+import '../models/child_guardian.dart';
 import '../models/overdue.dart';
 
 /// Repository handling Overdue outreach roster (`GET /api/v1/immunizations/overdue`).

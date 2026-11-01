@@ -7,7 +7,7 @@ import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
 import '../../features/children/data/models/child_detail.dart';
-import '../../features/children/data/models/child_guardian.dart';
+import '../models/child_guardian.dart';
 import '../../features/children/data/models/child_registration_result.dart';
 import '../../features/children/data/models/clinical_triage.dart';
 import '../../features/children/data/models/create_child_request.dart';

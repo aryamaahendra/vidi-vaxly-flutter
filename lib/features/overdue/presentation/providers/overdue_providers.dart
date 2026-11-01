@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../features/children/data/models/child_guardian.dart';
+import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../../../shared/repositories/overdue_repository.dart';

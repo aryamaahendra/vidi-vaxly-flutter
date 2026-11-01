@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../features/children/data/models/child_guardian.dart';
+import 'child_guardian.dart';
 
 /// Range classification for overdue immunization outreach.
 enum OverdueRange {

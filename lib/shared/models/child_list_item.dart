@@ -1,4 +1,4 @@
-import '../../features/children/data/models/child_guardian.dart';
+import 'child_guardian.dart';
 
 /// Growth measurement summary for a child.
 class ChildGrowthMeasurement {

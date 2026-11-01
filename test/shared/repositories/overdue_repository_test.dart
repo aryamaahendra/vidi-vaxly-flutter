@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/config/app_config.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/features/children/data/models/child_guardian.dart';
+import 'package:my_app/shared/models/child_guardian.dart';
 import 'package:my_app/shared/models/overdue.dart';
 import 'package:my_app/shared/repositories/overdue_repository.dart';
 

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/features/children/data/models/child_guardian.dart';
+import 'package:my_app/shared/models/child_guardian.dart';
 import 'package:my_app/features/home/presentation/providers/dashboard_providers.dart';
 import 'package:my_app/shared/models/child_list_item.dart';
 import 'package:my_app/shared/models/overdue.dart';
