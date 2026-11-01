@@ -469,10 +469,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text('Immunization overdue outreach roster will appear here.'),
-        findsOneWidget,
-      );
+      expect(find.text('Overdue Outreach Roster'), findsOneWidget);
 
       // 5. Profile
       await tester.tap(find.text('Profile'));

@@ -14,8 +14,8 @@ import '../features/profile/presentation/profile_page.dart';
 import '../features/scan/presentation/views/scan_screen.dart';
 import '../features/visits/presentation/views/edit_visit_draft_screen.dart';
 import '../features/visits/presentation/views/new_visit_screen.dart';
+import '../features/overdue/presentation/views/overdue_screen.dart';
 import 'shell/app_shell.dart';
-import 'shell/route_placeholder_screen.dart';
 
 /// Screen displayed while checking initial authentication state on cold start,
 /// or when cold-start encounters a transient network error (`bootError`).
@@ -207,12 +207,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/overdue',
-                builder: (context, state) => const RoutePlaceholderScreen(
-                  title: 'Overdue',
-                  subtitle:
-                      'Immunization overdue outreach roster will appear here.',
-                  icon: Icons.assignment_late_rounded,
-                ),
+                builder: (context, state) => const OverdueScreen(),
               ),
             ],
           ),
