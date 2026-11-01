@@ -140,11 +140,7 @@ class SessionNotifier extends Notifier<SessionState> {
 
   /// Clears token storage, signs out best-effort, and marks session as unauthenticated.
   Future<void> logout() async {
-    try {
-      await ref.read(authRepositoryProvider).logout();
-    } catch (_) {
-      // Best-effort logout ignore
-    }
+    await _bestEffortSignOut();
     if (!ref.mounted) return;
     state = const SessionUnauthenticated();
   }
