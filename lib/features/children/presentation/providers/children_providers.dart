@@ -6,7 +6,6 @@ import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../data/models/child_detail.dart';
 import '../../data/models/child_guardian.dart';
 import '../../data/models/child_registration_result.dart';
-import '../../data/models/clinical_triage.dart';
 import '../../data/models/create_child_request.dart';
 import '../../data/models/paginated_children.dart';
 import '../../data/models/update_child_request.dart';
@@ -17,6 +16,17 @@ import '../../data/repositories/children_repository.dart';
 // =============================================================================
 export '../../../../shared/repositories/children_repository.dart'
     show childrenRepositoryProvider;
+export '../../../../shared/providers/triage_providers.dart'
+    show
+        TriageLookupState,
+        TriageLookupIdle,
+        TriageLookupLoading,
+        TriageLookupFound,
+        TriageLookupNotFound,
+        TriageLookupError,
+        TriageLookupNotifier,
+        triageLookupProvider,
+        recentChildrenProvider;
 
 // =============================================================================
 // Children Filter & Pagination State
@@ -227,89 +237,6 @@ final childQrCodeSvgProvider = FutureProvider.family<String, String>((
   final repository = ref.watch(childrenRepositoryProvider);
   return repository.getCardQrCodeSvg(id);
 }, retry: (retryCount, error) => null);
-
-// =============================================================================
-// Triage Lookup Provider & Sealed State
-// =============================================================================
-
-/// State outcome of a clinical triage lookup by Medical Record ID.
-sealed class TriageLookupState {
-  const TriageLookupState();
-}
-
-/// Initial or reset state before any lookup is executed.
-final class TriageLookupIdle extends TriageLookupState {
-  const TriageLookupIdle();
-}
-
-/// Lookup in progress.
-final class TriageLookupLoading extends TriageLookupState {
-  const TriageLookupLoading(this.medicalRecordId);
-  final String medicalRecordId;
-}
-
-/// Scanned child resolved successfully with enriched triage summary.
-final class TriageLookupFound extends TriageLookupState {
-  const TriageLookupFound(this.triage);
-  final ClinicalTriage triage;
-}
-
-/// Scanned Medical Record ID does not exist in registry (404).
-final class TriageLookupNotFound extends TriageLookupState {
-  const TriageLookupNotFound(this.medicalRecordId);
-  final String medicalRecordId;
-}
-
-/// Network or server error occurred during triage lookup.
-final class TriageLookupError extends TriageLookupState {
-  const TriageLookupError({required this.message, this.medicalRecordId});
-
-  final String message;
-  final String? medicalRecordId;
-}
-
-/// Notifier executing and managing triage lookups by Medical Record ID.
-class TriageLookupNotifier extends Notifier<TriageLookupState> {
-  @override
-  TriageLookupState build() => const TriageLookupIdle();
-
-  /// Looks up clinical triage data for [medicalRecordId], normalizing input.
-  Future<void> lookup(String medicalRecordId) async {
-    final trimmed = medicalRecordId.trim().toUpperCase();
-    if (trimmed.isEmpty) {
-      state = const TriageLookupIdle();
-      return;
-    }
-
-    state = TriageLookupLoading(trimmed);
-
-    try {
-      final repository = ref.read(childrenRepositoryProvider);
-      final triage = await repository.lookupTriage(trimmed);
-
-      if (triage == null) {
-        state = TriageLookupNotFound(trimmed);
-      } else {
-        state = TriageLookupFound(triage);
-      }
-    } catch (e) {
-      state = TriageLookupError(
-        message: e.toString(),
-        medicalRecordId: trimmed,
-      );
-    }
-  }
-
-  /// Resets state back to [TriageLookupIdle].
-  void reset() {
-    state = const TriageLookupIdle();
-  }
-}
-
-final triageLookupProvider =
-    NotifierProvider<TriageLookupNotifier, TriageLookupState>(
-      TriageLookupNotifier.new,
-    );
 
 // =============================================================================
 // Child Actions Controller (Create & Update)

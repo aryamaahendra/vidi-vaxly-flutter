@@ -455,10 +455,7 @@ void main() {
       // 2. Scanner
       await tester.tap(find.text('Scanner'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('KMS barcode and QR scanner will appear here.'),
-        findsOneWidget,
-      );
+      expect(find.text('Clinical Triage & Scan'), findsOneWidget);
 
       // 3. Children
       await tester.tap(find.text('Children'));

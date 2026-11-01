@@ -6,6 +6,7 @@ import '../core/auth/session_provider.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/profile/presentation/profile_page.dart';
+import '../features/scan/presentation/views/scan_screen.dart';
 import 'shell/app_shell.dart';
 import 'shell/route_placeholder_screen.dart';
 
@@ -134,11 +135,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/scan',
-                builder: (context, state) => const RoutePlaceholderScreen(
-                  title: 'Scanner',
-                  subtitle: 'KMS barcode and QR scanner will appear here.',
-                  icon: Icons.qr_code_scanner_rounded,
-                ),
+                builder: (context, state) => const ScanScreen(),
               ),
             ],
           ),
