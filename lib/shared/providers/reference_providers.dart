@@ -674,12 +674,17 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
   }
 }
 
+/// Provider family for managing cascading 4-level Wilayah picker state per scope.
+final wilayahCascadeFamily = NotifierProvider.autoDispose
+    .family<WilayahCascadeController, WilayahCascadeState, String>(
+      (arg) => WilayahCascadeController(),
+    );
+
 /// Provider for managing cascading 4-level Wilayah picker state.
 final wilayahCascadeProvider =
     NotifierProvider.autoDispose<WilayahCascadeController, WilayahCascadeState>(
       WilayahCascadeController.new,
     );
-
 // =============================================================================
 // Immunization Status Providers
 // =============================================================================

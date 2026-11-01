@@ -461,12 +461,16 @@ void main() {
       await tester.tap(find.text('Children'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Children roster and registration will appear here.'),
+        find.text('Children Roster'),
         findsOneWidget,
       );
-
       // 4. Overdue
-      await tester.tap(find.text('Overdue'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Overdue'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         find.text('Immunization overdue outreach roster will appear here.'),

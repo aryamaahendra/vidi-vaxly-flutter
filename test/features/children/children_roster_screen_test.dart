@@ -1,0 +1,358 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/features/children/data/models/child_guardian.dart';
+import 'package:my_app/features/children/data/models/child_list_item.dart';
+import 'package:my_app/features/children/data/models/paginated_children.dart';
+import 'package:my_app/features/children/presentation/providers/children_providers.dart';
+import 'package:my_app/features/children/presentation/views/children_screen.dart';
+import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:my_app/shared/repositories/facility_repository.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_children_repository.dart';
+import '../../helpers/fake_facility_repository.dart';
+import '../../helpers/fake_token_storage.dart';
+
+void main() {
+  setUp(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  const testUser = CurrentUser(
+    id: 'usr_staff_1',
+    name: 'Bidan Test',
+    email: 'bidan@puskesmas.go.id',
+    role: UserRole.staff,
+    status: UserStatus.active,
+    facilities: [
+      AssignedFacility(
+        id: 'fac_1',
+        name: 'Puskesmas Dolo',
+        type: FacilityType.puskesmas,
+        wilayahId: 'wil_desa_kabobona',
+        active: true,
+      ),
+    ],
+  );
+
+  final sampleChild1 = ChildListItem(
+    id: 'ch_1',
+    name: 'Ahmad Dahlan',
+    medicalRecordId: 'IMN-2024-00001',
+    dateOfBirth: DateTime(2023, 1, 15),
+    sex: ChildSex.male,
+    wilayah: const ChildWilayahSummary(
+      id: 'wil_1',
+      name: 'Kabobona',
+      code: '72.10.12.2011',
+      level: 'DESA_KELURAHAN',
+    ),
+    guardians: const [
+      ChildGuardian(
+        id: 'g_1',
+        name: 'Fatimah',
+        relationshipType: ChildRelationshipType.mother,
+        phone: '+62812345678',
+      ),
+    ],
+    immunizationStatus: const ChildRosterImmunizationStatus(
+      childId: 'ch_1',
+      childOverallStatus: 'up_to_date',
+    ),
+    latestGrowthMeasurement: const ChildGrowthMeasurement(
+      weightKg: 10.5,
+      heightCm: 78.0,
+    ),
+    lastVisitDate: DateTime(2024, 2, 1),
+  );
+
+  final sampleChild2 = ChildListItem(
+    id: 'ch_2',
+    name: 'Siti Aminah',
+    medicalRecordId: 'IMN-2024-00002',
+    dateOfBirth: DateTime(2023, 6, 10),
+    sex: ChildSex.female,
+    wilayah: const ChildWilayahSummary(
+      id: 'wil_2',
+      name: 'Kotarindau',
+      code: '72.10.12.2012',
+      level: 'DESA_KELURAHAN',
+    ),
+    guardians: const [
+      ChildGuardian(
+        id: 'g_2',
+        name: 'Hassan',
+        relationshipType: ChildRelationshipType.father,
+        phone: '+62898765432',
+      ),
+    ],
+    immunizationStatus: const ChildRosterImmunizationStatus(
+      childId: 'ch_2',
+      childOverallStatus: 'overdue',
+    ),
+  );
+
+  Widget createWidgetUnderTest({
+    required FakeChildrenRepository fakeRepo,
+    required FakeFacilityRepository fakeFacilityRepo,
+    Size surfaceSize = const Size(400, 800),
+  }) {
+    final fakeTokenStorage = FakeTokenStorage();
+    fakeTokenStorage.saveToken('test-token');
+    final fakeAuthRepo = FakeAuthRepository(
+      currentUser: testUser,
+      tokenStorage: fakeTokenStorage,
+    );
+
+    return ProviderScope(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(fakeTokenStorage),
+        authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+        childrenRepositoryProvider.overrideWithValue(fakeRepo),
+        facilityRepositoryProvider.overrideWithValue(fakeFacilityRepo),
+      ],
+      child: MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(size: surfaceSize),
+          child: const ChildrenScreen(),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('Roster displays child cards in compact layout (<600px)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final fakeRepo = FakeChildrenRepository(
+      childrenList: PaginatedChildren(
+        items: [sampleChild1, sampleChild2],
+        total: 2,
+        page: 1,
+        pageSize: 15,
+        totalPages: 1,
+      ),
+    );
+    final fakeFacilityRepo = FakeFacilityRepository();
+
+    await tester.pumpWidget(
+      createWidgetUnderTest(
+        fakeRepo: fakeRepo,
+        fakeFacilityRepo: fakeFacilityRepo,
+        surfaceSize: const Size(400, 800),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Check cards and content
+    expect(find.byKey(const Key('children_compact_list')), findsOneWidget);
+    expect(find.text('Ahmad Dahlan'), findsOneWidget);
+    expect(find.text('IMN-2024-00001'), findsOneWidget);
+    expect(find.text('Siti Aminah'), findsOneWidget);
+    expect(find.text('IMN-2024-00002'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('child_card_ch_1')),
+        matching: find.text('Up to Date'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('child_card_ch_2')),
+        matching: find.text('Overdue'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('register_child_button')), findsOneWidget);
+  });
+
+  testWidgets(
+    'Roster displays spacious table rows in expanded layout (>=840px)',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final fakeRepo = FakeChildrenRepository(
+        childrenList: PaginatedChildren(
+          items: [sampleChild1, sampleChild2],
+          total: 2,
+          page: 1,
+          pageSize: 15,
+          totalPages: 1,
+        ),
+      );
+      final fakeFacilityRepo = FakeFacilityRepository();
+
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          fakeRepo: fakeRepo,
+          fakeFacilityRepo: fakeFacilityRepo,
+          surfaceSize: const Size(1000, 800),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('children_expanded_table')), findsOneWidget);
+      expect(find.text('Child Name / MRID'), findsOneWidget);
+      expect(find.byKey(const Key('child_row_ch_1')), findsOneWidget);
+      expect(find.byKey(const Key('child_row_ch_2')), findsOneWidget);
+      expect(find.text('Ahmad Dahlan'), findsOneWidget);
+      expect(find.text('Siti Aminah'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Search and filter interactions update query and filter chips', (
+    tester,
+  ) async {
+    final fakeRepo = FakeChildrenRepository(
+      childrenList: PaginatedChildren(
+        items: [sampleChild1],
+        total: 1,
+        page: 1,
+        pageSize: 15,
+        totalPages: 1,
+      ),
+    );
+    final fakeFacilityRepo = FakeFacilityRepository();
+
+    await tester.pumpWidget(
+      createWidgetUnderTest(
+        fakeRepo: fakeRepo,
+        fakeFacilityRepo: fakeFacilityRepo,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Enter search text
+    await tester.enterText(
+      find.byKey(const Key('children_search_input')),
+      'Ahmad',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    // Select female chip
+    await tester.tap(find.byKey(const Key('filter_chip_sex_female')));
+    await tester.pumpAndSettle();
+
+    // Clear filters button should appear
+    expect(find.byKey(const Key('children_filter_clear_all')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('children_filter_clear_all')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('children_filter_clear_all')), findsNothing);
+  });
+
+  testWidgets('Pagination controls trigger next and previous page', (
+    tester,
+  ) async {
+    final fakeRepo = FakeChildrenRepository(
+      childrenList: PaginatedChildren(
+        items: [sampleChild1],
+        total: 25,
+        page: 1,
+        pageSize: 15,
+        totalPages: 2,
+      ),
+    );
+    final fakeFacilityRepo = FakeFacilityRepository();
+
+    await tester.pumpWidget(
+      createWidgetUnderTest(
+        fakeRepo: fakeRepo,
+        fakeFacilityRepo: fakeFacilityRepo,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page 1 of 2'), findsOneWidget);
+    expect(find.text('Total: 25 children'), findsOneWidget);
+
+    // Previous should be disabled
+    final prevBtn = tester.widget<IconButton>(
+      find.byKey(const Key('children_pagination_prev_button')),
+    );
+    expect(prevBtn.onPressed, isNull);
+
+    // Tap Next
+    await tester.tap(find.byKey(const Key('children_pagination_next_button')));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+    'Empty state is displayed when no children match criteria with clear filters action',
+    (tester) async {
+      final fakeRepo = FakeChildrenRepository(
+        childrenList: const PaginatedChildren(
+          items: [],
+          total: 0,
+          page: 1,
+          pageSize: 15,
+          totalPages: 0,
+        ),
+      );
+      final fakeFacilityRepo = FakeFacilityRepository();
+
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          fakeRepo: fakeRepo,
+          fakeFacilityRepo: fakeFacilityRepo,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('children_roster_empty')), findsOneWidget);
+      expect(find.text('No children found matching criteria'), findsOneWidget);
+      expect(
+        find.byKey(const Key('empty_state_clear_filters_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('empty_state_register_child_button')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('Error state is displayed on failure with retry button', (
+    tester,
+  ) async {
+    final fakeRepo = FakeChildrenRepository(shouldFail: true);
+    final fakeFacilityRepo = FakeFacilityRepository();
+
+    await tester.pumpWidget(
+      createWidgetUnderTest(
+        fakeRepo: fakeRepo,
+        fakeFacilityRepo: fakeFacilityRepo,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('children_roster_error')), findsOneWidget);
+    expect(find.text('Failed to load children roster'), findsOneWidget);
+    expect(
+      find.byKey(const Key('children_roster_retry_button')),
+      findsOneWidget,
+    );
+
+    // Fix repo and retry
+    fakeRepo.shouldFail = false;
+    await tester.tap(find.byKey(const Key('children_roster_retry_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('children_roster_error')), findsNothing);
+    expect(find.byKey(const Key('children_compact_list')), findsOneWidget);
+  });
+}

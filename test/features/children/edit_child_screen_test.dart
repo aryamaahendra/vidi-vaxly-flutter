@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/features/children/data/models/child_detail.dart';
+import 'package:my_app/features/children/data/models/child_guardian.dart';
+import 'package:my_app/features/children/data/models/child_list_item.dart';
+import 'package:my_app/features/children/presentation/views/edit_child_screen.dart';
+import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:my_app/shared/repositories/children_repository.dart';
+import 'package:my_app/shared/repositories/wilayah_repository.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_children_repository.dart';
+import '../../helpers/fake_token_storage.dart';
+import '../../helpers/fake_wilayah_repository.dart';
+
+void main() {
+  setUp(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  const testUser = CurrentUser(
+    id: 'usr_staff_1',
+    name: 'Bidan Nurlina',
+    email: 'nurlina@puskesmas.go.id',
+    role: UserRole.staff,
+    status: UserStatus.active,
+    facilities: [
+      AssignedFacility(
+        id: 'fac_1',
+        name: 'Puskesmas Dolo',
+        type: FacilityType.puskesmas,
+        wilayahId: 'wil_desa_kabobona',
+        active: true,
+      ),
+    ],
+  );
+
+  final testChildDetail = ChildDetail(
+    id: 'ch_edit_123',
+    name: 'Muhammad Rizky',
+    nik: '3201010101230001',
+    dateOfBirth: DateTime(2023, 6, 15),
+    sex: ChildSex.male,
+    bloodType: ChildBloodType.o,
+    placeOfBirth: 'Bogor',
+    disability: 'None',
+    contraindicationNotes: 'Mild peanut allergy',
+    medicalRecordId: 'IMN-2024-00042',
+    active: true,
+    wilayah: const ChildWilayahSummary(
+      id: 'wil_desa_kabobona',
+      name: 'Kabobona',
+      code: '72.10.12.2011',
+      level: 'DESA_KELURAHAN',
+    ),
+    guardians: const [
+      ChildGuardian(
+        id: 'g_1',
+        name: 'Siti Rahma',
+        relationshipType: ChildRelationshipType.mother,
+        nik: '3201015505900001',
+        phone: '+6281234567890',
+      ),
+    ],
+  );
+
+  Widget createWidgetUnderTest({
+    required FakeChildrenRepository fakeRepo,
+    required FakeWilayahRepository fakeWilayahRepo,
+    String childId = 'ch_edit_123',
+  }) {
+    final fakeTokenStorage = FakeTokenStorage();
+    fakeTokenStorage.saveToken('test-token');
+    final fakeAuthRepo = FakeAuthRepository(
+      currentUser: testUser,
+      tokenStorage: fakeTokenStorage,
+    );
+
+    return ProviderScope(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(fakeTokenStorage),
+        authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+        childrenRepositoryProvider.overrideWithValue(fakeRepo),
+        wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+      ],
+      child: MaterialApp(home: EditChildScreen(childId: childId)),
+    );
+  }
+
+  testWidgets('Pre-fills child demographic data, MRID, and pre-fills Wilayah', (
+    tester,
+  ) async {
+    final fakeRepo = FakeChildrenRepository(childDetail: testChildDetail);
+    final fakeWilayahRepo = FakeWilayahRepository();
+
+    await tester.pumpWidget(
+      createWidgetUnderTest(
+        fakeRepo: fakeRepo,
+        fakeWilayahRepo: fakeWilayahRepo,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Check pre-filled values
+    expect(find.text('IMN-2024-00042'), findsOneWidget);
+    expect(find.text('Muhammad Rizky'), findsOneWidget);
+    expect(find.text('3201010101230001'), findsOneWidget);
+    expect(find.text('Bogor'), findsOneWidget);
+    expect(find.text('None'), findsOneWidget);
+    expect(find.text('Mild peanut allergy'), findsOneWidget);
+    expect(find.text('2023-06-15'), findsOneWidget);
+
+    // Check Domicile transfer warning text
+    expect(
+      find.text(
+        'Updating Wilayah transfers the child\'s administrative domicile (Pindah Wilayah) across health jurisdictions.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Saves demographic edits and invokes updateChild', (
+    tester,
+  ) async {
+    final fakeRepo = FakeChildrenRepository(childDetail: testChildDetail);
+    final fakeWilayahRepo = FakeWilayahRepository();
+
+    await tester.pumpWidget(
+      createWidgetUnderTest(
+        fakeRepo: fakeRepo,
+        fakeWilayahRepo: fakeWilayahRepo,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Edit name
+    await tester.enterText(
+      find.byKey(const Key('edit_child_full_name_field')),
+      'Muhammad Rizky Pratama',
+    );
+
+    // Tap save
+    await tester.ensureVisible(find.byKey(const Key('edit_child_save_button')));
+    await tester.tap(find.byKey(const Key('edit_child_save_button')));
+    await tester.pumpAndSettle();
+
+    expect(fakeRepo.updateChildCallCount, 1);
+  });
+
+  testWidgets('Shows error state on load failure with retry button', (
+    tester,
+  ) async {
+    final fakeRepo = FakeChildrenRepository(
+      childDetail: testChildDetail,
+      shouldFail: true,
+    );
+    final fakeWilayahRepo = FakeWilayahRepository();
+
+    await tester.pumpWidget(
+      createWidgetUnderTest(
+        fakeRepo: fakeRepo,
+        fakeWilayahRepo: fakeWilayahRepo,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('edit_child_error')), findsOneWidget);
+    expect(find.text('Failed to load child record'), findsOneWidget);
+
+    // Fix failure and tap retry
+    fakeRepo.shouldFail = false;
+    await tester.tap(find.byKey(const Key('edit_child_retry_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('edit_child_error')), findsNothing);
+    expect(find.text('Muhammad Rizky'), findsOneWidget);
+  });
+}

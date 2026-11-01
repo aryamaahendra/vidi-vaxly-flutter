@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/session_provider.dart';
 import '../features/auth/presentation/login_page.dart';
+import '../features/children/presentation/views/children_screen.dart';
+import '../features/children/presentation/views/edit_child_screen.dart';
+import '../features/children/presentation/views/register_child_screen.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/scan/presentation/views/scan_screen.dart';
@@ -144,12 +147,33 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/children',
-                builder: (context, state) => const RoutePlaceholderScreen(
-                  title: 'Children',
-                  subtitle:
-                      'Children roster and registration will appear here.',
-                  icon: Icons.child_care_rounded,
-                ),
+                builder: (context, state) => const ChildrenScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) => const RegisterChildScreen(),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id'] ?? '';
+                      return RoutePlaceholderScreen(
+                        title: 'Child Detail',
+                        subtitle: 'Child detail for $id will appear here.',
+                        icon: Icons.child_care_rounded,
+                      );
+                    },
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) {
+                          final id = state.pathParameters['id'] ?? '';
+                          return EditChildScreen(childId: id);
+                        },
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

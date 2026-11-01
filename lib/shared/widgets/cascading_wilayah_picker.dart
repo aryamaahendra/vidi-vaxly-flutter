@@ -12,10 +12,21 @@ import '../providers/reference_providers.dart';
 class CascadingWilayahPicker extends ConsumerWidget {
   const CascadingWilayahPicker({
     super.key,
+    this.scope,
+    this.provider,
+    this.keyPrefix,
     this.onChanged,
     this.enabled = true,
     this.labelText,
   });
+
+  /// Optional scope name when using [wilayahCascadeFamily].
+  final String? scope;
+
+  /// Optional provider to watch/read. Defaults to [wilayahCascadeFamily(scope)] or [wilayahCascadeProvider].
+  final NotifierProvider<WilayahCascadeController, WilayahCascadeState>?
+  provider;
+  final String? keyPrefix;
 
   /// Callback invoked when a leaf [WilayahLevel.desaKelurahan] is selected or cleared.
   final ValueChanged<Wilayah?>? onChanged;
@@ -28,12 +39,14 @@ class CascadingWilayahPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(wilayahCascadeProvider);
-    final controller = ref.read(wilayahCascadeProvider.notifier);
+    final effectiveProvider =
+        provider ??
+        (scope != null ? wilayahCascadeFamily(scope!) : wilayahCascadeProvider);
+    final state = ref.watch(effectiveProvider);
+    final controller = ref.read(effectiveProvider.notifier);
     final theme = Theme.of(context);
-
+    final prefix = keyPrefix ?? 'wilayah_picker_';
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (labelText != null) ...[
@@ -48,7 +61,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
 
         // 1. Provinsi Dropdown
         DropdownButtonFormField<Wilayah>(
-          key: const Key('wilayah_picker_provinsi'),
+          key: Key('${prefix}provinsi'),
           initialValue: state.selectedProvinsi,
           decoration: const InputDecoration(
             labelText: 'Province',
@@ -73,7 +86,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
 
         // 2. Kabupaten / Kota Dropdown
         DropdownButtonFormField<Wilayah>(
-          key: const Key('wilayah_picker_kabupaten_kota'),
+          key: Key('${prefix}kabupaten_kota'),
           initialValue: state.selectedKabupatenKota,
           decoration: const InputDecoration(
             labelText: 'Regency / City',
@@ -98,7 +111,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
 
         // 3. Kecamatan Dropdown
         DropdownButtonFormField<Wilayah>(
-          key: const Key('wilayah_picker_kecamatan'),
+          key: Key('${prefix}kecamatan'),
           initialValue: state.selectedKecamatan,
           decoration: const InputDecoration(
             labelText: 'District',
@@ -123,7 +136,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
 
         // 4. Desa / Kelurahan Dropdown (Leaf Level)
         DropdownButtonFormField<Wilayah>(
-          key: const Key('wilayah_picker_desa_kelurahan'),
+          key: Key('${prefix}desa_kelurahan'),
           initialValue: state.selectedDesaKelurahan,
           decoration: const InputDecoration(
             labelText: 'Village / Ward (Required)',
