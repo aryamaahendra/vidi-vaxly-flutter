@@ -6,15 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
-import '../../features/children/data/models/child_detail.dart';
+import '../models/child_detail.dart';
 import '../models/child_guardian.dart';
-import '../../features/children/data/models/child_registration_result.dart';
-import '../../features/children/data/models/clinical_triage.dart';
-import '../../features/children/data/models/create_child_request.dart';
-import '../../features/children/data/models/update_child_request.dart';
 import '../models/child_list_item.dart';
+import '../models/child_registration_result.dart';
+import '../models/clinical_triage.dart';
+import '../models/create_child_request.dart';
 import '../models/immunization_status.dart';
 import '../models/paginated_children.dart';
+import '../models/update_child_request.dart';
 
 /// Repository handling Child registry, KMS card SVGs, and Triage lookup.
 class ChildrenRepository {
