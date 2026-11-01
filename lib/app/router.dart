@@ -12,6 +12,8 @@ import '../features/children/presentation/views/register_child_screen.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/profile/presentation/profile_page.dart';
 import '../features/scan/presentation/views/scan_screen.dart';
+import '../features/visits/presentation/views/edit_visit_draft_screen.dart';
+import '../features/visits/presentation/views/new_visit_screen.dart';
 import 'shell/app_shell.dart';
 import 'shell/route_placeholder_screen.dart';
 
@@ -174,6 +176,24 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) {
                           final id = state.pathParameters['id'] ?? '';
                           return FullscreenKmsScreen(childId: id);
+                        },
+                      ),
+                      GoRoute(
+                        path: 'visits/new',
+                        builder: (context, state) {
+                          final id = state.pathParameters['id'] ?? '';
+                          return NewVisitScreen(childId: id);
+                        },
+                      ),
+                      GoRoute(
+                        path: 'visits/:visitId/edit',
+                        builder: (context, state) {
+                          final id = state.pathParameters['id'] ?? '';
+                          final visitId = state.pathParameters['visitId'] ?? '';
+                          return EditVisitDraftScreen(
+                            childId: id,
+                            visitId: visitId,
+                          );
                         },
                       ),
                     ],

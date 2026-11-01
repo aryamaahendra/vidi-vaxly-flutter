@@ -460,10 +460,7 @@ void main() {
       // 3. Children
       await tester.tap(find.text('Children'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Children Roster'),
-        findsOneWidget,
-      );
+      expect(find.text('Children Roster'), findsOneWidget);
       // 4. Overdue
       await tester.tap(
         find.descendant(

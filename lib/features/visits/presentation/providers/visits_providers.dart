@@ -4,6 +4,8 @@ import '../../../../core/utils/uuid_utils.dart';
 import '../../../../shared/models/facility.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
+import '../../../../shared/models/catalogs.dart';
+import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/providers/visit_providers.dart';
 import '../../../../shared/repositories/immunization_status_repository.dart';
 
@@ -23,6 +25,18 @@ export '../../../../shared/providers/visit_providers.dart'
         childGrowthHistoryProvider;
 export '../../../../shared/repositories/visits_repository.dart'
     show VisitsRepository, MockVisitsRepository;
+
+/// Re-export reference catalogs for vaccines and reaction types used in visits forms.
+final vaccinesCatalogProvider = Provider<AsyncValue<List<Vaccine>>>((ref) {
+  final catalogs = ref.watch(catalogsProvider);
+  return catalogs.whenData((data) => data.vaccines);
+});
+
+final kipiReactionTypesCatalogProvider =
+    Provider<AsyncValue<List<ReactionType>>>((ref) {
+      final catalogs = ref.watch(catalogsProvider);
+      return catalogs.whenData((data) => data.reactionTypes);
+    });
 
 // =============================================================================
 // Recommended Doses for Visit Date Provider

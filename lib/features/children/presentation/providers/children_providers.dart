@@ -3,13 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
-import '../../data/models/child_detail.dart';
+import '../../../../shared/providers/child_providers.dart';
 import '../../data/models/child_guardian.dart';
 import '../../data/models/child_registration_result.dart';
 import '../../data/models/create_child_request.dart';
 import '../../data/models/paginated_children.dart';
 import '../../data/models/update_child_request.dart';
-import '../../data/repositories/children_repository.dart';
 
 // =============================================================================
 // Repository Provider
@@ -27,6 +26,8 @@ export '../../../../shared/providers/triage_providers.dart'
         TriageLookupNotifier,
         triageLookupProvider,
         recentChildrenProvider;
+export '../../../../shared/providers/child_providers.dart'
+    show childDetailProvider;
 
 // =============================================================================
 // Children Filter & Pagination State
@@ -187,24 +188,6 @@ final childrenRosterProvider = FutureProvider<PaginatedChildren>((ref) async {
 }, retry: (retryCount, error) => null);
 
 // =============================================================================
-// Child Detail Provider
-// =============================================================================
-
-/// Child detail provider parametrized by child ID.
-/// Auto-retry disabled per Riverpod 3 standards.
-final childDetailProvider = FutureProvider.family<ChildDetail, String>((
-  ref,
-  id,
-) async {
-  ref.watch(clinicalEpochProvider);
-  final session = ref.watch(sessionProvider);
-  if (session is! SessionAuthenticated) {
-    throw StateError('Cannot fetch child detail when unauthenticated');
-  }
-
-  final repository = ref.watch(childrenRepositoryProvider);
-  return repository.getChild(id);
-}, retry: (retryCount, error) => null);
 
 // =============================================================================
 // KMS Card SVG Providers
