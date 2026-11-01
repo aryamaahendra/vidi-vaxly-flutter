@@ -1,0 +1,259 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_app/core/auth/session_provider.dart';
+import 'package:my_app/core/errors/app_exception.dart';
+import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/shared/providers/reference_providers.dart';
+import 'package:my_app/shared/repositories/catalogs_repository.dart';
+import 'package:my_app/shared/repositories/facility_repository.dart';
+import 'package:my_app/shared/repositories/immunization_status_repository.dart';
+import 'package:my_app/shared/repositories/wilayah_repository.dart';
+
+import '../../helpers/fake_catalogs_repository.dart';
+import '../../helpers/fake_facility_repository.dart';
+import '../../helpers/fake_immunization_status_repository.dart';
+import '../../helpers/fake_token_storage.dart';
+import '../../helpers/fake_wilayah_repository.dart';
+
+void main() {
+  const testStaffUser = CurrentUser(
+    id: 'usr_staff_1',
+    name: 'Bidan Nurlina',
+    email: 'nurlina@vaxly.local',
+    role: UserRole.staff,
+    status: UserStatus.active,
+    facilities: [],
+  );
+
+  group('catalogsProvider', () {
+    test('fetches once and caches during authenticated session', () async {
+      final fakeCatalogsRepo = FakeCatalogsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+          catalogsRepositoryProvider.overrideWithValue(fakeCatalogsRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(sessionProvider.notifier).initFuture;
+      container.read(sessionProvider.notifier).setAuthenticated(testStaffUser);
+      // First read: triggers repository call
+      final catalogs1 = await container.read(catalogsProvider.future);
+      expect(catalogs1.vaccines.length, 1);
+      expect(fakeCatalogsRepo.getCatalogsCallCount, 1);
+
+      // Second read: cached in memory, call count remains 1
+      final catalogs2 = await container.read(catalogsProvider.future);
+      expect(identical(catalogs1, catalogs2), isTrue);
+      expect(fakeCatalogsRepo.getCatalogsCallCount, 1);
+    });
+
+    test('invalidates on user logout', () async {
+      final fakeCatalogsRepo = FakeCatalogsRepository();
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+          catalogsRepositoryProvider.overrideWithValue(fakeCatalogsRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(sessionProvider.notifier).initFuture;
+      container.read(sessionProvider.notifier).setAuthenticated(testStaffUser);
+      await container.read(catalogsProvider.future);
+      expect(fakeCatalogsRepo.getCatalogsCallCount, 1);
+
+      // Sign out
+      container.read(sessionProvider.notifier).setUnauthenticated();
+
+      // Read now fails because session is unauthenticated
+      expect(
+        () => container.read(catalogsProvider.future),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('surfaces errors immediately without automatic retry', () async {
+      final fakeCatalogsRepo = FakeCatalogsRepository(
+        shouldFail: true,
+        failureException: const AppException(
+          'Network timeout',
+          code: AppErrorCode.networkError,
+        ),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+          catalogsRepositoryProvider.overrideWithValue(fakeCatalogsRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(sessionProvider.notifier).initFuture;
+      container.read(sessionProvider.notifier).setAuthenticated(testStaffUser);
+
+      expect(
+        () => container.read(catalogsProvider.future),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.message,
+            'message',
+            'Network timeout',
+          ),
+        ),
+      );
+      // Auto-retry is disabled, so only 1 attempt
+      expect(fakeCatalogsRepo.getCatalogsCallCount, 1);
+    });
+  });
+
+  group('facilityProviders', () {
+    test('myFacilitiesProvider returns worker facilities', () async {
+      final fakeFacilityRepo = FakeFacilityRepository();
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+          facilityRepositoryProvider.overrideWithValue(fakeFacilityRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(sessionProvider.notifier).initFuture;
+      container.read(sessionProvider.notifier).setAuthenticated(testStaffUser);
+
+      final myFacs = await container.read(myFacilitiesProvider.future);
+      expect(myFacs.length, 1);
+      expect(myFacs.first.name, 'Posyandu Melati');
+    });
+
+    test('facilitiesProvider queries with filter params', () async {
+      final fakeFacilityRepo = FakeFacilityRepository();
+      final container = ProviderContainer(
+        overrides: [
+          facilityRepositoryProvider.overrideWithValue(fakeFacilityRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final result = await container.read(
+        facilitiesProvider(const FacilityListQuery(search: 'Melati')).future,
+      );
+      expect(result.items.first.name, 'Posyandu Melati');
+      expect(fakeFacilityRepo.getFacilitiesCallCount, 1);
+    });
+  });
+
+  group('WilayahCascadeController', () {
+    test(
+      'loads provinsi list and cascades down 4 levels, clearing children',
+      () async {
+        final fakeWilayahRepo = FakeWilayahRepository();
+        final container = ProviderContainer(
+          overrides: [
+            wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final controller = container.read(wilayahCascadeProvider.notifier);
+
+        // Wait for initial load
+        await controller.loadProvinsiList();
+        var state = container.read(wilayahCascadeProvider);
+        expect(state.provinsiList.length, 1);
+        expect(state.provinsiList.first.name, 'SULAWESI TENGAH');
+
+        // Select Provinsi -> loads Kabupaten
+        await controller.selectProvinsi(state.provinsiList.first);
+        state = container.read(wilayahCascadeProvider);
+        expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+        expect(state.kabupatenKotaList.length, 1);
+        expect(state.kabupatenKotaList.first.name, 'KABUPATEN SIGI');
+
+        // Select Kabupaten -> loads Kecamatan
+        await controller.selectKabupatenKota(state.kabupatenKotaList.first);
+        state = container.read(wilayahCascadeProvider);
+        expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+        expect(state.kecamatanList.length, 1);
+        expect(state.kecamatanList.first.name, 'KECAMATAN DOLO');
+
+        // Select Kecamatan -> loads Desa
+        await controller.selectKecamatan(state.kecamatanList.first);
+        state = container.read(wilayahCascadeProvider);
+        expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+        expect(state.desaKelurahanList.length, 1);
+        expect(state.desaKelurahanList.first.name, 'KABOBONA');
+
+        // Select Desa (leaf level)
+        controller.selectDesaKelurahan(state.desaKelurahanList.first);
+        state = container.read(wilayahCascadeProvider);
+        expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
+        expect(state.isComplete, isTrue);
+        expect(state.leafWilayahId, 'wil_desa_kabobona');
+
+        // Re-selecting Provinsi clears subordinate selections and lists
+        await controller.selectProvinsi(state.provinsiList.first);
+        state = container.read(wilayahCascadeProvider);
+        expect(state.selectedKabupatenKota, isNull);
+        expect(state.selectedKecamatan, isNull);
+        expect(state.selectedDesaKelurahan, isNull);
+        expect(state.isComplete, isFalse);
+      },
+    );
+
+    test(
+      'prefillFromWilayah parses ancestor chain and populates all 4 levels',
+      () async {
+        final fakeWilayahRepo = FakeWilayahRepository();
+        final container = ProviderContainer(
+          overrides: [
+            wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final controller = container.read(wilayahCascadeProvider.notifier);
+
+        // Pre-fill from target Desa with ancestor chain
+        await controller.prefillFromWilayah(FakeWilayahRepository.defaultDesa);
+
+        final state = container.read(wilayahCascadeProvider);
+        expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+        expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+        expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+        expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
+        expect(state.isComplete, isTrue);
+        expect(state.leafWilayahId, 'wil_desa_kabobona');
+      },
+    );
+  });
+
+  group('immunizationStatusProvider', () {
+    test(
+      'calculates status with optional asOf timestamp and disabled auto-retry',
+      () async {
+        final fakeStatusRepo = FakeImmunizationStatusRepository();
+        final container = ProviderContainer(
+          overrides: [
+            immunizationStatusRepositoryProvider.overrideWithValue(
+              fakeStatusRepo,
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final asOfDate = DateTime(2026, 3, 1);
+        final query = ImmunizationStatusQuery(
+          childId: 'ch_test_123',
+          asOf: asOfDate,
+        );
+
+        final status = await container.read(
+          immunizationStatusProvider(query).future,
+        );
+        expect(status.childId, 'ch_test_001');
+        expect(fakeStatusRepo.lastChildId, 'ch_test_123');
+        expect(fakeStatusRepo.lastAsOf, asOfDate);
+        expect(fakeStatusRepo.getStatusCallCount, 1);
+      },
+    );
+  });
+}
