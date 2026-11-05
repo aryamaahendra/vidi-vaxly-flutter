@@ -406,362 +406,372 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
             ),
         ],
       ),
-      body: visitDetailAsync.when(
-        loading: () => const Center(
-          key: Key('edit_visit_loading_indicator'),
-          child: CircularProgressIndicator(),
-        ),
-        error: (error, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.error_outline, size: 48, color: colorScheme.error),
-                const SizedBox(height: 12),
-                Text(
-                  'Failed to load visit details',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+      body: SafeArea(
+        child: visitDetailAsync.when(
+          loading: () => const Center(
+            key: Key('edit_visit_loading_indicator'),
+            child: CircularProgressIndicator(),
+          ),
+          error: (error, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.error_outline, size: 48, color: colorScheme.error),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Failed to load visit details',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '$error',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                  const SizedBox(height: 6),
+                  Text(
+                    '$error',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.tonal(
-                  key: const Key('edit_visit_retry_load_button'),
-                  onPressed: () =>
-                      ref.invalidate(visitDetailProvider(widget.visitId)),
-                  child: const Text('Retry'),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  FilledButton.tonal(
+                    key: const Key('edit_visit_retry_load_button'),
+                    onPressed: () =>
+                        ref.invalidate(visitDetailProvider(widget.visitId)),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        data: (visit) {
-          // Guard: Committed visits are locked!
-          if (visit.status == VisitStatus.committed) {
-            return Center(
-              key: const Key('committed_visit_lock_screen'),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.lock_rounded,
-                      size: 56,
-                      color: colorScheme.error,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Committed Visit Locked',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+          data: (visit) {
+            // Guard: Committed visits are locked!
+            if (visit.status == VisitStatus.committed) {
+              return Center(
+                key: const Key('committed_visit_lock_screen'),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.lock_rounded,
+                        size: 56,
+                        color: colorScheme.error,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Committed visits are permanently locked and cannot be edited.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      const SizedBox(height: 16),
+                      Text(
+                        'Committed Visit Locked',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      key: const Key('return_to_child_detail_button'),
-                      onPressed: () => context.pop(),
-                      child: const Text('Return to Child Details'),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      Text(
+                        'Committed visits are permanently locked and cannot be edited.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        key: const Key('return_to_child_detail_button'),
+                        onPressed: () => context.pop(),
+                        child: const Text('Return to Child Details'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            // Pre-populate fields from draft visit
+            _initializeWithVisit(visit);
+
+            // Live Recommended Doses Query asOf selected visit date
+            final asOfFormatted =
+                '${_visitDate.year}-${_visitDate.month.toString().padLeft(2, '0')}-${_visitDate.day.toString().padLeft(2, '0')}';
+            final recommendedDosesAsync = ref.watch(
+              visitRecommendedDosesProvider(
+                RecommendedDosesQuery(
+                  childId: widget.childId,
+                  asOfDate: asOfFormatted,
                 ),
               ),
             );
-          }
 
-          // Pre-populate fields from draft visit
-          _initializeWithVisit(visit);
+            final vaccinesList = vaccinesAsync.value ?? const [];
+            final reactionTypesList = reactionTypesAsync.value ?? const [];
+            final priorDosesList = priorImmunizationsAsync.value ?? const [];
 
-          // Live Recommended Doses Query asOf selected visit date
-          final asOfFormatted =
-              '${_visitDate.year}-${_visitDate.month.toString().padLeft(2, '0')}-${_visitDate.day.toString().padLeft(2, '0')}';
-          final recommendedDosesAsync = ref.watch(
-            visitRecommendedDosesProvider(
-              RecommendedDosesQuery(
-                childId: widget.childId,
-                asOfDate: asOfFormatted,
-              ),
-            ),
-          );
-
-          final vaccinesList = vaccinesAsync.value ?? const [];
-          final reactionTypesList = reactionTypesAsync.value ?? const [];
-          final priorDosesList = priorImmunizationsAsync.value ?? const [];
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: ContentConstraint(
-              maxWidth: 800,
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (submissionState.hasError) ...[
-                      Container(
-                        key: const Key('draft_submission_error_banner'),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              color: colorScheme.error,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Update Failed',
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      color: colorScheme.onErrorContainer,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${submissionState.error}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onErrorContainer,
-                                    ),
-                                  ),
-                                ],
+            return SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: ContentConstraint(
+                maxWidth: 800,
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (submissionState.hasError) ...[
+                        Container(
+                          key: const Key('draft_submission_error_banner'),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: colorScheme.errorContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                color: colorScheme.error,
+                                size: 20,
                               ),
-                            ),
-                            FilledButton.tonal(
-                              key: const Key('retry_draft_update_button'),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Update Failed',
+                                      style: theme.textTheme.titleSmall
+                                          ?.copyWith(
+                                            color: colorScheme.onErrorContainer,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${submissionState.error}',
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: colorScheme.onErrorContainer,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              FilledButton.tonal(
+                                key: const Key('retry_draft_update_button'),
+                                onPressed: submissionState.isLoading
+                                    ? null
+                                    : () => _submitChanges(
+                                        commitAfterSave: false,
+                                      ),
+                                child: const Text('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+
+                      // Read-only Facility banner (encounters belong to facility where opened)
+                      Card(
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(color: colorScheme.outlineVariant),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.local_hospital_outlined,
+                                color: colorScheme.primary,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Facility',
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(
+                                            color: colorScheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                    Text(
+                                      visit.facility.name,
+                                      style: theme.textTheme.titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Visit Date & Vitals
+                      VisitDateAndVitalsSection(
+                        visitDate: _visitDate,
+                        onDateSelected: (newDate) {
+                          setState(() {
+                            _visitDate = newDate;
+                          });
+                        },
+                        isDateEstimated: _isDateEstimated,
+                        onDateEstimatedChanged: (val) {
+                          setState(() {
+                            _isDateEstimated = val;
+                          });
+                        },
+                        temperatureController: _temperatureController,
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Live Recommended Doses Quick-Select Chips
+                      RecommendedDosesSection(
+                        statusAsync: recommendedDosesAsync,
+                        selectedDoses: _administeredDoses
+                            .where((d) => d.vaccineId != null)
+                            .map(
+                              (d) => (
+                                vaccineId: d.vaccineId!,
+                                doseNumber: d.doseNumber,
+                              ),
+                            )
+                            .toList(),
+                        onDoseToggled: (dose) =>
+                            _onRecommendedDoseToggled(dose, vaccinesList),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Administered Immunizations
+                      AdministeredDosesSection(
+                        doses: _administeredDoses,
+                        vaccines: vaccinesList,
+                        duplicateError: _duplicateDoseError,
+                        onAddDose: () => _addDoseRow(vaccinesList),
+                        onRemoveDose: _removeDoseRow,
+                        onVaccineChanged: (index, val) =>
+                            _onVaccineChanged(index, val, vaccinesList),
+                        onDoseNumberChanged: (index, val) =>
+                            _onDoseNumberChanged(index, val, vaccinesList),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Growth Measurement
+                      GrowthMeasurementSection(
+                        enabled: _growthEnabled,
+                        onEnabledChanged: (val) {
+                          setState(() {
+                            _growthEnabled = val;
+                          });
+                        },
+                        weightController: _weightController,
+                        heightController: _heightController,
+                        headCircumferenceController:
+                            _headCircumferenceController,
+                      ),
+                      const SizedBox(height: 16),
+
+                      // KIPI Reporting Section
+                      KipiReportingSection(
+                        enabled: _kipiEnabled,
+                        onEnabledChanged: (val) {
+                          setState(() {
+                            _kipiEnabled = val;
+                          });
+                        },
+                        priorImmunizationsAsync: priorImmunizationsAsync,
+                        reactionTypes: reactionTypesList,
+                        kipiRows: _kipiRows,
+                        onAddKipiRow: () =>
+                            _addKipiRow(priorDosesList, reactionTypesList),
+                        onRemoveKipiRow: _removeKipiRow,
+                        onPriorDoseChanged: (index, val) {
+                          setState(() {
+                            _kipiRows[index].immunizationRecordId = val;
+                          });
+                        },
+                        onReactionTypeChanged: (index, val) {
+                          setState(() {
+                            _kipiRows[index].reactionTypeId = val;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Action Buttons (Save Changes & Save + Commit)
+                      ResponsiveBuilder(
+                        compact: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            FilledButton.icon(
+                              key: const Key('save_changes_button'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size.fromHeight(48),
+                              ),
                               onPressed: submissionState.isLoading
                                   ? null
                                   : () =>
                                         _submitChanges(commitAfterSave: false),
-                              child: const Text('Retry'),
+                              icon: const Icon(Icons.save_outlined),
+                              label: const Text('Save Changes'),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-
-                    // Read-only Facility banner (encounters belong to facility where opened)
-                    Card(
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: colorScheme.outlineVariant),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.local_hospital_outlined,
-                              color: colorScheme.primary,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Facility',
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                  ),
-                                  Text(
-                                    visit.facility.name,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.bold),
-                                  ),
-                                ],
+                            const SizedBox(height: 12),
+                            FilledButton.tonalIcon(
+                              key: const Key('save_and_commit_draft_button'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size.fromHeight(48),
                               ),
+                              onPressed: submissionState.isLoading
+                                  ? null
+                                  : () => _submitChanges(commitAfterSave: true),
+                              icon: const Icon(Icons.check_circle_outline),
+                              label: const Text('Save & Commit Visit'),
+                            ),
+                          ],
+                        ),
+                        medium: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            FilledButton.icon(
+                              key: const Key('save_changes_button'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(160, 48),
+                              ),
+                              onPressed: submissionState.isLoading
+                                  ? null
+                                  : () =>
+                                        _submitChanges(commitAfterSave: false),
+                              icon: const Icon(Icons.save_outlined),
+                              label: const Text('Save Changes'),
+                            ),
+                            const SizedBox(width: 16),
+                            FilledButton.tonalIcon(
+                              key: const Key('save_and_commit_draft_button'),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(180, 48),
+                              ),
+                              onPressed: submissionState.isLoading
+                                  ? null
+                                  : () => _submitChanges(commitAfterSave: true),
+                              icon: const Icon(Icons.check_circle_outline),
+                              label: const Text('Save & Commit Visit'),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Visit Date & Vitals
-                    VisitDateAndVitalsSection(
-                      visitDate: _visitDate,
-                      onDateSelected: (newDate) {
-                        setState(() {
-                          _visitDate = newDate;
-                        });
-                      },
-                      isDateEstimated: _isDateEstimated,
-                      onDateEstimatedChanged: (val) {
-                        setState(() {
-                          _isDateEstimated = val;
-                        });
-                      },
-                      temperatureController: _temperatureController,
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Live Recommended Doses Quick-Select Chips
-                    RecommendedDosesSection(
-                      statusAsync: recommendedDosesAsync,
-                      selectedDoses: _administeredDoses
-                          .where((d) => d.vaccineId != null)
-                          .map(
-                            (d) => (
-                              vaccineId: d.vaccineId!,
-                              doseNumber: d.doseNumber,
-                            ),
-                          )
-                          .toList(),
-                      onDoseToggled: (dose) =>
-                          _onRecommendedDoseToggled(dose, vaccinesList),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Administered Immunizations
-                    AdministeredDosesSection(
-                      doses: _administeredDoses,
-                      vaccines: vaccinesList,
-                      duplicateError: _duplicateDoseError,
-                      onAddDose: () => _addDoseRow(vaccinesList),
-                      onRemoveDose: _removeDoseRow,
-                      onVaccineChanged: (index, val) =>
-                          _onVaccineChanged(index, val, vaccinesList),
-                      onDoseNumberChanged: (index, val) =>
-                          _onDoseNumberChanged(index, val, vaccinesList),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Growth Measurement
-                    GrowthMeasurementSection(
-                      enabled: _growthEnabled,
-                      onEnabledChanged: (val) {
-                        setState(() {
-                          _growthEnabled = val;
-                        });
-                      },
-                      weightController: _weightController,
-                      heightController: _heightController,
-                      headCircumferenceController: _headCircumferenceController,
-                    ),
-                    const SizedBox(height: 16),
-
-                    // KIPI Reporting Section
-                    KipiReportingSection(
-                      enabled: _kipiEnabled,
-                      onEnabledChanged: (val) {
-                        setState(() {
-                          _kipiEnabled = val;
-                        });
-                      },
-                      priorImmunizationsAsync: priorImmunizationsAsync,
-                      reactionTypes: reactionTypesList,
-                      kipiRows: _kipiRows,
-                      onAddKipiRow: () =>
-                          _addKipiRow(priorDosesList, reactionTypesList),
-                      onRemoveKipiRow: _removeKipiRow,
-                      onPriorDoseChanged: (index, val) {
-                        setState(() {
-                          _kipiRows[index].immunizationRecordId = val;
-                        });
-                      },
-                      onReactionTypeChanged: (index, val) {
-                        setState(() {
-                          _kipiRows[index].reactionTypeId = val;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Action Buttons (Save Changes & Save + Commit)
-                    ResponsiveBuilder(
-                      compact: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          FilledButton.icon(
-                            key: const Key('save_changes_button'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                            onPressed: submissionState.isLoading
-                                ? null
-                                : () => _submitChanges(commitAfterSave: false),
-                            icon: const Icon(Icons.save_outlined),
-                            label: const Text('Save Changes'),
-                          ),
-                          const SizedBox(height: 12),
-                          FilledButton.tonalIcon(
-                            key: const Key('save_and_commit_draft_button'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                            onPressed: submissionState.isLoading
-                                ? null
-                                : () => _submitChanges(commitAfterSave: true),
-                            icon: const Icon(Icons.check_circle_outline),
-                            label: const Text('Save & Commit Visit'),
-                          ),
-                        ],
-                      ),
-                      medium: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          FilledButton.icon(
-                            key: const Key('save_changes_button'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(160, 48),
-                            ),
-                            onPressed: submissionState.isLoading
-                                ? null
-                                : () => _submitChanges(commitAfterSave: false),
-                            icon: const Icon(Icons.save_outlined),
-                            label: const Text('Save Changes'),
-                          ),
-                          const SizedBox(width: 16),
-                          FilledButton.tonalIcon(
-                            key: const Key('save_and_commit_draft_button'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(180, 48),
-                            ),
-                            onPressed: submissionState.isLoading
-                                ? null
-                                : () => _submitChanges(commitAfterSave: true),
-                            icon: const Icon(Icons.check_circle_outline),
-                            label: const Text('Save & Commit Visit'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
