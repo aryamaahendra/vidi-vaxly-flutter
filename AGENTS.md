@@ -117,7 +117,7 @@ Details in `docs/agents/networking.md`. **Read before touching `core/network/`, 
 
 - Emulator accesses host via `http://10.0.2.2:<port>`, not `localhost`. Real phone needs PC LAN IP.
 - Production needs HTTPS. Ask before setting cleartext-traffic.
-- Put `INTERNET` permission in **main** `AndroidManifest.xml`. Only allowed edit to `android/`.
+- Android edits restricted to: permissions, application id/namespace, app label, allowBackup, debug cleartext, and key.properties signing in `android/app/build.gradle.kts`. Full guide: `docs/agents/android.md`.
 
 ## Commands
 
@@ -130,7 +130,7 @@ flutter analyze          # must report no issues
 flutter test             # run tests
 ```
 
-- Current target desktop (fallback Chrome). **Do not build/run Android** until `flutter devices` shows device or emulator.
+- Current targets: desktop and Android emulator/device. Launch emulator via `flutter emulators --launch <id>` before running Android.
 - Add platforms later: `flutter create --platforms=<name> .` (keeps code safe).
 
 ## Testing
@@ -174,3 +174,4 @@ Before done, pass `dart format .`, `flutter analyze`, and `flutter test`.
 - Issue tracker (markdown in `.scratch/`): `docs/agents/issue-tracker.md`
 - Domain docs (`GLOSSARY.md` + `docs/adr/`): `docs/agents/domain.md`
 - Flutter & Dart skills guide: `docs/agents/skills-hub.md`
+- Android setup and signing: `docs/agents/android.md`
