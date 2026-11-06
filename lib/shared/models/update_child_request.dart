@@ -1,3 +1,4 @@
+import '../../core/utils/date_utils.dart';
 import 'child_guardian.dart';
 
 /// Request body for updating child demographic info (`V1UpdateChildRequest`).
@@ -48,7 +49,8 @@ class UpdateChildRequest {
     if (name != null) 'name': name,
     if (nik != null) 'nik': nik,
     if (placeOfBirth != null) 'placeOfBirth': placeOfBirth,
-    if (dateOfBirth != null) 'dateOfBirth': dateOfBirth!.toIso8601String(),
+    if (dateOfBirth != null)
+      'dateOfBirth': toUtcMidnightIsoString(dateOfBirth!),
     if (sex != null) 'sex': sex!.toWire(),
     if (bloodType != null) 'bloodType': bloodType!.toWire(),
     if (disability != null) 'disability': disability,

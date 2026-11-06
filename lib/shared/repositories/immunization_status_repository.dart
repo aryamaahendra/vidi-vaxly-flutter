@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/utils/date_utils.dart';
 import '../models/immunization_status.dart';
 
 /// Repository for calculating live immunization status.
@@ -29,7 +30,7 @@ class ImmunizationStatusRepository {
   Future<ImmunizationStatus> getStatus(String childId, {DateTime? asOf}) async {
     try {
       final queryParams = <String, dynamic>{
-        if (asOf != null) 'asOf': asOf.toIso8601String(),
+        if (asOf != null) 'asOf': toUtcMidnightIsoString(asOf),
       };
       final response = await _client.dio.get<Map<String, dynamic>>(
         AppConfig.childImmunizationStatusEndpoint(childId),

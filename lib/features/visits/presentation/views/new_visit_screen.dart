@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_provider.dart';
+import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/facility.dart';
 import '../../../../shared/models/immunization_status.dart';
@@ -370,8 +371,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     }
 
     // Live Recommended Doses Query asOf selected visit date
-    final asOfFormatted =
-        '${_visitDate.year}-${_visitDate.month.toString().padLeft(2, '0')}-${_visitDate.day.toString().padLeft(2, '0')}';
+    final asOfFormatted = toUtcMidnightIsoString(_visitDate);
     final recommendedDosesAsync = ref.watch(
       visitRecommendedDosesProvider(
         RecommendedDosesQuery(childId: widget.childId, asOfDate: asOfFormatted),

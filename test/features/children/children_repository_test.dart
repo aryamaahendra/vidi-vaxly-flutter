@@ -104,7 +104,9 @@ void main() {
     });
 
     test('createChild returns ChildRegistrationSuccess on 201', () async {
+      RequestOptions? captured;
       dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        captured = options;
         return jsonResponse({
           'id': 'ch_created_1',
           'name': 'Muhammad Rizky',
@@ -124,7 +126,7 @@ void main() {
       final result = await repository.createChild(
         CreateChildRequest(
           name: 'Muhammad Rizky',
-          dateOfBirth: DateTime(2024, 1, 15),
+          dateOfBirth: DateTime(2024, 1, 15, 10, 30),
           sex: ChildSex.male,
           wilayahId: 'wil_kabobona',
           guardian: const ChildGuardianInput(
@@ -137,6 +139,10 @@ void main() {
       final success = result as ChildRegistrationSuccess;
       expect(success.child.id, 'ch_created_1');
       expect(success.child.medicalRecordId, 'IMN-2024-00042');
+      expect(
+        (captured!.data as Map)['dateOfBirth'],
+        '2024-01-15T00:00:00.000Z',
+      );
     });
 
     test(
@@ -250,12 +256,20 @@ void main() {
 
       final updated = await repository.updateChild(
         'ch_1',
-        const UpdateChildRequest(name: 'Updated Name', wilayahId: 'wil_new'),
+        UpdateChildRequest(
+          name: 'Updated Name',
+          dateOfBirth: DateTime(2024, 2, 20, 11, 0),
+          wilayahId: 'wil_new',
+        ),
       );
 
       expect(captured!.method, 'PATCH');
       expect(captured!.path, AppConfig.childDetailEndpoint('ch_1'));
       expect(updated.name, 'Updated Name');
+      expect(
+        (captured!.data as Map)['dateOfBirth'],
+        '2024-02-20T00:00:00.000Z',
+      );
     });
 
     test(

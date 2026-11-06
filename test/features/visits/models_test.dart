@@ -196,7 +196,7 @@ void main() {
       final req = CreateVisitRequest(
         childId: 'ch_1',
         facilityId: 'fac_1',
-        visitDate: DateTime.parse('2026-01-15T09:00:00.000Z'),
+        visitDate: DateTime(2026, 1, 15, 14, 30),
         temperature: 36.6,
         commit: true,
         immunizations: [
@@ -215,6 +215,7 @@ void main() {
       final json = req.toJson();
       expect(json['commit'], isTrue);
       expect(json['childId'], equals('ch_1'));
+      expect(json['visitDate'], equals('2026-01-15T00:00:00.000Z'));
       expect(json['growthMeasurement']['weightKg'], equals(7.1));
       expect(json['immunizations'][0]['lotBatch'], equals('DPT-01'));
 
@@ -237,6 +238,7 @@ void main() {
       expect(jsonWithClears['growthMeasurement'], isNull);
 
       final reqWithValues = UpdateVisitRequest(
+        visitDate: DateTime(2026, 2, 20, 16, 45),
         temperature: 37.1,
         growthMeasurement: const CreateGrowthMeasurementRecordInput(
           weightKg: 8.0,
@@ -245,6 +247,7 @@ void main() {
       );
 
       final jsonWithValues = reqWithValues.toJson();
+      expect(jsonWithValues['visitDate'], equals('2026-02-20T00:00:00.000Z'));
       expect(jsonWithValues['temperature'], equals(37.1));
       expect(jsonWithValues['growthMeasurement']['weightKg'], equals(8.0));
     });

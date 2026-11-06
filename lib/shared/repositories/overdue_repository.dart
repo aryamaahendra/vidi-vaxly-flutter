@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/utils/date_utils.dart';
 import '../models/child_guardian.dart';
 import '../models/overdue.dart';
 
@@ -56,9 +57,7 @@ class OverdueRepository {
           'vaccineName': vaccineName.trim(),
         if (overdueRange != null) 'overdueRange': overdueRange.toWire(),
         if (sex != null) 'sex': sex.toWire(),
-        if (asOf != null)
-          'asOf':
-              '${asOf.year.toString().padLeft(4, '0')}-${asOf.month.toString().padLeft(2, '0')}-${asOf.day.toString().padLeft(2, '0')}',
+        if (asOf != null) 'asOf': toUtcMidnightIsoString(asOf),
       };
 
       final response = await _client.dio.get<Map<String, dynamic>>(

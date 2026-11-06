@@ -6,6 +6,7 @@ import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/features/visits/presentation/providers/visits_providers.dart';
 import 'package:my_app/features/visits/presentation/views/edit_visit_draft_screen.dart';
 import 'package:my_app/features/visits/presentation/views/new_visit_screen.dart';
+import 'package:my_app/features/visits/presentation/widgets/visit_date_and_vitals_section.dart';
 import 'package:my_app/shared/models/catalogs.dart';
 import 'package:my_app/shared/models/child_guardian.dart';
 import 'package:my_app/shared/models/child_list_item.dart';
@@ -329,6 +330,45 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('administered_dose_row_0')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'changing visit date queries recommended doses with UTC midnight timestamp and reloads chips',
+      (tester) async {
+        configureViewport(tester);
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final fakeVisitsRepo = FakeVisitsRepository();
+        final fakeImmRepo = FakeImmunizationStatusRepository(
+          status: testStatus,
+        );
+
+        await tester.pumpWidget(
+          createSubject(
+            child: const NewVisitScreen(childId: 'ch_test_1'),
+            fakeVisitsRepo: fakeVisitsRepo,
+            fakeImmRepo: fakeImmRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('recommended_chip_vac_bcg_1')),
+          findsOneWidget,
+        );
+        final initialCallCount = fakeImmRepo.getStatusCallCount;
+
+        // Simulate picking a new date
+        final vitalsSection = tester.widget<VisitDateAndVitalsSection>(
+          find.byType(VisitDateAndVitalsSection),
+        );
+        final pickedDate = DateTime(2026, 8, 20, 15, 30);
+        vitalsSection.onDateSelected(pickedDate);
+        await tester.pumpAndSettle();
+
+        expect(fakeImmRepo.getStatusCallCount, greaterThan(initialCallCount));
+        expect(fakeImmRepo.lastAsOf, equals(DateTime.utc(2026, 8, 20)));
       },
     );
 

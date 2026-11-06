@@ -106,7 +106,7 @@ void main() {
         final req = CreateVisitRequest(
           childId: 'ch_1',
           facilityId: 'fac_1',
-          visitDate: DateTime.parse('2026-02-01T08:00:00.000Z'),
+          visitDate: DateTime(2026, 2, 1, 15, 30),
           commit: true,
         );
 
@@ -122,6 +122,10 @@ void main() {
         );
         expect(lastCapturedRequest?.path, equals(AppConfig.visitsEndpoint));
         expect(lastCapturedRequest?.method, equals('POST'));
+        expect(
+          (lastCapturedRequest?.data as Map)['visitDate'],
+          equals('2026-02-01T00:00:00.000Z'),
+        );
       },
     );
 
@@ -193,13 +197,20 @@ void main() {
 
       final visit = await repository.updateVisit(
         'vis_draft',
-        const UpdateVisitRequest(temperature: 37.0),
+        UpdateVisitRequest(
+          visitDate: DateTime(2026, 2, 5, 10, 0),
+          temperature: 37.0,
+        ),
       );
 
       expect(visit.id, equals('vis_draft'));
       expect(visit.status, equals(VisitStatus.uncommitted));
       expect(lastCapturedRequest?.method, equals('PATCH'));
       expect(lastCapturedRequest?.path, equals('/api/v1/visits/vis_draft'));
+      expect(
+        (lastCapturedRequest?.data as Map)['visitDate'],
+        equals('2026-02-05T00:00:00.000Z'),
+      );
     });
 
     test('commitVisit issues POST /commit to finalize visit', () async {

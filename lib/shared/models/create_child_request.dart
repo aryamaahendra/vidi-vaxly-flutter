@@ -1,3 +1,4 @@
+import '../../core/utils/date_utils.dart';
 import 'child_guardian.dart';
 import 'child_guardian_input.dart';
 
@@ -63,7 +64,7 @@ class CreateChildRequest {
 
   Map<String, dynamic> toJson() => {
     'name': name,
-    'dateOfBirth': dateOfBirth.toIso8601String(),
+    'dateOfBirth': toUtcMidnightIsoString(dateOfBirth),
     'sex': sex.toWire(),
     'wilayahId': wilayahId,
     'guardian': guardian.toJson(),

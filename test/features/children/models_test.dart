@@ -68,6 +68,7 @@ void main() {
 
       final json = request.toJson();
       expect(json['name'], 'Muhammad Rizky');
+      expect(json['dateOfBirth'], '2024-01-15T00:00:00.000Z');
       expect(json['sex'], 'MALE');
       expect(json['bloodType'], 'O');
       expect(json['wilayahId'], 'wil_kabobona');
@@ -82,18 +83,19 @@ void main() {
     });
 
     test('UpdateChildRequest partial serialization', () {
-      const request = UpdateChildRequest(
+      final request = UpdateChildRequest(
         name: 'Updated Name',
         bloodType: ChildBloodType.ab,
+        dateOfBirth: DateTime(2024, 6, 20, 16, 45),
         wilayahId: 'wil_new',
       );
 
       final json = request.toJson();
       expect(json['name'], 'Updated Name');
+      expect(json['dateOfBirth'], '2024-06-20T00:00:00.000Z');
       expect(json['bloodType'], 'AB');
       expect(json['wilayahId'], 'wil_new');
       expect(json.containsKey('sex'), isFalse);
-      expect(json.containsKey('dateOfBirth'), isFalse);
 
       final parsed = UpdateChildRequest.fromJson(json);
       expect(parsed.name, 'Updated Name');

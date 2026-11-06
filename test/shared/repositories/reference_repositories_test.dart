@@ -232,34 +232,31 @@ void main() {
   });
 
   group('ImmunizationStatusRepository HTTP Adapter', () {
-    test(
-      'getStatus queries /api/v1/immunizations/status/:childId with asOf',
-      () async {
-        final asOfDate = DateTime.utc(2026, 3, 1, 10, 0, 0);
+    test('getStatus queries /api/v1/immunizations/status/:childId with UTC midnight asOf', () async {
+      final asOfDate = DateTime(2026, 3, 1, 14, 30);
 
-        dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-          expect(options.path, '/api/v1/immunizations/status/ch_test_99');
-          expect(options.queryParameters['asOf'], asOfDate.toIso8601String());
-          return jsonResponse({
-            'childId': 'ch_test_99',
-            'childOverallStatus': 'complete_for_age',
-            'seriesCompletion': {
-              'isComplete': true,
-              'totalSeries': 5,
-              'completedSeries': 5,
-            },
-            'vaccines': [],
-            'overdueDoses': [],
-            'nextDueDoses': [],
-          }, 200);
-        });
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        expect(options.path, '/api/v1/immunizations/status/ch_test_99');
+        expect(options.queryParameters['asOf'], '2026-03-01T00:00:00.000Z');
+        return jsonResponse({
+          'childId': 'ch_test_99',
+          'childOverallStatus': 'complete_for_age',
+          'seriesCompletion': {
+            'isComplete': true,
+            'totalSeries': 5,
+            'completedSeries': 5,
+          },
+          'vaccines': [],
+          'overdueDoses': [],
+          'nextDueDoses': [],
+        }, 200);
+      });
 
-        final repo = ImmunizationStatusRepository(apiClient: apiClient);
-        final res = await repo.getStatus('ch_test_99', asOf: asOfDate);
-        expect(res.childId, 'ch_test_99');
-        expect(res.childOverallStatus, ChildOverallStatus.completeForAge);
-        expect(res.seriesCompletion?.isComplete, isTrue);
-      },
-    );
+      final repo = ImmunizationStatusRepository(apiClient: apiClient);
+      final res = await repo.getStatus('ch_test_99', asOf: asOfDate);
+      expect(res.childId, 'ch_test_99');
+      expect(res.childOverallStatus, ChildOverallStatus.completeForAge);
+      expect(res.seriesCompletion?.isComplete, isTrue);
+    });
   });
 }

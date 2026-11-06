@@ -1,3 +1,4 @@
+import '../../core/utils/date_utils.dart';
 import 'create_visit_request.dart';
 
 /// Request body for `PATCH /api/v1/visits/{id}` (`V1UpdateVisitRequest`).
@@ -79,7 +80,7 @@ class UpdateVisitRequest {
   final List<CreateKipiReportRecordInput>? kipiReports;
 
   Map<String, dynamic> toJson() => {
-    if (visitDate != null) 'visitDate': visitDate!.toIso8601String(),
+    if (visitDate != null) 'visitDate': toUtcMidnightIsoString(visitDate!),
     if (clearTemperature)
       'temperature': null
     else if (temperature != null)

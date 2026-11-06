@@ -1,3 +1,5 @@
+import '../../core/utils/date_utils.dart';
+
 /// Sub-record payload for administering a vaccine dose in a visit encounter.
 class CreateImmunizationRecordInput {
   const CreateImmunizationRecordInput({
@@ -200,7 +202,7 @@ class CreateVisitRequest {
   Map<String, dynamic> toJson() => {
     'childId': childId,
     'facilityId': facilityId,
-    'visitDate': visitDate.toIso8601String(),
+    'visitDate': toUtcMidnightIsoString(visitDate),
     if (temperature != null) 'temperature': temperature,
     'isDateEstimated': isDateEstimated,
     'commit': commit,

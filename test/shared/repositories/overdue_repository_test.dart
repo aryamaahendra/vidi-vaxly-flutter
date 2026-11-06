@@ -96,7 +96,7 @@ void main() {
       expect(capturedOptions!.queryParameters.containsKey('asOf'), isFalse);
 
       // Call with all filters populated
-      final asOfDate = DateTime(2024, 3, 15);
+      final asOfDate = DateTime(2024, 3, 15, 14, 30);
       await repository.getOverdue(
         page: 2,
         pageSize: 10,
@@ -117,7 +117,10 @@ void main() {
       expect(capturedOptions!.queryParameters['vaccineName'], 'Polio 2');
       expect(capturedOptions!.queryParameters['overdueRange'], '1_to_3_months');
       expect(capturedOptions!.queryParameters['sex'], 'MALE');
-      expect(capturedOptions!.queryParameters['asOf'], '2024-03-15');
+      expect(
+        capturedOptions!.queryParameters['asOf'],
+        '2024-03-15T00:00:00.000Z',
+      );
     });
 
     test(
