@@ -51,6 +51,8 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
 
   bool _kipiEnabled = false;
   final List<KipiReportRowData> _kipiRows = [];
+  final List<KipiReport> _persistedKipiReports = [];
+  final Set<String> _initialDraftImmunizationRecordIds = {};
 
   int _counter = 0;
 
@@ -86,6 +88,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
 
     // Populate immunizations
     for (final im in visit.immunizations) {
+      _initialDraftImmunizationRecordIds.add(im.id);
       _administeredDoses.add(
         AdministeredDoseRowData(
           id: 'row_${_counter++}',
@@ -93,6 +96,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
           doseNumber: im.doseNumber,
           vaccineDoseScheduleId: im.vaccineDoseScheduleId,
           lotBatch: im.lotBatch ?? '',
+          recordId: im.id,
         ),
       );
     }
@@ -114,6 +118,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
     if (visit.kipiReports.isNotEmpty) {
       _kipiEnabled = true;
       for (final kp in visit.kipiReports) {
+        _persistedKipiReports.add(kp);
         _kipiRows.add(
           KipiReportRowData(
             id: 'kipi_${_counter++}',
@@ -123,6 +128,26 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
           ),
         );
       }
+    }
+  }
+
+  void _syncOrphanKipi() {
+    final remainingDraftDoseIds = _administeredDoses
+        .map((d) => d.recordId)
+        .whereType<String>()
+        .toSet();
+    final removedDraftDoseIds = _initialDraftImmunizationRecordIds.difference(
+      remainingDraftDoseIds,
+    );
+    if (removedDraftDoseIds.isNotEmpty) {
+      _kipiRows.removeWhere((k) {
+        if (k.immunizationRecordId != null &&
+            removedDraftDoseIds.contains(k.immunizationRecordId)) {
+          k.dispose();
+          return true;
+        }
+        return false;
+      });
     }
   }
 
@@ -138,6 +163,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
       if (existingIndex >= 0) {
         final removed = _administeredDoses.removeAt(existingIndex);
         removed.dispose();
+        _syncOrphanKipi();
       } else {
         final matchingVaccine = allVaccines
             .where((v) => v.id == dose.vaccineId)
@@ -179,6 +205,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
     setState(() {
       final removed = _administeredDoses.removeAt(index);
       removed.dispose();
+      _syncOrphanKipi();
       _validateDuplicates();
     });
   }
@@ -312,11 +339,21 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
         )
         .toList();
 
+    final remainingDraftDoseIds = _administeredDoses
+        .map((d) => d.recordId)
+        .whereType<String>()
+        .toSet();
+    final removedDraftDoseIds = _initialDraftImmunizationRecordIds.difference(
+      remainingDraftDoseIds,
+    );
+
     final kipiInput = _kipiEnabled
         ? _kipiRows
               .where(
                 (k) =>
-                    k.immunizationRecordId != null && k.reactionTypeId != null,
+                    k.immunizationRecordId != null &&
+                    k.reactionTypeId != null &&
+                    !removedDraftDoseIds.contains(k.immunizationRecordId),
               )
               .map(
                 (k) => CreateKipiReportRecordInput(
@@ -505,7 +542,49 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
 
             final vaccinesList = vaccinesAsync.value ?? const [];
             final reactionTypesList = reactionTypesAsync.value ?? const [];
-            final priorDosesList = priorImmunizationsAsync.value ?? const [];
+            final remainingDraftDoseIds = _administeredDoses
+                .map((d) => d.recordId)
+                .whereType<String>()
+                .toSet();
+            final removedDraftDoseIds = _initialDraftImmunizationRecordIds
+                .difference(remainingDraftDoseIds);
+
+            final effectivePriorImmunizationsAsync = priorImmunizationsAsync
+                .whenData((priorDoses) {
+                  final combined = List<ImmunizationRecord>.from(priorDoses);
+                  final existingIds = combined.map((d) => d.id).toSet();
+
+                  for (final kp in _persistedKipiReports) {
+                    if (removedDraftDoseIds.contains(kp.immunizationRecordId)) {
+                      continue;
+                    }
+                    if (existingIds.contains(kp.immunizationRecordId)) {
+                      continue;
+                    }
+
+                    combined.add(
+                      ImmunizationRecord(
+                        id: kp.immunizationRecordId,
+                        visitId: kp.visitId,
+                        vaccineId: '',
+                        doseNumber: kp.immunizationRecord.doseNumber,
+                        vaccineNameSnapshot:
+                            kp.immunizationRecord.vaccineNameSnapshot,
+                        createdAt: kp.createdAt,
+                        updatedAt: kp.updatedAt,
+                        vaccine: ImmunizationVaccine(
+                          id: '',
+                          name: kp.immunizationRecord.vaccineNameSnapshot,
+                        ),
+                      ),
+                    );
+                    existingIds.add(kp.immunizationRecordId);
+                  }
+                  return combined;
+                });
+
+            final priorDosesList =
+                effectivePriorImmunizationsAsync.value ?? const [];
 
             return SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: 24),
@@ -686,7 +765,8 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                             _kipiEnabled = val;
                           });
                         },
-                        priorImmunizationsAsync: priorImmunizationsAsync,
+                        priorImmunizationsAsync:
+                            effectivePriorImmunizationsAsync,
                         reactionTypes: reactionTypesList,
                         kipiRows: _kipiRows,
                         onAddKipiRow: () =>

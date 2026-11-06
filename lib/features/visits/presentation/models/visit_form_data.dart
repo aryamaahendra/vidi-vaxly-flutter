@@ -8,6 +8,7 @@ class AdministeredDoseRowData {
     this.doseNumber = 1,
     this.vaccineDoseScheduleId,
     String lotBatch = '',
+    this.recordId,
   }) : lotBatchController = TextEditingController(text: lotBatch);
 
   final String id;
@@ -15,7 +16,7 @@ class AdministeredDoseRowData {
   int doseNumber;
   String? vaccineDoseScheduleId;
   final TextEditingController lotBatchController;
-
+  final String? recordId;
   void dispose() {
     lotBatchController.dispose();
   }

@@ -657,51 +657,103 @@ void main() {
       expect(req.commit, isTrue);
     });
 
-    testWidgets('retry preserves stable idempotency key on failure', (
-      tester,
-    ) async {
-      configureViewport(tester);
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'retry on failed Save as Draft resubmits with commit: false and stable idempotency key without dialog',
+      (tester) async {
+        configureViewport(tester);
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      final fakeVisitsRepo = FakeVisitsRepository();
-      fakeVisitsRepo.nextCreateError = const AppException(
-        'Network timeout',
-        code: AppErrorCode.networkError,
-      );
+        final fakeVisitsRepo = FakeVisitsRepository();
+        fakeVisitsRepo.nextCreateError = const AppException(
+          'Network timeout on draft',
+          code: AppErrorCode.networkError,
+        );
 
-      await tester.pumpWidget(
-        createSubject(
-          child: const NewVisitScreen(childId: 'ch_test_1'),
-          fakeVisitsRepo: fakeVisitsRepo,
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          createSubject(
+            child: const NewVisitScreen(childId: 'ch_test_1'),
+            fakeVisitsRepo: fakeVisitsRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Attempt commit
-      await tester.tap(find.byKey(const Key('save_and_commit_button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('confirm_commit_dialog_button')));
-      await tester.pumpAndSettle();
+        // Attempt Save as Draft (commit: false)
+        await tester.tap(find.byKey(const Key('save_draft_button')));
+        await tester.pumpAndSettle();
 
-      // Error banner should appear
-      expect(find.byKey(const Key('submission_error_banner')), findsOneWidget);
-      expect(find.textContaining('Network timeout'), findsOneWidget);
-      expect(fakeVisitsRepo.capturedIdempotencyKeys.length, 1);
-      final firstKey = fakeVisitsRepo.capturedIdempotencyKeys.first;
+        // Error banner appears
+        expect(
+          find.byKey(const Key('submission_error_banner')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Network timeout on draft'), findsOneWidget);
+        expect(fakeVisitsRepo.capturedCreateRequests.length, 1);
+        expect(fakeVisitsRepo.capturedCreateRequests.first.commit, isFalse);
+        final firstKey = fakeVisitsRepo.capturedIdempotencyKeys.first;
 
-      // Reset error and retry
-      fakeVisitsRepo.nextCreateError = null;
-      await tester.tap(find.byKey(const Key('retry_submission_button')));
-      await tester.pumpAndSettle();
+        // Clear error and tap Retry
+        fakeVisitsRepo.nextCreateError = null;
+        await tester.tap(find.byKey(const Key('retry_submission_button')));
+        await tester.pumpAndSettle();
 
-      // Confirm dialog again
-      await tester.tap(find.byKey(const Key('confirm_commit_dialog_button')));
-      await tester.pumpAndSettle();
+        // Dialog should NOT be shown; request should be resubmitted with commit: false and same idempotency key
+        expect(find.text('Commit Clinical Visit?'), findsNothing);
+        expect(fakeVisitsRepo.capturedCreateRequests.length, 2);
+        expect(fakeVisitsRepo.capturedCreateRequests[1].commit, isFalse);
+        expect(fakeVisitsRepo.capturedIdempotencyKeys[1], equals(firstKey));
+      },
+    );
 
-      expect(fakeVisitsRepo.capturedIdempotencyKeys.length, 2);
-      final retryKey = fakeVisitsRepo.capturedIdempotencyKeys[1];
-      expect(retryKey, equals(firstKey));
-    });
+    testWidgets(
+      'retry on failed Save & Commit resubmits with commit: true and stable idempotency key without re-prompting',
+      (tester) async {
+        configureViewport(tester);
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final fakeVisitsRepo = FakeVisitsRepository();
+        fakeVisitsRepo.nextCreateError = const AppException(
+          'Network timeout',
+          code: AppErrorCode.networkError,
+        );
+
+        await tester.pumpWidget(
+          createSubject(
+            child: const NewVisitScreen(childId: 'ch_test_1'),
+            fakeVisitsRepo: fakeVisitsRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Attempt commit
+        await tester.tap(find.byKey(const Key('save_and_commit_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm_commit_dialog_button')));
+        await tester.pumpAndSettle();
+
+        // Error banner should appear
+        expect(
+          find.byKey(const Key('submission_error_banner')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Network timeout'), findsOneWidget);
+        expect(fakeVisitsRepo.capturedIdempotencyKeys.length, 1);
+        final firstKey = fakeVisitsRepo.capturedIdempotencyKeys.first;
+        expect(fakeVisitsRepo.capturedCreateRequests.first.commit, isTrue);
+
+        // Reset error and retry
+        fakeVisitsRepo.nextCreateError = null;
+        await tester.tap(find.byKey(const Key('retry_submission_button')));
+        await tester.pumpAndSettle();
+
+        // Resubmits directly without re-prompting commit dialog
+        expect(find.text('Commit Clinical Visit?'), findsNothing);
+        expect(fakeVisitsRepo.capturedCreateRequests.length, 2);
+        expect(fakeVisitsRepo.capturedCreateRequests[1].commit, isTrue);
+        expect(fakeVisitsRepo.capturedIdempotencyKeys.length, 2);
+        final retryKey = fakeVisitsRepo.capturedIdempotencyKeys[1];
+        expect(retryKey, equals(firstKey));
+      },
+    );
   });
 
   group('EditVisitDraftScreen', () {
@@ -886,6 +938,174 @@ void main() {
 
         expect(fakeImmRepo.getStatusCallCount, greaterThan(initialCallCount));
         expect(fakeImmRepo.lastAsOf, equals(DateTime.utc(2024, 6, 3)));
+      },
+    );
+    testWidgets(
+      'preserves saved KIPI reports and synthesizes selectable dropdown label from embedded summary for legacy doses',
+      (tester) async {
+        configureViewport(tester);
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final draftVisit = Visit(
+          id: 'vis_draft_kipi_1',
+          childId: 'ch_test_1',
+          facilityId: 'fac_kabobona',
+          recordedById: 'usr_1',
+          status: VisitStatus.uncommitted,
+          active: true,
+          visitDate: DateTime.parse('2024-05-20T00:00:00.000Z'),
+          recordedAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+          createdAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+          updatedAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+          facility: const VisitFacility(
+            id: 'fac_kabobona',
+            name: 'Posyandu Kabobona',
+          ),
+          recordedBy: const VisitUser(id: 'usr_1', name: 'Bidan Nurlina'),
+          kipiReports: [
+            KipiReport(
+              id: 'kp_legacy_1',
+              visitId: 'vis_draft_kipi_1',
+              immunizationRecordId: 'ir_legacy_dose_1',
+              reactionTypeId: 'rt_fever',
+              reactionTypeNameSnapshot: 'Demam',
+              createdAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+              updatedAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+              reactionType: const KipiReactionType(
+                id: 'rt_fever',
+                name: 'Demam',
+              ),
+              immunizationRecord: const KipiImmunizationRecordSummary(
+                id: 'ir_legacy_dose_1',
+                vaccineNameSnapshot: 'BCG',
+                doseNumber: 1,
+              ),
+              notes: 'Mild fever post vaccination',
+            ),
+          ],
+        );
+
+        final fakeVisitsRepo = FakeVisitsRepository(
+          initialVisits: [draftVisit],
+        );
+
+        await tester.pumpWidget(
+          createSubject(
+            child: const EditVisitDraftScreen(
+              childId: 'ch_test_1',
+              visitId: 'vis_draft_kipi_1',
+            ),
+            fakeVisitsRepo: fakeVisitsRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Switch should be enabled and dropdown should render synthesized label
+        expect(find.byKey(const Key('kipi_reporting_switch')), findsOneWidget);
+        expect(find.byKey(const Key('kipi_report_row_0')), findsOneWidget);
+        expect(find.text('BCG #1 (2024-05-20)'), findsOneWidget);
+
+        // Submit changes and verify KIPI report is preserved
+        await tester.tap(find.byKey(const Key('save_changes_button')));
+        await tester.pumpAndSettle();
+
+        expect(fakeVisitsRepo.capturedUpdateCalls.length, 1);
+        final req =
+            fakeVisitsRepo.capturedUpdateCalls.first['request']
+                as UpdateVisitRequest;
+        expect(req.kipiReports, isNotNull);
+        expect(req.kipiReports!.length, 1);
+        expect(req.kipiReports!.first.immunizationRecordId, 'ir_legacy_dose_1');
+        expect(req.kipiReports!.first.reactionTypeId, 'rt_fever');
+      },
+    );
+
+    testWidgets(
+      'prunes orphan KIPI reference when referenced draft dose is removed during edit',
+      (tester) async {
+        configureViewport(tester);
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final draftVisit = Visit(
+          id: 'vis_draft_kipi_orphan',
+          childId: 'ch_test_1',
+          facilityId: 'fac_kabobona',
+          recordedById: 'usr_1',
+          status: VisitStatus.uncommitted,
+          active: true,
+          visitDate: DateTime.parse('2024-05-20T00:00:00.000Z'),
+          recordedAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+          createdAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+          updatedAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+          facility: const VisitFacility(
+            id: 'fac_kabobona',
+            name: 'Posyandu Kabobona',
+          ),
+          recordedBy: const VisitUser(id: 'usr_1', name: 'Bidan Nurlina'),
+          immunizations: [
+            ImmunizationRecord(
+              id: 'ir_draft_dose_to_remove',
+              visitId: 'vis_draft_kipi_orphan',
+              vaccineId: 'vac_bcg',
+              doseNumber: 1,
+              vaccineNameSnapshot: 'BCG',
+              createdAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+              updatedAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+              vaccine: const ImmunizationVaccine(id: 'vac_bcg', name: 'BCG'),
+            ),
+          ],
+          kipiReports: [
+            KipiReport(
+              id: 'kp_orphan_1',
+              visitId: 'vis_draft_kipi_orphan',
+              immunizationRecordId: 'ir_draft_dose_to_remove',
+              reactionTypeId: 'rt_fever',
+              reactionTypeNameSnapshot: 'Demam',
+              createdAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+              updatedAt: DateTime.parse('2024-05-20T00:00:00.000Z'),
+              reactionType: const KipiReactionType(
+                id: 'rt_fever',
+                name: 'Demam',
+              ),
+              immunizationRecord: const KipiImmunizationRecordSummary(
+                id: 'ir_draft_dose_to_remove',
+                vaccineNameSnapshot: 'BCG',
+                doseNumber: 1,
+              ),
+            ),
+          ],
+        );
+
+        final fakeVisitsRepo = FakeVisitsRepository(
+          initialVisits: [draftVisit],
+        );
+
+        await tester.pumpWidget(
+          createSubject(
+            child: const EditVisitDraftScreen(
+              childId: 'ch_test_1',
+              visitId: 'vis_draft_kipi_orphan',
+            ),
+            fakeVisitsRepo: fakeVisitsRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Remove the administered draft dose
+        expect(find.byKey(const Key('remove_dose_button_0')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('remove_dose_button_0')));
+        await tester.pumpAndSettle();
+
+        // Submit changes
+        await tester.tap(find.byKey(const Key('save_changes_button')));
+        await tester.pumpAndSettle();
+
+        expect(fakeVisitsRepo.capturedUpdateCalls.length, 1);
+        final req =
+            fakeVisitsRepo.capturedUpdateCalls.first['request']
+                as UpdateVisitRequest;
+        // Orphan KIPI referencing removed draft dose must be pruned to avoid 400
+        expect(req.kipiReports, isEmpty);
       },
     );
   });

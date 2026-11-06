@@ -197,10 +197,29 @@ void main() {
       ),
     );
 
+    final draftVisit = buildTestVisit(
+      id: 'vis_draft',
+      childId: 'ch_growth_1',
+      visitDate: DateTime.parse('2026-04-01T08:00:00.000Z'),
+      status: VisitStatus.uncommitted,
+      immunizations: [
+        ImmunizationRecord(
+          id: 'ir_draft',
+          visitId: 'vis_draft',
+          vaccineId: 'vac_polio1',
+          doseNumber: 1,
+          vaccineNameSnapshot: 'Polio 1',
+          createdAt: DateTime.parse('2026-04-01T08:00:00.000Z'),
+          updatedAt: DateTime.parse('2026-04-01T08:00:00.000Z'),
+          vaccine: const ImmunizationVaccine(id: 'vac_polio1', name: 'Polio 1'),
+        ),
+      ],
+    );
+
     setUp(() {
       fakeVisitsRepo = FakeVisitsRepository(
-        // Delivered in mixed/reverse order to verify sorting logic
-        initialVisits: [visit3, visit1, visit2],
+        // Delivered in mixed/reverse order to verify sorting logic and draft exclusion
+        initialVisits: [draftVisit, visit3, visit1, visit2],
       );
 
       container = ProviderContainer(
@@ -212,7 +231,7 @@ void main() {
       container.dispose();
     });
 
-    test('childPriorImmunizationsProvider extracts all prior doses for KIPI linking', () async {
+    test('childPriorImmunizationsProvider extracts only doses from COMMITTED visits and excludes UNCOMMITTED draft visits', () async {
       await container.read(childVisitsProvider('ch_growth_1').future);
 
       final recordsAsync = container.read(
@@ -221,11 +240,13 @@ void main() {
       expect(recordsAsync.hasValue, isTrue);
 
       final records = recordsAsync.value!;
+      // Only doses from committed visits (visit1 and visit2) must be returned; draftVisit dose must be excluded
       expect(records.length, equals(2));
       expect(
         records.map((r) => r.vaccineNameSnapshot).toList(),
         containsAll(['BCG', 'Hepatitis B 0']),
       );
+      expect(records.map((r) => r.id).toList(), isNot(contains('ir_draft')));
     });
 
     test('childGrowthHistoryProvider calculates chronological weight and height deltas', () async {

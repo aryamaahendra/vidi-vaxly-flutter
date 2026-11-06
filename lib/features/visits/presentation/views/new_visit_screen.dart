@@ -56,6 +56,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
   bool _initializedFacility = false;
   int _counter = 0;
 
+  bool? _lastAttemptedCommit;
   @override
   void initState() {
     super.initState();
@@ -218,7 +219,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     });
   }
 
-  Future<void> _submit({required bool commit}) async {
+  Future<void> _submit({required bool commit, bool isRetry = false}) async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -228,7 +229,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
       return;
     }
 
-    if (commit) {
+    if (commit && !isRetry) {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -252,6 +253,8 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
 
       if (confirmed != true) return;
     }
+
+    _lastAttemptedCommit = commit;
 
     final tempVal = _temperatureController.text.trim();
     final temperature = tempVal.isNotEmpty ? double.tryParse(tempVal) : null;
@@ -451,7 +454,10 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                             key: const Key('retry_submission_button'),
                             onPressed: submissionState.isLoading
                                 ? null
-                                : () => _submit(commit: true),
+                                : () => _submit(
+                                    commit: _lastAttemptedCommit ?? false,
+                                    isRetry: true,
+                                  ),
                             child: const Text('Retry'),
                           ),
                         ],

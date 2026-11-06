@@ -61,7 +61,9 @@ final childPriorImmunizationsProvider =
       return visitsAsync.whenData((visits) {
         final records = <ImmunizationRecord>[];
         for (final visit in visits) {
-          records.addAll(visit.immunizations);
+          if (visit.isCommitted) {
+            records.addAll(visit.immunizations);
+          }
         }
         // Return in reverse chronological order (newest doses first)
         records.sort((a, b) => b.createdAt.compareTo(a.createdAt));
