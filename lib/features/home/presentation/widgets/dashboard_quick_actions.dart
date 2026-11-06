@@ -40,7 +40,7 @@ class DashboardQuickActions extends StatelessWidget {
 
     final schedulesButton = FilledButton.tonalIcon(
       key: const Key('quick_action_schedules'),
-      onPressed: () => context.go('/schedules'),
+      onPressed: () => context.push('/schedules'),
       icon: const Icon(Icons.calendar_month_rounded, size: 22),
       label: const Text('Posyandu Schedules'),
       style: FilledButton.styleFrom(

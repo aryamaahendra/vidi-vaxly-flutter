@@ -8,10 +8,10 @@ import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/features/schedules/presentation/views/schedules_screen.dart';
 import 'package:my_app/features/schedules/presentation/widgets/schedule_card.dart';
 import 'package:my_app/features/schedules/presentation/widgets/schedule_table_row.dart';
-import 'package:my_app/shared/models/posyandu_schedule.dart';
+import 'package:my_app/features/schedules/data/models/posyandu_schedule.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/widgets/status_badge.dart';
-import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
+import 'package:my_app/features/schedules/data/repositories/posyandu_schedules_repository.dart';
 
 import '../../../../helpers/fake_posyandu_schedules_repository.dart';
 
@@ -262,6 +262,57 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fakeRepo.recordedQueries.last['page'], 2);
+    });
+
+    testWidgets('search clear button appears when typing and clears input', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('schedules_search_clear_button')),
+        findsNothing,
+      );
+
+      await tester.enterText(
+        find.byKey(const Key('schedules_search_input')),
+        'Melati',
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('schedules_search_clear_button')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('schedules_search_clear_button')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('schedules_search_clear_button')),
+        findsNothing,
+      );
+      expect(find.text('Melati'), findsNothing);
+    });
+
+    testWidgets('My Schedules toggle sends explicit boolean values', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+      await tester.pumpAndSettle();
+
+      // Uncheck "My Schedules" chip
+      await tester.tap(find.byKey(const Key('filter_my_schedules_chip')));
+      await tester.pumpAndSettle();
+
+      expect(fakeRepo.recordedQueries.last['mySchedules'], isFalse);
+
+      // Check "My Schedules" chip again
+      await tester.tap(find.byKey(const Key('filter_my_schedules_chip')));
+      await tester.pumpAndSettle();
+
+      expect(fakeRepo.recordedQueries.last['mySchedules'], isTrue);
     });
   });
 }
