@@ -544,6 +544,22 @@ class MockChildrenRepository extends ChildrenRepository {
       );
     }
 
+    // Check duplicate child NIK
+    if (request.nik != null && request.nik!.isNotEmpty) {
+      final conflictingChild = _children.cast<ChildDetail?>().firstWhere(
+        (c) => c?.id != id && c?.nik == request.nik,
+        orElse: () => null,
+      );
+      if (conflictingChild != null) {
+        throw AppException(
+          'Child with this NIK already registered',
+          code: AppErrorCode.conflict,
+          statusCode: 409,
+          details: {'medicalRecordId': conflictingChild.medicalRecordId},
+        );
+      }
+    }
+
     final current = _children[index];
     final updated = ChildDetail(
       id: current.id,

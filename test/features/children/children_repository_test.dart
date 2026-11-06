@@ -356,6 +356,41 @@ void main() {
     );
 
     test(
+      'updateChild extracts medicalRecordId on 409 child NIK conflict',
+      () async {
+        dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          return jsonResponse({
+            'error': {
+              'code': 'CONFLICT',
+              'message': 'Child with this NIK already registered',
+              'details': {'medicalRecordId': 'IMN-2024-00042'},
+            },
+          }, 409);
+        });
+
+        expect(
+          () => repository.updateChild(
+            'ch_1',
+            const UpdateChildRequest(
+              name: 'Updated Name',
+              nik: '3201010101230001',
+            ),
+          ),
+          throwsA(
+            isA<AppException>()
+                .having((e) => e.statusCode, 'statusCode', 409)
+                .having((e) => e.code, 'code', AppErrorCode.conflict)
+                .having(
+                  (e) => e.conflictingMedicalRecordId,
+                  'conflictingMedicalRecordId',
+                  'IMN-2024-00042',
+                ),
+          ),
+        );
+      },
+    );
+
+    test(
       'getCardBarcodeSvg fetches plain-text SVG with accept header',
       () async {
         dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
@@ -530,6 +565,24 @@ void main() {
         ),
       );
       expect(dupGuardianResult, isA<ChildRegistrationGuardianConflict>());
+
+      // Update child duplicate NIK in mock mode
+      expect(
+        () => mockRepo.updateChild(
+          'ch_mock_2',
+          const UpdateChildRequest(nik: '3201010101230001'),
+        ),
+        throwsA(
+          isA<AppException>()
+              .having((e) => e.statusCode, 'statusCode', 409)
+              .having((e) => e.code, 'code', AppErrorCode.conflict)
+              .having(
+                (e) => e.conflictingMedicalRecordId,
+                'conflictingMedicalRecordId',
+                'IMN-2024-00042',
+              ),
+        ),
+      );
     });
   });
 }

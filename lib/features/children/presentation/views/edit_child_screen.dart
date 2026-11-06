@@ -170,8 +170,81 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      if (e is AppException && e.code == AppErrorCode.conflict) {
+        final medicalRecordId = e.conflictingMedicalRecordId;
+        if (medicalRecordId != null && medicalRecordId.isNotEmpty) {
+          _showDuplicateChildNikDialog(medicalRecordId, e.message);
+          return;
+        }
+      }
       setState(() {
         _errorMessage = e is AppException ? e.message : e.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
+
+  void _showDuplicateChildNikDialog(
+    String medicalRecordId,
+    String serverMessage,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          key: const Key('duplicate_child_nik_dialog'),
+          title: const Text('Duplicate Child NIK'),
+          content: Text(
+            'A child with this NIK already exists (Medical Record ID: $medicalRecordId).',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+            FilledButton(
+              key: const Key('open_existing_child_button'),
+              onPressed: () async {
+                Navigator.of(dialogContext).pop();
+                await _openExistingChildFromConflict(medicalRecordId);
+              },
+              child: Text('Open Existing Child ($medicalRecordId)'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _openExistingChildFromConflict(String medicalRecordId) async {
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final repository = ref.read(childrenRepositoryProvider);
+      final triage = await repository.lookupTriage(medicalRecordId);
+      if (!mounted) return;
+
+      if (triage != null && triage.id.isNotEmpty) {
+        context.push('/children/${triage.id}');
+      } else {
+        setState(() {
+          _errorMessage =
+              'The existing child record ($medicalRecordId) could not be opened. Please verify the record or try again.';
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage =
+            'The existing child record ($medicalRecordId) could not be opened. Please check your connection and try again.';
       });
     } finally {
       if (mounted) {

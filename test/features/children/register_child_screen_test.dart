@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/features/children/data/models/child_registration_result.dart';
 import 'package:my_app/features/children/presentation/views/register_child_screen.dart';
+import 'package:my_app/shared/models/clinical_triage.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/providers/reference_providers.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:my_app/shared/models/child_guardian.dart';
+import 'package:my_app/shared/models/child_list_item.dart';
+import 'package:my_app/shared/models/immunization_status.dart';
 import 'package:my_app/shared/repositories/children_repository.dart';
 import 'package:my_app/shared/repositories/wilayah_repository.dart';
 
@@ -52,6 +57,22 @@ void main() {
       tokenStorage: fakeTokenStorage,
     );
 
+    final router = GoRouter(
+      initialLocation: '/register',
+      routes: [
+        GoRoute(
+          path: '/register',
+          builder: (context, state) => const RegisterChildScreen(),
+        ),
+        GoRoute(
+          path: '/children/:id',
+          builder: (context, state) => Scaffold(
+            body: Text('Child Detail Page: ${state.pathParameters['id']}'),
+          ),
+        ),
+      ],
+    );
+
     return ProviderScope(
       overrides: [
         tokenStorageProvider.overrideWithValue(fakeTokenStorage),
@@ -60,7 +81,7 @@ void main() {
         wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
         currentUserProvider.overrideWithValue(currentUser ?? testUser),
       ],
-      child: const MaterialApp(home: RegisterChildScreen()),
+      child: MaterialApp.router(routerConfig: router),
     );
   }
 
@@ -228,6 +249,23 @@ void main() {
           medicalRecordId: 'IMN-2024-99999',
           message: 'Child NIK already exists',
         ),
+        triageResult: ClinicalTriage(
+          id: 'ch_lookup_999',
+          name: 'Bayi Kembar',
+          sex: ChildSex.male,
+          dateOfBirth: DateTime(2023, 6, 15),
+          medicalRecordId: 'IMN-2024-99999',
+          active: true,
+          wilayah: const ChildWilayahSummary(
+            id: 'wil_kabobona',
+            name: 'Kabobona',
+          ),
+          immunizationStatus: const TriageImmunizationStatus(
+            childId: 'ch_lookup_999',
+            childOverallStatus: ChildOverallStatus.upToDate,
+            dosesCompleted: 0,
+          ),
+        ),
       );
       final fakeWilayahRepo = FakeWilayahRepository();
 
@@ -292,6 +330,95 @@ void main() {
         find.byKey(const Key('open_existing_child_button')),
         findsOneWidget,
       );
+
+      // Tap Open Existing Child
+      await tester.tap(find.byKey(const Key('open_existing_child_button')));
+      await tester.pumpAndSettle();
+
+      // Should lookup triage and navigate to internal child ID /children/ch_lookup_999
+      expect(fakeRepo.lookupTriageCallCount, 1);
+      expect(find.byKey(const Key('duplicate_child_nik_dialog')), findsNothing);
+      expect(find.text('Child Detail Page: ch_lookup_999'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    '409 Duplicate Child NIK conflict falls back to inline error banner when triage lookup fails or is not found',
+    (tester) async {
+      final fakeRepo = FakeChildrenRepository(
+        createResult: const ChildRegistrationDuplicateNikConflict(
+          medicalRecordId: 'IMN-2024-99999',
+          message: 'Child NIK already exists',
+        ),
+        triageResult: null, // returns null (not found)
+      );
+      final fakeWilayahRepo = FakeWilayahRepository();
+
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          fakeRepo: fakeRepo,
+          fakeWilayahRepo: fakeWilayahRepo,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Fill form
+      await tester.enterText(
+        find.byKey(const Key('child_full_name_field')),
+        'Bayi Kembar',
+      );
+      await tester.enterText(
+        find.byKey(const Key('guardian_full_name_field')),
+        'Ibu Siti',
+      );
+      await tester.enterText(
+        find.byKey(const Key('guardian_nik_field')),
+        '3201015505900001',
+      );
+      await tester.enterText(
+        find.byKey(const Key('guardian_phone_field')),
+        '+628123456789',
+      );
+      await tester.ensureVisible(find.byKey(const Key('child_dob_picker')));
+      await tester.tap(find.byKey(const Key('child_dob_picker')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      final element = tester.element(find.byType(RegisterChildScreen));
+      final container = ProviderScope.containerOf(element);
+      await container
+          .read(wilayahCascadeFamily('child_domicile').notifier)
+          .prefillFromWilayah(FakeWilayahRepository.defaultDesa);
+      await tester.pumpAndSettle();
+
+      // Tap submit
+      await tester.ensureVisible(
+        find.byKey(const Key('register_child_submit_button')),
+      );
+      await tester.tap(find.byKey(const Key('register_child_submit_button')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('duplicate_child_nik_dialog')),
+        findsOneWidget,
+      );
+
+      // Tap Open Existing Child
+      await tester.tap(find.byKey(const Key('open_existing_child_button')));
+      await tester.pumpAndSettle();
+
+      expect(fakeRepo.lookupTriageCallCount, 1);
+      // Dialog closed, inline banner shown
+      expect(find.byKey(const Key('duplicate_child_nik_dialog')), findsNothing);
+      expect(
+        find.byKey(const Key('register_child_error_banner')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('could not be opened'), findsOneWidget);
+      // Form inputs preserved
+      expect(find.text('Bayi Kembar'), findsOneWidget);
+      expect(find.text('Ibu Siti'), findsOneWidget);
+      expect(find.text('3201015505900001'), findsOneWidget);
     },
   );
 

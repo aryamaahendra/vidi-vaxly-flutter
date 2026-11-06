@@ -321,9 +321,9 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
             ),
             FilledButton(
               key: const Key('open_existing_child_button'),
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(dialogContext).pop();
-                context.push('/children/$medicalRecordId');
+                await _openExistingChildFromConflict(medicalRecordId);
               },
               child: Text('Open Existing Child ($medicalRecordId)'),
             ),
@@ -331,6 +331,40 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
         );
       },
     );
+  }
+
+  Future<void> _openExistingChildFromConflict(String medicalRecordId) async {
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final repository = ref.read(childrenRepositoryProvider);
+      final triage = await repository.lookupTriage(medicalRecordId);
+      if (!mounted) return;
+
+      if (triage != null && triage.id.isNotEmpty) {
+        context.push('/children/${triage.id}');
+      } else {
+        setState(() {
+          _errorMessage =
+              'The existing child record ($medicalRecordId) could not be opened. Please verify the record or try again.';
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage =
+            'The existing child record ($medicalRecordId) could not be opened. Please check your connection and try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
 
   @override
