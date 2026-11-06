@@ -43,13 +43,5 @@ void main() {
         equals('2024-02-29T00:00:00.000Z'),
       );
     });
-
-    test('toUtcMidnightIsoStringOrNull handles null and valid DateTime', () {
-      expect(toUtcMidnightIsoStringOrNull(null), isNull);
-      expect(
-        toUtcMidnightIsoStringOrNull(DateTime(2026, 1, 1)),
-        equals('2026-01-01T00:00:00.000Z'),
-      );
-    });
   });
 }

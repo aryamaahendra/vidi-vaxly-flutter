@@ -14,9 +14,3 @@ DateTime toUtcMidnight(DateTime date) {
 String toUtcMidnightIsoString(DateTime date) {
   return toUtcMidnight(date).toIso8601String();
 }
-
-/// Normalizes [date] to a UTC midnight ISO-8601 string, or returns null if [date] is null.
-String? toUtcMidnightIsoStringOrNull(DateTime? date) {
-  if (date == null) return null;
-  return toUtcMidnightIsoString(date);
-}
