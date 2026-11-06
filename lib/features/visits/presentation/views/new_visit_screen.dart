@@ -343,7 +343,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     final user = ref.watch(currentUserProvider);
     final myFacilitiesAsync = ref.watch(myFacilitiesProvider);
     final allFacilitiesAsync = ref.watch(
-      facilitiesProvider(const FacilityListQuery(pageSize: 100)),
+      facilitiesProvider(const FacilityListQuery(pageSize: 1000)),
     );
     final vaccinesAsync = ref.watch(vaccinesCatalogProvider);
     final reactionTypesAsync = ref.watch(kipiReactionTypesCatalogProvider);

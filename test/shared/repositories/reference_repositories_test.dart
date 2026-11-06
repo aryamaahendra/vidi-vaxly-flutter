@@ -192,6 +192,24 @@ void main() {
       );
       expect(res.items.first.name, 'Puskesmas Dolo');
     });
+
+    test('getFacilities supports pageSize: 1000', () async {
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        expect(options.path, '/api/v1/facilities');
+        expect(options.queryParameters['pageSize'], 1000);
+        return jsonResponse({
+          'items': [],
+          'total': 0,
+          'page': 1,
+          'pageSize': 1000,
+          'totalPages': 0,
+        }, 200);
+      });
+
+      final repo = FacilityRepository(apiClient: apiClient);
+      final res = await repo.getFacilities(pageSize: 1000);
+      expect(res.pageSize, 1000);
+    });
   });
 
   group('WilayahRepository HTTP Adapter', () {
@@ -229,6 +247,24 @@ void main() {
         expect(res.items.first.level, WilayahLevel.desaKelurahan);
       },
     );
+  });
+
+  test('getWilayah supports pageSize: 1000', () async {
+    dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+      expect(options.path, '/api/v1/wilayah');
+      expect(options.queryParameters['pageSize'], 1000);
+      return jsonResponse({
+        'items': [],
+        'total': 0,
+        'page': 1,
+        'pageSize': 1000,
+        'totalPages': 0,
+      }, 200);
+    });
+
+    final repo = WilayahRepository(apiClient: apiClient);
+    final res = await repo.getWilayah(pageSize: 1000);
+    expect(res.pageSize, 1000);
   });
 
   group('ImmunizationStatusRepository HTTP Adapter', () {

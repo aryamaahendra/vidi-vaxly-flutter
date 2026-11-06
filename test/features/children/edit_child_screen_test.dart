@@ -9,6 +9,8 @@ import 'package:my_app/features/children/data/models/child_guardian.dart';
 import 'package:my_app/features/children/data/models/child_list_item.dart';
 import 'package:my_app/features/children/presentation/views/edit_child_screen.dart';
 import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/shared/models/wilayah.dart';
+import 'package:my_app/shared/providers/reference_providers.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 import 'package:my_app/shared/repositories/children_repository.dart';
 import 'package:my_app/shared/repositories/wilayah_repository.dart';
@@ -180,4 +182,40 @@ void main() {
     expect(find.byKey(const Key('edit_child_error')), findsNothing);
     expect(find.text('Muhammad Rizky'), findsOneWidget);
   });
+
+  testWidgets(
+    'Opening Edit Child pre-fills all 4 Wilayah tiers using code and level (never UUID)',
+    (tester) async {
+      final fakeRepo = FakeChildrenRepository(childDetail: testChildDetail);
+      final fakeWilayahRepo = FakeWilayahRepository();
+
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          fakeRepo: fakeRepo,
+          fakeWilayahRepo: fakeWilayahRepo,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (final call in fakeWilayahRepo.recordedCalls) {
+        expect(call.search, isNot('wil_desa_kabobona'));
+        expect(call.pageSize, 1000);
+      }
+      final prefillCall = fakeWilayahRepo.recordedCalls.firstWhere(
+        (c) => c.search != null,
+      );
+      expect(prefillCall.search, '72.10.12.2011');
+      expect(prefillCall.level, WilayahLevel.desaKelurahan);
+
+      final element = tester.element(find.byType(EditChildScreen));
+      final container = ProviderScope.containerOf(element);
+      final state = container.read(wilayahCascadeFamily('edit_child_domicile'));
+      expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+      expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+      expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+      expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
+      expect(state.isComplete, isTrue);
+      expect(state.leafWilayahId, 'wil_desa_kabobona');
+    },
+  );
 }

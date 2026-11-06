@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/features/children/data/models/child_registration_result.dart';
 import 'package:my_app/features/children/presentation/views/register_child_screen.dart';
 import 'package:my_app/shared/models/user.dart';
@@ -42,11 +43,12 @@ void main() {
   Widget createWidgetUnderTest({
     required FakeChildrenRepository fakeRepo,
     required FakeWilayahRepository fakeWilayahRepo,
+    CurrentUser? currentUser,
   }) {
     final fakeTokenStorage = FakeTokenStorage();
     fakeTokenStorage.saveToken('test-token');
     final fakeAuthRepo = FakeAuthRepository(
-      currentUser: testUser,
+      currentUser: currentUser ?? testUser,
       tokenStorage: fakeTokenStorage,
     );
 
@@ -56,6 +58,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(fakeAuthRepo),
         childrenRepositoryProvider.overrideWithValue(fakeRepo),
         wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+        currentUserProvider.overrideWithValue(currentUser ?? testUser),
       ],
       child: const MaterialApp(home: RegisterChildScreen()),
     );
@@ -350,6 +353,129 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fakeRepo.createChildCallCount, 1);
+    },
+  );
+
+  testWidgets(
+    'POSYANDU Staff opening Register Child pre-fills all 4 tiers via code search (never UUID)',
+    (tester) async {
+      const posyanduUser = CurrentUser(
+        id: 'usr_staff_posyandu',
+        name: 'Kader Posyandu',
+        email: 'kader@posyandu.local',
+        role: UserRole.staff,
+        status: UserStatus.active,
+        facilities: [
+          AssignedFacility(
+            id: 'fac_posyandu_1',
+            name: 'Posyandu Melati',
+            type: FacilityType.posyandu,
+            wilayahId: 'wil_desa_kabobona',
+            wilayah: FacilityWilayahSummary(
+              id: 'wil_desa_kabobona',
+              code: '72.10.12.2011',
+              name: 'Kabobona',
+              level: 'DESA_KELURAHAN',
+            ),
+            active: true,
+          ),
+        ],
+      );
+
+      final fakeRepo = FakeChildrenRepository();
+      final fakeWilayahRepo = FakeWilayahRepository();
+
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          fakeRepo: fakeRepo,
+          fakeWilayahRepo: fakeWilayahRepo,
+          currentUser: posyanduUser,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Verify UUID was never sent as search query
+      for (final call in fakeWilayahRepo.recordedCalls) {
+        expect(call.search, isNot('wil_desa_kabobona'));
+        expect(call.pageSize, 1000);
+      }
+      final prefillCall = fakeWilayahRepo.recordedCalls.firstWhere(
+        (c) => c.search != null,
+      );
+      expect(prefillCall.search, '72.10.12.2011');
+
+      // Verify all 4 tiers are prefilled
+      final element = tester.element(find.byType(RegisterChildScreen));
+      final container = ProviderScope.containerOf(element);
+      final state = container.read(wilayahCascadeFamily('child_domicile'));
+      expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+      expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+      expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+      expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
+      expect(state.isComplete, isTrue);
+      expect(state.leafWilayahId, 'wil_desa_kabobona');
+    },
+  );
+
+  testWidgets(
+    'PUSKESMAS Staff opening Register Child pre-fills 3 tiers with child desa options loaded and unselected',
+    (tester) async {
+      const puskesmasUser = CurrentUser(
+        id: 'usr_staff_puskesmas',
+        name: 'Staff Puskesmas',
+        email: 'staff@puskesmas.local',
+        role: UserRole.staff,
+        status: UserStatus.active,
+        facilities: [
+          AssignedFacility(
+            id: 'fac_puskesmas_1',
+            name: 'Puskesmas Dolo',
+            type: FacilityType.puskesmas,
+            wilayahId: 'wil_kec_dolo',
+            wilayah: FacilityWilayahSummary(
+              id: 'wil_kec_dolo',
+              code: '72.10.12',
+              name: 'Kecamatan Dolo',
+              level: 'KECAMATAN',
+            ),
+            active: true,
+          ),
+        ],
+      );
+
+      final fakeRepo = FakeChildrenRepository();
+      final fakeWilayahRepo = FakeWilayahRepository();
+
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          fakeRepo: fakeRepo,
+          fakeWilayahRepo: fakeWilayahRepo,
+          currentUser: puskesmasUser,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Verify UUID was never sent as search query
+      for (final call in fakeWilayahRepo.recordedCalls) {
+        expect(call.search, isNot('wil_kec_dolo'));
+        expect(call.pageSize, 1000);
+      }
+
+      // Verify no "Wilayah not found" error displayed
+      expect(find.textContaining('not found'), findsNothing);
+
+      final element = tester.element(find.byType(RegisterChildScreen));
+      final container = ProviderScope.containerOf(element);
+      final state = container.read(wilayahCascadeFamily('child_domicile'));
+      expect(state.errorMessage, isNull);
+      expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+      expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+      expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+      expect(state.selectedDesaKelurahan, isNull);
+      expect(state.isComplete, isFalse);
+      expect(state.leafWilayahId, isNull);
+      // Village options under Kecamatan Dolo are loaded
+      expect(state.desaKelurahanList, isNotEmpty);
     },
   );
 }

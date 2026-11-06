@@ -26,6 +26,16 @@ class FakeFacilityRepository implements FacilityRepository {
   int getMyFacilitiesCallCount = 0;
   int getFacilitiesCallCount = 0;
 
+  final List<
+    ({
+      int page,
+      int pageSize,
+      String? search,
+      String? wilayahId,
+      FacilityType? type,
+    })
+  >
+  recordedCalls = [];
   static const defaultFacility = Facility(
     id: 'fac_posyandu_melati',
     name: 'Posyandu Melati',
@@ -60,6 +70,13 @@ class FakeFacilityRepository implements FacilityRepository {
     String? sortOrder,
   }) async {
     getFacilitiesCallCount++;
+    recordedCalls.add((
+      page: page,
+      pageSize: pageSize,
+      search: search,
+      wilayahId: wilayahId,
+      type: type,
+    ));
     if (shouldFail) {
       throw failureException ??
           const AppException(

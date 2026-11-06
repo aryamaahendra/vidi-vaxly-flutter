@@ -21,6 +21,16 @@ class FakeWilayahRepository implements WilayahRepository {
   AppException? failureException;
 
   int getWilayahCallCount = 0;
+  final List<
+    ({
+      int page,
+      int pageSize,
+      WilayahLevel? level,
+      String? parentId,
+      String? search,
+    })
+  >
+  recordedCalls = [];
 
   static const defaultProvinsi = Wilayah(
     id: 'wil_prov_sulteng',
@@ -102,6 +112,13 @@ class FakeWilayahRepository implements WilayahRepository {
     String? search,
   }) async {
     getWilayahCallCount++;
+    recordedCalls.add((
+      page: page,
+      pageSize: pageSize,
+      level: level,
+      parentId: parentId,
+      search: search,
+    ));
     if (shouldFail) {
       throw failureException ??
           const AppException(

@@ -8,6 +8,8 @@ import '../../../../shared/models/child_guardian_input.dart';
 import '../../../../shared/models/child_registration_result.dart';
 import '../../../../shared/models/create_child_request.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/models/user.dart';
+import '../../../../shared/models/wilayah.dart';
 import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/children_providers.dart';
@@ -64,12 +66,39 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
     final primaryFacility =
         user?.facilities.where((f) => f.active).firstOrNull ??
         user?.facilities.firstOrNull;
-    final catchmentWilayahId = primaryFacility?.wilayahId;
+    if (primaryFacility == null) return;
 
-    if (catchmentWilayahId != null && catchmentWilayahId.isNotEmpty) {
+    final facilityWilayah = primaryFacility.wilayah;
+    final catchmentWilayahId = primaryFacility.wilayahId ?? facilityWilayah?.id;
+
+    final searchCode = facilityWilayah?.code.trim().isNotEmpty == true
+        ? facilityWilayah!.code.trim()
+        : null;
+    final searchName = facilityWilayah?.name.trim().isNotEmpty == true
+        ? facilityWilayah!.name.trim()
+        : null;
+
+    final WilayahLevel targetLevel;
+    if (facilityWilayah?.level != null &&
+        facilityWilayah!.level!.trim().isNotEmpty) {
+      targetLevel = WilayahLevel.fromString(facilityWilayah.level!);
+    } else if (primaryFacility.type == FacilityType.puskesmas) {
+      targetLevel = WilayahLevel.kecamatan;
+    } else {
+      targetLevel = WilayahLevel.desaKelurahan;
+    }
+
+    if ((catchmentWilayahId != null && catchmentWilayahId.isNotEmpty) ||
+        searchCode != null ||
+        searchName != null) {
       ref
           .read(wilayahCascadeFamily('child_domicile').notifier)
-          .prefillFromWilayahId(catchmentWilayahId);
+          .prefillFromWilayahId(
+            catchmentWilayahId,
+            searchCode: searchCode,
+            searchName: searchName,
+            level: targetLevel,
+          );
     }
   }
 

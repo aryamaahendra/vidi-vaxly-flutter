@@ -4,6 +4,7 @@ import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/shared/models/wilayah.dart';
 import 'package:my_app/shared/providers/reference_providers.dart';
 import 'package:my_app/shared/repositories/catalogs_repository.dart';
 import 'package:my_app/shared/repositories/facility_repository.dart';
@@ -303,6 +304,106 @@ void main() {
       expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
       expect(state.isComplete, isTrue);
       expect(state.leafWilayahId, 'wil_desa_kabobona');
+    });
+
+    test(
+      'cascade tier fetches and prefill queries use pageSize: 1000',
+      () async {
+        final fakeWilayahRepo = FakeWilayahRepository();
+        final container = ProviderContainer(
+          overrides: [
+            wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(wilayahCascadeProvider, (_, _) {});
+
+        final controller = container.read(wilayahCascadeProvider.notifier);
+
+        await controller.selectProvinsi(FakeWilayahRepository.defaultProvinsi);
+        await controller.selectKabupatenKota(
+          FakeWilayahRepository.defaultKabupaten,
+        );
+        await controller.selectKecamatan(
+          FakeWilayahRepository.defaultKecamatan,
+        );
+
+        for (final call in fakeWilayahRepo.recordedCalls) {
+          expect(call.pageSize, 1000);
+        }
+      },
+    );
+
+    test('prefillFromWilayahId queries with searchCode (never UUID) and level, requesting pageSize: 1000', () async {
+      final fakeWilayahRepo = FakeWilayahRepository();
+      final container = ProviderContainer(
+        overrides: [
+          wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(wilayahCascadeProvider, (_, _) {});
+
+      final controller = container.read(wilayahCascadeProvider.notifier);
+      await controller.prefillFromWilayahId(
+        'wil_desa_kabobona',
+        searchCode: '72.10.12.2011',
+        searchName: 'KABOBONA',
+        level: WilayahLevel.desaKelurahan,
+      );
+
+      // Ensure none of the calls sent the UUID as search
+      for (final call in fakeWilayahRepo.recordedCalls) {
+        expect(call.search, isNot('wil_desa_kabobona'));
+        expect(call.pageSize, 1000);
+      }
+      final firstPrefillCall = fakeWilayahRepo.recordedCalls.firstWhere(
+        (c) => c.search != null,
+      );
+      expect(firstPrefillCall.search, '72.10.12.2011');
+      expect(firstPrefillCall.level, WilayahLevel.desaKelurahan);
+
+      final state = container.read(wilayahCascadeProvider);
+      expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+      expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+      expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+      expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
+      expect(state.isComplete, isTrue);
+      expect(state.leafWilayahId, 'wil_desa_kabobona');
+    });
+
+    test('prefillFromWilayahId for PUSKESMAS (KECAMATAN) pre-fills 3 tiers and loads desa options with null selection', () async {
+      final fakeWilayahRepo = FakeWilayahRepository();
+      final container = ProviderContainer(
+        overrides: [
+          wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(wilayahCascadeProvider, (_, _) {});
+
+      final controller = container.read(wilayahCascadeProvider.notifier);
+      await controller.prefillFromWilayahId(
+        'wil_kec_dolo',
+        searchCode: '72.10.12',
+        searchName: 'KECAMATAN DOLO',
+        level: WilayahLevel.kecamatan,
+      );
+
+      final state = container.read(wilayahCascadeProvider);
+      expect(state.errorMessage, isNull);
+      expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
+      expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
+      expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');
+      expect(state.selectedDesaKelurahan, isNull);
+      expect(state.isComplete, isFalse);
+      expect(state.leafWilayahId, isNull);
+      // Village options under Kecamatan Dolo must be loaded
+      expect(state.desaKelurahanList, isNotEmpty);
+      expect(
+        state.desaKelurahanList.any((d) => d.id == 'wil_desa_kabobona'),
+        isTrue,
+      );
     });
   });
 

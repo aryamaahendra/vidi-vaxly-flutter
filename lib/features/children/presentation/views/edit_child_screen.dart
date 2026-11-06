@@ -6,6 +6,7 @@ import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/update_child_request.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/models/wilayah.dart';
 import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/children_providers.dart';
@@ -63,11 +64,23 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _childWilayahId = child.wilayah.id;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final childWilayah = child.wilayah;
+      final targetLevel =
+          childWilayah.level != null && childWilayah.level!.isNotEmpty
+          ? WilayahLevel.fromString(childWilayah.level!)
+          : WilayahLevel.desaKelurahan;
+
       ref
           .read(wilayahCascadeFamily('edit_child_domicile').notifier)
           .prefillFromWilayahId(
-            child.wilayah.id,
-            searchName: child.wilayah.name,
+            childWilayah.id,
+            searchCode: childWilayah.code?.trim().isNotEmpty == true
+                ? childWilayah.code!.trim()
+                : null,
+            searchName: childWilayah.name.trim().isNotEmpty
+                ? childWilayah.name.trim()
+                : null,
+            level: targetLevel,
           );
     });
   }

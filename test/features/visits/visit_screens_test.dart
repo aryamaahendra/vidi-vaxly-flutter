@@ -280,6 +280,47 @@ void main() {
     );
 
     testWidgets(
+      'Admin opening New Visit queries facilities using FacilityListQuery(pageSize: 1000)',
+      (tester) async {
+        configureViewport(tester);
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final fakeVisitsRepo = FakeVisitsRepository();
+        final fakeFacilityRepo = FakeFacilityRepository(
+          facilitiesList: PaginatedList<Facility>(
+            items: testFacilities,
+            total: testFacilities.length,
+            page: 1,
+            pageSize: 1000,
+            totalPages: 1,
+          ),
+          myFacilities: const [],
+        );
+
+        await tester.pumpWidget(
+          createSubject(
+            child: const NewVisitScreen(childId: 'ch_test_1'),
+            fakeVisitsRepo: fakeVisitsRepo,
+            fakeFacilityRepo: fakeFacilityRepo,
+            currentUser: const CurrentUser(
+              id: 'usr_admin_1',
+              name: 'Admin User',
+              email: 'admin@example.com',
+              role: UserRole.admin,
+              status: UserStatus.active,
+              facilities: [],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(fakeFacilityRepo.recordedCalls, isNotEmpty);
+        final adminCall = fakeFacilityRepo.recordedCalls.first;
+        expect(adminCall.pageSize, 1000);
+      },
+    );
+
+    testWidgets(
       'displays recommended dose chips and tapping chip adds dose row',
       (tester) async {
         configureViewport(tester);

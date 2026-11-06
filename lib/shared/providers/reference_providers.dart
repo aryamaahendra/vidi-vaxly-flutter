@@ -339,7 +339,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       state = state.copyWith(isLoading: true, clearError: true);
       final res = await _repository.getWilayah(
         level: WilayahLevel.provinsi,
-        pageSize: 100,
+        pageSize: 1000,
       );
       state = state.copyWith(provinsiList: res.items, isLoading: false);
     } catch (e) {
@@ -378,7 +378,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       final res = await _repository.getWilayah(
         level: WilayahLevel.kabupatenKota,
         parentId: provinsi.id,
-        pageSize: 100,
+        pageSize: 1000,
       );
       state = state.copyWith(kabupatenKotaList: res.items, isLoading: false);
     } catch (e) {
@@ -413,7 +413,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       final res = await _repository.getWilayah(
         level: WilayahLevel.kecamatan,
         parentId: kabKota.id,
-        pageSize: 100,
+        pageSize: 1000,
       );
       state = state.copyWith(kecamatanList: res.items, isLoading: false);
     } catch (e) {
@@ -444,7 +444,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       final res = await _repository.getWilayah(
         level: WilayahLevel.desaKelurahan,
         parentId: kecamatan.id,
-        pageSize: 100,
+        pageSize: 1000,
       );
       state = state.copyWith(desaKelurahanList: res.items, isLoading: false);
     } catch (e) {
@@ -464,58 +464,101 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
   /// Pre-fills all 4 levels from a known target Wilayah (e.g. `DESA_KELURAHAN` or `KECAMATAN`).
   ///
   /// Resolves ancestor chains via `V1WilayahResponse.parent` and populates sibling options
-  /// at each tier per ADR 0002 and spec line 99 (`GET /api/v1/wilayah?level=DESA_KELURAHAN&search=...`).
+  /// at each tier per ADR 0002 and OpenAPI v1.1.0 using `code` (falling back to `name`).
+  /// Never queries `GET /api/v1/wilayah?search=<uuid>` when `searchCode` or `searchName` is present.
   Future<void> prefillFromWilayahId(
-    String wilayahId, {
+    String? wilayahId, {
+    String? searchCode,
     String? searchName,
-    WilayahLevel level = WilayahLevel.desaKelurahan,
+    WilayahLevel? level = WilayahLevel.desaKelurahan,
   }) async {
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      // If searchName is provided, search with searchName; otherwise query with level
-      final res = searchName != null && searchName.isNotEmpty
-          ? await _repository.getWilayah(search: searchName, pageSize: 50)
-          : await _repository.getWilayah(
-              level: level,
-              search: wilayahId,
-              pageSize: 50,
-            );
+      final codeTerm = searchCode?.trim();
+      final hasCode = codeTerm != null && codeTerm.isNotEmpty;
+      final nameTerm = searchName?.trim();
+      final hasName = nameTerm != null && nameTerm.isNotEmpty;
+      final idTerm = wilayahId?.trim();
+      final hasId = idTerm != null && idTerm.isNotEmpty;
 
-      var matched = res.items.where((w) => w.id == wilayahId).firstOrNull;
-
-      if (matched == null && searchName != null && searchName.isNotEmpty) {
-        matched = res.items
-            .where(
-              (w) =>
-                  w.name.trim().toLowerCase() ==
-                  searchName.trim().toLowerCase(),
-            )
-            .firstOrNull;
+      // Primary search term: prefer code, fallback to name.
+      // Never send UUID as search when code or name is present.
+      final String? primarySearch;
+      if (hasCode) {
+        primarySearch = codeTerm;
+      } else if (hasName) {
+        primarySearch = nameTerm;
+      } else if (hasId) {
+        primarySearch = idTerm;
+      } else {
+        primarySearch = null;
       }
 
-      // Fallback: search without level restriction if not found under specified level
-      if (matched == null) {
-        final fallbackRes = await _repository.getWilayah(
-          search: searchName ?? wilayahId,
-          pageSize: 50,
+      Wilayah? matched;
+
+      if (primarySearch != null) {
+        final res = await _repository.getWilayah(
+          level: level,
+          search: primarySearch,
+          pageSize: 1000,
         );
-        matched =
-            fallbackRes.items.where((w) => w.id == wilayahId).firstOrNull ??
-            (searchName != null && searchName.isNotEmpty
-                ? fallbackRes.items
-                      .where(
-                        (w) =>
-                            w.name.trim().toLowerCase() ==
-                            searchName.trim().toLowerCase(),
-                      )
-                      .firstOrNull
-                : null);
+
+        matched = _findMatchingWilayah(
+          res.items,
+          wilayahId: idTerm,
+          code: codeTerm,
+          name: nameTerm,
+        );
+
+        // Fallback: if searchCode was used and didn't match, try searchName if available
+        if (matched == null && hasCode && hasName && codeTerm != nameTerm) {
+          final nameRes = await _repository.getWilayah(
+            level: level,
+            search: nameTerm,
+            pageSize: 1000,
+          );
+          matched = _findMatchingWilayah(
+            nameRes.items,
+            wilayahId: idTerm,
+            code: codeTerm,
+            name: nameTerm,
+          );
+        }
+
+        // Fallback: search without level constraint if level was specified and didn't match
+        if (matched == null && level != null) {
+          final unconstrainedRes = await _repository.getWilayah(
+            search: primarySearch,
+            pageSize: 1000,
+          );
+          matched = _findMatchingWilayah(
+            unconstrainedRes.items,
+            wilayahId: idTerm,
+            code: codeTerm,
+            name: nameTerm,
+          );
+
+          if (matched == null && hasCode && hasName && codeTerm != nameTerm) {
+            final unconstrainedNameRes = await _repository.getWilayah(
+              search: nameTerm,
+              pageSize: 1000,
+            );
+            matched = _findMatchingWilayah(
+              unconstrainedNameRes.items,
+              wilayahId: idTerm,
+              code: codeTerm,
+              name: nameTerm,
+            );
+          }
+        }
       }
+
       if (matched == null) {
         state = state.copyWith(
           isLoading: false,
-          errorMessage: 'Wilayah $wilayahId not found',
+          errorMessage:
+              'Wilayah ${nameTerm ?? codeTerm ?? idTerm ?? ''} not found',
         );
         return;
       }
@@ -524,6 +567,36 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
+  }
+
+  Wilayah? _findMatchingWilayah(
+    List<Wilayah> items, {
+    String? wilayahId,
+    String? code,
+    String? name,
+  }) {
+    if (items.isEmpty) return null;
+
+    if (wilayahId != null && wilayahId.isNotEmpty) {
+      final byId = items.where((w) => w.id == wilayahId).firstOrNull;
+      if (byId != null) return byId;
+    }
+
+    if (code != null && code.isNotEmpty) {
+      final byCode = items
+          .where((w) => w.code.trim().toLowerCase() == code.toLowerCase())
+          .firstOrNull;
+      if (byCode != null) return byCode;
+    }
+
+    if (name != null && name.isNotEmpty) {
+      final byName = items
+          .where((w) => w.name.trim().toLowerCase() == name.toLowerCase())
+          .firstOrNull;
+      if (byName != null) return byName;
+    }
+
+    return null;
   }
 
   /// Pre-fills all levels from a known [Wilayah] instance by traversing its `.parent` chain.
@@ -574,7 +647,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       // Fetch provinsi list
       final provRes = await _repository.getWilayah(
         level: WilayahLevel.provinsi,
-        pageSize: 100,
+        pageSize: 1000,
       );
       final provinsiList = provRes.items;
       final selectedProv = provParent != null
@@ -594,7 +667,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         final kabRes = await _repository.getWilayah(
           level: WilayahLevel.kabupatenKota,
           parentId: selectedProv.id,
-          pageSize: 100,
+          pageSize: 1000,
         );
         kabKotaList = kabRes.items;
         if (kabKotaParent != null) {
@@ -617,7 +690,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         final kecRes = await _repository.getWilayah(
           level: WilayahLevel.kecamatan,
           parentId: selectedKabKota.id,
-          pageSize: 100,
+          pageSize: 1000,
         );
         kecList = kecRes.items;
         if (kecParent != null) {
@@ -640,7 +713,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         final desaRes = await _repository.getWilayah(
           level: WilayahLevel.desaKelurahan,
           parentId: selectedKec.id,
-          pageSize: 100,
+          pageSize: 1000,
         );
         desaList = desaRes.items;
         if (desa != null) {
