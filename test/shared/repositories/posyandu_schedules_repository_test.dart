@@ -188,5 +188,21 @@ void main() {
         isTrue,
       );
     });
+
+    test('MockPosyanduSchedulesRepository filters by mySchedules', () async {
+      final mockRepo = MockPosyanduSchedulesRepository();
+      final myResult = await mockRepo.getSchedules(mySchedules: true);
+      expect(myResult.items, isNotEmpty);
+      for (final item in myResult.items) {
+        final matchesStaff = item.staff.any(
+          (st) =>
+              st.id == 'usr_staff_1' ||
+              st.id == 'usr_staff_melati' ||
+              st.email == 'siti@posyandu.id',
+        );
+        final matchesFacility = item.facilityId == 'fac_posyandu_melati';
+        expect(matchesStaff || matchesFacility, isTrue);
+      }
+    });
   });
 }

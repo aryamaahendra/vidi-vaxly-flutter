@@ -206,6 +206,30 @@ void main() {
       expect(find.byKey(const Key('schedules_empty_state')), findsOneWidget);
       expect(find.text('No Posyandu Schedules found'), findsOneWidget);
     });
+    testWidgets('renders AppException message cleanly in error state', (
+      tester,
+    ) async {
+      fakeRepo.shouldFail = true;
+      fakeRepo.failureException = const AppException(
+        'Could not load schedule list. Please check network.',
+        statusCode: 500,
+      );
+
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Could not load schedule list. Please check network.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('schedules_retry_button')), findsOneWidget);
+    });
 
     testWidgets('pagination controls step across pages', (tester) async {
       fakeRepo.schedulesResponse = PaginatedPosyanduSchedules(

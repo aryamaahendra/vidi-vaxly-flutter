@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/schedules_providers.dart';
@@ -176,7 +178,9 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          error.toString().replaceFirst('AppException: ', ''),
+                          error is AppException
+                              ? error.message
+                              : 'Failed to load schedules. Please try again.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.error,
@@ -228,7 +232,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                     );
                   }
 
-                  final isExpanded = MediaQuery.sizeOf(context).width >= 840;
+                  final isExpanded = context.isExpandedUp;
 
                   return Column(
                     children: [
@@ -242,11 +246,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                 itemCount: response.items.length,
                                 itemBuilder: (context, index) {
                                   final item = response.items[index];
-                                  return ScheduleCard(
-                                    schedule: item,
-                                    onTap: () =>
-                                        context.push('/schedules/${item.id}'),
-                                  );
+                                  return ScheduleCard(schedule: item);
                                 },
                               )
                             : Padding(
@@ -335,9 +335,6 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                           final item = response.items[index];
                                           return ScheduleTableRow(
                                             schedule: item,
-                                            onTap: () => context.push(
-                                              '/schedules/${item.id}',
-                                            ),
                                           );
                                         },
                                       ),

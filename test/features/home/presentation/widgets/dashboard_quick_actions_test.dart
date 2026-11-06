@@ -54,4 +54,36 @@ void main() {
       expect(navigatedRoute, '/schedules');
     },
   );
+
+  testWidgets(
+    'DashboardQuickActions renders in compact (< 600px) and wide viewports without overflow',
+    (tester) async {
+      // 1. Compact viewport (400x800) -> Column layout
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: DashboardQuickActions())),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Column), findsWidgets);
+      expect(find.byKey(const Key('quick_action_scan')), findsOneWidget);
+      expect(find.byKey(const Key('quick_action_register')), findsOneWidget);
+      expect(find.byKey(const Key('quick_action_schedules')), findsOneWidget);
+
+      // 2. Wide viewport (900x600) -> Row layout
+      tester.view.physicalSize = const Size(900, 600);
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: DashboardQuickActions())),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Row), findsWidgets);
+    },
+  );
 }

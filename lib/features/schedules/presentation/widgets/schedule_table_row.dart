@@ -10,33 +10,12 @@ class ScheduleTableRow extends StatelessWidget {
   final PosyanduScheduleListItem schedule;
   final VoidCallback? onTap;
 
-  String _formatUtcDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dateString = _formatUtcDate(schedule.scheduledDate);
-    final timeString = schedule.endTime != null && schedule.endTime!.isNotEmpty
-        ? '${schedule.startTime} - ${schedule.endTime}'
-        : schedule.startTime;
-
-    final staffNames = schedule.staff.map((s) => s.name).join(', ');
+    final dateString = schedule.formattedDate;
+    final timeString = schedule.formattedTime;
+    final staffNames = schedule.assignedStaffNames;
 
     return InkWell(
       onTap: onTap,

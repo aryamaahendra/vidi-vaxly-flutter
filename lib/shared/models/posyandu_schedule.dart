@@ -13,7 +13,7 @@ enum PosyanduScheduleStatus {
       'UPCOMING' => PosyanduScheduleStatus.upcoming,
       'TODAY' => PosyanduScheduleStatus.today,
       'COMPLETED' => PosyanduScheduleStatus.completed,
-      _ => throw FormatException('Unknown PosyanduScheduleStatus: $value'),
+      _ => PosyanduScheduleStatus.upcoming,
     };
   }
 
@@ -189,6 +189,40 @@ class PosyanduScheduleListItem {
   final int servedChildrenCount;
   final int totalSuggestedDoses;
   final List<ScheduleVaccineSummary> vaccineSummary;
+
+  /// Returns formatted UTC date (e.g. "15 Jun 2026") avoiding local timezone day-shift.
+  String get formattedDate {
+    final utc = scheduledDate.toUtc();
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
+  }
+
+  /// Formatted session time range (e.g. "08:00 - 11:30" or "08:00").
+  String get formattedTime {
+    if (endTime != null && endTime!.isNotEmpty) {
+      return '$startTime - $endTime';
+    }
+    return startTime;
+  }
+
+  /// Comma-separated assigned staff names, or "Unassigned".
+  String get assignedStaffNames {
+    if (staff.isEmpty) return 'Unassigned';
+    return staff.map((s) => s.name).join(', ');
+  }
 
   Map<String, dynamic> toJson() {
     return {

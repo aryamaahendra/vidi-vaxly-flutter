@@ -187,11 +187,23 @@ class MockPosyanduSchedulesRepository extends PosyanduSchedulesRepository {
     String? search,
   }) async {
     var filtered = List<PosyanduScheduleListItem>.from(_schedules);
-
     if (status != null) {
       filtered = filtered.where((s) => s.status == status).toList();
     }
 
+    if (mySchedules == true) {
+      // Filter to schedules assigned to current user or user's assigned facility
+      filtered = filtered.where((s) {
+        final matchesStaff = s.staff.any(
+          (st) =>
+              st.id == 'usr_staff_1' ||
+              st.id == 'usr_staff_melati' ||
+              st.email == 'siti@posyandu.id',
+        );
+        final matchesFacility = s.facilityId == 'fac_posyandu_melati';
+        return matchesStaff || matchesFacility;
+      }).toList();
+    }
     if (facilityId != null && facilityId.trim().isNotEmpty) {
       final fId = facilityId.trim().toLowerCase();
       filtered = filtered

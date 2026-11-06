@@ -30,6 +30,35 @@ void main() {
       expect(PosyanduScheduleStatus.completed.label, 'Completed');
     });
 
+    test(
+      'PosyanduScheduleStatus falls back safely to upcoming on unknown string',
+      () {
+        expect(
+          PosyanduScheduleStatus.fromString('UNKNOWN_FUTURE_STATUS'),
+          PosyanduScheduleStatus.upcoming,
+        );
+        expect(
+          PosyanduScheduleStatus.fromString(''),
+          PosyanduScheduleStatus.upcoming,
+        );
+      },
+    );
+
+    test('PosyanduScheduleListItem formatting helpers avoid timezone shifts and handle empty staff', () {
+      final item = PosyanduScheduleListItem(
+        id: 'sch_test',
+        facilityId: 'fac_1',
+        facilityName: 'Posyandu Mawar',
+        scheduledDate: DateTime.utc(2026, 6, 15, 23, 30),
+        startTime: '08:00',
+        endTime: '11:00',
+        status: PosyanduScheduleStatus.today,
+      );
+      expect(item.formattedDate, '15 Jun 2026');
+      expect(item.formattedTime, '08:00 - 11:00');
+      expect(item.assignedStaffNames, 'Unassigned');
+    });
+
     test('ScheduleStaff parses fromJson and serializes toJson', () {
       final json = {
         'id': 'usr_1',
