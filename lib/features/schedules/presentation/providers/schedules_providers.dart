@@ -15,7 +15,10 @@ class SchedulesFilterState {
     this.mySchedules,
     this.facilityId,
     this.search,
+    this.defaultMySchedules,
   });
+
+  final bool? defaultMySchedules;
 
   final int page;
   final int pageSize;
@@ -23,6 +26,11 @@ class SchedulesFilterState {
   final bool? mySchedules;
   final String? facilityId;
   final String? search;
+  bool get hasActiveFilters =>
+      (search != null && search!.trim().isNotEmpty) ||
+      status != null ||
+      facilityId != null ||
+      (defaultMySchedules != null && mySchedules != defaultMySchedules);
 
   SchedulesFilterState copyWith({
     int? page,
@@ -35,8 +43,10 @@ class SchedulesFilterState {
     bool clearFacilityId = false,
     String? search,
     bool clearSearch = false,
+    bool? defaultMySchedules,
   }) {
     return SchedulesFilterState(
+      defaultMySchedules: defaultMySchedules ?? this.defaultMySchedules,
       page: page ?? this.page,
       pageSize: pageSize ?? this.pageSize,
       status: clearStatus ? null : (status ?? this.status),
@@ -56,11 +66,19 @@ class SchedulesFilterState {
           status == other.status &&
           mySchedules == other.mySchedules &&
           facilityId == other.facilityId &&
-          search == other.search;
+          search == other.search &&
+          defaultMySchedules == other.defaultMySchedules;
 
   @override
-  int get hashCode =>
-      Object.hash(page, pageSize, status, mySchedules, facilityId, search);
+  int get hashCode => Object.hash(
+    page,
+    pageSize,
+    status,
+    mySchedules,
+    facilityId,
+    search,
+    defaultMySchedules,
+  );
 }
 
 /// Manages filter and pagination state for Posyandu Schedules.
@@ -70,15 +88,21 @@ class SchedulesFilterState {
 /// `ADMIN` -> `mySchedules = false`
 /// Every filter mutation resets `page` to 1.
 class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
-  @override
-  SchedulesFilterState build() {
+  bool _resolveDefaultMySchedules() {
     final session = ref.watch(sessionProvider);
-    final isStaff = switch (session) {
+    return switch (session) {
       SessionAuthenticated(:final user) => user.role == UserRole.staff,
       _ => true,
     };
+  }
 
-    return SchedulesFilterState(mySchedules: isStaff);
+  @override
+  SchedulesFilterState build() {
+    final defaultMySchedules = _resolveDefaultMySchedules();
+    return SchedulesFilterState(
+      mySchedules: defaultMySchedules,
+      defaultMySchedules: defaultMySchedules,
+    );
   }
 
   void setPage(int page) {
@@ -124,12 +148,11 @@ class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
   }
 
   void reset() {
-    final session = ref.read(sessionProvider);
-    final isStaff = switch (session) {
-      SessionAuthenticated(:final user) => user.role == UserRole.staff,
-      _ => true,
-    };
-    state = SchedulesFilterState(mySchedules: isStaff);
+    final defaultMySchedules = _resolveDefaultMySchedules();
+    state = SchedulesFilterState(
+      mySchedules: defaultMySchedules,
+      defaultMySchedules: defaultMySchedules,
+    );
   }
 }
 

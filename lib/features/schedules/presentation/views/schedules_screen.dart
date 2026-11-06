@@ -6,8 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../data/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/content_constraint.dart';
-import '../../../../core/auth/session_provider.dart';
-import '../../../../shared/models/user.dart';
+import '../../../../shared/models/facility.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../providers/schedules_providers.dart';
 import '../widgets/schedule_card.dart';
@@ -47,23 +46,11 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final session = ref.watch(sessionProvider);
-    final isStaff = switch (session) {
-      SessionAuthenticated(:final user) => user.role == UserRole.staff,
-      _ => true,
-    };
-    final defaultMySchedules = isStaff;
-
     final filter = ref.watch(schedulesFilterProvider);
     final filterNotifier = ref.read(schedulesFilterProvider.notifier);
     final schedulesAsync = ref.watch(schedulesListProvider);
     final facilitiesAsync = ref.watch(posyanduFacilitiesProvider);
-
-    final hasActiveFilters =
-        (filter.search != null && filter.search!.trim().isNotEmpty) ||
-        filter.status != null ||
-        filter.facilityId != null ||
-        (filter.mySchedules != defaultMySchedules);
+    final hasActiveFilters = filter.hasActiveFilters;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -191,52 +178,11 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                       },
                     ),
                     // Posyandu Facility Dropdown
-                    facilitiesAsync.when(
-                      data: (facilities) {
-                        if (facilities.isEmpty) return const SizedBox.shrink();
-                        return Container(
-                          constraints: const BoxConstraints(maxWidth: 240),
-                          child: DropdownButton<String?>(
-                            key: const Key(
-                              'schedules_filter_facility_dropdown',
-                            ),
-                            value: filter.facilityId,
-                            isExpanded: true,
-                            hint: const Text('All Facilities'),
-                            items: [
-                              const DropdownMenuItem<String?>(
-                                value: null,
-                                child: Text(
-                                  'All Facilities',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              ...facilities.map(
-                                (f) => DropdownMenuItem<String?>(
-                                  value: f.id,
-                                  child: Text(
-                                    f.name,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                            ],
-                            onChanged: (val) =>
-                                filterNotifier.setFacilityId(val),
-                          ),
-                        );
-                      },
-                      loading: () => const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      error: (error, stackTrace) => ActionChip(
-                        avatar: const Icon(Icons.refresh, size: 16),
-                        label: const Text('Retry facilities'),
-                        onPressed: () =>
-                            ref.invalidate(posyanduFacilitiesProvider),
-                      ),
+                    PosyanduFacilityDropdown(
+                      facilitiesAsync: facilitiesAsync,
+                      selectedFacilityId: filter.facilityId,
+                      onChanged: (val) => filterNotifier.setFacilityId(val),
+                      onRetry: () => ref.invalidate(posyanduFacilitiesProvider),
                     ),
                     // Clear all filters if any active
                     if (hasActiveFilters)
@@ -467,6 +413,68 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Dropdown selector for active Posyandu Facilities in schedules filter bar.
+class PosyanduFacilityDropdown extends StatelessWidget {
+  const PosyanduFacilityDropdown({
+    required this.facilitiesAsync,
+    required this.selectedFacilityId,
+    required this.onChanged,
+    required this.onRetry,
+    super.key,
+  });
+
+  final AsyncValue<List<Facility>> facilitiesAsync;
+  final String? selectedFacilityId;
+  final ValueChanged<String?> onChanged;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return facilitiesAsync.when(
+      data: (facilities) {
+        // Ensure selected value is present in items to avoid DropdownButton assertion crash
+        final hasMatch =
+            selectedFacilityId == null ||
+            facilities.any((f) => f.id == selectedFacilityId);
+        final effectiveValue = hasMatch ? selectedFacilityId : null;
+
+        return Container(
+          constraints: const BoxConstraints(maxWidth: 240),
+          child: DropdownButton<String?>(
+            key: const Key('schedules_filter_facility_dropdown'),
+            value: effectiveValue,
+            isExpanded: true,
+            hint: const Text('All Facilities'),
+            items: [
+              const DropdownMenuItem<String?>(
+                value: null,
+                child: Text('All Facilities', overflow: TextOverflow.ellipsis),
+              ),
+              ...facilities.map(
+                (f) => DropdownMenuItem<String?>(
+                  value: f.id,
+                  child: Text(f.name, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+            ],
+            onChanged: onChanged,
+          ),
+        );
+      },
+      loading: () => const SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+      error: (error, stackTrace) => ActionChip(
+        avatar: const Icon(Icons.refresh, size: 16),
+        label: const Text('Retry facilities'),
+        onPressed: onRetry,
       ),
     );
   }

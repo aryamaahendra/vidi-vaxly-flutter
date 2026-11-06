@@ -489,5 +489,50 @@ void main() {
         tester.view.resetDevicePixelRatio();
       },
     );
+    testWidgets('initializes My Schedules filter unselected for ADMIN user', (
+      tester,
+    ) async {
+      const adminUser = CurrentUser(
+        id: 'usr_admin',
+        name: 'Admin User',
+        email: 'admin@posyandu.id',
+        role: UserRole.admin,
+        status: UserStatus.active,
+      );
+
+      await tester.pumpWidget(
+        buildTestWidget(repository: fakeRepo, currentUser: adminUser),
+      );
+      await tester.pumpAndSettle();
+
+      final mySchedulesChip = tester.widget<FilterChip>(
+        find.byKey(const Key('filter_my_schedules_chip')),
+      );
+      expect(mySchedulesChip.selected, isFalse);
+    });
+
+    testWidgets(
+      'submitting search input filters schedules and shows clear button',
+      (tester) async {
+        await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(
+          find.byKey(const Key('schedules_search_input')),
+          'Mawar',
+        );
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('schedules_search_clear_button')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('schedules_filter_clear_all')),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }
