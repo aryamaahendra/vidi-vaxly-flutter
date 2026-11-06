@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/models/posyandu_schedule.dart';
+import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
 /// Table row view for a single Posyandu Schedule item on wide screens (>= 840px).

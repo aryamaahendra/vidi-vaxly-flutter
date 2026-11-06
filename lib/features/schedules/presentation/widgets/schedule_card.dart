@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/models/posyandu_schedule.dart';
+import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
 /// Card view for a single Posyandu Schedule item on compact screens (< 840px).

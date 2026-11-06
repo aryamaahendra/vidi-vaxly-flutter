@@ -1,6 +1,6 @@
 import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/features/schedules/data/models/posyandu_schedule.dart';
-import 'package:my_app/features/schedules/data/repositories/posyandu_schedules_repository.dart';
+import 'package:my_app/shared/models/posyandu_schedule.dart';
+import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
 
 /// Test fake for [PosyanduSchedulesRepository] providing controllable in-memory data,
 /// recorded query parameters, and error simulation.

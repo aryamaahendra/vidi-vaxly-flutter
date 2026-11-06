@@ -6,7 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/widgets/status_badge.dart';
-import '../../data/models/posyandu_schedule.dart';
+import '../../../../shared/models/posyandu_schedule.dart';
 import '../providers/schedules_providers.dart';
 
 /// Read-only Posyandu Schedule Detail screen (`/schedules/:id`).

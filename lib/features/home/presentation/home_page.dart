@@ -14,6 +14,7 @@ import 'widgets/dashboard_quick_actions.dart';
 import 'widgets/no_facilities_warning_banner.dart';
 import 'widgets/recent_children_preview_card.dart';
 import 'widgets/top_overdue_preview_card.dart';
+import 'widgets/upcoming_schedules_preview_card.dart';
 
 /// Field Dashboard screen for Vidi-Vaxly healthcare staff.
 ///
@@ -41,7 +42,10 @@ class HomePage extends ConsumerWidget {
             key: const Key('dashboard_refresh_button'),
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Refresh Dashboard',
-            onPressed: () => ref.read(dashboardProvider.notifier).refresh(),
+            onPressed: () {
+              ref.read(dashboardProvider.notifier).refresh();
+              ref.read(dashboardUpcomingSchedulesProvider.notifier).refresh();
+            },
           ),
         ],
       ),
@@ -53,7 +57,12 @@ class HomePage extends ConsumerWidget {
             onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
           ),
           data: (summary) => RefreshIndicator(
-            onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
+            onRefresh: () async {
+              await Future.wait([
+                ref.read(dashboardProvider.notifier).refresh(),
+                ref.read(dashboardUpcomingSchedulesProvider.notifier).refresh(),
+              ]);
+            },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: 24),
@@ -103,6 +112,10 @@ class _DashboardContent extends StatelessWidget {
 
         // Prominent Quick-Action Controls
         const DashboardQuickActions(),
+        const SizedBox(height: 28),
+
+        // Fault-isolated Upcoming Posyandu Schedules Preview
+        const _UpcomingSchedulesSection(),
         const SizedBox(height: 28),
 
         // Responsive Previews: Side-by-side on expanded+ (>=840px), stacked on compact/medium
@@ -231,6 +244,22 @@ class _DashboardContent extends StatelessWidget {
           child: RecentChildrenPreviewCard(children: summary.recentChildren),
         ),
       ],
+    );
+  }
+}
+
+/// Fault-isolated consumer section for Upcoming Posyandu Schedules preview.
+class _UpcomingSchedulesSection extends ConsumerWidget {
+  const _UpcomingSchedulesSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final schedulesAsync = ref.watch(dashboardUpcomingSchedulesProvider);
+
+    return UpcomingSchedulesPreviewCard(
+      schedulesAsync: schedulesAsync,
+      onRetry: () =>
+          ref.read(dashboardUpcomingSchedulesProvider.notifier).refresh(),
     );
   }
 }

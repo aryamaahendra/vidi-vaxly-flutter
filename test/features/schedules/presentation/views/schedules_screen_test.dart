@@ -8,10 +8,10 @@ import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/features/schedules/presentation/views/schedules_screen.dart';
 import 'package:my_app/features/schedules/presentation/widgets/schedule_card.dart';
 import 'package:my_app/features/schedules/presentation/widgets/schedule_table_row.dart';
-import 'package:my_app/features/schedules/data/models/posyandu_schedule.dart';
+import 'package:my_app/shared/models/posyandu_schedule.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/widgets/status_badge.dart';
-import 'package:my_app/features/schedules/data/repositories/posyandu_schedules_repository.dart';
+import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
 
 import '../../../../helpers/fake_posyandu_schedules_repository.dart';
 import '../../../../helpers/fake_facility_repository.dart';

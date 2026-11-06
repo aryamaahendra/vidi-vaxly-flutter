@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/breakpoints.dart';
-import '../../data/models/posyandu_schedule.dart';
+import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../widgets/posyandu_facility_dropdown.dart';
 import '../providers/schedules_providers.dart';

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_provider.dart';
-import '../../data/models/posyandu_schedule.dart';
+import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../../../shared/models/facility.dart';
 import '../../../../shared/repositories/facility_repository.dart';
-import '../../data/repositories/posyandu_schedules_repository.dart';
+import '../../../../shared/repositories/posyandu_schedules_repository.dart';
 
 /// Immutable query filter state for the Posyandu Schedules roster.
 class SchedulesFilterState {

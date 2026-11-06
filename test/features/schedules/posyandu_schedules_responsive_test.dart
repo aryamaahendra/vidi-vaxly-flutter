@@ -11,7 +11,7 @@ import 'package:my_app/features/schedules/presentation/widgets/schedule_table_ro
 import 'package:my_app/shared/repositories/auth_repository.dart';
 import 'package:my_app/shared/repositories/children_repository.dart';
 import 'package:my_app/shared/repositories/overdue_repository.dart';
-import 'package:my_app/features/schedules/data/repositories/posyandu_schedules_repository.dart';
+import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_children_repository.dart';

@@ -1,3 +1,6 @@
+import '../../../../shared/models/posyandu_schedule.dart';
+import '../../../../shared/repositories/posyandu_schedules_repository.dart';
+import '../../../../shared/models/user.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/models/paginated_children.dart';
 
@@ -73,5 +76,89 @@ class DashboardNotifier extends AsyncNotifier<DashboardSummary> {
 final dashboardProvider =
     AsyncNotifierProvider<DashboardNotifier, DashboardSummary>(
       DashboardNotifier.new,
+      retry: (retryCount, error) => null,
+    );
+
+/// AsyncNotifier providing up to 5 active and upcoming Posyandu schedules for the dashboard preview.
+///
+/// Concurrently fetches `status=TODAY` and `status=UPCOMING` (page=1, pageSize=5),
+/// scopes `mySchedules=true` for STAFF and `mySchedules=false` for ADMIN,
+/// deduplicates by schedule ID, orders TODAY sessions ahead of UPCOMING sessions,
+/// caps output at 5 items, and invalidates on clinical mutations via [clinicalEpochProvider].
+class DashboardUpcomingSchedulesNotifier
+    extends AsyncNotifier<List<PosyanduScheduleListItem>> {
+  @override
+  Future<List<PosyanduScheduleListItem>> build() async {
+    final session = ref.watch(sessionProvider);
+    if (session is! SessionAuthenticated) {
+      throw const AppException(
+        'User must be authenticated to access schedules preview',
+        code: AppErrorCode.unauthorized,
+        statusCode: 401,
+      );
+    }
+
+    // Auto-refresh when clinical mutations occur
+    ref.watch(clinicalEpochProvider);
+
+    final userRole = session.user.role;
+    final mySchedules = userRole == UserRole.staff;
+
+    final schedulesRepo = ref.watch(posyanduSchedulesRepositoryProvider);
+
+    final todayFuture = schedulesRepo.getSchedules(
+      page: 1,
+      pageSize: 5,
+      status: PosyanduScheduleStatus.today,
+      mySchedules: mySchedules,
+    );
+    final upcomingFuture = schedulesRepo.getSchedules(
+      page: 1,
+      pageSize: 5,
+      status: PosyanduScheduleStatus.upcoming,
+      mySchedules: mySchedules,
+    );
+
+    final results = await Future.wait([todayFuture, upcomingFuture]);
+    final todayList = results[0].items;
+    final upcomingList = results[1].items;
+
+    final seenIds = <String>{};
+    final combined = <PosyanduScheduleListItem>[];
+
+    for (final item in todayList) {
+      if (seenIds.add(item.id)) {
+        combined.add(item);
+      }
+    }
+
+    for (final item in upcomingList) {
+      if (seenIds.add(item.id)) {
+        combined.add(item);
+      }
+    }
+
+    return combined.take(5).toList();
+  }
+
+  /// Refreshes the upcoming schedules preview data.
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+    try {
+      await future;
+    } catch (_) {
+      // Captures error in state for AsyncValue.error display
+    }
+  }
+}
+
+/// Dedicated provider for the Home Dashboard upcoming Posyandu schedules preview.
+/// Auto-retry disabled per Riverpod 3 standards (`retry: (retryCount, error) => null`).
+final dashboardUpcomingSchedulesProvider =
+    AsyncNotifierProvider<
+      DashboardUpcomingSchedulesNotifier,
+      List<PosyanduScheduleListItem>
+    >(
+      DashboardUpcomingSchedulesNotifier.new,
       retry: (retryCount, error) => null,
     );

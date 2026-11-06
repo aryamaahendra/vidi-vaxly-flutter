@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/config/app_config.dart';
-import '../../../../core/errors/app_exception.dart';
-import '../../../../core/network/api_client.dart';
+import '../../core/config/app_config.dart';
+import '../../core/errors/app_exception.dart';
+import '../../core/network/api_client.dart';
 import '../models/posyandu_schedule.dart';
 
 /// Repository handling Posyandu Schedules (`GET /api/v1/posyandu-schedules`).

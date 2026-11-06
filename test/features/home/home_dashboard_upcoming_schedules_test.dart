@@ -1,0 +1,436 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:my_app/app/theme.dart';
+import 'package:my_app/core/errors/app_exception.dart';
+import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/features/home/presentation/home_page.dart';
+import 'package:my_app/features/home/presentation/widgets/recent_children_preview_card.dart';
+import 'package:my_app/features/home/presentation/widgets/top_overdue_preview_card.dart';
+import 'package:my_app/features/home/presentation/widgets/upcoming_schedules_preview_card.dart';
+import 'package:my_app/shared/models/posyandu_schedule.dart';
+import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
+import 'package:my_app/shared/models/child_guardian.dart';
+import 'package:my_app/shared/models/child_list_item.dart';
+import 'package:my_app/shared/models/overdue.dart';
+import 'package:my_app/shared/models/paginated_children.dart';
+import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/shared/providers/clinical_events_provider.dart';
+import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:my_app/shared/repositories/children_repository.dart';
+import 'package:my_app/shared/repositories/overdue_repository.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_children_repository.dart';
+import '../../helpers/fake_overdue_repository.dart';
+import '../../helpers/fake_posyandu_schedules_repository.dart';
+import '../../helpers/fake_token_storage.dart';
+
+void main() {
+  setUp(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  const testStaffUser = CurrentUser(
+    id: 'user_staff_1',
+    name: 'Nurse Ratna',
+    email: 'ratna@puskesmas.go.id',
+    role: UserRole.staff,
+    status: UserStatus.active,
+    facilities: [
+      AssignedFacility(
+        id: 'fac_1',
+        name: 'Posyandu Mawar',
+        type: FacilityType.posyandu,
+      ),
+    ],
+  );
+
+  final sampleChild1 = ChildListItem(
+    id: 'ch_1',
+    name: 'Ahmad Dahlan',
+    medicalRecordId: 'IMN-2024-00001',
+    dateOfBirth: DateTime(2023, 1, 15),
+    sex: ChildSex.male,
+    wilayah: const ChildWilayahSummary(id: 'wil_1', name: 'Desa Kabobona'),
+  );
+
+  final sampleOverdueChild1 = OverdueChild(
+    id: 'ch_ov_1',
+    name: 'Budi Santoso',
+    medicalRecordId: 'IMN-2024-00042',
+    facilityId: 'fac_1',
+    facilityName: 'Posyandu Mawar',
+    wilayahId: 'wil_1',
+    wilayahName: 'Desa Kabobona',
+    dateOfBirth: DateTime(2023, 6, 15),
+    sex: ChildSex.male,
+    daysOverdue: 25,
+    overdueDoses: [
+      OverdueChildDose(
+        vaccineName: 'Polio 2',
+        doseNumber: 2,
+        dueDate: DateTime(2023, 8, 15),
+      ),
+    ],
+  );
+
+  final sampleTodaySchedule = PosyanduScheduleListItem(
+    id: 'sch_today_1',
+    facilityId: 'fac_1',
+    facilityName: 'Posyandu Melati',
+    scheduledDate: DateTime.utc(2026, 11, 6),
+    startTime: '08:00',
+    endTime: '11:00',
+    status: PosyanduScheduleStatus.today,
+    eligibleChildrenCount: 12,
+    totalSuggestedDoses: 18,
+  );
+
+  Widget createTestWidget({
+    required FakeChildrenRepository childrenRepo,
+    required FakeOverdueRepository overdueRepo,
+    required FakePosyanduSchedulesRepository schedulesRepo,
+    CurrentUser currentUser = testStaffUser,
+    double width = 800,
+    double height = 900,
+    ProviderContainer? container,
+  }) {
+    final tokenStorage = FakeTokenStorage(accessToken: 'mock_token');
+    final authRepo = FakeAuthRepository(
+      tokenStorage: tokenStorage,
+      currentUser: currentUser,
+    );
+
+    final overrides = [
+      tokenStorageProvider.overrideWithValue(tokenStorage),
+      authRepositoryProvider.overrideWithValue(authRepo),
+      childrenRepositoryProvider.overrideWithValue(childrenRepo),
+      overdueRepositoryProvider.overrideWithValue(overdueRepo),
+      posyanduSchedulesRepositoryProvider.overrideWithValue(schedulesRepo),
+    ];
+
+    if (container != null) {
+      return UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: MediaQuery(
+            data: MediaQueryData(size: Size(width, height)),
+            child: const HomePage(),
+          ),
+        ),
+      );
+    }
+
+    return ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: MediaQuery(
+          data: MediaQueryData(size: Size(width, height)),
+          child: const HomePage(),
+        ),
+      ),
+    );
+  }
+
+  group('Upcoming Posyandu Schedules Integration on HomePage', () {
+    testWidgets(
+      'renders Upcoming Posyandu Schedules preview card alongside KPI and previews',
+      (tester) async {
+        final childrenRepo = FakeChildrenRepository(
+          childrenList: PaginatedChildren(
+            items: [sampleChild1],
+            total: 1,
+            page: 1,
+            pageSize: 5,
+            totalPages: 1,
+          ),
+        );
+        final overdueRepo = FakeOverdueRepository(
+          overdueResponse: OverdueListResponse(
+            items: [sampleOverdueChild1],
+            total: 1,
+            page: 1,
+            pageSize: 5,
+            totalPages: 1,
+            hasNextPage: false,
+            hasPreviousPage: false,
+          ),
+        );
+        final schedulesRepo = FakePosyanduSchedulesRepository(
+          schedulesResponse: PaginatedPosyanduSchedules(
+            items: [sampleTodaySchedule],
+            total: 1,
+            page: 1,
+            pageSize: 5,
+            totalPages: 1,
+          ),
+        );
+
+        await tester.pumpWidget(
+          createTestWidget(
+            childrenRepo: childrenRepo,
+            overdueRepo: overdueRepo,
+            schedulesRepo: schedulesRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(UpcomingSchedulesPreviewCard), findsOneWidget);
+        expect(find.text('Upcoming Posyandu Schedules'), findsOneWidget);
+        expect(find.text('Posyandu Melati'), findsOneWidget);
+        expect(find.text('Today'), findsOneWidget);
+
+        // Verify other cards remain intact
+        expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
+        expect(find.byKey(const Key('kpi_overdue_children')), findsOneWidget);
+        expect(find.byType(TopOverduePreviewCard), findsOneWidget);
+        expect(find.byType(RecentChildrenPreviewCard), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'fault isolation: schedule API failure leaves KPI and children preview intact',
+      (tester) async {
+        final childrenRepo = FakeChildrenRepository(
+          childrenList: PaginatedChildren(
+            items: [sampleChild1],
+            total: 10,
+            page: 1,
+            pageSize: 5,
+            totalPages: 2,
+          ),
+        );
+        final overdueRepo = FakeOverdueRepository(
+          overdueResponse: OverdueListResponse(
+            items: [sampleOverdueChild1],
+            total: 3,
+            page: 1,
+            pageSize: 5,
+            totalPages: 1,
+            hasNextPage: false,
+            hasPreviousPage: false,
+          ),
+        );
+        final schedulesRepo = FakePosyanduSchedulesRepository(
+          shouldFail: true,
+          failureException: const AppException(
+            'Posyandu schedule service unreachable',
+            code: AppErrorCode.networkError,
+          ),
+        );
+
+        await tester.pumpWidget(
+          createTestWidget(
+            childrenRepo: childrenRepo,
+            overdueRepo: overdueRepo,
+            schedulesRepo: schedulesRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Schedules card shows inline error with retry button
+        expect(find.byType(UpcomingSchedulesPreviewCard), findsOneWidget);
+        expect(find.text('Failed to load schedules'), findsOneWidget);
+        expect(
+          find.text('Posyandu schedule service unreachable'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('upcoming_schedules_retry_button')),
+          findsOneWidget,
+        );
+
+        // Other dashboard sections are completely intact
+        expect(find.text('Total Children'), findsOneWidget);
+        expect(find.text('10'), findsOneWidget);
+        expect(find.text('Overdue Children'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
+        expect(find.byType(TopOverduePreviewCard), findsOneWidget);
+        expect(find.byType(RecentChildrenPreviewCard), findsOneWidget);
+
+        // Retry recovers schedules preview
+        schedulesRepo.shouldFail = false;
+        schedulesRepo.schedulesResponse = PaginatedPosyanduSchedules(
+          items: [sampleTodaySchedule],
+          total: 1,
+          page: 1,
+          pageSize: 5,
+          totalPages: 1,
+        );
+        final retryBtnFinder = find.byKey(
+          const Key('upcoming_schedules_retry_button'),
+        );
+        await tester.ensureVisible(retryBtnFinder);
+        await tester.tap(retryBtnFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Failed to load schedules'), findsNothing);
+        expect(find.text('Posyandu Melati'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'AppBar refresh button refreshes both dashboard summaries and upcoming schedules',
+      (tester) async {
+        final childrenRepo = FakeChildrenRepository();
+        final overdueRepo = FakeOverdueRepository();
+        final schedulesRepo = FakePosyanduSchedulesRepository();
+
+        await tester.pumpWidget(
+          createTestWidget(
+            childrenRepo: childrenRepo,
+            overdueRepo: overdueRepo,
+            schedulesRepo: schedulesRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final initialSchedulesCallCount = schedulesRepo.getSchedulesCallCount;
+        final initialChildrenCallCount = childrenRepo.getChildrenCallCount;
+
+        await tester.tap(find.byKey(const Key('dashboard_refresh_button')));
+        await tester.pumpAndSettle();
+
+        expect(
+          schedulesRepo.getSchedulesCallCount,
+          greaterThan(initialSchedulesCallCount),
+        );
+        expect(
+          childrenRepo.getChildrenCallCount,
+          greaterThan(initialChildrenCallCount),
+        );
+      },
+    );
+
+    testWidgets(
+      'pull-to-refresh gestures refresh both dashboard summaries and upcoming schedules',
+      (tester) async {
+        final childrenRepo = FakeChildrenRepository();
+        final overdueRepo = FakeOverdueRepository();
+        final schedulesRepo = FakePosyanduSchedulesRepository();
+
+        await tester.pumpWidget(
+          createTestWidget(
+            childrenRepo: childrenRepo,
+            overdueRepo: overdueRepo,
+            schedulesRepo: schedulesRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final initialSchedulesCallCount = schedulesRepo.getSchedulesCallCount;
+        final initialChildrenCallCount = childrenRepo.getChildrenCallCount;
+
+        // Trigger pull-to-refresh fling down on scroll view
+        await tester.fling(
+          find.byType(SingleChildScrollView),
+          const Offset(0, 300),
+          1000,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+
+        expect(
+          schedulesRepo.getSchedulesCallCount,
+          greaterThan(initialSchedulesCallCount),
+        );
+        expect(
+          childrenRepo.getChildrenCallCount,
+          greaterThan(initialChildrenCallCount),
+        );
+      },
+    );
+
+    testWidgets(
+      'advancing clinical mutation epoch auto-refreshes upcoming schedules',
+      (tester) async {
+        final childrenRepo = FakeChildrenRepository();
+        final overdueRepo = FakeOverdueRepository();
+        final schedulesRepo = FakePosyanduSchedulesRepository();
+
+        final tokenStorage = FakeTokenStorage(accessToken: 'mock_token');
+        final authRepo = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: testStaffUser,
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(tokenStorage),
+            authRepositoryProvider.overrideWithValue(authRepo),
+            childrenRepositoryProvider.overrideWithValue(childrenRepo),
+            overdueRepositoryProvider.overrideWithValue(overdueRepo),
+            posyanduSchedulesRepositoryProvider.overrideWithValue(
+              schedulesRepo,
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          createTestWidget(
+            childrenRepo: childrenRepo,
+            overdueRepo: overdueRepo,
+            schedulesRepo: schedulesRepo,
+            container: container,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final callCountBefore = schedulesRepo.getSchedulesCallCount;
+
+        container.read(clinicalEpochProvider.notifier).notifyMutation();
+        await tester.pumpAndSettle();
+
+        expect(
+          schedulesRepo.getSchedulesCallCount,
+          greaterThan(callCountBefore),
+        );
+      },
+    );
+
+    for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
+      testWidgets('renders cleanly without overflow at width $width px', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final childrenRepo = FakeChildrenRepository();
+        final overdueRepo = FakeOverdueRepository();
+        final schedulesRepo = FakePosyanduSchedulesRepository(
+          schedulesResponse: PaginatedPosyanduSchedules(
+            items: [sampleTodaySchedule],
+            total: 1,
+            page: 1,
+            pageSize: 5,
+            totalPages: 1,
+          ),
+        );
+
+        await tester.pumpWidget(
+          createTestWidget(
+            childrenRepo: childrenRepo,
+            overdueRepo: overdueRepo,
+            schedulesRepo: schedulesRepo,
+            width: width,
+            height: 1000,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(UpcomingSchedulesPreviewCard), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+}

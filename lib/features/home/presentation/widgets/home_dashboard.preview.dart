@@ -1,3 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../shared/models/posyandu_schedule.dart';
+import 'upcoming_schedules_preview_card.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -176,3 +181,49 @@ Widget recentChildrenLoadedPreview() => _dashboardPreviewWrapper(
 @Preview(name: 'Recent Children Preview Empty', group: 'Dashboard Previews')
 Widget recentChildrenEmptyPreview() =>
     _dashboardPreviewWrapper(const RecentChildrenPreviewCard(children: []));
+
+final _sampleUpcomingSchedules = [
+  PosyanduScheduleListItem(
+    id: 'sch_prev_1',
+    facilityId: 'fac_1',
+    facilityName: 'Posyandu Melati',
+    scheduledDate: DateTime.utc(2026, 11, 6),
+    startTime: '08:00',
+    endTime: '11:00',
+    status: PosyanduScheduleStatus.today,
+    eligibleChildrenCount: 12,
+    totalSuggestedDoses: 18,
+  ),
+  PosyanduScheduleListItem(
+    id: 'sch_prev_2',
+    facilityId: 'fac_2',
+    facilityName: 'Posyandu Mawar',
+    scheduledDate: DateTime.utc(2026, 11, 10),
+    startTime: '09:00',
+    status: PosyanduScheduleStatus.upcoming,
+    eligibleChildrenCount: 8,
+    totalSuggestedDoses: 10,
+  ),
+];
+
+@Preview(name: 'Upcoming Schedules Loaded', group: 'Dashboard Previews')
+Widget upcomingSchedulesLoadedPreview() => _dashboardPreviewWrapper(
+  UpcomingSchedulesPreviewCard(
+    schedulesAsync: AsyncValue.data(_sampleUpcomingSchedules),
+  ),
+);
+
+@Preview(name: 'Upcoming Schedules Empty', group: 'Dashboard Previews')
+Widget upcomingSchedulesEmptyPreview() => _dashboardPreviewWrapper(
+  const UpcomingSchedulesPreviewCard(schedulesAsync: AsyncValue.data([])),
+);
+
+@Preview(name: 'Upcoming Schedules Error', group: 'Dashboard Previews')
+Widget upcomingSchedulesErrorPreview() => _dashboardPreviewWrapper(
+  const UpcomingSchedulesPreviewCard(
+    schedulesAsync: AsyncValue.error(
+      'Network connection failed',
+      StackTrace.empty,
+    ),
+  ),
+);
