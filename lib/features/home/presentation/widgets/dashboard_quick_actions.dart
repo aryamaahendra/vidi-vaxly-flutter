@@ -6,6 +6,7 @@ import '../../../../core/utils/breakpoints.dart';
 /// Prominent quick-action controls for Field Officers:
 /// - Scan KMS Card -> navigates to `/scan`
 /// - Register Child -> navigates to `/children/new`
+/// - Posyandu Schedules -> navigates to `/schedules`
 class DashboardQuickActions extends StatelessWidget {
   const DashboardQuickActions({super.key});
 
@@ -37,11 +38,28 @@ class DashboardQuickActions extends StatelessWidget {
       ),
     );
 
+    final schedulesButton = FilledButton.tonalIcon(
+      key: const Key('quick_action_schedules'),
+      onPressed: () => context.go('/schedules'),
+      icon: const Icon(Icons.calendar_month_rounded, size: 22),
+      label: const Text('Posyandu Schedules'),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
     if (isCompact) {
       // Stack buttons vertically on compact screens with full width and min 48px height
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [scanButton, const SizedBox(height: 12), registerButton],
+        children: [
+          scanButton,
+          const SizedBox(height: 12),
+          registerButton,
+          const SizedBox(height: 12),
+          schedulesButton,
+        ],
       );
     }
 
@@ -51,6 +69,8 @@ class DashboardQuickActions extends StatelessWidget {
         Expanded(child: scanButton),
         const SizedBox(width: 16),
         Expanded(child: registerButton),
+        const SizedBox(width: 16),
+        Expanded(child: schedulesButton),
       ],
     );
   }

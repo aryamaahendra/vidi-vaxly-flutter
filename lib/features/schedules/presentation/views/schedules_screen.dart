@@ -1,0 +1,373 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../shared/models/posyandu_schedule.dart';
+import '../../../../shared/widgets/content_constraint.dart';
+import '../providers/schedules_providers.dart';
+import '../widgets/schedule_card.dart';
+import '../widgets/schedule_table_row.dart';
+import '../widgets/schedules_pagination_controls.dart';
+
+/// Paginated Posyandu Schedules list screen (`/schedules`).
+class SchedulesScreen extends ConsumerStatefulWidget {
+  const SchedulesScreen({super.key});
+
+  @override
+  ConsumerState<SchedulesScreen> createState() => _SchedulesScreenState();
+}
+
+class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    final currentSearch = ref.read(schedulesFilterProvider).search ?? '';
+    _searchController = TextEditingController(text: currentSearch);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final filter = ref.watch(schedulesFilterProvider);
+    final filterNotifier = ref.read(schedulesFilterProvider.notifier);
+    final schedulesAsync = ref.watch(schedulesListProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          key: const Key('schedules_back_button'),
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/home');
+            }
+          },
+        ),
+        title: const Text('Posyandu Schedules'),
+        actions: [
+          IconButton(
+            key: const Key('schedules_refresh_button'),
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Refresh',
+            onPressed: () => ref.invalidate(schedulesListProvider),
+          ),
+        ],
+      ),
+      body: ContentConstraint(
+        maxWidth: 1200,
+        child: Column(
+          children: [
+            // Filter / Search Bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: TextField(
+                key: const Key('schedules_search_input'),
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search facility, wilayah, or staff...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          key: const Key('schedules_search_clear_button'),
+                          icon: const Icon(Icons.clear_rounded),
+                          onPressed: () {
+                            _searchController.clear();
+                            filterNotifier.setSearch(null);
+                          },
+                        )
+                      : null,
+                  isDense: true,
+                ),
+                onSubmitted: (value) => filterNotifier.setSearch(value),
+              ),
+            ),
+            // Status and My Schedules chips
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Row(
+                children: [
+                  FilterChip(
+                    key: const Key('filter_my_schedules_chip'),
+                    selected: filter.mySchedules ?? false,
+                    label: const Text('My Schedules'),
+                    onSelected: (selected) =>
+                        filterNotifier.setMySchedules(selected ? true : null),
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    key: const Key('filter_status_all_chip'),
+                    selected: filter.status == null,
+                    label: const Text('All'),
+                    onSelected: (selected) {
+                      if (selected) filterNotifier.setStatus(null);
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    key: const Key('filter_status_today_chip'),
+                    selected: filter.status == PosyanduScheduleStatus.today,
+                    label: const Text('Today'),
+                    onSelected: (selected) {
+                      if (selected) {
+                        filterNotifier.setStatus(PosyanduScheduleStatus.today);
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    key: const Key('filter_status_upcoming_chip'),
+                    selected: filter.status == PosyanduScheduleStatus.upcoming,
+                    label: const Text('Upcoming'),
+                    onSelected: (selected) {
+                      if (selected) {
+                        filterNotifier.setStatus(
+                          PosyanduScheduleStatus.upcoming,
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    key: const Key('filter_status_completed_chip'),
+                    selected: filter.status == PosyanduScheduleStatus.completed,
+                    label: const Text('Completed'),
+                    onSelected: (selected) {
+                      if (selected) {
+                        filterNotifier.setStatus(
+                          PosyanduScheduleStatus.completed,
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 16),
+            // Body Content (Loading / Error / Empty / Data)
+            Expanded(
+              child: schedulesAsync.when(
+                loading: () => const Center(
+                  key: Key('schedules_loading_indicator'),
+                  child: CircularProgressIndicator(),
+                ),
+                error: (error, _) => Center(
+                  key: const Key('schedules_error_state'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.error_outline_rounded,
+                          size: 48,
+                          color: theme.colorScheme.error,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          error.toString().replaceFirst('AppException: ', ''),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          key: const Key('schedules_retry_button'),
+                          onPressed: () =>
+                              ref.invalidate(schedulesListProvider),
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                data: (response) {
+                  if (response.items.isEmpty) {
+                    return Center(
+                      key: const Key('schedules_empty_state'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 48,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No Posyandu Schedules found',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Try adjusting your search or filters.',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  final isExpanded = MediaQuery.sizeOf(context).width >= 840;
+
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: !isExpanded
+                            ? ListView.builder(
+                                key: const Key('schedules_compact_list'),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                itemCount: response.items.length,
+                                itemBuilder: (context, index) {
+                                  final item = response.items[index];
+                                  return ScheduleCard(
+                                    schedule: item,
+                                    onTap: () =>
+                                        context.push('/schedules/${item.id}'),
+                                  );
+                                },
+                              )
+                            : Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Column(
+                                  children: [
+                                    // Table Header
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: theme
+                                            .colorScheme
+                                            .surfaceContainerHighest,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Row(
+                                        children: [
+                                          Expanded(
+                                            flex: 3,
+                                            child: Text(
+                                              'Date & Time',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 3,
+                                            child: Text(
+                                              'Facility / Wilayah',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: 100,
+                                            child: Text(
+                                              'Status',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 3,
+                                            child: Text(
+                                              'Assigned Staff',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              'Attendance',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              'Doses',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Table List
+                                    Expanded(
+                                      child: ListView.builder(
+                                        key: const Key('schedules_table_list'),
+                                        itemCount: response.items.length,
+                                        itemBuilder: (context, index) {
+                                          final item = response.items[index];
+                                          return ScheduleTableRow(
+                                            schedule: item,
+                                            onTap: () => context.push(
+                                              '/schedules/${item.id}',
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: SchedulesPaginationControls(
+                          currentPage: response.page,
+                          totalPages: response.totalPages,
+                          totalItems: response.total,
+                          onPrevious: response.hasPreviousPage
+                              ? () => filterNotifier.setPage(response.page - 1)
+                              : null,
+                          onNext: response.hasNextPage
+                              ? () => filterNotifier.setPage(response.page + 1)
+                              : null,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

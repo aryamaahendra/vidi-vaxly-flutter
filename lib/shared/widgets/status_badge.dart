@@ -38,6 +38,11 @@ enum StatusBadgeType {
   inactive,
   suspended,
   info,
+
+  // Posyandu Schedule lifecycle
+  scheduleToday,
+  scheduleUpcoming,
+  scheduleCompleted,
 }
 
 /// A shared, accessible status chip/badge styled with clinical semantic colors.
@@ -144,6 +149,24 @@ class StatusBadge extends StatelessWidget {
         icon: Icons.block_rounded,
         compact: compact,
       ),
+      'today' => StatusBadge(
+        label: 'Today',
+        type: StatusBadgeType.scheduleToday,
+        icon: Icons.event_available_rounded,
+        compact: compact,
+      ),
+      'upcoming' => StatusBadge(
+        label: 'Upcoming',
+        type: StatusBadgeType.scheduleUpcoming,
+        icon: Icons.event_note_rounded,
+        compact: compact,
+      ),
+      'completed' => StatusBadge(
+        label: 'Completed',
+        type: StatusBadgeType.scheduleCompleted,
+        icon: Icons.task_alt_rounded,
+        compact: compact,
+      ),
       _ => StatusBadge(
         label: status,
         type: StatusBadgeType.info,
@@ -170,7 +193,8 @@ class StatusBadge extends StatelessWidget {
       StatusBadgeType.upToDate ||
       StatusBadgeType.completeForAge ||
       StatusBadgeType.administered ||
-      StatusBadgeType.active => (
+      StatusBadgeType.active ||
+      StatusBadgeType.scheduleCompleted => (
         clinicalColors.upToDateContainer,
         clinicalColors.onUpToDateContainer,
         clinicalColors.upToDate.withValues(alpha: 0.3),
@@ -182,7 +206,9 @@ class StatusBadge extends StatelessWidget {
         clinicalColors.overdue.withValues(alpha: 0.3),
       ),
 
-      StatusBadgeType.dueSoon || StatusBadgeType.administeredOffSchedule => (
+      StatusBadgeType.dueSoon ||
+      StatusBadgeType.administeredOffSchedule ||
+      StatusBadgeType.scheduleToday => (
         clinicalColors.dueSoonContainer,
         clinicalColors.onDueSoonContainer,
         clinicalColors.dueSoon.withValues(alpha: 0.3),
@@ -191,7 +217,8 @@ class StatusBadge extends StatelessWidget {
       StatusBadgeType.uncommitted ||
       StatusBadgeType.notYetDue ||
       StatusBadgeType.draft ||
-      StatusBadgeType.inactive => (
+      StatusBadgeType.inactive ||
+      StatusBadgeType.scheduleUpcoming => (
         clinicalColors.draftContainer,
         clinicalColors.onDraftContainer,
         clinicalColors.draft.withValues(alpha: 0.3),

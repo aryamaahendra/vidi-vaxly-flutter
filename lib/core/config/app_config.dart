@@ -73,6 +73,12 @@ class AppConfig {
   static String childImmunizationStatusEndpoint(String childId) =>
       '$immunizationStatusEndpoint/$childId';
 
+  // --- Posyandu Schedules Endpoints ---
+  static const String posyanduSchedulesEndpoint = '/api/v1/posyandu-schedules';
+
+  static String posyanduScheduleDetailEndpoint(String id) =>
+      '$posyanduSchedulesEndpoint/$id';
+
   /// Network timeouts
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 10);
