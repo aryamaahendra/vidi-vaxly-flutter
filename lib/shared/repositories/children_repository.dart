@@ -406,8 +406,11 @@ class MockChildrenRepository extends ChildrenRepository {
             immunizationStatus: const ChildRosterImmunizationStatus(
               childId: 'ch_mock',
               childOverallStatus: 'up_to_date',
-              totalVaccines: 5,
-              completedVaccines: 4,
+              seriesCompletion: SeriesCompletion(
+                isComplete: false,
+                totalSeries: 5,
+                completedSeries: 4,
+              ),
             ),
             latestGrowthMeasurement: const ChildGrowthMeasurement(
               weightKg: 8.5,

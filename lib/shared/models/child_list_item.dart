@@ -1,4 +1,5 @@
 import 'child_guardian.dart';
+import 'immunization_status.dart';
 
 /// Growth measurement summary for a child.
 class ChildGrowthMeasurement {
@@ -160,8 +161,7 @@ class ChildRosterImmunizationStatus {
   const ChildRosterImmunizationStatus({
     required this.childId,
     required this.childOverallStatus,
-    this.totalVaccines,
-    this.completedVaccines,
+    this.seriesCompletion,
   });
 
   factory ChildRosterImmunizationStatus.fromJson(Map<String, dynamic> json) {
@@ -173,8 +173,11 @@ class ChildRosterImmunizationStatus {
         ChildRosterImmunizationStatus(
           childId: childId,
           childOverallStatus: childOverallStatus,
-          totalVaccines: (json['totalVaccines'] as num?)?.toInt(),
-          completedVaccines: (json['completedVaccines'] as num?)?.toInt(),
+          seriesCompletion: json['seriesCompletion'] != null
+              ? SeriesCompletion.fromJson(
+                  json['seriesCompletion'] as Map<String, dynamic>,
+                )
+              : null,
         ),
       _ => throw const FormatException(
         'Failed to parse ChildRosterImmunizationStatus',
@@ -184,13 +187,12 @@ class ChildRosterImmunizationStatus {
 
   final String childId;
   final String childOverallStatus;
-  final int? totalVaccines;
-  final int? completedVaccines;
+  final SeriesCompletion? seriesCompletion;
 
   Map<String, dynamic> toJson() => {
     'childId': childId,
     'childOverallStatus': childOverallStatus,
-    if (totalVaccines != null) 'totalVaccines': totalVaccines,
-    if (completedVaccines != null) 'completedVaccines': completedVaccines,
+    if (seriesCompletion != null)
+      'seriesCompletion': seriesCompletion!.toJson(),
   };
 }

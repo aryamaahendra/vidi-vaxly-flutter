@@ -12,6 +12,7 @@ import 'package:my_app/features/home/presentation/widgets/recent_children_previe
 import 'package:my_app/features/home/presentation/widgets/top_overdue_preview_card.dart';
 import 'package:my_app/shared/models/child_guardian.dart';
 import 'package:my_app/shared/models/child_list_item.dart';
+import 'package:my_app/shared/models/immunization_status.dart';
 import 'package:my_app/shared/models/overdue.dart';
 import 'package:my_app/shared/models/paginated_children.dart';
 import 'package:my_app/shared/models/user.dart';
@@ -68,6 +69,11 @@ void main() {
     immunizationStatus: const ChildRosterImmunizationStatus(
       childId: 'ch_1',
       childOverallStatus: 'up_to_date',
+      seriesCompletion: SeriesCompletion(
+        isComplete: false,
+        totalSeries: 5,
+        completedSeries: 4,
+      ),
     ),
   );
 

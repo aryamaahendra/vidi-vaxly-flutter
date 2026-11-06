@@ -4,6 +4,7 @@ import 'package:flutter/widget_previews.dart';
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_list_item.dart';
+import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/models/overdue.dart';
 import 'dashboard_kpi_card.dart';
 import 'dashboard_quick_actions.dart';
@@ -90,6 +91,11 @@ final _sampleRecentChildren = [
     immunizationStatus: const ChildRosterImmunizationStatus(
       childId: 'ch_1',
       childOverallStatus: 'up_to_date',
+      seriesCompletion: SeriesCompletion(
+        isComplete: false,
+        totalSeries: 5,
+        completedSeries: 4,
+      ),
     ),
   ),
   ChildListItem(
@@ -107,6 +113,11 @@ final _sampleRecentChildren = [
     immunizationStatus: const ChildRosterImmunizationStatus(
       childId: 'ch_2',
       childOverallStatus: 'overdue',
+      seriesCompletion: SeriesCompletion(
+        isComplete: false,
+        totalSeries: 5,
+        completedSeries: 2,
+      ),
     ),
   ),
 ];

@@ -103,6 +103,52 @@ void main() {
       expect(captured!.queryParameters['immunizationStatus'], 'up_to_date');
     });
 
+    test('getChildren parses seriesCompletion on immunizationStatus from OpenAPI v1.1.0 payload', () async {
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        return jsonResponse({
+          'items': [
+            {
+              'id': 'ch_1',
+              'name': 'Muhammad Rizky',
+              'medicalRecordId': 'IMN-2024-00042',
+              'dateOfBirth': '2024-01-15T00:00:00.000Z',
+              'sex': 'MALE',
+              'wilayah': {
+                'id': 'wil_1',
+                'name': 'Kabobona',
+                'code': '72.10.12.2011',
+                'level': 'DESA_KELURAHAN',
+              },
+              'guardians': [],
+              'immunizationStatus': {
+                'childId': 'ch_1',
+                'childOverallStatus': 'up_to_date',
+                'seriesCompletion': {
+                  'isComplete': true,
+                  'totalSeries': 5,
+                  'completedSeries': 5,
+                },
+              },
+            },
+          ],
+          'total': 1,
+          'page': 1,
+          'pageSize': 15,
+          'totalPages': 1,
+        }, 200);
+      });
+
+      final result = await repository.getChildren();
+      expect(result.items.length, 1);
+      final item = result.items.first;
+      expect(item.immunizationStatus, isNotNull);
+      expect(item.immunizationStatus!.childOverallStatus, 'up_to_date');
+      expect(item.immunizationStatus!.seriesCompletion, isNotNull);
+      expect(item.immunizationStatus!.seriesCompletion!.isComplete, isTrue);
+      expect(item.immunizationStatus!.seriesCompletion!.totalSeries, 5);
+      expect(item.immunizationStatus!.seriesCompletion!.completedSeries, 5);
+    });
+
     test('createChild returns ChildRegistrationSuccess on 201', () async {
       RequestOptions? captured;
       dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
@@ -359,6 +405,27 @@ void main() {
       // List
       final roster = await mockRepo.getChildren();
       expect(roster.items.isNotEmpty, isTrue);
+      expect(
+        roster.items.first.immunizationStatus?.seriesCompletion,
+        isNotNull,
+      );
+      expect(
+        roster.items.first.immunizationStatus!.seriesCompletion!.totalSeries,
+        5,
+      );
+      expect(
+        roster
+            .items
+            .first
+            .immunizationStatus!
+            .seriesCompletion!
+            .completedSeries,
+        4,
+      );
+      expect(
+        roster.items.first.immunizationStatus!.seriesCompletion!.isComplete,
+        isFalse,
+      );
 
       // Search
       final searchResult = await mockRepo.getChildren(search: 'Aisyah');

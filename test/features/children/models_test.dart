@@ -2,11 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/features/children/data/models/child_detail.dart';
 import 'package:my_app/features/children/data/models/child_guardian.dart';
 import 'package:my_app/features/children/data/models/child_guardian_input.dart';
+import 'package:my_app/features/children/data/models/child_list_item.dart';
 import 'package:my_app/features/children/data/models/child_registration_result.dart';
 import 'package:my_app/features/children/data/models/clinical_triage.dart';
 import 'package:my_app/features/children/data/models/create_child_request.dart';
 import 'package:my_app/features/children/data/models/paginated_children.dart';
 import 'package:my_app/features/children/data/models/update_child_request.dart';
+import 'package:my_app/shared/models/immunization_status.dart';
 
 void main() {
   group('Child Models Serialization', () {
@@ -160,8 +162,11 @@ void main() {
             'immunizationStatus': {
               'childId': 'ch_1',
               'childOverallStatus': 'up_to_date',
-              'totalVaccines': 5,
-              'completedVaccines': 3,
+              'seriesCompletion': {
+                'isComplete': false,
+                'totalSeries': 5,
+                'completedSeries': 3,
+              },
             },
             'latestGrowthMeasurement': {
               'weightKg': 7.5,
@@ -181,8 +186,89 @@ void main() {
       expect(paginated.items.length, 1);
       expect(paginated.items.first.name, 'Muhammad Rizky');
       expect(paginated.items.first.latestGrowthMeasurement?.weightKg, 7.5);
+      expect(
+        paginated.items.first.immunizationStatus?.seriesCompletion?.isComplete,
+        isFalse,
+      );
+      expect(
+        paginated.items.first.immunizationStatus?.seriesCompletion?.totalSeries,
+        5,
+      );
+      expect(
+        paginated
+            .items
+            .first
+            .immunizationStatus
+            ?.seriesCompletion
+            ?.completedSeries,
+        3,
+      );
       expect(paginated.hasNextPage, isFalse);
       expect(paginated.hasPreviousPage, isFalse);
+    });
+
+    test('ChildRosterImmunizationStatus parses seriesCompletion fromJson', () {
+      final json = {
+        'childId': 'ch_1',
+        'childOverallStatus': 'up_to_date',
+        'seriesCompletion': {
+          'isComplete': true,
+          'totalSeries': 6,
+          'completedSeries': 6,
+        },
+      };
+
+      final status = ChildRosterImmunizationStatus.fromJson(json);
+      expect(status.childId, 'ch_1');
+      expect(status.childOverallStatus, 'up_to_date');
+      expect(status.seriesCompletion, isNotNull);
+      expect(status.seriesCompletion!.isComplete, isTrue);
+      expect(status.seriesCompletion!.totalSeries, 6);
+      expect(status.seriesCompletion!.completedSeries, 6);
+    });
+
+    test('ChildRosterImmunizationStatus handles null seriesCompletion', () {
+      final json = {'childId': 'ch_2', 'childOverallStatus': 'overdue'};
+
+      final status = ChildRosterImmunizationStatus.fromJson(json);
+      expect(status.childId, 'ch_2');
+      expect(status.childOverallStatus, 'overdue');
+      expect(status.seriesCompletion, isNull);
+    });
+
+    test('ChildRosterImmunizationStatus toJson round-trips correctly', () {
+      const statusWithSeries = ChildRosterImmunizationStatus(
+        childId: 'ch_1',
+        childOverallStatus: 'up_to_date',
+        seriesCompletion: SeriesCompletion(
+          isComplete: false,
+          totalSeries: 5,
+          completedSeries: 4,
+        ),
+      );
+
+      final jsonWithSeries = statusWithSeries.toJson();
+      expect(jsonWithSeries['childId'], 'ch_1');
+      expect(jsonWithSeries['childOverallStatus'], 'up_to_date');
+      expect(jsonWithSeries['seriesCompletion'], {
+        'isComplete': false,
+        'totalSeries': 5,
+        'completedSeries': 4,
+      });
+      expect(jsonWithSeries.containsKey('totalVaccines'), isFalse);
+      expect(jsonWithSeries.containsKey('completedVaccines'), isFalse);
+
+      const statusWithoutSeries = ChildRosterImmunizationStatus(
+        childId: 'ch_2',
+        childOverallStatus: 'complete_for_age',
+      );
+
+      final jsonWithoutSeries = statusWithoutSeries.toJson();
+      expect(jsonWithoutSeries['childId'], 'ch_2');
+      expect(jsonWithoutSeries['childOverallStatus'], 'complete_for_age');
+      expect(jsonWithoutSeries.containsKey('seriesCompletion'), isFalse);
+      expect(jsonWithoutSeries.containsKey('totalVaccines'), isFalse);
+      expect(jsonWithoutSeries.containsKey('completedVaccines'), isFalse);
     });
 
     test('ClinicalTriage fromJson and pattern matching', () {

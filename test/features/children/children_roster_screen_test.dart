@@ -8,6 +8,7 @@ import 'package:my_app/features/children/data/models/child_list_item.dart';
 import 'package:my_app/features/children/data/models/paginated_children.dart';
 import 'package:my_app/features/children/presentation/providers/children_providers.dart';
 import 'package:my_app/features/children/presentation/views/children_screen.dart';
+import 'package:my_app/shared/models/immunization_status.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 import 'package:my_app/shared/repositories/facility_repository.dart';
@@ -62,6 +63,11 @@ void main() {
     immunizationStatus: const ChildRosterImmunizationStatus(
       childId: 'ch_1',
       childOverallStatus: 'up_to_date',
+      seriesCompletion: SeriesCompletion(
+        isComplete: false,
+        totalSeries: 5,
+        completedSeries: 4,
+      ),
     ),
     latestGrowthMeasurement: const ChildGrowthMeasurement(
       weightKg: 10.5,
@@ -93,6 +99,11 @@ void main() {
     immunizationStatus: const ChildRosterImmunizationStatus(
       childId: 'ch_2',
       childOverallStatus: 'overdue',
+      seriesCompletion: SeriesCompletion(
+        isComplete: false,
+        totalSeries: 5,
+        completedSeries: 2,
+      ),
     ),
   );
 
