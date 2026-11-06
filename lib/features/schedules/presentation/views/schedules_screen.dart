@@ -287,7 +287,11 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                   itemCount: response.items.length,
                                   itemBuilder: (context, index) {
                                     final item = response.items[index];
-                                    return ScheduleCard(schedule: item);
+                                    return ScheduleCard(
+                                      schedule: item,
+                                      onTap: () =>
+                                          context.push('/schedules/${item.id}'),
+                                    );
                                   },
                                 )
                               : Padding(
@@ -380,6 +384,9 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                             final item = response.items[index];
                                             return ScheduleTableRow(
                                               schedule: item,
+                                              onTap: () => context.push(
+                                                '/schedules/${item.id}',
+                                              ),
                                             );
                                           },
                                         ),

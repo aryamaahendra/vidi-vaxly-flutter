@@ -1,0 +1,379 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:my_app/app/theme.dart';
+import 'package:my_app/core/auth/session_provider.dart';
+import 'package:my_app/core/errors/app_exception.dart';
+import 'package:my_app/features/schedules/presentation/views/schedule_detail_screen.dart';
+import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/features/schedules/data/repositories/posyandu_schedules_repository.dart';
+
+import '../../../../helpers/fake_posyandu_schedules_repository.dart';
+
+class TestSessionNotifier extends SessionNotifier {
+  TestSessionNotifier(this.initialState);
+
+  final SessionState initialState;
+
+  @override
+  SessionState build() => initialState;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Widget buildTestWidget({
+    required FakePosyanduSchedulesRepository repository,
+    String initialScheduleId = 'sch_fake_1',
+    CurrentUser? currentUser,
+    double width = 400,
+    double height = 900,
+    List<String>? pushedRoutes,
+  }) {
+    final effectiveUser =
+        currentUser ??
+        const CurrentUser(
+          id: 'usr_staff_1',
+          name: 'Bidan Siti',
+          email: 'siti@posyandu.id',
+          role: UserRole.staff,
+          status: UserStatus.active,
+        );
+
+    final router = GoRouter(
+      initialLocation: '/schedules/$initialScheduleId',
+      routes: [
+        GoRoute(
+          path: '/schedules',
+          builder: (context, state) =>
+              const Scaffold(body: Text('Schedules List Screen')),
+          routes: [
+            GoRoute(
+              path: ':id',
+              builder: (context, state) {
+                final id = state.pathParameters['id'] ?? '';
+                return ScheduleDetailScreen(scheduleId: id);
+              },
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/children/:id',
+          builder: (context, state) {
+            final id = state.pathParameters['id'] ?? '';
+            pushedRoutes?.add('/children/$id');
+            return Scaffold(body: Text('Child Detail Screen: $id'));
+          },
+        ),
+      ],
+    );
+
+    return ProviderScope(
+      overrides: [
+        sessionProvider.overrideWith(
+          () => TestSessionNotifier(SessionAuthenticated(effectiveUser)),
+        ),
+        posyanduSchedulesRepositoryProvider.overrideWithValue(repository),
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+      ),
+    );
+  }
+
+  group('ScheduleDetailScreen Tests', () {
+    late FakePosyanduSchedulesRepository fakeRepo;
+
+    setUp(() {
+      fakeRepo = FakePosyanduSchedulesRepository();
+    });
+
+    testWidgets(
+      'Renders complete session logistics header without edit/create controls',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+        await tester.pumpAndSettle();
+
+        // Verify facility logistics
+        expect(find.text('Posyandu Schedule Detail'), findsOneWidget);
+        expect(find.text('Posyandu Melati'), findsOneWidget);
+        expect(find.textContaining('POS-001'), findsOneWidget);
+        expect(find.textContaining('Desa Kabobona'), findsOneWidget);
+        expect(find.text('Jl. Kenanga No. 1'), findsOneWidget);
+        expect(find.text('6 Nov 2026'), findsOneWidget);
+        expect(find.text('08:00 - 11:00'), findsOneWidget);
+        expect(find.text('Staff: Bidan Siti'), findsOneWidget);
+        expect(find.text('Morning session notes'), findsOneWidget);
+
+        // Verify attendance and dose counts
+        expect(
+          find.text('1 / 3'),
+          findsOneWidget,
+        ); // servedChildrenCount / eligibleChildrenCount
+        expect(find.text('Children Served'), findsOneWidget);
+        expect(find.text('4'), findsOneWidget); // totalSuggestedDoses
+        expect(find.text('Total Doses'), findsOneWidget);
+
+        // Zero edit / delete / add controls
+        expect(find.text('Edit Schedule'), findsNothing);
+        expect(find.text('Delete Schedule'), findsNothing);
+        expect(find.text('Add Child'), findsNothing);
+        expect(find.byIcon(Icons.edit), findsNothing);
+        expect(find.byIcon(Icons.delete), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Cold-chain vaccine summary renders vaccine metrics or empty state',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Cold-Chain Vaccine Preparation'), findsOneWidget);
+        expect(find.text('Polio 1'), findsWidgets);
+        expect(find.text('Suggested: 5'), findsOneWidget);
+        expect(find.text('Pending: 3'), findsOneWidget);
+        expect(find.text('Done: 2'), findsOneWidget);
+
+        // Verify empty vaccine summary
+        fakeRepo.scheduleDetailResponse = FakePosyanduSchedulesRepository
+            .defaultDetail
+            .copyWith(vaccineSummary: []);
+        await tester.pumpWidget(
+          buildTestWidget(
+            repository: fakeRepo,
+            initialScheduleId: 'sch_empty_vac',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text('No vaccine dose preparation required for this session.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Staff conflicts banner displays conditionally and navigates on tap',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        // Default has conflict
+        await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('staff_conflicts_banner')), findsOneWidget);
+        expect(
+          find.textContaining('Bidan Siti is also assigned to Posyandu Mawar'),
+          findsOneWidget,
+        );
+
+        // Tap conflict to navigate to conflicting schedule
+        await tester.tap(
+          find.textContaining('Bidan Siti is also assigned to Posyandu Mawar'),
+        );
+        await tester.pumpAndSettle();
+
+        expect(fakeRepo.lastRequestedScheduleId, 'sch_conflict_1');
+
+        // Now set empty conflicts -> banner is hidden
+        fakeRepo.scheduleDetailResponse = FakePosyanduSchedulesRepository
+            .defaultDetail
+            .copyWith(staffConflicts: []);
+        await tester.pumpWidget(
+          buildTestWidget(
+            repository: fakeRepo,
+            initialScheduleId: 'sch_no_conflict',
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('staff_conflicts_banner')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Client-side filtering by status and search on eligible children roster',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+        await tester.pumpAndSettle();
+
+        // All 3 children visible initially
+        expect(find.text('Ahmad Dahlan'), findsOneWidget);
+        expect(find.text('Nur Aini'), findsOneWidget);
+        expect(find.text('Bayu Pratama'), findsOneWidget);
+
+        // Scroll until filter chip is visible and tap Pending
+        await tester.scrollUntilVisible(
+          find.widgetWithText(FilterChip, 'Pending'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilterChip, 'Pending'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ahmad Dahlan'), findsOneWidget);
+        expect(find.text('Nur Aini'), findsNothing);
+        expect(find.text('Bayu Pratama'), findsNothing);
+
+        // Filter by Served
+        await tester.tap(find.widgetWithText(FilterChip, 'Served'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ahmad Dahlan'), findsNothing);
+        expect(find.text('Nur Aini'), findsNothing);
+        expect(find.text('Bayu Pratama'), findsOneWidget);
+
+        // Reset to All
+        await tester.tap(find.widgetWithText(FilterChip, 'All'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ahmad Dahlan'), findsOneWidget);
+        expect(find.text('Nur Aini'), findsOneWidget);
+        expect(find.text('Bayu Pratama'), findsOneWidget);
+
+        // Search by child name
+        await tester.enterText(find.byType(TextField), 'Nur');
+        await tester.pumpAndSettle();
+        expect(find.text('Ahmad Dahlan'), findsNothing);
+        expect(find.text('Nur Aini'), findsOneWidget);
+        expect(find.text('Bayu Pratama'), findsNothing);
+
+        // Clear search
+        await tester.tap(find.byIcon(Icons.clear));
+        await tester.pumpAndSettle();
+        expect(find.text('Ahmad Dahlan'), findsOneWidget);
+        expect(find.text('Nur Aini'), findsOneWidget);
+        expect(find.text('Bayu Pratama'), findsOneWidget);
+
+        // Search with zero matches shows empty filter state
+        await tester.enterText(find.byType(TextField), 'Zzzzz');
+        await tester.pumpAndSettle();
+        expect(
+          find.text('No children match the active search or status filter.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Tapping eligible child pushes /children/:id with canonical child id',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final pushedRoutes = <String>[];
+        await tester.pumpWidget(
+          buildTestWidget(repository: fakeRepo, pushedRoutes: pushedRoutes),
+        );
+        await tester.pumpAndSettle();
+
+        // Scroll until Ahmad Dahlan card is visible and tap
+        await tester.scrollUntilVisible(
+          find.text('Ahmad Dahlan'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ahmad Dahlan'));
+        await tester.pumpAndSettle();
+
+        expect(pushedRoutes, contains('/children/child_1'));
+        expect(find.text('Child Detail Screen: child_1'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Error state renders friendly message with retry button', (
+      tester,
+    ) async {
+      fakeRepo.shouldFail = true;
+      fakeRepo.failureException = const AppException(
+        'Schedule not found',
+        code: AppErrorCode.notFound,
+      );
+
+      await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Schedule not found'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
+
+      // Tap retry after restoring success
+      fakeRepo.shouldFail = false;
+      await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Posyandu Melati'), findsOneWidget);
+    });
+
+    testWidgets(
+      'Responsive switch: cards at 400 and 700 px, table at 1000 and 1400 px',
+      (tester) async {
+        for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
+          tester.view.physicalSize = Size(width, 900);
+          tester.view.devicePixelRatio = 1.0;
+
+          await tester.pumpWidget(
+            buildTestWidget(repository: fakeRepo, width: width),
+          );
+          await tester.pumpAndSettle();
+
+          if (width < 840) {
+            expect(
+              find.text('Child Name & ID'),
+              findsNothing,
+              reason: 'At width $width, table header should NOT exist',
+            );
+            expect(
+              find.text('Ahmad Dahlan'),
+              findsOneWidget,
+              reason: 'At width $width, child card should render',
+            );
+          } else {
+            expect(
+              find.text('Child Name & ID'),
+              findsOneWidget,
+              reason: 'At width $width, table header should exist',
+            );
+            expect(
+              find.text('Ahmad Dahlan'),
+              findsOneWidget,
+              reason: 'At width $width, table row should render',
+            );
+          }
+        }
+      },
+    );
+  });
+}

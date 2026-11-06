@@ -291,5 +291,114 @@ void main() {
         'Posyandu Zebra',
       ]);
     });
+
+    test(
+      'scheduleDetailProvider fetches schedule by id and disables auto retry',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            posyanduSchedulesRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final detail = await container.read(
+          scheduleDetailProvider('sch_fake_1').future,
+        );
+        expect(fakeRepo.getScheduleCallCount, 1);
+        expect(fakeRepo.lastRequestedScheduleId, 'sch_fake_1');
+        expect(detail.id, 'sch_fake_1');
+        expect(detail.facilityName, 'Posyandu Melati');
+      },
+    );
+
+    test('scheduleDetailProvider refetches when clinical mutation epoch increments', () async {
+      final container = ProviderContainer(
+        overrides: [
+          posyanduSchedulesRepositoryProvider.overrideWithValue(fakeRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(scheduleDetailProvider('sch_fake_1').future);
+      expect(fakeRepo.getScheduleCallCount, 1);
+
+      container.read(clinicalEpochProvider.notifier).notifyMutation();
+      await container.read(scheduleDetailProvider('sch_fake_1').future);
+      expect(fakeRepo.getScheduleCallCount, 2);
+    });
+
+    test('eligibleChildrenFilterProvider filters roster client-side by status and search', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final defaultChildren =
+          FakePosyanduSchedulesRepository.defaultDetail.eligibleChildren;
+      // default children:
+      // 1: Ahmad Dahlan (PENDING, MR-001)
+      // 2: Nur Aini (PARTIAL, MR-002)
+      // 3: Bayu Pratama (SERVED, MR-003)
+
+      // All filter
+      var filtered = filterEligibleChildren(
+        children: defaultChildren,
+        statusFilter: EligibleChildrenRosterStatusFilter.all,
+        searchQuery: '',
+      );
+      expect(filtered.length, 3);
+
+      // Pending filter
+      filtered = filterEligibleChildren(
+        children: defaultChildren,
+        statusFilter: EligibleChildrenRosterStatusFilter.pending,
+        searchQuery: '',
+      );
+      expect(filtered.length, 1);
+      expect(filtered.first.name, 'Ahmad Dahlan');
+
+      // Partial filter
+      filtered = filterEligibleChildren(
+        children: defaultChildren,
+        statusFilter: EligibleChildrenRosterStatusFilter.partial,
+        searchQuery: '',
+      );
+      expect(filtered.length, 1);
+      expect(filtered.first.name, 'Nur Aini');
+
+      // Served filter
+      filtered = filterEligibleChildren(
+        children: defaultChildren,
+        statusFilter: EligibleChildrenRosterStatusFilter.served,
+        searchQuery: '',
+      );
+      expect(filtered.length, 1);
+      expect(filtered.first.name, 'Bayu Pratama');
+
+      // Search by name
+      filtered = filterEligibleChildren(
+        children: defaultChildren,
+        statusFilter: EligibleChildrenRosterStatusFilter.all,
+        searchQuery: 'aini',
+      );
+      expect(filtered.length, 1);
+      expect(filtered.first.name, 'Nur Aini');
+
+      // Search by medical record ID
+      filtered = filterEligibleChildren(
+        children: defaultChildren,
+        statusFilter: EligibleChildrenRosterStatusFilter.all,
+        searchQuery: 'MR-003',
+      );
+      expect(filtered.length, 1);
+      expect(filtered.first.name, 'Bayu Pratama');
+
+      // Search combined with status filter
+      filtered = filterEligibleChildren(
+        children: defaultChildren,
+        statusFilter: EligibleChildrenRosterStatusFilter.pending,
+        searchQuery: 'Bayu',
+      );
+      expect(filtered, isEmpty);
+    });
   });
 }

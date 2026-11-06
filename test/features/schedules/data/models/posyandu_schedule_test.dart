@@ -197,5 +197,203 @@ void main() {
       expect(result.hasNextPage, isFalse);
       expect(result.hasPreviousPage, isFalse);
     });
+
+    test('ScheduleStaffConflict parses fromJson and serializes toJson', () {
+      final json = {
+        'staffId': 'staff_1',
+        'staffName': 'Dr. Siti Nurhaliza',
+        'conflictingScheduleId': 'sch_conflict_1',
+        'conflictingFacilityName': 'Posyandu Mawar',
+        'conflictingStartTime': '08:30',
+        'conflictingEndTime': '11:00',
+      };
+
+      final conflict = ScheduleStaffConflict.fromJson(json);
+      expect(conflict.staffId, 'staff_1');
+      expect(conflict.staffName, 'Dr. Siti Nurhaliza');
+      expect(conflict.conflictingScheduleId, 'sch_conflict_1');
+      expect(conflict.conflictingFacilityName, 'Posyandu Mawar');
+      expect(conflict.conflictingStartTime, '08:30');
+      expect(conflict.conflictingEndTime, '11:00');
+      expect(conflict.toJson(), json);
+    });
+
+    test('SuggestedDose parses urgency, administered flag, and dates', () {
+      final json = {
+        'vaccineId': 'vac_polio',
+        'vaccineName': 'Polio 1',
+        'urgency': 'overdue',
+        'administeredOnScheduleDate': false,
+        'dueDate': '2026-10-01T00:00:00.000Z',
+      };
+
+      final dose = SuggestedDose.fromJson(json);
+      expect(dose.vaccineId, 'vac_polio');
+      expect(dose.vaccineName, 'Polio 1');
+      expect(dose.urgency, 'overdue');
+      expect(dose.isOverdue, isTrue);
+      expect(dose.administeredOnScheduleDate, isFalse);
+      expect(dose.dueDate, isNotNull);
+    });
+
+    test('EligibleChild parses nested child.id fallback, guardian relationship, and doses', () {
+      final json = {
+        'id': 'eligible_entry_1',
+        'child': {
+          'id': 'child_real_123',
+          'name': 'Budi Santoso',
+          'dateOfBirth': '2024-05-15T00:00:00.000Z',
+          'gender': 'MALE',
+          'medicalRecordId': 'MR-2024-001',
+        },
+        'serviceStatus': 'PENDING',
+        'guardianName': 'Dewi Santoso',
+        'guardianPhone': '08123456789',
+        'relationshipType': 'Mother',
+        'suggestedDoses': [
+          {
+            'vaccineId': 'vac_bcg',
+            'vaccineName': 'BCG',
+            'urgency': 'due_on_date',
+            'administeredOnScheduleDate': false,
+          },
+        ],
+      };
+
+      final eligible = EligibleChild.fromJson(json);
+      expect(eligible.canonicalChildId, 'child_real_123');
+      expect(eligible.name, 'Budi Santoso');
+      expect(eligible.medicalRecordId, 'MR-2024-001');
+      expect(eligible.gender, 'MALE');
+      expect(eligible.serviceStatus, EligibleChildServiceStatus.pending);
+      expect(eligible.guardianName, 'Dewi Santoso');
+      expect(eligible.guardianPhone, '08123456789');
+      expect(eligible.guardianRelationship, 'Mother');
+      expect(eligible.suggestedDoses.length, 1);
+      expect(eligible.suggestedDoses.first.vaccineName, 'BCG');
+    });
+
+    test('EligibleChild falls back to top-level id and relationship label', () {
+      final json = {
+        'id': 'child_fallback_456',
+        'name': 'Siti Rahma',
+        'dateOfBirth': '2025-01-10T00:00:00.000Z',
+        'gender': 'FEMALE',
+        'serviceStatus': 'PARTIAL',
+        'relationship': 'Father',
+      };
+
+      final eligible = EligibleChild.fromJson(json);
+      expect(eligible.canonicalChildId, 'child_fallback_456');
+      expect(eligible.name, 'Siti Rahma');
+      expect(eligible.medicalRecordId, isNull);
+      expect(eligible.serviceStatus, EligibleChildServiceStatus.partial);
+      expect(eligible.guardianRelationship, 'Father');
+      expect(eligible.suggestedDoses, isEmpty);
+    });
+
+    test('PosyanduScheduleDetail parses complete session, staffConflicts, vaccineSummary, and roster', () {
+      final json = {
+        'id': 'sch_detail_1',
+        'facilityId': 'fac_1',
+        'facilityName': 'Posyandu Mawar 1',
+        'facilityCode': 'POS-001',
+        'facilityAddress': 'Jl. Kenanga No. 12',
+        'wilayahId': 'wil_1',
+        'wilayahName': 'RW 01 Melati',
+        'scheduledDate': '2026-11-06T00:00:00.000Z',
+        'startTime': '08:00',
+        'endTime': '11:30',
+        'status': 'TODAY',
+        'notes': 'Please bring cold box temperature log.',
+        'active': true,
+        'staff': [
+          {'id': 'staff_1', 'name': 'Nurse Anisa'},
+        ],
+        'staffConflicts': [
+          {
+            'staffId': 'staff_1',
+            'staffName': 'Nurse Anisa',
+            'conflictingScheduleId': 'sch_conflict_9',
+            'conflictingFacilityName': 'Posyandu Melati 2',
+            'conflictingStartTime': '09:00',
+            'conflictingEndTime': '11:00',
+          },
+        ],
+        'vaccineSummary': [
+          {
+            'vaccineId': 'vac_polio',
+            'vaccineName': 'Polio',
+            'totalSuggestedDoses': 10,
+            'pendingDoses': 7,
+            'administeredDoses': 3,
+          },
+        ],
+        'eligibleChildrenCount': 10,
+        'servedChildrenCount': 3,
+        'totalSuggestedDoses': 15,
+        'eligibleChildren': [
+          {
+            'id': 'elig_1',
+            'child': {'id': 'c1', 'name': 'Adit'},
+            'serviceStatus': 'SERVED',
+          },
+        ],
+      };
+
+      final detail = PosyanduScheduleDetail.fromJson(json);
+      expect(detail.id, 'sch_detail_1');
+      expect(detail.facilityName, 'Posyandu Mawar 1');
+      expect(detail.facilityCode, 'POS-001');
+      expect(detail.facilityAddress, 'Jl. Kenanga No. 12');
+      expect(detail.wilayahName, 'RW 01 Melati');
+      expect(detail.formattedDate, '6 Nov 2026');
+      expect(detail.formattedTime, '08:00 - 11:30');
+      expect(detail.status, PosyanduScheduleStatus.today);
+      expect(detail.notes, 'Please bring cold box temperature log.');
+      expect(detail.hasStaffConflicts, isTrue);
+      expect(detail.staffConflicts.length, 1);
+      expect(detail.vaccineSummary.length, 1);
+      expect(detail.eligibleChildren.length, 1);
+      expect(detail.eligibleChildrenCount, 10);
+      expect(detail.servedChildrenCount, 3);
+      expect(detail.totalSuggestedDoses, 15);
+    });
+
+    test('PosyanduScheduleDetail derives counts from eligibleChildren when counts are omitted', () {
+      final json = {
+        'id': 'sch_detail_2',
+        'facilityId': 'fac_2',
+        'facilityName': 'Posyandu Melati',
+        'scheduledDate': '2026-11-06T00:00:00.000Z',
+        'startTime': '08:00',
+        'status': 'TODAY',
+        'eligibleChildren': [
+          {
+            'id': 'elig_1',
+            'name': 'Child 1',
+            'serviceStatus': 'SERVED',
+            'suggestedDoses': [
+              {'vaccineId': 'v1', 'vaccineName': 'BCG'},
+              {'vaccineId': 'v2', 'vaccineName': 'Polio 1'},
+            ],
+          },
+          {
+            'id': 'elig_2',
+            'name': 'Child 2',
+            'serviceStatus': 'PENDING',
+            'suggestedDoses': [
+              {'vaccineId': 'v1', 'vaccineName': 'BCG'},
+            ],
+          },
+        ],
+      };
+
+      final detail = PosyanduScheduleDetail.fromJson(json);
+      expect(detail.eligibleChildrenCount, 2);
+      expect(detail.servedChildrenCount, 1);
+      expect(detail.totalSuggestedDoses, 3);
+      expect(detail.hasStaffConflicts, isFalse);
+    });
   });
 }

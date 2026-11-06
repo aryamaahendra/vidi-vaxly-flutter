@@ -167,6 +167,30 @@ class StatusBadge extends StatelessWidget {
         icon: Icons.task_alt_rounded,
         compact: compact,
       ),
+      'pending' => StatusBadge(
+        label: 'Pending',
+        type: StatusBadgeType.dueSoon,
+        icon: Icons.hourglass_top_rounded,
+        compact: compact,
+      ),
+      'partial' => StatusBadge(
+        label: 'Partial',
+        type: StatusBadgeType.uncommitted,
+        icon: Icons.published_with_changes_rounded,
+        compact: compact,
+      ),
+      'served' => StatusBadge(
+        label: 'Served',
+        type: StatusBadgeType.completeForAge,
+        icon: Icons.check_circle_outline_rounded,
+        compact: compact,
+      ),
+      'due_on_date' => StatusBadge(
+        label: 'Due On Date',
+        type: StatusBadgeType.dueSoon,
+        icon: Icons.event_rounded,
+        compact: compact,
+      ),
       _ => StatusBadge(
         label: status,
         type: StatusBadgeType.info,

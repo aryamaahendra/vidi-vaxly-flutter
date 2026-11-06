@@ -64,6 +64,27 @@ class PosyanduSchedulesRepository {
       throw AppException.fromDio(e);
     }
   }
+
+  /// Fetches a single Posyandu Schedule with complete details (`GET /api/v1/posyandu-schedules/{id}`).
+  Future<PosyanduScheduleDetail> getSchedule(String id) async {
+    try {
+      final response = await _client.dio.get<Map<String, dynamic>>(
+        AppConfig.posyanduScheduleDetailEndpoint(id),
+      );
+
+      final data = response.data;
+      if (data == null) {
+        throw const AppException(
+          'Schedule not found',
+          code: AppErrorCode.notFound,
+        );
+      }
+
+      return PosyanduScheduleDetail.fromJson(data);
+    } on DioException catch (e) {
+      throw AppException.fromDio(e);
+    }
+  }
 }
 
 /// Simulated mock implementation of [PosyanduSchedulesRepository] for offline demo mode (`USE_MOCK_AUTH=true`).
@@ -237,6 +258,135 @@ class MockPosyanduSchedulesRepository extends PosyanduSchedulesRepository {
       page: page,
       pageSize: pageSize,
       totalPages: totalPages,
+    );
+  }
+
+  @override
+  Future<PosyanduScheduleDetail> getSchedule(String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    final match = _schedules.where((s) => s.id == id).firstOrNull;
+    final item = match ?? _schedules.first;
+
+    // Mock staff conflicts
+    final staffConflicts =
+        id == 'sch_mock_today_1' || id == 'sch_today_melati_1'
+        ? [
+            const ScheduleStaffConflict(
+              staffId: 'usr_staff_1',
+              staffName: 'Bidan Siti Rahma',
+              conflictingScheduleId: 'sch_mock_upcoming_1',
+              conflictingFacilityName: 'Posyandu Mawar',
+              conflictingStartTime: '09:00',
+              conflictingEndTime: '12:00',
+            ),
+          ]
+        : <ScheduleStaffConflict>[];
+
+    // Mock eligible children covering PENDING, PARTIAL, SERVED
+    final eligibleChildren = [
+      EligibleChild(
+        id: 'elig_mock_1',
+        canonicalChildIdOverride: 'child_mock_1',
+        name: 'Ahmad Dahlan',
+        medicalRecordId: 'MR-2026-001',
+        dateOfBirth: DateTime.utc(2025, 5, 10),
+        gender: 'MALE',
+        serviceStatus: EligibleChildServiceStatus.pending,
+        guardianName: 'Ibu Fatimah',
+        guardianPhone: '081234567890',
+        guardianRelationship: 'Mother',
+        suggestedDoses: [
+          SuggestedDose(
+            vaccineId: 'vac_polio1',
+            vaccineName: 'Polio 1',
+            urgency: 'overdue',
+            dueDate: DateTime.utc(2026, 10, 15),
+          ),
+          SuggestedDose(
+            vaccineId: 'vac_bcg',
+            vaccineName: 'BCG',
+            urgency: 'due_on_date',
+            dueDate: DateTime.utc(2026, 11, 6),
+          ),
+        ],
+      ),
+      EligibleChild(
+        id: 'elig_mock_2',
+        canonicalChildIdOverride: 'child_mock_2',
+        name: 'Nur Aini',
+        medicalRecordId: 'MR-2026-002',
+        dateOfBirth: DateTime.utc(2024, 8, 20),
+        gender: 'FEMALE',
+        serviceStatus: EligibleChildServiceStatus.partial,
+        guardianName: 'Bapak Rudi',
+        guardianPhone: '081298765432',
+        guardianRelationship: 'Father',
+        suggestedDoses: [
+          SuggestedDose(
+            vaccineId: 'vac_polio1',
+            vaccineName: 'Polio 1',
+            urgency: 'due_on_date',
+            administeredOnScheduleDate: true,
+            administeredDate: DateTime.utc(2026, 11, 6),
+          ),
+          SuggestedDose(
+            vaccineId: 'vac_dpt1',
+            vaccineName: 'DPT-HB-Hib 1',
+            urgency: 'due_on_date',
+            dueDate: DateTime.utc(2026, 11, 6),
+          ),
+        ],
+      ),
+      EligibleChild(
+        id: 'elig_mock_3',
+        canonicalChildIdOverride: 'child_mock_3',
+        name: 'Bayu Pratama',
+        medicalRecordId: 'MR-2026-003',
+        dateOfBirth: DateTime.utc(2025, 2, 1),
+        gender: 'MALE',
+        serviceStatus: EligibleChildServiceStatus.served,
+        guardianName: 'Ibu Ratna',
+        guardianPhone: '081333444555',
+        guardianRelationship: 'Mother',
+        suggestedDoses: [
+          SuggestedDose(
+            vaccineId: 'vac_bcg',
+            vaccineName: 'BCG',
+            urgency: 'due_on_date',
+            administeredOnScheduleDate: true,
+            administeredDate: DateTime.utc(2026, 11, 6),
+          ),
+        ],
+      ),
+    ];
+
+    return PosyanduScheduleDetail(
+      id: item.id,
+      facilityId: item.facilityId,
+      facilityName: item.facilityName,
+      facilityCode: 'POS-01',
+      facilityAddress: 'Dusun 1, RT 02, Desa Kabobona',
+      scheduledDate: item.scheduledDate,
+      startTime: item.startTime,
+      endTime: item.endTime,
+      status: item.status,
+      notes: item.notes,
+      active: item.active,
+      wilayahId: item.wilayahId,
+      wilayahName: item.wilayahName,
+      staff: item.staff,
+      staffConflicts: staffConflicts,
+      vaccineSummary: item.vaccineSummary,
+      eligibleChildrenCount: eligibleChildren.length,
+      servedChildrenCount: eligibleChildren
+          .where((c) => c.serviceStatus == EligibleChildServiceStatus.served)
+          .length,
+      totalSuggestedDoses: eligibleChildren.fold<int>(
+        0,
+        (acc, c) => acc + c.suggestedDoses.length,
+      ),
+      eligibleChildren: eligibleChildren,
     );
   }
 }

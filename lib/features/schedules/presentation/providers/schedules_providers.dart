@@ -204,3 +204,66 @@ final posyanduFacilitiesProvider = FutureProvider.autoDispose<List<Facility>>((
   sorted.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   return sorted;
 }, retry: (retryCount, error) => null);
+
+/// Filter options for the client-side Eligible Children roster on schedule detail.
+enum EligibleChildrenRosterStatusFilter {
+  all,
+  pending,
+  partial,
+  served;
+
+  String get label {
+    return switch (this) {
+      EligibleChildrenRosterStatusFilter.all => 'All',
+      EligibleChildrenRosterStatusFilter.pending => 'Pending',
+      EligibleChildrenRosterStatusFilter.partial => 'Partial',
+      EligibleChildrenRosterStatusFilter.served => 'Served',
+    };
+  }
+}
+
+/// Filters the schedule detail's eligible children roster client-side by service status and search query.
+List<EligibleChild> filterEligibleChildren({
+  required List<EligibleChild> children,
+  required EligibleChildrenRosterStatusFilter statusFilter,
+  required String searchQuery,
+}) {
+  final normalizedQuery = searchQuery.trim().toLowerCase();
+
+  return children.where((child) {
+    // Status filter
+    final statusMatch = switch (statusFilter) {
+      EligibleChildrenRosterStatusFilter.all => true,
+      EligibleChildrenRosterStatusFilter.pending =>
+        child.serviceStatus == EligibleChildServiceStatus.pending,
+      EligibleChildrenRosterStatusFilter.partial =>
+        child.serviceStatus == EligibleChildServiceStatus.partial,
+      EligibleChildrenRosterStatusFilter.served =>
+        child.serviceStatus == EligibleChildServiceStatus.served,
+    };
+    if (!statusMatch) return false;
+
+    // Search query match (Child name or Medical Record ID)
+    if (normalizedQuery.isNotEmpty) {
+      final nameMatch = child.name.toLowerCase().contains(normalizedQuery);
+      final mrMatch =
+          child.medicalRecordId?.toLowerCase().contains(normalizedQuery) ??
+          false;
+      if (!nameMatch && !mrMatch) return false;
+    }
+
+    return true;
+  }).toList();
+}
+
+/// FutureProvider family fetching a single Posyandu Schedule with complete details.
+///
+/// Watches [clinicalEpochProvider] so clinical mutations (visits recorded or updated)
+/// automatically refresh schedule attendance metrics, vaccine dose counts, and child statuses.
+/// Auto-retry is disabled (`retry: (retryCount, error) => null`).
+final scheduleDetailProvider = FutureProvider.autoDispose
+    .family<PosyanduScheduleDetail, String>((ref, id) async {
+      ref.watch(clinicalEpochProvider);
+      final repository = ref.watch(posyanduSchedulesRepositoryProvider);
+      return repository.getSchedule(id);
+    }, retry: (retryCount, error) => null);

@@ -267,5 +267,119 @@ void main() {
         }
       },
     );
+
+    test('getSchedule calls GET /api/v1/posyandu-schedules/{id} and decodes detail', () async {
+      RequestOptions? recordedOptions;
+
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        recordedOptions = options;
+        return jsonResponse({
+          'id': 'sch_detail_100',
+          'facilityId': 'fac_1',
+          'facilityName': 'Posyandu Melati 1',
+          'facilityCode': 'POS-001',
+          'facilityAddress': 'Jl. Bunga 1',
+          'scheduledDate': '2026-11-06T00:00:00.000Z',
+          'startTime': '08:00',
+          'endTime': '11:00',
+          'status': 'TODAY',
+          'notes': 'Bring vaccine cool packs.',
+          'staff': [
+            {'id': 'st_1', 'name': 'Nurse Rina'},
+          ],
+          'staffConflicts': [
+            {
+              'staffId': 'st_1',
+              'staffName': 'Nurse Rina',
+              'conflictingScheduleId': 'sch_other_2',
+              'conflictingFacilityName': 'Posyandu Anggrek',
+              'conflictingStartTime': '09:00',
+            },
+          ],
+          'vaccineSummary': [
+            {
+              'vaccineId': 'vac_polio',
+              'vaccineName': 'Polio 1',
+              'totalSuggestedDoses': 5,
+              'pendingDoses': 3,
+              'administeredDoses': 2,
+            },
+          ],
+          'eligibleChildren': [
+            {
+              'id': 'elig_1',
+              'child': {
+                'id': 'child_actual_999',
+                'name': 'Rafi Ahmad',
+                'medicalRecordId': 'MR-999',
+              },
+              'serviceStatus': 'PENDING',
+              'suggestedDoses': [
+                {
+                  'vaccineId': 'vac_polio',
+                  'vaccineName': 'Polio 1',
+                  'urgency': 'due_on_date',
+                },
+              ],
+            },
+          ],
+        }, 200);
+      });
+
+      final detail = await repository.getSchedule('sch_detail_100');
+      expect(recordedOptions?.method, 'GET');
+      expect(
+        recordedOptions?.path,
+        '/api/v1/posyandu-schedules/sch_detail_100',
+      );
+      expect(detail.id, 'sch_detail_100');
+      expect(detail.facilityName, 'Posyandu Melati 1');
+      expect(detail.facilityCode, 'POS-001');
+      expect(detail.facilityAddress, 'Jl. Bunga 1');
+      expect(detail.hasStaffConflicts, isTrue);
+      expect(detail.staffConflicts.first.conflictingScheduleId, 'sch_other_2');
+      expect(detail.vaccineSummary.length, 1);
+      expect(detail.eligibleChildren.length, 1);
+      expect(
+        detail.eligibleChildren.first.canonicalChildId,
+        'child_actual_999',
+      );
+    });
+
+    test(
+      'getSchedule maps 404 DioException to AppException with friendly message',
+      () async {
+        dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          return jsonResponse({'message': 'Schedule not found'}, 404);
+        });
+
+        expect(
+          () => repository.getSchedule('sch_nonexistent'),
+          throwsA(
+            isA<AppException>().having(
+              (e) => e.message,
+              'message',
+              contains('Schedule not found'),
+            ),
+          ),
+        );
+      },
+    );
+
+    test('MockPosyanduSchedulesRepository returns detail with mock conflicts, vaccines, and eligible children', () async {
+      final mockRepo = MockPosyanduSchedulesRepository();
+      final detail = await mockRepo.getSchedule('sch_mock_today_1');
+      expect(detail.id, 'sch_mock_today_1');
+      expect(detail.facilityName, 'Posyandu Melati');
+      expect(detail.vaccineSummary, isNotEmpty);
+      expect(detail.eligibleChildren, isNotEmpty);
+      // Verified PENDING, PARTIAL, and SERVED exist in mock data
+      final statuses = detail.eligibleChildren
+          .map((c) => c.serviceStatus)
+          .toSet();
+      expect(statuses.contains(EligibleChildServiceStatus.pending), isTrue);
+      expect(statuses.contains(EligibleChildServiceStatus.partial), isTrue);
+      expect(statuses.contains(EligibleChildServiceStatus.served), isTrue);
+    });
   });
 }

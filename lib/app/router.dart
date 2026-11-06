@@ -16,6 +16,7 @@ import '../features/visits/presentation/views/edit_visit_draft_screen.dart';
 import '../features/visits/presentation/views/new_visit_screen.dart';
 import '../features/overdue/presentation/views/overdue_screen.dart';
 import '../features/schedules/presentation/views/schedules_screen.dart';
+import '../features/schedules/presentation/views/schedule_detail_screen.dart';
 import 'shell/app_shell.dart';
 
 /// Screen displayed while checking initial authentication state on cold start,
@@ -139,6 +140,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/schedules',
                 builder: (context, state) => const SchedulesScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id'] ?? '';
+                      return ScheduleDetailScreen(scheduleId: id);
+                    },
+                  ),
+                ],
               ),
             ],
           ),
