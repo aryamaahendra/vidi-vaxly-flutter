@@ -34,6 +34,40 @@ enum PosyanduScheduleStatus {
   }
 }
 
+/// Formats UTC [date] as "D Mmm YYYY" (e.g. "15 Jun 2026") avoiding timezone day-shift.
+String formatUtcDate(DateTime date) {
+  final utc = date.toUtc();
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
+}
+
+/// Formats a session time range (e.g. "08:00 - 11:30" or "08:00").
+String formatSessionTime(String startTime, String? endTime) {
+  if (endTime != null && endTime.isNotEmpty) {
+    return '$startTime - $endTime';
+  }
+  return startTime;
+}
+
+/// Formats assigned staff names as comma-separated or "Unassigned".
+String formatAssignedStaff(List<ScheduleStaff> staff) {
+  if (staff.isEmpty) return 'Unassigned';
+  return staff.map((s) => s.name).join(', ');
+}
+
 /// Assigned healthcare worker / staff member on a schedule.
 @immutable
 class ScheduleStaff {
@@ -191,38 +225,13 @@ class PosyanduScheduleListItem {
   final List<ScheduleVaccineSummary> vaccineSummary;
 
   /// Returns formatted UTC date (e.g. "15 Jun 2026") avoiding local timezone day-shift.
-  String get formattedDate {
-    final utc = scheduledDate.toUtc();
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
-  }
+  String get formattedDate => formatUtcDate(scheduledDate);
 
   /// Formatted session time range (e.g. "08:00 - 11:30" or "08:00").
-  String get formattedTime {
-    if (endTime != null && endTime!.isNotEmpty) {
-      return '$startTime - $endTime';
-    }
-    return startTime;
-  }
+  String get formattedTime => formatSessionTime(startTime, endTime);
 
   /// Comma-separated assigned staff names, or "Unassigned".
-  String get assignedStaffNames {
-    if (staff.isEmpty) return 'Unassigned';
-    return staff.map((s) => s.name).join(', ');
-  }
+  String get assignedStaffNames => formatAssignedStaff(staff);
 
   Map<String, dynamic> toJson() {
     return {
@@ -527,25 +536,8 @@ class EligibleChild {
   }
 
   /// Returns formatted UTC date of birth (e.g. "15 Jun 2024") avoiding timezone day-shift.
-  String get formattedDateOfBirth {
-    if (dateOfBirth == null) return '-';
-    final utc = dateOfBirth!.toUtc();
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
-  }
+  String get formattedDateOfBirth =>
+      dateOfBirth == null ? '-' : formatUtcDate(dateOfBirth!);
 
   Map<String, dynamic> toJson() {
     return {
@@ -690,38 +682,13 @@ class PosyanduScheduleDetail {
   bool get hasStaffConflicts => staffConflicts.isNotEmpty;
 
   /// Returns formatted UTC date avoiding local timezone day-shift.
-  String get formattedDate {
-    final utc = scheduledDate.toUtc();
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
-  }
+  String get formattedDate => formatUtcDate(scheduledDate);
 
   /// Formatted session time range.
-  String get formattedTime {
-    if (endTime != null && endTime!.isNotEmpty) {
-      return '$startTime - $endTime';
-    }
-    return startTime;
-  }
+  String get formattedTime => formatSessionTime(startTime, endTime);
 
   /// Comma-separated assigned staff names.
-  String get assignedStaffNames {
-    if (staff.isEmpty) return 'Unassigned';
-    return staff.map((s) => s.name).join(', ');
-  }
+  String get assignedStaffNames => formatAssignedStaff(staff);
 
   PosyanduScheduleDetail copyWith({
     String? id,

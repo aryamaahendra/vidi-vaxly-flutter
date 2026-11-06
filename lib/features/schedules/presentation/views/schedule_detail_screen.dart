@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/widgets/content_constraint.dart';
-import '../../../../shared/widgets/responsive_builder.dart';
+import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../../data/models/posyandu_schedule.dart';
 import '../providers/schedules_providers.dart';
@@ -218,27 +218,29 @@ class _StaffConflictsBanner extends StatelessWidget {
           ...conflicts.map((conflict) {
             return InkWell(
               onTap: () => onConflictTap(conflict.conflictingScheduleId),
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${conflict.staffName} is also assigned to ${conflict.conflictingFacilityName} (${conflict.formattedConflictTime})',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onErrorContainer,
-                          decoration: TextDecoration.underline,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${conflict.staffName} is also assigned to ${conflict.conflictingFacilityName} (${conflict.formattedConflictTime})',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onErrorContainer,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      size: 14,
-                      color: theme.colorScheme.onErrorContainer,
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        size: 14,
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -661,20 +663,19 @@ class _EligibleChildrenSection extends StatelessWidget {
               ),
             ),
           )
+        else if (context.isExpandedUp)
+          _EligibleChildrenTable(
+            children: filteredChildren,
+            onChildTap: onChildTap,
+          )
         else
-          ResponsiveBuilder(
-            compact: Column(
-              children: filteredChildren.map((child) {
-                return _EligibleChildCard(
-                  child: child,
-                  onTap: () => onChildTap(child),
-                );
-              }).toList(),
-            ),
-            expanded: _EligibleChildrenTable(
-              children: filteredChildren,
-              onChildTap: onChildTap,
-            ),
+          Column(
+            children: filteredChildren.map((child) {
+              return _EligibleChildCard(
+                child: child,
+                onTap: () => onChildTap(child),
+              );
+            }).toList(),
           ),
       ],
     );
@@ -795,41 +796,51 @@ class _EligibleChildrenTable extends StatelessWidget {
                 top: Radius.circular(8),
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Expanded(
                   flex: 3,
                   child: Text(
                     'Child Name & ID',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Text(
                     'Age / Sex',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Expanded(
                   flex: 3,
                   child: Text(
                     'Guardian',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Text(
                     'Status',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Expanded(
                   flex: 4,
                   child: Text(
                     'Suggested Doses',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
