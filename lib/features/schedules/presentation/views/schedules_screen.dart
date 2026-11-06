@@ -6,6 +6,9 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../data/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/content_constraint.dart';
+import '../../../../core/auth/session_provider.dart';
+import '../../../../shared/models/user.dart';
+import '../../../../shared/providers/reference_providers.dart';
 import '../providers/schedules_providers.dart';
 import '../widgets/schedule_card.dart';
 import '../widgets/schedule_table_row.dart';
@@ -44,10 +47,23 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final session = ref.watch(sessionProvider);
+    final isStaff = switch (session) {
+      SessionAuthenticated(:final user) => user.role == UserRole.staff,
+      _ => true,
+    };
+    final defaultMySchedules = isStaff;
+
     final filter = ref.watch(schedulesFilterProvider);
     final filterNotifier = ref.read(schedulesFilterProvider.notifier);
     final schedulesAsync = ref.watch(schedulesListProvider);
+    final facilitiesAsync = ref.watch(posyanduFacilitiesProvider);
 
+    final hasActiveFilters =
+        (filter.search != null && filter.search!.trim().isNotEmpty) ||
+        filter.status != null ||
+        filter.facilityId != null ||
+        (filter.mySchedules != defaultMySchedules);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -110,14 +126,16 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                   onSubmitted: (value) => filterNotifier.setSearch(value),
                 ),
               ),
-              // Status and My Schedules chips
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              // Filter chips, Facility dropdown, and Clear filters
+              Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 4,
                 ),
-                child: Row(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     FilterChip(
                       key: const Key('filter_my_schedules_chip'),
@@ -126,7 +144,6 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                       onSelected: (selected) =>
                           filterNotifier.setMySchedules(selected),
                     ),
-                    const SizedBox(width: 8),
                     ChoiceChip(
                       key: const Key('filter_status_all_chip'),
                       selected: filter.status == null,
@@ -135,7 +152,6 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                         if (selected) filterNotifier.setStatus(null);
                       },
                     ),
-                    const SizedBox(width: 8),
                     ChoiceChip(
                       key: const Key('filter_status_today_chip'),
                       selected: filter.status == PosyanduScheduleStatus.today,
@@ -148,7 +164,6 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                         }
                       },
                     ),
-                    const SizedBox(width: 8),
                     ChoiceChip(
                       key: const Key('filter_status_upcoming_chip'),
                       selected:
@@ -162,7 +177,6 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                         }
                       },
                     ),
-                    const SizedBox(width: 8),
                     ChoiceChip(
                       key: const Key('filter_status_completed_chip'),
                       selected:
@@ -176,6 +190,55 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                         }
                       },
                     ),
+                    // Posyandu Facility Dropdown
+                    facilitiesAsync.maybeWhen(
+                      data: (facilities) {
+                        if (facilities.isEmpty) return const SizedBox.shrink();
+                        return Container(
+                          constraints: const BoxConstraints(maxWidth: 240),
+                          child: DropdownButton<String?>(
+                            key: const Key(
+                              'schedules_filter_facility_dropdown',
+                            ),
+                            value: filter.facilityId,
+                            isExpanded: true,
+                            hint: const Text('All Facilities'),
+                            items: [
+                              const DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text(
+                                  'All Facilities',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              ...facilities.map(
+                                (f) => DropdownMenuItem<String?>(
+                                  value: f.id,
+                                  child: Text(
+                                    f.name,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged: (val) =>
+                                filterNotifier.setFacilityId(val),
+                          ),
+                        );
+                      },
+                      orElse: () => const SizedBox.shrink(),
+                    ),
+                    // Clear all filters if any active
+                    if (hasActiveFilters)
+                      ActionChip(
+                        key: const Key('schedules_filter_clear_all'),
+                        avatar: const Icon(Icons.clear, size: 16),
+                        label: const Text('Clear Filters'),
+                        onPressed: () {
+                          _searchController.clear();
+                          filterNotifier.reset();
+                        },
+                      ),
                   ],
                 ),
               ),

@@ -106,6 +106,93 @@ void main() {
       expect(container.read(schedulesFilterProvider).page, 1);
     });
 
+    test('reset() restores role-appropriate defaults', () {
+      const staffUser = CurrentUser(
+        id: 'usr_staff',
+        name: 'Staff Worker',
+        email: 'staff@example.com',
+        role: UserRole.staff,
+        status: UserStatus.active,
+      );
+      final staffContainer = ProviderContainer(
+        overrides: [
+          sessionProvider.overrideWith(
+            () => TestSessionNotifier(const SessionAuthenticated(staffUser)),
+          ),
+        ],
+      );
+      addTearDown(staffContainer.dispose);
+
+      final staffNotifier = staffContainer.read(
+        schedulesFilterProvider.notifier,
+      );
+      staffNotifier.setStatus(PosyanduScheduleStatus.completed);
+      staffNotifier.setMySchedules(false);
+      staffNotifier.setFacilityId('fac_1');
+      staffNotifier.setSearch('Test');
+      staffNotifier.setPage(3);
+
+      staffNotifier.reset();
+      final staffReset = staffContainer.read(schedulesFilterProvider);
+      expect(staffReset.page, 1);
+      expect(staffReset.status, isNull);
+      expect(staffReset.mySchedules, isTrue);
+      expect(staffReset.facilityId, isNull);
+      expect(staffReset.search, isNull);
+
+      const adminUser = CurrentUser(
+        id: 'usr_admin',
+        name: 'Admin User',
+        email: 'admin@example.com',
+        role: UserRole.admin,
+        status: UserStatus.active,
+      );
+      final adminContainer = ProviderContainer(
+        overrides: [
+          sessionProvider.overrideWith(
+            () => TestSessionNotifier(const SessionAuthenticated(adminUser)),
+          ),
+        ],
+      );
+      addTearDown(adminContainer.dispose);
+
+      final adminNotifier = adminContainer.read(
+        schedulesFilterProvider.notifier,
+      );
+      adminNotifier.setMySchedules(true);
+      adminNotifier.setSearch('Search');
+      adminNotifier.reset();
+      final adminReset = adminContainer.read(schedulesFilterProvider);
+      expect(adminReset.page, 1);
+      expect(adminReset.mySchedules, isFalse);
+      expect(adminReset.search, isNull);
+    });
+
+    test('setting empty or whitespace facilityId / search clears them and resets page to 1', () {
+      final container = ProviderContainer(
+        overrides: [
+          sessionProvider.overrideWith(
+            () => TestSessionNotifier(const SessionUnauthenticated()),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(schedulesFilterProvider.notifier);
+
+      notifier.setFacilityId('fac_1');
+      notifier.setSearch('query');
+      notifier.setPage(2);
+
+      notifier.setFacilityId('');
+      expect(container.read(schedulesFilterProvider).facilityId, isNull);
+      expect(container.read(schedulesFilterProvider).page, 1);
+
+      notifier.setPage(4);
+      notifier.setSearch('   ');
+      expect(container.read(schedulesFilterProvider).search, isNull);
+      expect(container.read(schedulesFilterProvider).page, 1);
+    });
+
     test(
       'schedulesListProvider refetches when clinicalEpochProvider changes',
       () async {

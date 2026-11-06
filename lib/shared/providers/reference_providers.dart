@@ -196,6 +196,23 @@ final facilitiesProvider = FutureProvider.autoDispose
       );
     }, retry: (retryCount, error) => null);
 
+/// Fetches all active Posyandu facilities sorted alphabetically by name.
+///
+/// Queries `GET /api/v1/facilities?type=POSYANDU&pageSize=1000`.
+/// Auto-retry is disabled (`retry: (retryCount, error) => null`).
+final posyanduFacilitiesProvider = FutureProvider.autoDispose<List<Facility>>((
+  ref,
+) async {
+  final repository = ref.watch(facilityRepositoryProvider);
+  final response = await repository.getFacilities(
+    type: FacilityType.posyandu,
+    pageSize: 1000,
+  );
+  final sorted = List<Facility>.from(response.items);
+  sorted.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  return sorted;
+}, retry: (retryCount, error) => null);
+
 // =============================================================================
 // Wilayah Query Parameters & Level Providers
 // =============================================================================

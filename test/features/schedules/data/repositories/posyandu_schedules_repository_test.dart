@@ -107,6 +107,44 @@ void main() {
       },
     );
 
+    test('getSchedules omits staffId, wilayahId, month, dateFrom, dateTo and null/empty filters', () async {
+      RequestOptions? recordedOptions;
+
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        recordedOptions = options;
+        return jsonResponse({
+          'items': [],
+          'total': 0,
+          'page': 1,
+          'pageSize': 15,
+          'totalPages': 0,
+        }, 200);
+      });
+
+      await repository.getSchedules(
+        page: 1,
+        pageSize: 15,
+        status: null,
+        mySchedules: null,
+        facilityId: '   ',
+        search: '',
+      );
+
+      expect(recordedOptions, isNotNull);
+      final qp = recordedOptions!.queryParameters;
+      expect(qp.containsKey('staffId'), isFalse);
+      expect(qp.containsKey('wilayahId'), isFalse);
+      expect(qp.containsKey('month'), isFalse);
+      expect(qp.containsKey('dateFrom'), isFalse);
+      expect(qp.containsKey('dateTo'), isFalse);
+      expect(qp.containsKey('status'), isFalse);
+      expect(qp.containsKey('mySchedules'), isFalse);
+      expect(qp.containsKey('facilityId'), isFalse);
+      expect(qp.containsKey('search'), isFalse);
+      expect(qp['page'], 1);
+      expect(qp['pageSize'], 15);
+    });
+
     test('getSchedules maps 401 to AppException.unauthorized', () async {
       dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
         return jsonResponse({
@@ -204,5 +242,30 @@ void main() {
         expect(matchesStaff || matchesFacility, isTrue);
       }
     });
+
+    test(
+      'MockPosyanduSchedulesRepository filters by facilityId and search',
+      () async {
+        final mockRepo = MockPosyanduSchedulesRepository();
+
+        final facilityResult = await mockRepo.getSchedules(
+          facilityId: 'fac_posyandu_melati',
+        );
+        expect(facilityResult.items, isNotEmpty);
+        for (final item in facilityResult.items) {
+          expect(item.facilityId, 'fac_posyandu_melati');
+        }
+
+        final searchResult = await mockRepo.getSchedules(search: 'Mawar');
+        expect(searchResult.items, isNotEmpty);
+        for (final item in searchResult.items) {
+          final match =
+              item.facilityName.contains('Mawar') ||
+              (item.wilayahName?.contains('Mawar') ?? false) ||
+              item.staff.any((st) => st.name.contains('Mawar'));
+          expect(match, isTrue);
+        }
+      },
+    );
   });
 }
