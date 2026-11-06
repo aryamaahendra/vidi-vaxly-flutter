@@ -6,7 +6,11 @@ import 'package:my_app/features/schedules/data/models/posyandu_schedule.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/providers/clinical_events_provider.dart';
 import 'package:my_app/features/schedules/data/repositories/posyandu_schedules_repository.dart';
+import 'package:my_app/shared/models/catalogs.dart';
+import 'package:my_app/shared/models/facility.dart';
+import 'package:my_app/shared/repositories/facility_repository.dart';
 
+import '../../../../helpers/fake_facility_repository.dart';
 import '../../../../helpers/fake_posyandu_schedules_repository.dart';
 
 class TestSessionNotifier extends SessionNotifier {
@@ -220,5 +224,72 @@ void main() {
         expect(fakeRepo.getSchedulesCallCount, 2);
       },
     );
+
+    test('posyanduFacilitiesProvider queries POSYANDU type with pageSize 1000, filters active only, and sorts alphabetically', () async {
+      final fakeFacilityRepo = FakeFacilityRepository(
+        facilitiesList: PaginatedList<Facility>(
+          items: const [
+            Facility(
+              id: 'fac_z',
+              name: 'Posyandu Zebra',
+              type: FacilityType.posyandu,
+              address: 'Jl. Z',
+              code: 'POS-003',
+              wilayahId: 'wil_1',
+              active: true,
+            ),
+            Facility(
+              id: 'fac_a',
+              name: 'Posyandu Anggrek',
+              type: FacilityType.posyandu,
+              address: 'Jl. A',
+              code: 'POS-001',
+              wilayahId: 'wil_1',
+              active: true,
+            ),
+            Facility(
+              id: 'fac_m',
+              name: 'Posyandu Melati',
+              type: FacilityType.posyandu,
+              address: 'Jl. M',
+              code: 'POS-002',
+              wilayahId: 'wil_1',
+              active: true,
+            ),
+            Facility(
+              id: 'fac_inactive',
+              name: 'Posyandu Inactive',
+              type: FacilityType.posyandu,
+              address: 'Jl. Inactive',
+              code: 'POS-004',
+              wilayahId: 'wil_1',
+              active: false,
+            ),
+          ],
+          total: 4,
+          page: 1,
+          pageSize: 1000,
+          totalPages: 1,
+        ),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          facilityRepositoryProvider.overrideWithValue(fakeFacilityRepo),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final result = await container.read(posyanduFacilitiesProvider.future);
+
+      expect(fakeFacilityRepo.getFacilitiesCallCount, 1);
+      final call = fakeFacilityRepo.recordedCalls.first;
+      expect(call.type, FacilityType.posyandu);
+      expect(call.pageSize, 1000);
+      expect(result.map((f) => f.name).toList(), [
+        'Posyandu Anggrek',
+        'Posyandu Melati',
+        'Posyandu Zebra',
+      ]);
+    });
   });
 }

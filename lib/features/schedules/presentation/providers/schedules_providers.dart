@@ -4,6 +4,8 @@ import '../../../../core/auth/session_provider.dart';
 import '../../data/models/posyandu_schedule.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
+import '../../../../shared/models/facility.dart';
+import '../../../../shared/repositories/facility_repository.dart';
 import '../../data/repositories/posyandu_schedules_repository.dart';
 
 /// Immutable query filter state for the Posyandu Schedules roster.
@@ -88,8 +90,10 @@ class SchedulesFilterState {
 /// `ADMIN` -> `mySchedules = false`
 /// Every filter mutation resets `page` to 1.
 class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
-  bool _resolveDefaultMySchedules() {
-    final session = ref.watch(sessionProvider);
+  bool _resolveDefaultMySchedules({required bool isBuild}) {
+    final session = isBuild
+        ? ref.watch(sessionProvider)
+        : ref.read(sessionProvider);
     return switch (session) {
       SessionAuthenticated(:final user) => user.role == UserRole.staff,
       _ => true,
@@ -98,7 +102,7 @@ class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
 
   @override
   SchedulesFilterState build() {
-    final defaultMySchedules = _resolveDefaultMySchedules();
+    final defaultMySchedules = _resolveDefaultMySchedules(isBuild: true);
     return SchedulesFilterState(
       mySchedules: defaultMySchedules,
       defaultMySchedules: defaultMySchedules,
@@ -148,7 +152,7 @@ class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
   }
 
   void reset() {
-    final defaultMySchedules = _resolveDefaultMySchedules();
+    final defaultMySchedules = _resolveDefaultMySchedules(isBuild: false);
     state = SchedulesFilterState(
       mySchedules: defaultMySchedules,
       defaultMySchedules: defaultMySchedules,
@@ -182,4 +186,21 @@ final schedulesListProvider = FutureProvider<PaginatedPosyanduSchedules>((
     facilityId: filter.facilityId,
     search: filter.search,
   );
+}, retry: (retryCount, error) => null);
+
+/// Fetches all active Posyandu facilities sorted alphabetically by name.
+///
+/// Queries `GET /api/v1/facilities?type=POSYANDU&pageSize=1000`.
+/// Auto-retry is disabled (`retry: (retryCount, error) => null`).
+final posyanduFacilitiesProvider = FutureProvider.autoDispose<List<Facility>>((
+  ref,
+) async {
+  final repository = ref.watch(facilityRepositoryProvider);
+  final response = await repository.getFacilities(
+    type: FacilityType.posyandu,
+    pageSize: 1000,
+  );
+  final sorted = response.items.where((f) => f.active).toList();
+  sorted.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  return sorted;
 }, retry: (retryCount, error) => null);
