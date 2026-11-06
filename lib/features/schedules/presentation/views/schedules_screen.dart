@@ -191,7 +191,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                       },
                     ),
                     // Posyandu Facility Dropdown
-                    facilitiesAsync.maybeWhen(
+                    facilitiesAsync.when(
                       data: (facilities) {
                         if (facilities.isEmpty) return const SizedBox.shrink();
                         return Container(
@@ -226,7 +226,17 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                           ),
                         );
                       },
-                      orElse: () => const SizedBox.shrink(),
+                      loading: () => const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      error: (error, stackTrace) => ActionChip(
+                        avatar: const Icon(Icons.refresh, size: 16),
+                        label: const Text('Retry facilities'),
+                        onPressed: () =>
+                            ref.invalidate(posyanduFacilitiesProvider),
+                      ),
                     ),
                     // Clear all filters if any active
                     if (hasActiveFilters)

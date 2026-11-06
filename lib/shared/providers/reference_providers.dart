@@ -208,7 +208,7 @@ final posyanduFacilitiesProvider = FutureProvider.autoDispose<List<Facility>>((
     type: FacilityType.posyandu,
     pageSize: 1000,
   );
-  final sorted = List<Facility>.from(response.items);
+  final sorted = response.items.where((f) => f.active).toList();
   sorted.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   return sorted;
 }, retry: (retryCount, error) => null);

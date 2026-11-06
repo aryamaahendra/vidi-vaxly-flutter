@@ -178,7 +178,7 @@ void main() {
       expect(fakeFacilityRepo.getFacilitiesCallCount, 1);
     });
 
-    test('posyanduFacilitiesProvider queries POSYANDU type with pageSize 1000 and sorts alphabetically', () async {
+    test('posyanduFacilitiesProvider queries POSYANDU type with pageSize 1000, filters active only, and sorts alphabetically', () async {
       final fakeFacilityRepo = FakeFacilityRepository(
         facilitiesList: PaginatedList<Facility>(
           items: const [
@@ -209,8 +209,17 @@ void main() {
               wilayahId: 'wil_1',
               active: true,
             ),
+            Facility(
+              id: 'fac_inactive',
+              name: 'Posyandu Inactive',
+              type: FacilityType.posyandu,
+              address: 'Jl. Inactive',
+              code: 'POS-004',
+              wilayahId: 'wil_1',
+              active: false,
+            ),
           ],
-          total: 3,
+          total: 4,
           page: 1,
           pageSize: 1000,
           totalPages: 1,
