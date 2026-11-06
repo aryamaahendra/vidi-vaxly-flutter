@@ -1,0 +1,5 @@
+# Server-Enforced Staff Child Edit Boundary
+
+Cross-region Triage and Child profile reads (`GET /api/v1/children/lookup/{medicalRecordId}`, `GET /api/v1/children/{id}`) remain open to all active `STAFF` so walk-in (`LUAR`) Children can be triaged and admitted via a new Visit, whereas `PATCH /api/v1/children/{id}` enforces tenant write isolation requiring the Child to belong to the Staff member's assigned Facility Wilayah (including parent `KECAMATAN` for a `PUSKESMAS`) or have prior Visit history at an assigned Facility. Because `V1ChildResponse.wilayah` omits `parentId`, the client cannot reliably prove `KECAMATAN`-level `PUSKESMAS` catchment membership locally without false negatives.
+
+We keep the `Edit Child` action accessible on `ChildDetailScreen` and delegate scope enforcement to `PATCH /api/v1/children/{id}`, translating `403 FORBIDDEN` responses into an explicit message instructing `STAFF` that demographic and Wilayah edits are restricted to Children within their assigned Facility Wilayah or with a recorded Visit at their Facility.

@@ -74,6 +74,10 @@ _Avoid_: FacilityMembership, WorkPlace
 The single authorization role on an account (`ADMIN`, `STAFF`, or `GUARDIAN`); field clinical operations are restricted to active `STAFF` and `ADMIN` accounts.
 _Avoid_: Mode
 
+**Posyandu Schedule**:
+A planned field session created by an Admin assigning one or more Staff members to a Posyandu Facility on a scheduled date and time, surfacing Children in that Facility's Wilayah who have Vaccine doses due or overdue on the session date.
+_Avoid_: Jadwal Imunisasi, Appointment, Visit
+
 ### Clinical Workflows and Derived Views
 
 **Triage**:
