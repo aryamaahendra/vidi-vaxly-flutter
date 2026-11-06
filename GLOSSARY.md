@@ -75,10 +75,14 @@ The single authorization role on an account (`ADMIN`, `STAFF`, or `GUARDIAN`); f
 _Avoid_: Mode
 
 **Posyandu Schedule**:
-A planned field session created by an Admin assigning one or more Staff members to a Posyandu Facility on a scheduled date and time, surfacing Children in that Facility's Wilayah who have Vaccine doses due or overdue on the session date.
+A planned field session (`UPCOMING`, `TODAY`, `COMPLETED`) created by an Admin assigning one or more Staff members to a Posyandu Facility on a scheduled date and time, surfacing Eligible Children in that Facility's Wilayah.
 _Avoid_: Jadwal Imunisasi, Appointment, Visit
 
 ### Clinical Workflows and Derived Views
+
+**Eligible Child**:
+A Child in a Posyandu Facility's Wilayah who has one or more Vaccine doses due or overdue on a Posyandu Schedule's session date, tracked for that session as `PENDING`, `PARTIAL`, or `SERVED`.
+_Avoid_: Scheduled Child, Attendee, Patient
 
 **Triage**:
 Rapid point-of-care lookup of a Child by scanning or entering their Medical Record ID, presenting profile details, live Immunization Status, doses due today, latest Growth Measurement, and recent Visits in one view.
