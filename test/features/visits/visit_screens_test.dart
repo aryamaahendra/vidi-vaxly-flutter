@@ -789,5 +789,63 @@ void main() {
         expect(req.temperature, 37.1);
       },
     );
+
+    testWidgets(
+      'changing draft visit date queries recommended doses with UTC midnight timestamp',
+      (tester) async {
+        configureViewport(tester);
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        final draftVisit = Visit(
+          id: 'vis_draft_2',
+          childId: 'ch_test_1',
+          facilityId: 'fac_kabobona',
+          recordedById: 'usr_1',
+          status: VisitStatus.uncommitted,
+          active: true,
+          visitDate: DateTime(2024, 5, 20),
+          recordedAt: DateTime(2024, 5, 20),
+          createdAt: DateTime(2024, 5, 20),
+          updatedAt: DateTime(2024, 5, 20),
+          facility: const VisitFacility(
+            id: 'fac_kabobona',
+            name: 'Posyandu Kabobona',
+          ),
+          recordedBy: const VisitUser(id: 'usr_1', name: 'Bidan Nurlina'),
+        );
+        final fakeVisitsRepo = FakeVisitsRepository(
+          initialVisits: [draftVisit],
+        );
+        final fakeImmRepo = FakeImmunizationStatusRepository(
+          status: testStatus,
+        );
+
+        await tester.pumpWidget(
+          createSubject(
+            child: const EditVisitDraftScreen(
+              childId: 'ch_test_1',
+              visitId: 'vis_draft_2',
+            ),
+            fakeVisitsRepo: fakeVisitsRepo,
+            fakeImmRepo: fakeImmRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Initial load uses pre-filled draft date at UTC midnight.
+        expect(fakeImmRepo.lastAsOf, equals(DateTime.utc(2024, 5, 20)));
+        final initialCallCount = fakeImmRepo.getStatusCallCount;
+
+        // Simulate picking a new date with non-midnight local time.
+        final vitalsSection = tester.widget<VisitDateAndVitalsSection>(
+          find.byType(VisitDateAndVitalsSection),
+        );
+        vitalsSection.onDateSelected(DateTime(2024, 6, 3, 15, 30));
+        await tester.pumpAndSettle();
+
+        expect(fakeImmRepo.getStatusCallCount, greaterThan(initialCallCount));
+        expect(fakeImmRepo.lastAsOf, equals(DateTime.utc(2024, 6, 3)));
+      },
+    );
   });
 }
