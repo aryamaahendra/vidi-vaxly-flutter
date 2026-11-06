@@ -34,21 +34,15 @@ enum UserStatus {
   String toWire() => name.toUpperCase();
 }
 
-/// Facility type for health centers.
+/// Facility type for health centers strictly aligned with OpenAPI v1.1.0 (`POSYANDU` and `PUSKESMAS`).
 enum FacilityType {
   posyandu,
-  puskesmas,
-  pustu,
-  klinik,
-  rsud;
+  puskesmas;
 
   static FacilityType fromString(String value) {
     return switch (value.toUpperCase()) {
       'POSYANDU' => FacilityType.posyandu,
       'PUSKESMAS' => FacilityType.puskesmas,
-      'PUSTU' => FacilityType.pustu,
-      'KLINIK' => FacilityType.klinik,
-      'RSUD' => FacilityType.rsud,
       _ => throw FormatException('Unknown FacilityType: $value'),
     };
   }

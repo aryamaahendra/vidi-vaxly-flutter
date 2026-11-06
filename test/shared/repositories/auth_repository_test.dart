@@ -6,8 +6,8 @@ import 'package:my_app/core/network/api_client.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 import 'package:my_app/shared/models/user.dart';
 
-import '../../../core/network/auth_interceptor_test.dart';
-import '../../../helpers/fake_token_storage.dart';
+import '../../core/network/auth_interceptor_test.dart';
+import '../../helpers/fake_token_storage.dart';
 
 void main() {
   late FakeTokenStorage tokenStorage;
@@ -26,11 +26,30 @@ void main() {
   });
 
   group('AuthRepository.login', () {
-    test('Successful login with ACTIVE STAFF persists token', () async {
+    test('Two-step login: signs in without facilities, saves token, hydrates facilities via /me', () async {
+      final requests = <String>[];
+      final authHeaders = <String?>[];
+
       dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
-        return jsonResponse({
-          'token': 'session_token_abc',
-          'user': {
+        requests.add('${options.method} ${options.path}');
+        authHeaders.add(options.headers['Authorization'] as String?);
+
+        if (options.path == AppConfig.signInEmailEndpoint) {
+          // Realistic Better Auth sign-in payload omits facilities
+          return jsonResponse({
+            'token': 'session_token_xyz',
+            'user': {
+              'id': 'usr_1',
+              'name': 'Bidan Lina',
+              'email': 'lina@posyandu.id',
+              'role': 'STAFF',
+              'status': 'ACTIVE',
+            },
+          }, 200);
+        }
+
+        if (options.path == AppConfig.authMeEndpoint) {
+          return jsonResponse({
             'id': 'usr_1',
             'name': 'Bidan Lina',
             'email': 'lina@posyandu.id',
@@ -41,15 +60,14 @@ void main() {
                 'id': 'fac_1',
                 'name': 'Posyandu Melati',
                 'type': 'POSYANDU',
-                'address': 'Jl. Kenanga',
                 'code': 'POS-01',
-                'active': true,
-                'createdAt': '2026-01-01T00:00:00Z',
-                'updatedAt': '2026-01-01T00:00:00Z',
+                'wilayahId': 'wil_1',
               },
             ],
-          },
-        }, 200);
+          }, 200);
+        }
+
+        return ResponseBody.fromString('', 404);
       });
 
       final result = await authRepository.login(
@@ -57,10 +75,203 @@ void main() {
         password: 'password123',
       );
 
-      expect(result.token, 'session_token_abc');
-      expect(result.user.name, 'Bidan Lina');
-      expect(result.user.role, UserRole.staff);
-      expect(await tokenStorage.getToken(), 'session_token_abc');
+      expect(requests, [
+        'POST ${AppConfig.signInEmailEndpoint}',
+        'GET ${AppConfig.authMeEndpoint}',
+      ]);
+      expect(authHeaders[0], isNull);
+      expect(authHeaders[1], 'Bearer session_token_xyz');
+
+      expect(result.token, 'session_token_xyz');
+      expect(result.user.facilities, hasLength(1));
+      expect(result.user.facilities.first.id, 'fac_1');
+      expect(result.user.facilities.first.name, 'Posyandu Melati');
+      expect(await tokenStorage.getToken(), 'session_token_xyz');
+    });
+
+    test('Atomic rollback: /me 401 during login revokes session, clears token, and throws AppException', () async {
+      final requests = <String>[];
+
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        requests.add('${options.method} ${options.path}');
+        if (options.path == AppConfig.signInEmailEndpoint) {
+          return jsonResponse({
+            'token': 'session_token_temp',
+            'user': {
+              'id': 'usr_1',
+              'name': 'Bidan Lina',
+              'email': 'lina@posyandu.id',
+              'role': 'STAFF',
+              'status': 'ACTIVE',
+            },
+          }, 200);
+        }
+        if (options.path == AppConfig.authMeEndpoint) {
+          return jsonResponse({
+            'error': {'code': 'UNAUTHORIZED', 'message': 'Token invalidated'},
+          }, 401);
+        }
+        if (options.path == AppConfig.signOutEndpoint) {
+          return jsonResponse({'status': 'revoked'}, 200);
+        }
+        return ResponseBody.fromString('', 404);
+      });
+
+      await expectLater(
+        () => authRepository.login(
+          email: 'lina@posyandu.id',
+          password: 'password123',
+        ),
+        throwsA(isA<AppException>()),
+      );
+
+      expect(
+        requests.where((r) => r == 'POST ${AppConfig.signOutEndpoint}').length,
+        1,
+      );
+      expect(await tokenStorage.hasToken(), isFalse);
+    });
+
+    test('Atomic rollback: wire HTTP 403 from /me revokes session and clears token', () async {
+      final requests = <String>[];
+
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        requests.add('${options.method} ${options.path}');
+        if (options.path == AppConfig.signInEmailEndpoint) {
+          return jsonResponse({
+            'token': 'session_token_temp',
+            'user': {
+              'id': 'usr_1',
+              'name': 'Bidan Lina',
+              'email': 'lina@posyandu.id',
+              'role': 'STAFF',
+              'status': 'ACTIVE',
+            },
+          }, 200);
+        }
+        if (options.path == AppConfig.authMeEndpoint) {
+          return jsonResponse({
+            'error': {'code': 'FORBIDDEN', 'message': 'Forbidden'},
+          }, 403);
+        }
+        if (options.path == AppConfig.signOutEndpoint) {
+          return jsonResponse({'status': 'revoked'}, 200);
+        }
+        return ResponseBody.fromString('', 404);
+      });
+
+      await expectLater(
+        () => authRepository.login(
+          email: 'lina@posyandu.id',
+          password: 'password123',
+        ),
+        throwsA(isA<AppException>()),
+      );
+
+      expect(
+        requests.where((r) => r == 'POST ${AppConfig.signOutEndpoint}').length,
+        1,
+      );
+      expect(await tokenStorage.hasToken(), isFalse);
+    });
+
+    test('Atomic rollback: /me 500 error during login revokes session, clears token, and throws AppException', () async {
+      final requests = <String>[];
+
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        requests.add('${options.method} ${options.path}');
+        if (options.path == AppConfig.signInEmailEndpoint) {
+          return jsonResponse({
+            'token': 'session_token_temp',
+            'user': {
+              'id': 'usr_1',
+              'name': 'Bidan Lina',
+              'email': 'lina@posyandu.id',
+              'role': 'STAFF',
+              'status': 'ACTIVE',
+            },
+          }, 200);
+        }
+        if (options.path == AppConfig.authMeEndpoint) {
+          return ResponseBody.fromString('', 500);
+        }
+        if (options.path == AppConfig.signOutEndpoint) {
+          return jsonResponse({'status': 'revoked'}, 200);
+        }
+        return ResponseBody.fromString('', 404);
+      });
+
+      await expectLater(
+        () => authRepository.login(
+          email: 'lina@posyandu.id',
+          password: 'password123',
+        ),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.internalError,
+          ),
+        ),
+      );
+
+      expect(
+        requests.where((r) => r == 'POST ${AppConfig.signOutEndpoint}').length,
+        1,
+      );
+      expect(await tokenStorage.hasToken(), isFalse);
+    });
+
+    test('Atomic rollback: /me returning GUARDIAN or INACTIVE during login revokes session, clears token, and throws 403', () async {
+      final requests = <String>[];
+
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        requests.add('${options.method} ${options.path}');
+        if (options.path == AppConfig.signInEmailEndpoint) {
+          return jsonResponse({
+            'token': 'session_token_temp',
+            'user': {
+              'id': 'usr_1',
+              'name': 'Bidan Lina',
+              'email': 'lina@posyandu.id',
+              'role': 'STAFF',
+              'status': 'ACTIVE',
+            },
+          }, 200);
+        }
+        if (options.path == AppConfig.authMeEndpoint) {
+          return jsonResponse({
+            'id': 'usr_1',
+            'name': 'Bidan Lina',
+            'email': 'lina@posyandu.id',
+            'role': 'GUARDIAN',
+            'status': 'ACTIVE',
+            'facilities': [],
+          }, 200);
+        }
+        if (options.path == AppConfig.signOutEndpoint) {
+          return jsonResponse({'status': 'revoked'}, 200);
+        }
+        return ResponseBody.fromString('', 404);
+      });
+
+      await expectLater(
+        () => authRepository.login(
+          email: 'lina@posyandu.id',
+          password: 'password123',
+        ),
+        throwsA(
+          isA<AppException>()
+              .having((e) => e.code, 'code', AppErrorCode.forbidden)
+              .having((e) => e.statusCode, 'statusCode', 403),
+        ),
+      );
+
+      expect(
+        requests.where((r) => r == 'POST ${AppConfig.signOutEndpoint}').length,
+        1,
+      );
+      expect(await tokenStorage.hasToken(), isFalse);
     });
 
     test(
@@ -70,17 +281,30 @@ void main() {
           if (options.path == AppConfig.signOutEndpoint) {
             return jsonResponse({'status': 'revoked'}, 200);
           }
-          return jsonResponse({
-            'token': 'guardian_token',
-            'user': {
+          if (options.path == AppConfig.signInEmailEndpoint) {
+            return jsonResponse({
+              'token': 'guardian_token',
+              'user': {
+                'id': 'usr_guardian',
+                'name': 'Ibu Ani',
+                'email': 'ani@guardian.id',
+                'role': 'GUARDIAN',
+                'status': 'ACTIVE',
+                'facilities': [],
+              },
+            }, 200);
+          }
+          if (options.path == AppConfig.authMeEndpoint) {
+            return jsonResponse({
               'id': 'usr_guardian',
               'name': 'Ibu Ani',
               'email': 'ani@guardian.id',
               'role': 'GUARDIAN',
               'status': 'ACTIVE',
               'facilities': [],
-            },
-          }, 200);
+            }, 200);
+          }
+          return ResponseBody.fromString('', 404);
         });
 
         expect(
@@ -104,17 +328,30 @@ void main() {
         if (options.path == AppConfig.signOutEndpoint) {
           return jsonResponse({'status': 'revoked'}, 200);
         }
-        return jsonResponse({
-          'token': 'inactive_token',
-          'user': {
+        if (options.path == AppConfig.signInEmailEndpoint) {
+          return jsonResponse({
+            'token': 'inactive_token',
+            'user': {
+              'id': 'usr_inactive',
+              'name': 'Inactive Staff',
+              'email': 'staff@inactive.id',
+              'role': 'STAFF',
+              'status': 'INACTIVE',
+              'facilities': [],
+            },
+          }, 200);
+        }
+        if (options.path == AppConfig.authMeEndpoint) {
+          return jsonResponse({
             'id': 'usr_inactive',
             'name': 'Inactive Staff',
             'email': 'staff@inactive.id',
             'role': 'STAFF',
             'status': 'INACTIVE',
             'facilities': [],
-          },
-        }, 200);
+          }, 200);
+        }
+        return ResponseBody.fromString('', 404);
       });
 
       expect(

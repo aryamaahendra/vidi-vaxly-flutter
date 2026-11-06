@@ -31,14 +31,17 @@ class AuthRepository {
 
   final TokenStorage tokenStorage;
 
-  /// Authenticate with email and password via `POST /api/auth/sign-in/email`.
+  /// Authenticate with email and password via `POST /api/auth/sign-in/email`
+  /// and atomically hydrates user profile and assigned facilities via `GET /api/v1/auth/me`.
   ///
-  /// Validates `user.status == ACTIVE` and `user.role` in `{STAFF, ADMIN}` before persisting the token.
-  /// If ineligible, signs out best-effort, wipes token, and throws access-restricted [AppException].
+  /// Validates `user.status == ACTIVE` and `user.role` in `{STAFF, ADMIN}`.
+  /// If hydration or eligibility fails for any reason during login, revokes session best-effort,
+  /// wipes token storage, and throws [AppException].
   Future<SignInResponse> login({
     required String email,
     required String password,
   }) async {
+    String? savedToken;
     try {
       final response = await _requireApiClient.dio.post<Map<String, dynamic>>(
         AppConfig.signInEmailEndpoint,
@@ -51,14 +54,22 @@ class AuthRepository {
       }
 
       final signInResponse = SignInResponse.fromJson(data);
-      await _validateEligibleUser(signInResponse.user);
+      savedToken = signInResponse.token;
+      await tokenStorage.saveToken(savedToken);
 
-      await tokenStorage.saveToken(signInResponse.token);
-      return signInResponse;
-    } on DioException catch (e) {
-      throw _mapDioException(e);
+      // Immediately hydrate user profile and facility assignments via /me
+      // login() tears down the session itself on any failure, so skip the
+      // validator's own logout (avoids a duplicate sign-out call).
+      final hydratedUser = await _fetchCurrentUser(revokeIfIneligible: false);
+      return SignInResponse(token: savedToken, user: hydratedUser);
     } catch (e) {
+      if (savedToken != null) {
+        // Always roll back, even on a real HTTP 403 from /me.
+        await _bestEffortSignOut(savedToken);
+        await tokenStorage.clearToken();
+      }
       if (e is AppException) rethrow;
+      if (e is DioException) throw _mapDioException(e);
       throw const AppException('Something went wrong. Please try again.');
     }
   }
@@ -66,7 +77,12 @@ class AuthRepository {
   /// Validates the current session via `GET /api/v1/auth/me`.
   ///
   /// Enforces `status == ACTIVE` and `role` in `{STAFF, ADMIN}`.
-  Future<CurrentUser> getCurrentUser() async {
+  Future<CurrentUser> getCurrentUser() =>
+      _fetchCurrentUser(revokeIfIneligible: true);
+
+  Future<CurrentUser> _fetchCurrentUser({
+    required bool revokeIfIneligible,
+  }) async {
     try {
       final response = await _requireApiClient.dio.get<Map<String, dynamic>>(
         AppConfig.authMeEndpoint,
@@ -78,7 +94,7 @@ class AuthRepository {
       }
 
       final user = CurrentUser.fromJson(data);
-      await _validateEligibleUser(user);
+      await _validateEligibleUser(user, revokeIfIneligible: revokeIfIneligible);
 
       return user;
     } on DioException catch (e) {
@@ -91,10 +107,12 @@ class AuthRepository {
 
   /// Helper enforcing `user.isClinicalEligible` (`status == ACTIVE` and `role` in `{STAFF, ADMIN}`).
   /// If ineligible, revokes server session best-effort, clears local token, and throws 403 [AppException].
-  Future<void> _validateEligibleUser(CurrentUser user) async {
+  Future<void> _validateEligibleUser(
+    CurrentUser user, {
+    required bool revokeIfIneligible,
+  }) async {
     if (!user.isClinicalEligible) {
-      await _bestEffortSignOut();
-      await tokenStorage.clearToken();
+      if (revokeIfIneligible) await logout();
       throw const AppException(
         'Access restricted to active clinical staff and administrators.',
         code: AppErrorCode.forbidden,
@@ -129,9 +147,15 @@ class AuthRepository {
   }
 
   /// Best-effort sign-out call to revoke server session without throwing on network failure.
-  Future<void> _bestEffortSignOut() async {
+  Future<void> _bestEffortSignOut([String? token]) async {
     try {
-      await _requireApiClient.dio.post<dynamic>(AppConfig.signOutEndpoint);
+      final options = token != null
+          ? Options(headers: {'Authorization': 'Bearer $token'})
+          : null;
+      await _requireApiClient.dio.post<dynamic>(
+        AppConfig.signOutEndpoint,
+        options: options,
+      );
     } catch (_) {
       // Best effort ignore
     }
@@ -204,8 +228,21 @@ class MockAuthRepository extends AuthRepository {
         type: FacilityType.posyandu,
         code: 'POS-001',
         wilayahId: 'wil_desa_bogor_1',
+        wilayah: FacilityWilayahSummary(
+          id: 'wil_desa_bogor_1',
+          code: '32.71.01.1001',
+          name: 'Pabaton',
+          level: 'DESA_KELURAHAN',
+        ),
       ),
     ],
+  );
+
+  static const _mockWilayahBogorTengah = FacilityWilayahSummary(
+    id: 'wil_kec_bogor_tengah',
+    code: '32.71.01',
+    name: 'Kecamatan Bogor Tengah',
+    level: 'KECAMATAN',
   );
 
   static const CurrentUser mockStaffGajahMadaUser = CurrentUser(
@@ -221,6 +258,7 @@ class MockAuthRepository extends AuthRepository {
         type: FacilityType.puskesmas,
         code: 'PUSK-001',
         wilayahId: 'wil_kec_bogor_tengah',
+        wilayah: _mockWilayahBogorTengah,
       ),
     ],
   );
@@ -238,6 +276,7 @@ class MockAuthRepository extends AuthRepository {
         type: FacilityType.puskesmas,
         code: 'PUSK-001',
         wilayahId: 'wil_kec_bogor_tengah',
+        wilayah: _mockWilayahBogorTengah,
       ),
     ],
   );

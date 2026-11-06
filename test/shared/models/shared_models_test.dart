@@ -163,6 +163,33 @@ void main() {
       expect(facility.wilayah?.name, 'Desa Melati');
       expect(facility.toJson()['type'], 'POSYANDU');
     });
+
+    test('FacilityType accepts strictly POSYANDU and PUSKESMAS, rejects non-v1 types', () {
+      expect(FacilityType.fromString('POSYANDU'), FacilityType.posyandu);
+      expect(FacilityType.fromString('PUSKESMAS'), FacilityType.puskesmas);
+      expect(FacilityType.fromString('posyandu'), FacilityType.posyandu);
+      expect(FacilityType.fromString('puskesmas'), FacilityType.puskesmas);
+
+      expect(FacilityType.posyandu.toWire(), 'POSYANDU');
+      expect(FacilityType.puskesmas.toWire(), 'PUSKESMAS');
+
+      expect(
+        () => FacilityType.fromString('PUSTU'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => FacilityType.fromString('KLINIK'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => FacilityType.fromString('RSUD'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => FacilityType.fromString('HOSPITAL'),
+        throwsA(isA<FormatException>()),
+      );
+    });
   });
 
   group('Wilayah Models', () {

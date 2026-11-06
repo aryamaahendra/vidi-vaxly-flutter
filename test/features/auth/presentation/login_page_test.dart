@@ -5,9 +5,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/utils/validators.dart';
+import 'package:my_app/shared/models/overdue.dart';
+import 'package:my_app/shared/models/paginated_children.dart';
+import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:my_app/shared/repositories/children_repository.dart';
+import 'package:my_app/shared/repositories/overdue_repository.dart';
 
 import '../../../helpers/fake_auth_repository.dart';
+import '../../../helpers/fake_children_repository.dart';
+import '../../../helpers/fake_overdue_repository.dart';
 import '../../../helpers/fake_token_storage.dart';
 
 void main() {
@@ -18,11 +25,17 @@ void main() {
   Widget buildApp({
     required TokenStorage tokenStorage,
     required AuthRepository authRepository,
+    ChildrenRepository? childrenRepository,
+    OverdueRepository? overdueRepository,
   }) {
     return ProviderScope(
       overrides: [
         tokenStorageProvider.overrideWithValue(tokenStorage),
         authRepositoryProvider.overrideWithValue(authRepository),
+        if (childrenRepository != null)
+          childrenRepositoryProvider.overrideWithValue(childrenRepository),
+        if (overdueRepository != null)
+          overdueRepositoryProvider.overrideWithValue(overdueRepository),
       ],
       child: const MyApp(),
     );
@@ -80,6 +93,111 @@ void main() {
       expect(find.text('Please enter your email'), findsOneWidget);
       expect(find.text('Please enter your password'), findsOneWidget);
     });
+
+    testWidgets(
+      'Displays inline error banner on login failure and keeps user on login screen',
+      (WidgetTester tester) async {
+        final tokenStorage = FakeTokenStorage();
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          shouldFailLogin: true,
+          errorMessage: 'Invalid email or password',
+        );
+
+        await tester.pumpWidget(
+          buildApp(tokenStorage: tokenStorage, authRepository: authRepository),
+        );
+        await tester.pumpAndSettle();
+
+        final textFields = find.byType(TextFormField);
+        await tester.enterText(textFields.at(0), 'staff@vidi-vaxly.local');
+        await tester.enterText(textFields.at(1), 'wrongpass');
+        await tester.tap(find.text('Sign In'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Invalid email or password'), findsOneWidget);
+        expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+        expect(await tokenStorage.hasToken(), isFalse);
+      },
+    );
+
+    testWidgets(
+      'Login immediately populates facilities on Dashboard and Profile without restart',
+      (WidgetTester tester) async {
+        final tokenStorage = FakeTokenStorage();
+        const userWithFacility = CurrentUser(
+          id: 'usr_assigned_staff',
+          name: 'Bidan Siti',
+          email: 'siti@posyandu.id',
+          role: UserRole.staff,
+          status: UserStatus.active,
+          facilities: [
+            AssignedFacility(
+              id: 'fac_melati',
+              name: 'Posyandu Melati',
+              type: FacilityType.posyandu,
+              code: 'POS-01',
+            ),
+          ],
+        );
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: userWithFacility,
+        );
+        final childrenRepo = FakeChildrenRepository(
+          childrenList: const PaginatedChildren(
+            items: [],
+            total: 0,
+            page: 1,
+            pageSize: 5,
+            totalPages: 0,
+          ),
+        );
+        final overdueRepo = FakeOverdueRepository(
+          overdueResponse: const OverdueListResponse(
+            items: [],
+            total: 0,
+            page: 1,
+            pageSize: 5,
+            totalPages: 0,
+            hasNextPage: false,
+            hasPreviousPage: false,
+          ),
+        );
+
+        await tester.pumpWidget(
+          buildApp(
+            tokenStorage: tokenStorage,
+            authRepository: authRepository,
+            childrenRepository: childrenRepo,
+            overdueRepository: overdueRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final textFields = find.byType(TextFormField);
+        await tester.enterText(textFields.at(0), 'siti@posyandu.id');
+        await tester.enterText(textFields.at(1), 'password123');
+        await tester.tap(find.text('Sign In'));
+        await tester.pumpAndSettle();
+
+        // Check Dashboard
+        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.text('No assigned facilities. Contact your administrator.'),
+          findsNothing,
+        );
+        expect(find.text('Assigned Facilities'), findsOneWidget);
+        expect(find.text('1'), findsWidgets);
+
+        // Check Profile
+        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Posyandu Melati'), findsOneWidget);
+        expect(find.text('Bidan Siti'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'Login navigates to home page and logout navigates back to login',
