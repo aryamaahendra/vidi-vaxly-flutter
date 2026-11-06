@@ -174,7 +174,21 @@ class ChildrenRepository {
 
       return ChildDetail.fromJson(data);
     } on DioException catch (e) {
-      throw AppException.fromDio(e, notFoundMessage: 'Child not found');
+      final parsed = AppException.fromDio(
+        e,
+        notFoundMessage: 'Child not found',
+      );
+      if (parsed.code == AppErrorCode.forbidden ||
+          parsed.statusCode == 403 ||
+          parsed.rawCode == 'FORBIDDEN') {
+        throw const AppException(
+          "You can only edit children registered in your facility's Wilayah or who have visited your facility. Record a visit first or ask an Admin.",
+          code: AppErrorCode.forbidden,
+          statusCode: 403,
+          rawCode: 'FORBIDDEN',
+        );
+      }
+      throw parsed;
     }
   }
 

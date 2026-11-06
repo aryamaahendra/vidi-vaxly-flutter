@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/features/children/data/models/child_detail.dart';
 import 'package:my_app/features/children/data/models/child_guardian.dart';
 import 'package:my_app/features/children/data/models/child_list_item.dart';
@@ -216,6 +217,63 @@ void main() {
       expect(state.selectedDesaKelurahan?.name, 'KABOBONA');
       expect(state.isComplete, isTrue);
       expect(state.leafWilayahId, 'wil_desa_kabobona');
+    },
+  );
+
+  testWidgets(
+    'Submitting out-of-scope edit surfaces 403 clinical guidance banner and keeps form fields intact',
+    (tester) async {
+      final fakeRepo = FakeChildrenRepository(childDetail: testChildDetail);
+      final fakeWilayahRepo = FakeWilayahRepository();
+
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          fakeRepo: fakeRepo,
+          fakeWilayahRepo: fakeWilayahRepo,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Modify fields
+      await tester.enterText(
+        find.byKey(const Key('edit_child_full_name_field')),
+        'Walk-in Child Edit',
+      );
+      await tester.ensureVisible(find.byKey(const Key('edit_child_pob_field')));
+      await tester.enterText(
+        find.byKey(const Key('edit_child_pob_field')),
+        'Bandung',
+      );
+
+      // Configure 403 forbidden failure on submit
+      fakeRepo.shouldFail = true;
+      fakeRepo.failureException = const AppException(
+        "You can only edit children registered in your facility's Wilayah or who have visited your facility. Record a visit first or ask an Admin.",
+        code: AppErrorCode.forbidden,
+        statusCode: 403,
+        rawCode: 'FORBIDDEN',
+      );
+
+      // Tap save
+      await tester.ensureVisible(
+        find.byKey(const Key('edit_child_save_button')),
+      );
+      await tester.tap(find.byKey(const Key('edit_child_save_button')));
+      await tester.pumpAndSettle();
+
+      // Verify guidance banner is displayed
+      expect(find.byKey(const Key('edit_child_error_banner')), findsOneWidget);
+      expect(
+        find.text(
+          "You can only edit children registered in your facility's Wilayah or who have visited your facility. Record a visit first or ask an Admin.",
+        ),
+        findsOneWidget,
+      );
+
+      // Verify form fields remain intact
+      expect(find.text('Walk-in Child Edit'), findsOneWidget);
+      expect(find.text('Bandung'), findsOneWidget);
+      expect(find.text('IMN-2024-00042'), findsOneWidget);
     },
   );
 }

@@ -319,6 +319,43 @@ void main() {
     });
 
     test(
+      'updateChild maps 403 FORBIDDEN to clear clinical guidance message',
+      () async {
+        dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          return ResponseBody.fromString(
+            jsonEncode({
+              'error': {
+                'code': 'FORBIDDEN',
+                'message': 'Tenancy violation: outside assigned catchment',
+              },
+            }),
+            403,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+
+        expect(
+          () => repository.updateChild(
+            'ch_1',
+            const UpdateChildRequest(name: 'Updated Name'),
+          ),
+          throwsA(
+            isA<AppException>()
+                .having((e) => e.statusCode, 'statusCode', 403)
+                .having((e) => e.code, 'code', AppErrorCode.forbidden)
+                .having(
+                  (e) => e.message,
+                  'message',
+                  "You can only edit children registered in your facility's Wilayah or who have visited your facility. Record a visit first or ask an Admin.",
+                ),
+          ),
+        );
+      },
+    );
+
+    test(
       'getCardBarcodeSvg fetches plain-text SVG with accept header',
       () async {
         dio.httpClientAdapter = FakeHttpClientAdapter((options) async {

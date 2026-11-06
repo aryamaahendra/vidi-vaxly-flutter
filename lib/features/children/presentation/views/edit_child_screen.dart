@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/update_child_request.dart';
@@ -170,7 +171,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e.toString();
+        _errorMessage = e is AppException ? e.message : e.toString();
       });
     } finally {
       if (mounted) {

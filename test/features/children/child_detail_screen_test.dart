@@ -580,4 +580,87 @@ void main() {
       },
     );
   });
+
+  group('Child Detail Edit Action Accessibility', () {
+    testWidgets(
+      'Edit Child action remains accessible for STAFF with disparate KECAMATAN vs DESA_KELURAHAN Wilayah IDs',
+      (tester) async {
+        final fakeChildrenRepo = FakeChildrenRepository(childDetail: testChild);
+        final fakeVisitsRepo = FakeVisitsRepository(initialVisits: testVisits);
+        final fakeImmRepo = FakeImmunizationStatusRepository();
+        final fakeFacilityRepo = FakeFacilityRepository();
+
+        const kecamatanStaffUser = CurrentUser(
+          id: 'usr_staff_kecamatan',
+          name: 'Puskesmas Staff',
+          email: 'staff@puskesmas.go.id',
+          role: UserRole.staff,
+          status: UserStatus.active,
+          facilities: [
+            AssignedFacility(
+              id: 'fac_puskesmas_1',
+              name: 'Puskesmas Dolo',
+              type: FacilityType.puskesmas,
+              wilayahId: 'wil_kecamatan_dolo',
+              active: true,
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          createSubject(
+            fakeChildrenRepo: fakeChildrenRepo,
+            fakeVisitsRepo: fakeVisitsRepo,
+            fakeImmRepo: fakeImmRepo,
+            fakeFacilityRepo: fakeFacilityRepo,
+            currentUser: kecamatanStaffUser,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final editButtonFinder = find.byKey(
+          const Key('child_detail_edit_button'),
+        );
+        expect(editButtonFinder, findsOneWidget);
+        final iconButton = tester.widget<IconButton>(editButtonFinder);
+        expect(iconButton.onPressed, isNotNull);
+      },
+    );
+
+    testWidgets('Edit Child action remains accessible for ADMIN users', (
+      tester,
+    ) async {
+      final fakeChildrenRepo = FakeChildrenRepository(childDetail: testChild);
+      final fakeVisitsRepo = FakeVisitsRepository(initialVisits: testVisits);
+      final fakeImmRepo = FakeImmunizationStatusRepository();
+      final fakeFacilityRepo = FakeFacilityRepository();
+
+      const adminUser = CurrentUser(
+        id: 'usr_admin_1',
+        name: 'Super Admin',
+        email: 'admin@dinkes.go.id',
+        role: UserRole.admin,
+        status: UserStatus.active,
+        facilities: [],
+      );
+
+      await tester.pumpWidget(
+        createSubject(
+          fakeChildrenRepo: fakeChildrenRepo,
+          fakeVisitsRepo: fakeVisitsRepo,
+          fakeImmRepo: fakeImmRepo,
+          fakeFacilityRepo: fakeFacilityRepo,
+          currentUser: adminUser,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final editButtonFinder = find.byKey(
+        const Key('child_detail_edit_button'),
+      );
+      expect(editButtonFinder, findsOneWidget);
+      final iconButton = tester.widget<IconButton>(editButtonFinder);
+      expect(iconButton.onPressed, isNotNull);
+    });
+  });
 }
