@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/widgets/content_constraint.dart';
+import '../../../../shared/widgets/responsive_builder.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../../data/models/posyandu_schedule.dart';
 import '../providers/schedules_providers.dart';
@@ -47,7 +47,6 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final detailAsync = ref.watch(scheduleDetailProvider(widget.scheduleId));
-    final isExpanded = context.isExpandedUp;
 
     return PopScope(
       canPop: false,
@@ -155,7 +154,6 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                       filteredChildren: filteredChildren,
                       currentFilter: _statusFilter,
                       searchController: _searchController,
-                      isExpanded: isExpanded,
                       onFilterChanged: (filter) {
                         setState(() => _statusFilter = filter);
                       },
@@ -570,7 +568,6 @@ class _EligibleChildrenSection extends StatelessWidget {
     required this.filteredChildren,
     required this.currentFilter,
     required this.searchController,
-    required this.isExpanded,
     required this.onFilterChanged,
     required this.onChildTap,
   });
@@ -579,7 +576,6 @@ class _EligibleChildrenSection extends StatelessWidget {
   final List<EligibleChild> filteredChildren;
   final EligibleChildrenRosterStatusFilter currentFilter;
   final TextEditingController searchController;
-  final bool isExpanded;
   final ValueChanged<EligibleChildrenRosterStatusFilter> onFilterChanged;
   final ValueChanged<EligibleChild> onChildTap;
 
@@ -665,18 +661,21 @@ class _EligibleChildrenSection extends StatelessWidget {
               ),
             ),
           )
-        else if (isExpanded)
-          _EligibleChildrenTable(
-            children: filteredChildren,
-            onChildTap: onChildTap,
-          )
         else
-          ...filteredChildren.map((child) {
-            return _EligibleChildCard(
-              child: child,
-              onTap: () => onChildTap(child),
-            );
-          }),
+          ResponsiveBuilder(
+            compact: Column(
+              children: filteredChildren.map((child) {
+                return _EligibleChildCard(
+                  child: child,
+                  onTap: () => onChildTap(child),
+                );
+              }).toList(),
+            ),
+            expanded: _EligibleChildrenTable(
+              children: filteredChildren,
+              onChildTap: onChildTap,
+            ),
+          ),
       ],
     );
   }
@@ -736,7 +735,7 @@ class _EligibleChildCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Age: ${child.formattedAge} • Gender: ${child.gender ?? "-"}',
+                'Age: ${child.formattedAge} (DOB: ${child.formattedDateOfBirth}) • Sex: ${child.gender ?? "-"}',
                 style: theme.textTheme.bodySmall,
               ),
               if (child.guardianName != null) ...[
@@ -754,15 +753,7 @@ class _EligibleChildCard extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 4,
                   children: child.suggestedDoses.map((dose) {
-                    return StatusBadge(
-                      label: dose.vaccineName,
-                      type: dose.administeredOnScheduleDate
-                          ? StatusBadgeType.administered
-                          : (dose.isOverdue
-                                ? StatusBadgeType.overdue
-                                : StatusBadgeType.dueSoon),
-                      compact: true,
-                    );
+                    return _SuggestedDoseBadge(dose: dose);
                   }).toList(),
                 ),
               ],
@@ -816,7 +807,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    'Age / Gender',
+                    'Age / Sex',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -884,12 +875,25 @@ class _EligibleChildrenTable extends StatelessWidget {
                           ],
                         ),
                       ),
-                      // Age / Gender
+                      // Age / Sex / DOB
                       Expanded(
                         flex: 2,
-                        child: Text(
-                          '${child.formattedAge} • ${child.gender ?? "-"}',
-                          style: theme.textTheme.bodySmall,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${child.formattedAge} • ${child.gender ?? "-"}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              'DOB: ${child.formattedDateOfBirth}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       // Guardian
@@ -938,15 +942,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                           spacing: 4,
                           runSpacing: 4,
                           children: child.suggestedDoses.map((dose) {
-                            return StatusBadge(
-                              label: dose.vaccineName,
-                              type: dose.administeredOnScheduleDate
-                                  ? StatusBadgeType.administered
-                                  : (dose.isOverdue
-                                        ? StatusBadgeType.overdue
-                                        : StatusBadgeType.dueSoon),
-                              compact: true,
-                            );
+                            return _SuggestedDoseBadge(dose: dose);
                           }).toList(),
                         ),
                       ),
@@ -958,6 +954,37 @@ class _EligibleChildrenTable extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Reusable suggested dose badge with urgency and administration indicators.
+class _SuggestedDoseBadge extends StatelessWidget {
+  const _SuggestedDoseBadge({required this.dose});
+
+  final SuggestedDose dose;
+
+  @override
+  Widget build(BuildContext context) {
+    final StatusBadgeType badgeType;
+    final IconData icon;
+
+    if (dose.administeredOnScheduleDate) {
+      badgeType = StatusBadgeType.administered;
+      icon = Icons.check_circle_rounded;
+    } else if (dose.isOverdue) {
+      badgeType = StatusBadgeType.overdue;
+      icon = Icons.error_rounded;
+    } else {
+      badgeType = StatusBadgeType.dueSoon;
+      icon = Icons.schedule_rounded;
+    }
+
+    return StatusBadge(
+      label: dose.vaccineName,
+      icon: icon,
+      type: badgeType,
+      compact: true,
     );
   }
 }

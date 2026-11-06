@@ -265,9 +265,13 @@ class MockPosyanduSchedulesRepository extends PosyanduSchedulesRepository {
   Future<PosyanduScheduleDetail> getSchedule(String id) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
-    final match = _schedules.where((s) => s.id == id).firstOrNull;
-    final item = match ?? _schedules.first;
-
+    final item = _schedules.where((s) => s.id == id).firstOrNull;
+    if (item == null) {
+      throw const AppException(
+        'Posyandu Schedule not found',
+        code: AppErrorCode.notFound,
+      );
+    }
     // Mock staff conflicts
     final staffConflicts =
         id == 'sch_mock_today_1' || id == 'sch_today_melati_1'

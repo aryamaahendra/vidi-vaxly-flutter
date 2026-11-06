@@ -381,5 +381,22 @@ void main() {
       expect(statuses.contains(EligibleChildServiceStatus.partial), isTrue);
       expect(statuses.contains(EligibleChildServiceStatus.served), isTrue);
     });
+
+    test(
+      'MockPosyanduSchedulesRepository throws notFound for unknown id',
+      () async {
+        final mockRepo = MockPosyanduSchedulesRepository();
+        expect(
+          () => mockRepo.getSchedule('sch_unknown_999'),
+          throwsA(
+            isA<AppException>().having(
+              (e) => e.code,
+              'code',
+              AppErrorCode.notFound,
+            ),
+          ),
+        );
+      },
+    );
   });
 }

@@ -459,9 +459,11 @@ class EligibleChild {
         ? childObj['dateOfBirth'] as String
         : (json['dateOfBirth'] as String?);
 
-    final gender = childObj != null && childObj['gender'] != null
-        ? childObj['gender'] as String
-        : (json['gender'] as String?);
+    final sex = (childObj != null && childObj['sex'] != null)
+        ? childObj['sex'] as String
+        : (childObj != null && childObj['gender'] != null
+              ? childObj['gender'] as String
+              : ((json['sex'] as String?) ?? (json['gender'] as String?)));
 
     final medicalRecordId =
         childObj != null && childObj['medicalRecordId'] != null
@@ -485,8 +487,10 @@ class EligibleChild {
       canonicalChildIdOverride: canonicalId.isNotEmpty ? canonicalId : null,
       name: name,
       medicalRecordId: medicalRecordId,
-      dateOfBirth: rawDob != null ? DateTime.tryParse(rawDob) : null,
-      gender: gender,
+      dateOfBirth: rawDob != null
+          ? toUtcMidnight(DateTime.tryParse(rawDob) ?? DateTime.now())
+          : null,
+      gender: sex,
       serviceStatus: EligibleChildServiceStatus.fromString(rawStatus),
       guardianName: json['guardianName'] as String?,
       guardianPhone: json['guardianPhone'] as String?,
@@ -520,6 +524,27 @@ class EligibleChild {
     final years = totalMonths ~/ 12;
     final remMonths = totalMonths % 12;
     return remMonths == 0 ? '${years}y' : '${years}y ${remMonths}m';
+  }
+
+  /// Returns formatted UTC date of birth (e.g. "15 Jun 2024") avoiding timezone day-shift.
+  String get formattedDateOfBirth {
+    if (dateOfBirth == null) return '-';
+    final utc = dateOfBirth!.toUtc();
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
   }
 
   Map<String, dynamic> toJson() {
@@ -595,9 +620,10 @@ class PosyanduScheduleDetail {
         .toList();
 
     final rawDate = json['scheduledDate'] as String?;
-    final scheduledDate = rawDate != null
+    final parsedDate = rawDate != null
         ? (DateTime.tryParse(rawDate) ?? DateTime.now())
         : DateTime.now();
+    final scheduledDate = toUtcMidnight(parsedDate);
 
     final rawStatus = json['status'] as String? ?? 'UPCOMING';
 

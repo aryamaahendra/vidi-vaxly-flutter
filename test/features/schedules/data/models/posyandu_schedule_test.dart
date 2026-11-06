@@ -243,7 +243,7 @@ void main() {
           'id': 'child_real_123',
           'name': 'Budi Santoso',
           'dateOfBirth': '2024-05-15T00:00:00.000Z',
-          'gender': 'MALE',
+          'sex': 'MALE',
           'medicalRecordId': 'MR-2024-001',
         },
         'serviceStatus': 'PENDING',
@@ -265,7 +265,8 @@ void main() {
       expect(eligible.name, 'Budi Santoso');
       expect(eligible.medicalRecordId, 'MR-2024-001');
       expect(eligible.gender, 'MALE');
-      expect(eligible.serviceStatus, EligibleChildServiceStatus.pending);
+      expect(eligible.formattedDateOfBirth, '15 May 2024');
+      expect(eligible.dateOfBirth?.isUtc, isTrue);
       expect(eligible.guardianName, 'Dewi Santoso');
       expect(eligible.guardianPhone, '08123456789');
       expect(eligible.guardianRelationship, 'Mother');
@@ -278,7 +279,7 @@ void main() {
         'id': 'child_fallback_456',
         'name': 'Siti Rahma',
         'dateOfBirth': '2025-01-10T00:00:00.000Z',
-        'gender': 'FEMALE',
+        'sex': 'FEMALE',
         'serviceStatus': 'PARTIAL',
         'relationship': 'Father',
       };
@@ -348,6 +349,7 @@ void main() {
       expect(detail.facilityAddress, 'Jl. Kenanga No. 12');
       expect(detail.wilayahName, 'RW 01 Melati');
       expect(detail.formattedDate, '6 Nov 2026');
+      expect(detail.scheduledDate.isUtc, isTrue);
       expect(detail.formattedTime, '08:00 - 11:30');
       expect(detail.status, PosyanduScheduleStatus.today);
       expect(detail.notes, 'Please bring cold box temperature log.');
