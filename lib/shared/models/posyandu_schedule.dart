@@ -232,27 +232,6 @@ class PosyanduScheduleListItem {
 
   /// Comma-separated assigned staff names, or "Unassigned".
   String get assignedStaffNames => formatAssignedStaff(staff);
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'facilityId': facilityId,
-      'facilityName': facilityName,
-      'scheduledDate': toUtcMidnightIsoString(scheduledDate),
-      'startTime': startTime,
-      if (endTime != null) 'endTime': endTime,
-      'status': status.toWire(),
-      if (notes != null) 'notes': notes,
-      'active': active,
-      if (wilayahId != null) 'wilayahId': wilayahId,
-      if (wilayahName != null) 'wilayahName': wilayahName,
-      'staff': staff.map((s) => s.toJson()).toList(),
-      'eligibleChildrenCount': eligibleChildrenCount,
-      'servedChildrenCount': servedChildrenCount,
-      'totalSuggestedDoses': totalSuggestedDoses,
-      'vaccineSummary': vaccineSummary.map((v) => v.toJson()).toList(),
-    };
-  }
 }
 
 /// Paginated response from `GET /api/v1/posyandu-schedules`.
@@ -290,16 +269,6 @@ class PaginatedPosyanduSchedules {
 
   bool get hasNextPage => page < totalPages;
   bool get hasPreviousPage => page > 1;
-
-  Map<String, dynamic> toJson() {
-    return {
-      'items': items.map((e) => e.toJson()).toList(),
-      'total': total,
-      'page': page,
-      'pageSize': pageSize,
-      'totalPages': totalPages,
-    };
-  }
 }
 
 /// Staff conflict entry when a staff member is double-booked on another schedule.
@@ -332,12 +301,8 @@ class ScheduleStaffConflict {
   final String conflictingStartTime;
   final String? conflictingEndTime;
 
-  String get formattedConflictTime {
-    if (conflictingEndTime != null && conflictingEndTime!.isNotEmpty) {
-      return '$conflictingStartTime - $conflictingEndTime';
-    }
-    return conflictingStartTime;
-  }
+  String get formattedConflictTime =>
+      formatSessionTime(conflictingStartTime, conflictingEndTime);
 
   Map<String, dynamic> toJson() {
     return {
@@ -419,18 +384,6 @@ class SuggestedDose {
   final DateTime? administeredDate;
 
   bool get isOverdue => urgency.toLowerCase() == 'overdue';
-
-  Map<String, dynamic> toJson() {
-    return {
-      'vaccineId': vaccineId,
-      'vaccineName': vaccineName,
-      'urgency': urgency,
-      'administeredOnScheduleDate': administeredOnScheduleDate,
-      if (dueDate != null) 'dueDate': toUtcMidnightIsoString(dueDate!),
-      if (administeredDate != null)
-        'administeredDate': toUtcMidnightIsoString(administeredDate!),
-    };
-  }
 }
 
 /// Child expected at a Posyandu Schedule session.
@@ -538,26 +491,6 @@ class EligibleChild {
   /// Returns formatted UTC date of birth (e.g. "15 Jun 2024") avoiding timezone day-shift.
   String get formattedDateOfBirth =>
       dateOfBirth == null ? '-' : formatUtcDate(dateOfBirth!);
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'child': {
-        'id': canonicalChildId,
-        'name': name,
-        if (medicalRecordId != null) 'medicalRecordId': medicalRecordId,
-        if (dateOfBirth != null)
-          'dateOfBirth': toUtcMidnightIsoString(dateOfBirth!),
-        if (gender != null) 'gender': gender,
-      },
-      'serviceStatus': serviceStatus.toWire(),
-      if (guardianName != null) 'guardianName': guardianName,
-      if (guardianPhone != null) 'guardianPhone': guardianPhone,
-      if (guardianRelationship != null)
-        'relationshipType': guardianRelationship,
-      'suggestedDoses': suggestedDoses.map((d) => d.toJson()).toList(),
-    };
-  }
 }
 
 /// Full Posyandu Schedule detail entity (`GET /api/v1/posyandu-schedules/{id}`).

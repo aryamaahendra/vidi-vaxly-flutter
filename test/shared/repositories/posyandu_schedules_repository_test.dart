@@ -9,7 +9,7 @@ import 'package:my_app/core/network/api_client.dart';
 import 'package:my_app/shared/models/posyandu_schedule.dart';
 import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
 
-import '../../../../helpers/fake_token_storage.dart';
+import '../../helpers/fake_token_storage.dart';
 
 class FakeHttpClientAdapter implements HttpClientAdapter {
   FakeHttpClientAdapter(this.handler);
