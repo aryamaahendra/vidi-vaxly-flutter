@@ -126,18 +126,11 @@ class DashboardUpcomingSchedulesNotifier
     final seenIds = <String>{};
     final combined = <PosyanduScheduleListItem>[];
 
-    for (final item in todayList) {
+    for (final item in [...todayList, ...upcomingList]) {
       if (seenIds.add(item.id)) {
         combined.add(item);
       }
     }
-
-    for (final item in upcomingList) {
-      if (seenIds.add(item.id)) {
-        combined.add(item);
-      }
-    }
-
     return combined.take(5).toList();
   }
 

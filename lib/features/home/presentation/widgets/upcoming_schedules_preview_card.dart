@@ -71,7 +71,7 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
                 ),
                 TextButton(
                   key: const Key('view_all_schedules_button'),
-                  onPressed: onViewAll ?? () => context.go('/schedules'),
+                  onPressed: onViewAll ?? () => context.push('/schedules'),
                   child: const Text('View All Schedules'),
                 ),
               ],
@@ -83,10 +83,11 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 32),
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (error, _) => _buildErrorState(context, theme, error),
+              error: (error, _) =>
+                  _UpcomingSchedulesErrorView(error: error, onRetry: onRetry),
               data: (schedules) {
                 if (schedules.isEmpty) {
-                  return _buildEmptyState(theme);
+                  return const _UpcomingSchedulesEmptyView();
                 }
                 return ListView.separated(
                   shrinkWrap: true,
@@ -100,7 +101,10 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
                   ),
                   itemBuilder: (context, index) {
                     final schedule = schedules[index];
-                    return _buildScheduleTile(context, theme, schedule);
+                    return _UpcomingScheduleTile(
+                      schedule: schedule,
+                      onScheduleTap: onScheduleTap,
+                    );
                   },
                 );
               },
@@ -110,8 +114,15 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildEmptyState(ThemeData theme) {
+class _UpcomingSchedulesEmptyView extends StatelessWidget {
+  const _UpcomingSchedulesEmptyView();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
@@ -141,10 +152,22 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildErrorState(BuildContext context, ThemeData theme, Object error) {
+class _UpcomingSchedulesErrorView extends StatelessWidget {
+  const _UpcomingSchedulesErrorView({
+    required this.error,
+    required this.onRetry,
+  });
+
+  final Object error;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final message = error is AppException
-        ? error.message
+        ? (error as AppException).message
         : 'Failed to load upcoming Posyandu schedules.';
 
     return Container(
@@ -201,12 +224,20 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildScheduleTile(
-    BuildContext context,
-    ThemeData theme,
-    PosyanduScheduleListItem schedule,
-  ) {
+class _UpcomingScheduleTile extends StatelessWidget {
+  const _UpcomingScheduleTile({
+    required this.schedule,
+    required this.onScheduleTap,
+  });
+
+  final PosyanduScheduleListItem schedule;
+  final ValueChanged<String>? onScheduleTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final eligibleCount = schedule.eligibleChildrenCount;
     final dosesCount = schedule.totalSuggestedDoses;
 

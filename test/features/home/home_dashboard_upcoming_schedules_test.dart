@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/errors/app_exception.dart';
@@ -432,5 +433,146 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+      'tapping "View All Schedules" on HomePage navigates to /schedules',
+      (tester) async {
+        String? navigatedRoute;
+
+        final childrenRepo = FakeChildrenRepository();
+        final overdueRepo = FakeOverdueRepository();
+        final schedulesRepo = FakePosyanduSchedulesRepository(
+          schedulesResponse: PaginatedPosyanduSchedules(
+            items: [sampleTodaySchedule],
+            total: 1,
+            page: 1,
+            pageSize: 5,
+            totalPages: 1,
+          ),
+        );
+        final tokenStorage = FakeTokenStorage(accessToken: 'mock_token');
+        final authRepo = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: testStaffUser,
+        );
+
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => const HomePage(),
+            ),
+            GoRoute(
+              path: '/schedules',
+              builder: (context, state) {
+                navigatedRoute = '/schedules';
+                return const Scaffold(body: Text('Schedules Screen'));
+              },
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepo),
+              childrenRepositoryProvider.overrideWithValue(childrenRepo),
+              overdueRepositoryProvider.overrideWithValue(overdueRepo),
+              posyanduSchedulesRepositoryProvider.overrideWithValue(
+                schedulesRepo,
+              ),
+            ],
+            child: MaterialApp.router(
+              theme: AppTheme.lightTheme,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final viewAllButton = find.byKey(
+          const Key('view_all_schedules_button'),
+        );
+        expect(viewAllButton, findsOneWidget);
+
+        await tester.tap(viewAllButton);
+        await tester.pumpAndSettle();
+
+        expect(navigatedRoute, equals('/schedules'));
+      },
+    );
+
+    testWidgets(
+      'tapping an upcoming schedule item on HomePage navigates to /schedules/:id',
+      (tester) async {
+        String? navigatedRoute;
+
+        final childrenRepo = FakeChildrenRepository();
+        final overdueRepo = FakeOverdueRepository();
+        final schedulesRepo = FakePosyanduSchedulesRepository(
+          schedulesResponse: PaginatedPosyanduSchedules(
+            items: [sampleTodaySchedule],
+            total: 1,
+            page: 1,
+            pageSize: 5,
+            totalPages: 1,
+          ),
+        );
+        final tokenStorage = FakeTokenStorage(accessToken: 'mock_token');
+        final authRepo = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: testStaffUser,
+        );
+
+        final router = GoRouter(
+          initialLocation: '/home',
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => const HomePage(),
+            ),
+            GoRoute(
+              path: '/schedules/:id',
+              builder: (context, state) {
+                final id = state.pathParameters['id'];
+                navigatedRoute = '/schedules/$id';
+                return Scaffold(body: Text('Schedule Detail: $id'));
+              },
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepo),
+              childrenRepositoryProvider.overrideWithValue(childrenRepo),
+              overdueRepositoryProvider.overrideWithValue(overdueRepo),
+              posyanduSchedulesRepositoryProvider.overrideWithValue(
+                schedulesRepo,
+              ),
+            ],
+            child: MaterialApp.router(
+              theme: AppTheme.lightTheme,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final itemFinder = find.byKey(
+          Key('upcoming_schedule_item_${sampleTodaySchedule.id}'),
+        );
+        expect(itemFinder, findsOneWidget);
+
+        await tester.tap(itemFinder);
+        await tester.pumpAndSettle();
+
+        expect(navigatedRoute, equals('/schedules/${sampleTodaySchedule.id}'));
+      },
+    );
   });
 }
