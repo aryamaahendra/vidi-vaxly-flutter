@@ -14,3 +14,31 @@ DateTime toUtcMidnight(DateTime date) {
 String toUtcMidnightIsoString(DateTime date) {
   return toUtcMidnight(date).toIso8601String();
 }
+
+/// Formats UTC [date] as "D Mmm YYYY" (e.g. "15 Jun 2026") avoiding timezone day-shift.
+String formatUtcDate(DateTime date) {
+  final utc = date.toUtc();
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
+}
+
+/// Formats a session time range (e.g. "08:00 - 11:30" or "08:00").
+String formatSessionTime(String startTime, String? endTime) {
+  if (endTime != null && endTime.isNotEmpty) {
+    return '$startTime - $endTime';
+  }
+  return startTime;
+}

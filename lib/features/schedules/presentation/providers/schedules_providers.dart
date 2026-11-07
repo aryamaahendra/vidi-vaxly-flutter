@@ -122,11 +122,6 @@ class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
     );
   }
 
-  void toggleMySchedules() {
-    final current = state.mySchedules ?? false;
-    state = state.copyWith(page: 1, mySchedules: !current);
-  }
-
   void setMySchedules(bool? mySchedules) {
     state = state.copyWith(
       page: 1,

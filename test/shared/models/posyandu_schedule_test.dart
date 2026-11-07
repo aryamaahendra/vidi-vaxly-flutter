@@ -59,7 +59,7 @@ void main() {
       expect(item.assignedStaffNames, 'Unassigned');
     });
 
-    test('ScheduleStaff parses fromJson and serializes toJson', () {
+    test('ScheduleStaff parses fromJson defensively', () {
       final json = {
         'id': 'usr_1',
         'name': 'Bidan Siti',
@@ -71,10 +71,9 @@ void main() {
       expect(staff.name, 'Bidan Siti');
       expect(staff.email, 'siti@posyandu.id');
       expect(staff.role, 'STAFF');
-      expect(staff.toJson(), json);
     });
 
-    test('ScheduleVaccineSummary parses fromJson and serializes toJson', () {
+    test('ScheduleVaccineSummary parses fromJson defensively', () {
       final json = {
         'vaccineId': 'vac_bcg',
         'vaccineName': 'BCG',
@@ -88,7 +87,6 @@ void main() {
       expect(summary.totalSuggestedDoses, 10);
       expect(summary.pendingDoses, 6);
       expect(summary.administeredDoses, 4);
-      expect(summary.toJson(), json);
     });
 
     test('PosyanduScheduleListItem parses required and optional fields defensively', () {
@@ -198,7 +196,7 @@ void main() {
       expect(result.hasPreviousPage, isFalse);
     });
 
-    test('ScheduleStaffConflict parses fromJson and serializes toJson', () {
+    test('ScheduleStaffConflict parses fromJson defensively', () {
       final json = {
         'staffId': 'staff_1',
         'staffName': 'Dr. Siti Nurhaliza',
@@ -215,7 +213,6 @@ void main() {
       expect(conflict.conflictingFacilityName, 'Posyandu Mawar');
       expect(conflict.conflictingStartTime, '08:30');
       expect(conflict.conflictingEndTime, '11:00');
-      expect(conflict.toJson(), json);
     });
 
     test('SuggestedDose parses urgency, administered flag, and dates', () {

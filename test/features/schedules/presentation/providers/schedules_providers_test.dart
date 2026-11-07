@@ -106,8 +106,9 @@ void main() {
       expect(container.read(schedulesFilterProvider).facilityId, 'fac_1');
 
       notifier.setPage(3);
-      notifier.toggleMySchedules();
+      notifier.setMySchedules(true);
       expect(container.read(schedulesFilterProvider).page, 1);
+      expect(container.read(schedulesFilterProvider).mySchedules, isTrue);
     });
 
     test('reset() restores role-appropriate defaults', () {
