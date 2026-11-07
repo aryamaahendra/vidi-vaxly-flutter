@@ -54,10 +54,18 @@ class SuggestedDose {
       administeredOnScheduleDate:
           json['administeredOnScheduleDate'] as bool? ?? false,
       dueDate: json['dueDate'] != null
-          ? DateTime.tryParse(json['dueDate'] as String)
+          ? () {
+              final parsed = DateTime.tryParse(json['dueDate'] as String);
+              return parsed != null ? toUtcMidnight(parsed) : null;
+            }()
           : null,
       administeredDate: json['administeredDate'] != null
-          ? DateTime.tryParse(json['administeredDate'] as String)
+          ? () {
+              final parsed = DateTime.tryParse(
+                json['administeredDate'] as String,
+              );
+              return parsed != null ? toUtcMidnight(parsed) : null;
+            }()
           : null,
     );
   }
@@ -70,6 +78,11 @@ class SuggestedDose {
   final DateTime? administeredDate;
 
   bool get isOverdue => urgency.toLowerCase() == 'overdue';
+  String? get formattedDueDate =>
+      dueDate != null ? formatUtcDate(dueDate!) : null;
+
+  String? get formattedAdministeredDate =>
+      administeredDate != null ? formatUtcDate(administeredDate!) : null;
 }
 
 /// Child expected at a Posyandu Schedule session.
@@ -137,7 +150,10 @@ class EligibleChild {
       name: name,
       medicalRecordId: medicalRecordId,
       dateOfBirth: rawDob != null
-          ? toUtcMidnight(DateTime.tryParse(rawDob) ?? DateTime.now())
+          ? () {
+              final parsed = DateTime.tryParse(rawDob);
+              return parsed != null ? toUtcMidnight(parsed) : null;
+            }()
           : null,
       gender: sex,
       serviceStatus: EligibleChildServiceStatus.fromString(rawStatus),

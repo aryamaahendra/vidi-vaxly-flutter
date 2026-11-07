@@ -231,6 +231,18 @@ void main() {
       expect(dose.isOverdue, isTrue);
       expect(dose.administeredOnScheduleDate, isFalse);
       expect(dose.dueDate, isNotNull);
+      expect(dose.dueDate!.isUtc, isTrue);
+      expect(dose.formattedDueDate, '1 Oct 2026');
+      expect(dose.formattedAdministeredDate, isNull);
+
+      final administeredDose = SuggestedDose.fromJson({
+        'vaccineId': 'vac_bcg',
+        'vaccineName': 'BCG',
+        'administeredOnScheduleDate': true,
+        'administeredDate': '2026-11-05T08:30:00.000Z',
+      });
+      expect(administeredDose.administeredDate!.isUtc, isTrue);
+      expect(administeredDose.formattedAdministeredDate, '5 Nov 2026');
     });
 
     test('EligibleChild parses nested child.id fallback, guardian relationship, and doses', () {
@@ -269,6 +281,50 @@ void main() {
       expect(eligible.guardianRelationship, 'Mother');
       expect(eligible.suggestedDoses.length, 1);
       expect(eligible.suggestedDoses.first.vaccineName, 'BCG');
+    });
+
+    test('EligibleChild gracefully handles malformed dateOfBirth without fabricating newborn age', () {
+      final json = {
+        'id': 'child_bad_dob',
+        'name': 'Baby Unknown',
+        'dateOfBirth': 'not-a-valid-date',
+      };
+
+      final child = EligibleChild.fromJson(json);
+      expect(child.dateOfBirth, isNull);
+      expect(child.formattedAge, '-');
+      expect(child.formattedDateOfBirth, '-');
+    });
+
+    test('PosyanduScheduleQueryStatus maps wire values and labels', () {
+      expect(PosyanduScheduleQueryStatus.all.toWire(), 'ALL');
+      expect(PosyanduScheduleQueryStatus.today.toWire(), 'TODAY');
+      expect(PosyanduScheduleQueryStatus.upcoming.toWire(), 'UPCOMING');
+      expect(PosyanduScheduleQueryStatus.completed.toWire(), 'COMPLETED');
+
+      expect(
+        PosyanduScheduleQueryStatus.fromString('ALL'),
+        PosyanduScheduleQueryStatus.all,
+      );
+      expect(
+        PosyanduScheduleQueryStatus.fromString('today'),
+        PosyanduScheduleQueryStatus.today,
+      );
+      expect(
+        PosyanduScheduleQueryStatus.fromString('UPCOMING'),
+        PosyanduScheduleQueryStatus.upcoming,
+      );
+      expect(
+        PosyanduScheduleQueryStatus.fromString('completed'),
+        PosyanduScheduleQueryStatus.completed,
+      );
+      expect(
+        PosyanduScheduleQueryStatus.fromString('UNKNOWN'),
+        PosyanduScheduleQueryStatus.all,
+      );
+
+      expect(PosyanduScheduleQueryStatus.all.label, 'All');
+      expect(PosyanduScheduleQueryStatus.today.label, 'Today');
     });
 
     test('EligibleChild falls back to top-level id and relationship label', () {

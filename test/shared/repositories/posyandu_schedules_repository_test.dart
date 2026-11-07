@@ -84,7 +84,7 @@ void main() {
         final result = await repository.getSchedules(
           page: 1,
           pageSize: 15,
-          status: PosyanduScheduleStatus.today,
+          status: PosyanduScheduleQueryStatus.today,
           mySchedules: true,
           facilityId: 'fac_1',
           search: 'Melati',
@@ -106,6 +106,29 @@ void main() {
         expect(item.status, PosyanduScheduleStatus.today);
       },
     );
+    test('getSchedules serializes status=ALL when status is PosyanduScheduleQueryStatus.all', () async {
+      RequestOptions? recordedOptions;
+
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        recordedOptions = options;
+        return jsonResponse({
+          'items': [],
+          'total': 0,
+          'page': 1,
+          'pageSize': 15,
+          'totalPages': 0,
+        }, 200);
+      });
+
+      await repository.getSchedules(
+        page: 1,
+        pageSize: 15,
+        status: PosyanduScheduleQueryStatus.all,
+      );
+
+      expect(recordedOptions, isNotNull);
+      expect(recordedOptions!.queryParameters['status'], 'ALL');
+    });
 
     test('getSchedules omits staffId, wilayahId, month, dateFrom, dateTo and null/empty filters', () async {
       RequestOptions? recordedOptions;

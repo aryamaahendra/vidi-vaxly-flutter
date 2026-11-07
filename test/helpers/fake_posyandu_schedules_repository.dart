@@ -105,11 +105,12 @@ class FakePosyanduSchedulesRepository implements PosyanduSchedulesRepository {
         guardianName: 'Ibu Fatimah',
         guardianPhone: '081234567890',
         guardianRelationship: 'Mother',
-        suggestedDoses: const [
+        suggestedDoses: [
           SuggestedDose(
             vaccineId: 'vac_polio',
             vaccineName: 'Polio 1',
             urgency: 'overdue',
+            dueDate: DateTime.utc(2026, 10, 1),
           ),
         ],
       ),
@@ -173,7 +174,7 @@ class FakePosyanduSchedulesRepository implements PosyanduSchedulesRepository {
   Future<PaginatedPosyanduSchedules> getSchedules({
     int page = 1,
     int pageSize = 15,
-    PosyanduScheduleStatus? status,
+    PosyanduScheduleQueryStatus? status,
     bool? mySchedules,
     String? facilityId,
     String? search,

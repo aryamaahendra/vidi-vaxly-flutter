@@ -132,20 +132,26 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                     ),
                     ChoiceChip(
                       key: const Key('filter_status_all_chip'),
-                      selected: filter.status == null,
+                      selected:
+                          filter.status == PosyanduScheduleQueryStatus.all,
                       label: const Text('All'),
                       onSelected: (selected) {
-                        if (selected) filterNotifier.setStatus(null);
+                        if (selected) {
+                          filterNotifier.setStatus(
+                            PosyanduScheduleQueryStatus.all,
+                          );
+                        }
                       },
                     ),
                     ChoiceChip(
                       key: const Key('filter_status_today_chip'),
-                      selected: filter.status == PosyanduScheduleStatus.today,
+                      selected:
+                          filter.status == PosyanduScheduleQueryStatus.today,
                       label: const Text('Today'),
                       onSelected: (selected) {
                         if (selected) {
                           filterNotifier.setStatus(
-                            PosyanduScheduleStatus.today,
+                            PosyanduScheduleQueryStatus.today,
                           );
                         }
                       },
@@ -153,12 +159,12 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                     ChoiceChip(
                       key: const Key('filter_status_upcoming_chip'),
                       selected:
-                          filter.status == PosyanduScheduleStatus.upcoming,
+                          filter.status == PosyanduScheduleQueryStatus.upcoming,
                       label: const Text('Upcoming'),
                       onSelected: (selected) {
                         if (selected) {
                           filterNotifier.setStatus(
-                            PosyanduScheduleStatus.upcoming,
+                            PosyanduScheduleQueryStatus.upcoming,
                           );
                         }
                       },
@@ -166,12 +172,13 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                     ChoiceChip(
                       key: const Key('filter_status_completed_chip'),
                       selected:
-                          filter.status == PosyanduScheduleStatus.completed,
+                          filter.status ==
+                          PosyanduScheduleQueryStatus.completed,
                       label: const Text('Completed'),
                       onSelected: (selected) {
                         if (selected) {
                           filterNotifier.setStatus(
-                            PosyanduScheduleStatus.completed,
+                            PosyanduScheduleQueryStatus.completed,
                           );
                         }
                       },

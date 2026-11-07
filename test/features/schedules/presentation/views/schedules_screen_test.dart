@@ -336,7 +336,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         fakeRepo.recordedQueries.last['status'],
-        PosyanduScheduleStatus.today,
+        PosyanduScheduleQueryStatus.today,
       );
 
       // Tap Upcoming chip
@@ -344,7 +344,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         fakeRepo.recordedQueries.last['status'],
-        PosyanduScheduleStatus.upcoming,
+        PosyanduScheduleQueryStatus.upcoming,
       );
 
       // Tap Completed chip
@@ -352,13 +352,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         fakeRepo.recordedQueries.last['status'],
-        PosyanduScheduleStatus.completed,
+        PosyanduScheduleQueryStatus.completed,
       );
 
       // Tap All chip
       await tester.tap(find.byKey(const Key('filter_status_all_chip')));
       await tester.pumpAndSettle();
-      expect(fakeRepo.recordedQueries.last['status'], isNull);
+      expect(
+        fakeRepo.recordedQueries.last['status'],
+        PosyanduScheduleQueryStatus.all,
+      );
     });
 
     testWidgets(
@@ -440,7 +443,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(clearBtn, findsNothing);
-      expect(fakeRepo.recordedQueries.last['status'], isNull);
+      expect(
+        fakeRepo.recordedQueries.last['status'],
+        PosyanduScheduleQueryStatus.all,
+      );
       expect(fakeRepo.recordedQueries.last['mySchedules'], isTrue);
     });
 

@@ -93,7 +93,7 @@ void main() {
         expect(
           fakeRepo.recordedQueries.any(
             (q) =>
-                q['status'] == PosyanduScheduleStatus.today &&
+                q['status'] == PosyanduScheduleQueryStatus.today &&
                 q['mySchedules'] == true &&
                 q['page'] == 1 &&
                 q['pageSize'] == 5,
@@ -103,7 +103,7 @@ void main() {
         expect(
           fakeRepo.recordedQueries.any(
             (q) =>
-                q['status'] == PosyanduScheduleStatus.upcoming &&
+                q['status'] == PosyanduScheduleQueryStatus.upcoming &&
                 q['mySchedules'] == true &&
                 q['page'] == 1 &&
                 q['pageSize'] == 5,
@@ -334,7 +334,7 @@ class _CustomSchedulesRepo extends FakePosyanduSchedulesRepository {
   Future<PaginatedPosyanduSchedules> getSchedules({
     int page = 1,
     int pageSize = 15,
-    PosyanduScheduleStatus? status,
+    PosyanduScheduleQueryStatus? status,
     bool? mySchedules,
     String? facilityId,
     String? search,
@@ -349,7 +349,7 @@ class _CustomSchedulesRepo extends FakePosyanduSchedulesRepository {
       'search': search,
     });
 
-    final items = status == PosyanduScheduleStatus.today
+    final items = status == PosyanduScheduleQueryStatus.today
         ? todaySchedules
         : upcomingSchedules;
 

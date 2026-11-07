@@ -158,13 +158,13 @@ class ScheduleHeaderCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                ProgressMetric(
+                _ProgressMetric(
                   label: 'Children Served',
                   value:
                       '${detail.servedChildrenCount} / ${detail.eligibleChildrenCount}',
                   icon: Icons.how_to_reg_rounded,
                 ),
-                ProgressMetric(
+                _ProgressMetric(
                   label: 'Total Doses',
                   value: '${detail.totalSuggestedDoses}',
                   icon: Icons.vaccines_rounded,
@@ -178,9 +178,8 @@ class ScheduleHeaderCard extends StatelessWidget {
   }
 }
 
-class ProgressMetric extends StatelessWidget {
-  const ProgressMetric({
-    super.key,
+class _ProgressMetric extends StatelessWidget {
+  const _ProgressMetric({
     required this.label,
     required this.value,
     required this.icon,

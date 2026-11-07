@@ -10,6 +10,7 @@ export 'paginated_posyandu_schedules.dart';
 export 'posyandu_schedule_detail.dart';
 export 'posyandu_schedule_list_item.dart';
 export 'posyandu_schedule_status.dart';
+export 'posyandu_schedule_query_status.dart';
 export 'schedule_staff.dart';
 export 'schedule_staff_conflict.dart';
 export 'schedule_vaccine_summary.dart';

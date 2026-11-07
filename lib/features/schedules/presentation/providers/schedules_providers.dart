@@ -13,7 +13,7 @@ class SchedulesFilterState {
   const SchedulesFilterState({
     this.page = 1,
     this.pageSize = 15,
-    this.status,
+    this.status = PosyanduScheduleQueryStatus.all,
     this.mySchedules,
     this.facilityId,
     this.search,
@@ -24,21 +24,20 @@ class SchedulesFilterState {
 
   final int page;
   final int pageSize;
-  final PosyanduScheduleStatus? status;
+  final PosyanduScheduleQueryStatus status;
   final bool? mySchedules;
   final String? facilityId;
   final String? search;
   bool get hasActiveFilters =>
       (search != null && search!.trim().isNotEmpty) ||
-      status != null ||
+      status != PosyanduScheduleQueryStatus.all ||
       facilityId != null ||
       (defaultMySchedules != null && mySchedules != defaultMySchedules);
 
   SchedulesFilterState copyWith({
     int? page,
     int? pageSize,
-    PosyanduScheduleStatus? status,
-    bool clearStatus = false,
+    PosyanduScheduleQueryStatus? status,
     bool? mySchedules,
     bool clearMySchedules = false,
     String? facilityId,
@@ -51,7 +50,7 @@ class SchedulesFilterState {
       defaultMySchedules: defaultMySchedules ?? this.defaultMySchedules,
       page: page ?? this.page,
       pageSize: pageSize ?? this.pageSize,
-      status: clearStatus ? null : (status ?? this.status),
+      status: status ?? this.status,
       mySchedules: clearMySchedules ? null : (mySchedules ?? this.mySchedules),
       facilityId: clearFacilityId ? null : (facilityId ?? this.facilityId),
       search: clearSearch ? null : (search ?? this.search),
@@ -104,6 +103,7 @@ class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
   SchedulesFilterState build() {
     final defaultMySchedules = _resolveDefaultMySchedules(isBuild: true);
     return SchedulesFilterState(
+      status: PosyanduScheduleQueryStatus.all,
       mySchedules: defaultMySchedules,
       defaultMySchedules: defaultMySchedules,
     );
@@ -114,12 +114,8 @@ class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
     state = state.copyWith(page: page);
   }
 
-  void setStatus(PosyanduScheduleStatus? status) {
-    state = state.copyWith(
-      page: 1,
-      status: status,
-      clearStatus: status == null,
-    );
+  void setStatus(PosyanduScheduleQueryStatus status) {
+    state = state.copyWith(page: 1, status: status);
   }
 
   void setMySchedules(bool? mySchedules) {
@@ -149,6 +145,7 @@ class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
   void reset() {
     final defaultMySchedules = _resolveDefaultMySchedules(isBuild: false);
     state = SchedulesFilterState(
+      status: PosyanduScheduleQueryStatus.all,
       mySchedules: defaultMySchedules,
       defaultMySchedules: defaultMySchedules,
     );

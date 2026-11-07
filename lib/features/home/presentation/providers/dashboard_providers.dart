@@ -109,13 +109,13 @@ class DashboardUpcomingSchedulesNotifier
     final todayFuture = schedulesRepo.getSchedules(
       page: 1,
       pageSize: 5,
-      status: PosyanduScheduleStatus.today,
+      status: PosyanduScheduleQueryStatus.today,
       mySchedules: mySchedules,
     );
     final upcomingFuture = schedulesRepo.getSchedules(
       page: 1,
       pageSize: 5,
-      status: PosyanduScheduleStatus.upcoming,
+      status: PosyanduScheduleQueryStatus.upcoming,
       mySchedules: mySchedules,
     );
 

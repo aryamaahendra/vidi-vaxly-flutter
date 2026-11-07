@@ -30,7 +30,7 @@ class PosyanduSchedulesRepository {
   Future<PaginatedPosyanduSchedules> getSchedules({
     int page = 1,
     int pageSize = 15,
-    PosyanduScheduleStatus? status,
+    PosyanduScheduleQueryStatus? status,
     bool? mySchedules,
     String? facilityId,
     String? search,
@@ -202,14 +202,14 @@ class MockPosyanduSchedulesRepository extends PosyanduSchedulesRepository {
   Future<PaginatedPosyanduSchedules> getSchedules({
     int page = 1,
     int pageSize = 15,
-    PosyanduScheduleStatus? status,
+    PosyanduScheduleQueryStatus? status,
     bool? mySchedules,
     String? facilityId,
     String? search,
   }) async {
     var filtered = List<PosyanduScheduleListItem>.from(_schedules);
-    if (status != null) {
-      filtered = filtered.where((s) => s.status == status).toList();
+    if (status != null && status != PosyanduScheduleQueryStatus.all) {
+      filtered = filtered.where((s) => s.status.name == status.name).toList();
     }
 
     if (mySchedules == true) {

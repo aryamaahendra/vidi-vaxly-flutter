@@ -8,6 +8,7 @@ import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/features/schedules/presentation/views/schedule_detail_screen.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
+import 'package:my_app/shared/models/posyandu_schedule.dart';
 
 import '../../../../helpers/fake_posyandu_schedules_repository.dart';
 
@@ -340,6 +341,7 @@ void main() {
     testWidgets(
       'Responsive switch: cards at 400 and 700 px, table at 1000 and 1400 px',
       (tester) async {
+        addTearDown(tester.view.resetPhysicalSize);
         for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
           tester.view.physicalSize = Size(width, 900);
           tester.view.devicePixelRatio = 1.0;
@@ -373,6 +375,54 @@ void main() {
             );
           }
         }
+      },
+    );
+
+    testWidgets('Suggested dose badge renders tooltip with due date', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        buildTestWidget(repository: fakeRepo, width: 400),
+      );
+      await tester.pumpAndSettle();
+
+      final tooltipFinder = find.byType(Tooltip);
+      expect(tooltipFinder, findsWidgets);
+      final tooltipWidget = tester.widget<Tooltip>(tooltipFinder.first);
+      expect(tooltipWidget.message, contains('Due: 1 Oct 2026'));
+    });
+
+    testWidgets(
+      'Compact card renders guardian row with hyphen when guardianName is null but phone is present',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        final customDetail = FakePosyanduSchedulesRepository.defaultDetail
+            .copyWith(
+              eligibleChildren: [
+                EligibleChild(
+                  id: 'elig_no_guardian_name',
+                  name: 'Anak Mandiri',
+                  gender: 'MALE',
+                  guardianName: null,
+                  guardianPhone: '0811223344',
+                  guardianRelationship: 'Father',
+                  suggestedDoses: [],
+                ),
+              ],
+            );
+        fakeRepo.scheduleDetailResponse = customDetail;
+
+        await tester.pumpWidget(
+          buildTestWidget(repository: fakeRepo, width: 400),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Guardian: - (Father) • 0811223344'), findsOneWidget);
       },
     );
   });

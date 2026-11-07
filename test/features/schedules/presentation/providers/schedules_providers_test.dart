@@ -93,11 +93,11 @@ void main() {
       expect(container.read(schedulesFilterProvider).search, 'Melati');
 
       notifier.setPage(4);
-      notifier.setStatus(PosyanduScheduleStatus.today);
+      notifier.setStatus(PosyanduScheduleQueryStatus.today);
       expect(container.read(schedulesFilterProvider).page, 1);
       expect(
         container.read(schedulesFilterProvider).status,
-        PosyanduScheduleStatus.today,
+        PosyanduScheduleQueryStatus.today,
       );
 
       notifier.setPage(2);
@@ -131,7 +131,7 @@ void main() {
       final staffNotifier = staffContainer.read(
         schedulesFilterProvider.notifier,
       );
-      staffNotifier.setStatus(PosyanduScheduleStatus.completed);
+      staffNotifier.setStatus(PosyanduScheduleQueryStatus.completed);
       staffNotifier.setMySchedules(false);
       staffNotifier.setFacilityId('fac_1');
       staffNotifier.setSearch('Test');
@@ -140,7 +140,7 @@ void main() {
       staffNotifier.reset();
       final staffReset = staffContainer.read(schedulesFilterProvider);
       expect(staffReset.page, 1);
-      expect(staffReset.status, isNull);
+      expect(staffReset.status, PosyanduScheduleQueryStatus.all);
       expect(staffReset.mySchedules, isTrue);
       expect(staffReset.facilityId, isNull);
       expect(staffReset.search, isNull);
