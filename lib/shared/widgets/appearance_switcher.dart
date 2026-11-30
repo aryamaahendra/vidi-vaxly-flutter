@@ -172,6 +172,48 @@ class _AppearanceQuickSheet extends ConsumerWidget {
               ],
             ],
           ),
+          if (!state.isSoft) ...[
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Classic Corners',
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: tokens.inkMuted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${state.classicRadius.label} · ${state.classicRadius.cardPx}px',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: tokens.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (var i = 0; i < ClassicRadius.values.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(
+                    child: _QuickRadiusChip(
+                      profile: ClassicRadius.values[i],
+                      selected: state.classicRadius == ClassicRadius.values[i],
+                      onTap: () =>
+                          notifier.setClassicRadius(ClassicRadius.values[i]),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           Divider(color: tokens.divider),
           const SizedBox(height: 12),
@@ -251,7 +293,9 @@ class _QuickStyleChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
-    final radius = BorderRadius.circular(tokens.isSoft ? 12 : 6);
+    final radius = BorderRadius.circular(
+      tokens.isSoft ? 12 : tokens.buttonRadius,
+    );
 
     final Color bg;
     final Color fg;
@@ -289,6 +333,52 @@ class _QuickStyleChip extends StatelessWidget {
   }
 }
 
+class _QuickRadiusChip extends StatelessWidget {
+  const _QuickRadiusChip({
+    required this.profile,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ClassicRadius profile;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final profileRadii = AppVisualTokens.classicRadiiFor(profile);
+    final radius = BorderRadius.circular(profileRadii.button);
+    final bg = selected ? tokens.accent : tokens.surface;
+    final fg = selected ? tokens.onAccent : tokens.inkMuted;
+
+    return Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: tokens.borderColor, width: tokens.borderWidth),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 40),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          child: Text(
+            profile.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: fg, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _QuickThemeChip extends StatelessWidget {
   const _QuickThemeChip({
     required this.meta,
@@ -306,7 +396,9 @@ class _QuickThemeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final swatches = meta.swatchesFor(variant);
-    final radius = BorderRadius.circular(tokens.isSoft ? 12 : 6);
+    final radius = BorderRadius.circular(
+      tokens.isSoft ? 12 : tokens.innerRadius,
+    );
 
     final Color bg;
     final Color fg;
@@ -437,6 +529,49 @@ class AppearanceSettingsSection extends ConsumerWidget {
         ),
 
         const SizedBox(height: 20),
+
+        if (!state.isSoft) ...[
+          // 1b. Classic Corner Radius 2x2 Visual Preview Grid
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  'Classic Corner Radius',
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.displayTextStyle(context, fontSize: 16),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${state.classicRadius.label} · ${state.classicRadius.cardPx}px',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: tokens.inkMuted,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _TwoColumnPairRow(
+            items: ClassicRadius.values.sublist(0, 2),
+            builder: (profile) => _ClassicRadiusCard(
+              profile: profile,
+              selected: state.classicRadius == profile,
+              onTap: () => notifier.setClassicRadius(profile),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _TwoColumnPairRow(
+            items: ClassicRadius.values.sublist(2, 4),
+            builder: (profile) => _ClassicRadiusCard(
+              profile: profile,
+              selected: state.classicRadius == profile,
+              onTap: () => notifier.setClassicRadius(profile),
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
 
         // 2. Color Theme Palette Selector (4 Light + 3 Dark)
         Row(
@@ -681,6 +816,121 @@ class _StyleWireframeCard extends StatelessWidget {
   }
 }
 
+class _ClassicRadiusCard extends StatelessWidget {
+  const _ClassicRadiusCard({
+    required this.profile,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ClassicRadius profile;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final theme = Theme.of(context);
+    final radii = AppVisualTokens.classicRadiiFor(profile);
+    final cardRadius = BorderRadius.circular(radii.card);
+    final bg = selected ? tokens.primarySoft : tokens.surface;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: cardRadius,
+        border: Border.all(
+          color: selected ? tokens.borderStrong : tokens.borderColor,
+          width: tokens.borderWidth,
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: cardRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: cardRadius,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Mini live preview showing card, input, and button corners
+                Container(
+                  height: 48,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: tokens.paper,
+                    borderRadius: BorderRadius.circular(radii.inner),
+                    border: Border.all(color: tokens.borderColor, width: 1.25),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: tokens.surface,
+                            borderRadius: BorderRadius.circular(radii.input),
+                            border: Border.all(
+                              color: tokens.borderColor,
+                              width: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        width: 34,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: tokens.accent,
+                          borderRadius: BorderRadius.circular(radii.button),
+                          border: Border.all(
+                            color: tokens.borderStrong,
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        profile.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.displayTextStyle(context, fontSize: 13),
+                      ),
+                    ),
+                    if (selected) const _ActiveCheckBadge(),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  profile == ClassicRadius.soft
+                      ? '${profile.cardPx}px · Default'
+                      : profile.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: tokens.inkMuted,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ColorThemeTile extends StatelessWidget {
   const _ColorThemeTile({
     required this.meta,
@@ -699,7 +949,9 @@ class _ColorThemeTile extends StatelessWidget {
     final tokens = context.visualTokens;
     final theme = Theme.of(context);
     final swatches = meta.swatchesFor(variant);
-    final radius = BorderRadius.circular(tokens.isSoft ? 20 : 8);
+    final radius = BorderRadius.circular(
+      tokens.isSoft ? 20 : tokens.cardRadius,
+    );
 
     final Color bg;
     final Color borderColor;
@@ -794,7 +1046,9 @@ class _FullWidthDarkThemeBanner extends StatelessWidget {
     final tokens = context.visualTokens;
     final theme = Theme.of(context);
     final swatches = meta.swatchesFor(variant);
-    final radius = BorderRadius.circular(tokens.isSoft ? 20 : 8);
+    final radius = BorderRadius.circular(
+      tokens.isSoft ? 20 : tokens.cardRadius,
+    );
 
     final Color bg;
     final Color borderColor;
@@ -899,7 +1153,9 @@ class _SwatchStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
-    final radius = BorderRadius.circular(tokens.isSoft ? 999 : 4);
+    final radius = BorderRadius.circular(
+      tokens.isSoft || tokens.classicRadius == ClassicRadius.pill ? 999 : 4,
+    );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -964,7 +1220,9 @@ class _ActiveCheckBadge extends StatelessWidget {
       height: 20,
       decoration: BoxDecoration(
         color: tokens.isSoft ? tokens.primary : tokens.accent,
-        borderRadius: BorderRadius.circular(tokens.isSoft ? 999 : 4),
+        borderRadius: BorderRadius.circular(
+          tokens.isSoft || tokens.classicRadius == ClassicRadius.pill ? 999 : 4,
+        ),
         border: tokens.isSoft
             ? null
             : Border.all(color: tokens.borderColor, width: 1.25),

@@ -17,7 +17,12 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Vidi-Vaxly Clinical',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.build(appearance.variant, appearance.colorTheme),
+      theme: AppTheme.build(
+        appearance.variant,
+        appearance.colorTheme,
+        classicRadius: appearance.classicRadius,
+      ),
+      themeAnimationDuration: const Duration(milliseconds: 180),
       routerConfig: router,
     );
   }

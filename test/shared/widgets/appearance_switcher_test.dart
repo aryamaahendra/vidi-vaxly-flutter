@@ -13,7 +13,11 @@ Widget _buildTestApp({required Widget home}) {
       builder: (context, ref, _) {
         final appearance = ref.watch(appearanceProvider);
         return MaterialApp(
-          theme: AppTheme.build(appearance.variant, appearance.colorTheme),
+          theme: AppTheme.build(
+            appearance.variant,
+            appearance.colorTheme,
+            classicRadius: appearance.classicRadius,
+          ),
           home: home,
         );
       },
@@ -51,11 +55,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(appearanceProvider).variant, UiVariant.classic);
       expect(find.text('Classic active'), findsOneWidget);
+      expect(find.text('Classic Corner Radius'), findsOneWidget);
+
+      await tester.tap(find.text('Plush'));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(appearanceProvider).classicRadius,
+        ClassicRadius.plush,
+      );
 
       await tester.tap(find.text('Soft Care'));
       await tester.pumpAndSettle();
       expect(container.read(appearanceProvider).variant, UiVariant.soft);
       expect(find.text('Soft Care active'), findsOneWidget);
+      expect(find.text('Classic Corner Radius'), findsNothing);
 
       await tester.ensureVisible(find.text('Midnight Teal'));
       await tester.tap(find.text('Midnight Teal'));
@@ -109,6 +122,14 @@ void main() {
         await tester.tap(find.text('Classic'));
         await tester.pumpAndSettle();
         expect(container.read(appearanceProvider).variant, UiVariant.classic);
+        expect(find.text('Classic Corners'), findsOneWidget);
+
+        await tester.tap(find.text('Pill'));
+        await tester.pumpAndSettle();
+        expect(
+          container.read(appearanceProvider).classicRadius,
+          ClassicRadius.pill,
+        );
 
         await tester.ensureVisible(find.text('Midnight'));
         await tester.tap(find.text('Midnight'));

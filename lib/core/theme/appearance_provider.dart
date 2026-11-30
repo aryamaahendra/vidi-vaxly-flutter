@@ -24,6 +24,11 @@ class AppearanceNotifier extends Notifier<AppearanceState> {
     state = state.copyWith(colorTheme: next);
   }
 
+  void setClassicRadius(ClassicRadius next) {
+    if (state.classicRadius == next) return;
+    state = state.copyWith(classicRadius: next);
+  }
+
   void nextColorTheme() {
     final currentIndex = kColorThemes.indexWhere(
       (t) => t.id == state.colorTheme,

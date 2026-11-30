@@ -70,7 +70,9 @@ class TriageNotFoundCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: tokens.paperAlt,
-                borderRadius: BorderRadius.circular(tokens.isSoft ? 8 : 6),
+                borderRadius: BorderRadius.circular(
+                  tokens.isSoft ? 8 : tokens.badgeRadius,
+                ),
                 border: Border.all(
                   color: tokens.borderColor,
                   width: tokens.borderWidth,

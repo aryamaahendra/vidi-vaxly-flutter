@@ -16,7 +16,11 @@ class BrandMark extends StatelessWidget {
     final activeVariant = variantOverride ?? baseTokens.variant;
     final tokens = activeVariant == baseTokens.variant
         ? baseTokens
-        : AppVisualTokens.resolve(activeVariant, baseTokens.colorTheme);
+        : AppVisualTokens.resolve(
+            activeVariant,
+            baseTokens.colorTheme,
+            classicRadius: baseTokens.classicRadius,
+          );
 
     return ExcludeSemantics(
       child: SizedBox(
@@ -87,7 +91,10 @@ class _BrandMarkPainter extends CustomPainter {
 
   void _paintClassic(Canvas canvas) {
     const rect = Rect.fromLTWH(1.5, 1.5, 31, 31);
-    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(6));
+    final rrect = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(tokens.brandMarkRadius),
+    );
 
     final bgPaint = Paint()..color = tokens.classicBrandBg;
     final borderPaint = Paint()
@@ -109,7 +116,7 @@ class _BrandMarkPainter extends CustomPainter {
 
     final dotRRect = RRect.fromRectAndRadius(
       const Rect.fromLTWH(24.5, 24.5, 9, 9),
-      const Radius.circular(2),
+      Radius.circular((tokens.brandMarkRadius / 3).clamp(2.0, 4.5)),
     );
     final dotFill = Paint()..color = tokens.classicBrandDot;
     final dotStroke = Paint()

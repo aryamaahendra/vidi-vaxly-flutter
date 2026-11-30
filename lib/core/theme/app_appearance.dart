@@ -24,6 +24,24 @@ enum UiVariant {
   final String subtitle;
 }
 
+/// Progressive corner radius profiles for Classic UI Style.
+enum ClassicRadius {
+  crisp(label: 'Crisp', subtitle: '8px sharp editorial', cardPx: 8),
+  soft(label: 'Soft', subtitle: '14px balanced rounded', cardPx: 14),
+  plush(label: 'Plush', subtitle: '20px cushioned', cardPx: 20),
+  pill(label: 'Pill', subtitle: '24px + capsule controls', cardPx: 24);
+
+  const ClassicRadius({
+    required this.label,
+    required this.subtitle,
+    required this.cardPx,
+  });
+
+  final String label;
+  final String subtitle;
+  final int cardPx;
+}
+
 /// Curated clinical color palettes (4 light + 3 dark).
 enum ColorThemeId {
   sage,
@@ -171,19 +189,26 @@ class AppearanceState {
   const AppearanceState({
     this.variant = UiVariant.soft,
     this.colorTheme = ColorThemeId.sage,
+    this.classicRadius = ClassicRadius.soft,
   });
 
   final UiVariant variant;
   final ColorThemeId colorTheme;
+  final ClassicRadius classicRadius;
 
   bool get isSoft => variant == UiVariant.soft;
   bool get isDark => themeMeta.isDark;
   ColorThemeMeta get themeMeta => getColorThemeMeta(colorTheme);
 
-  AppearanceState copyWith({UiVariant? variant, ColorThemeId? colorTheme}) {
+  AppearanceState copyWith({
+    UiVariant? variant,
+    ColorThemeId? colorTheme,
+    ClassicRadius? classicRadius,
+  }) {
     return AppearanceState(
       variant: variant ?? this.variant,
       colorTheme: colorTheme ?? this.colorTheme,
+      classicRadius: classicRadius ?? this.classicRadius,
     );
   }
 
@@ -192,9 +217,10 @@ class AppearanceState {
     return identical(this, other) ||
         (other is AppearanceState &&
             other.variant == variant &&
-            other.colorTheme == colorTheme);
+            other.colorTheme == colorTheme &&
+            other.classicRadius == classicRadius);
   }
 
   @override
-  int get hashCode => Object.hash(variant, colorTheme);
+  int get hashCode => Object.hash(variant, colorTheme, classicRadius);
 }

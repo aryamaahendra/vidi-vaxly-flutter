@@ -285,7 +285,9 @@ class TriageSummaryCard extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(tokens.isSoft ? 14 : 6),
+        borderRadius: BorderRadius.circular(
+          tokens.isSoft ? 14 : tokens.innerRadius,
+        ),
         border: tokens.isSoft
             ? null
             : Border.all(color: tokens.borderColor, width: 1.25),
@@ -334,7 +336,9 @@ class TriageSummaryCard extends ConsumerWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: tokens.coralSoft,
-                borderRadius: BorderRadius.circular(tokens.isSoft ? 10 : 6),
+                borderRadius: BorderRadius.circular(
+                  tokens.isSoft ? 10 : tokens.innerRadius,
+                ),
                 border: Border.all(
                   color: tokens.isSoft
                       ? tokens.dangerBorder
@@ -408,7 +412,9 @@ class TriageSummaryCard extends ConsumerWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: tokens.ochreSoft,
-                borderRadius: BorderRadius.circular(tokens.isSoft ? 10 : 6),
+                borderRadius: BorderRadius.circular(
+                  tokens.isSoft ? 10 : tokens.innerRadius,
+                ),
                 border: Border.all(
                   color: tokens.isSoft ? tokens.warnBorder : tokens.borderColor,
                   width: tokens.isSoft ? 1.0 : 1.25,
@@ -487,7 +493,9 @@ class TriageSummaryCard extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(tokens.isSoft ? 14 : 6),
+        borderRadius: BorderRadius.circular(
+          tokens.isSoft ? 14 : tokens.innerRadius,
+        ),
         border: tokens.isSoft
             ? null
             : Border.all(color: tokens.borderColor, width: 1.25),

@@ -282,9 +282,17 @@ class AppTheme {
           );
   }
 
-  /// Builds a complete Material 3 [ThemeData] for [variant] and [colorTheme].
-  static ThemeData build(UiVariant variant, ColorThemeId colorTheme) {
-    final tokens = AppVisualTokens.resolve(variant, colorTheme);
+  /// Builds a complete Material 3 [ThemeData] for [variant], [colorTheme], and [classicRadius].
+  static ThemeData build(
+    UiVariant variant,
+    ColorThemeId colorTheme, {
+    ClassicRadius classicRadius = ClassicRadius.soft,
+  }) {
+    final tokens = AppVisualTokens.resolve(
+      variant,
+      colorTheme,
+      classicRadius: classicRadius,
+    );
     final statusColors = ClinicalStatusColors.fromTokens(tokens);
 
     final colorScheme = ColorScheme(
@@ -531,7 +539,9 @@ class AppTheme {
         height: 68,
         indicatorColor: tokens.isSoft ? tokens.primarySoft : tokens.accent,
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.isSoft ? 999 : 6),
+          borderRadius: BorderRadius.circular(
+            tokens.isSoft ? 999 : tokens.badgeRadius,
+          ),
           side: tokens.isSoft
               ? BorderSide.none
               : BorderSide(color: tokens.borderStrong, width: 1.25),
@@ -560,7 +570,9 @@ class AppTheme {
         backgroundColor: tokens.surface,
         indicatorColor: tokens.isSoft ? tokens.primarySoft : tokens.accent,
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.isSoft ? 999 : 6),
+          borderRadius: BorderRadius.circular(
+            tokens.isSoft ? 999 : tokens.badgeRadius,
+          ),
           side: tokens.isSoft
               ? BorderSide.none
               : BorderSide(color: tokens.borderStrong, width: 1.25),
@@ -613,7 +625,9 @@ class AppTheme {
           fontWeight: FontWeight.w500,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.isSoft ? 18 : 8),
+          borderRadius: BorderRadius.circular(
+            tokens.isSoft ? 18 : tokens.cardRadius,
+          ),
           side: tokens.isSoft
               ? BorderSide.none
               : BorderSide(color: tokens.borderStrong, width: 1.5),

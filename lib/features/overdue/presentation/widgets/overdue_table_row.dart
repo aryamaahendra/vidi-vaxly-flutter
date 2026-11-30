@@ -67,7 +67,9 @@ class OverdueTableRow extends StatelessWidget {
     return InkWell(
       key: Key('overdue_row_${child.id}'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(tokens.isSoft ? 12 : 6),
+      borderRadius: BorderRadius.circular(
+        tokens.isSoft ? 12 : tokens.innerRadius,
+      ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(

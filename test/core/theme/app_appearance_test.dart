@@ -20,8 +20,56 @@ void main() {
       final state = container.read(appearanceProvider);
       expect(state.variant, UiVariant.soft);
       expect(state.colorTheme, ColorThemeId.sage);
+      expect(state.classicRadius, ClassicRadius.soft);
       expect(state.isSoft, isTrue);
       expect(state.isDark, isFalse);
+    });
+
+    test('setClassicRadius updates classicRadius and resolves tokens', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(appearanceProvider.notifier);
+      notifier.setClassicRadius(ClassicRadius.plush);
+      expect(
+        container.read(appearanceProvider).classicRadius,
+        ClassicRadius.plush,
+      );
+
+      // Soft Care remains unchanged regardless of classicRadius.
+      final softTokens = AppVisualTokens.resolve(
+        UiVariant.soft,
+        ColorThemeId.sage,
+        classicRadius: ClassicRadius.crisp,
+      );
+      expect(softTokens.cardRadius, 22.0);
+      expect(softTokens.buttonRadius, 16.0);
+
+      // Classic resolves each profile accurately.
+      final crispTokens = AppVisualTokens.resolve(
+        UiVariant.classic,
+        ColorThemeId.sage,
+        classicRadius: ClassicRadius.crisp,
+      );
+      expect(crispTokens.cardRadius, 8.0);
+      expect(crispTokens.buttonRadius, 6.0);
+
+      final softClassicTokens = AppVisualTokens.resolve(
+        UiVariant.classic,
+        ColorThemeId.sage,
+        classicRadius: ClassicRadius.soft,
+      );
+      expect(softClassicTokens.cardRadius, 14.0);
+      expect(softClassicTokens.buttonRadius, 12.0);
+
+      final pillTokens = AppVisualTokens.resolve(
+        UiVariant.classic,
+        ColorThemeId.sage,
+        classicRadius: ClassicRadius.pill,
+      );
+      expect(pillTokens.cardRadius, 24.0);
+      expect(pillTokens.buttonRadius, 999.0);
+      expect(pillTokens.badgeRadius, 999.0);
     });
 
     test('setVariant and toggleVariant update UI style', () {

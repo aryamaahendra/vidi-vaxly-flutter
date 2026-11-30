@@ -27,7 +27,9 @@ class FacilityCard extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               color: tokens.skySoft,
-              borderRadius: BorderRadius.circular(tokens.isSoft ? 12 : 6),
+              borderRadius: BorderRadius.circular(
+                tokens.isSoft ? 12 : tokens.innerRadius,
+              ),
               border: tokens.isSoft
                   ? null
                   : Border.all(color: tokens.borderColor, width: 1.25),

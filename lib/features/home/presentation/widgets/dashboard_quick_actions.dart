@@ -120,7 +120,9 @@ class _QuickActionTile extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: iconBg,
-              borderRadius: BorderRadius.circular(tokens.isSoft ? 12 : 6),
+              borderRadius: BorderRadius.circular(
+                tokens.isSoft ? 12 : tokens.innerRadius,
+              ),
               border: tokens.isSoft
                   ? null
                   : Border.all(color: tokens.borderColor, width: 1.25),

@@ -77,6 +77,9 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
     required this.badgeRadius,
     required this.heroRadius,
     required this.modalRadius,
+    this.classicRadius = ClassicRadius.soft,
+    this.innerRadius = 10.0,
+    this.brandMarkRadius = 8.0,
     required this.cardShadows,
     required this.heroShadows,
     required this.floatShadows,
@@ -153,12 +156,15 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
   final Color classicBrandDot;
 
   // Geometry & Shadows
+  final ClassicRadius classicRadius;
   final double cardRadius;
   final double buttonRadius;
   final double inputRadius;
   final double badgeRadius;
   final double heroRadius;
   final double modalRadius;
+  final double innerRadius;
+  final double brandMarkRadius;
   final List<BoxShadow> cardShadows;
   final List<BoxShadow> heroShadows;
   final List<BoxShadow> floatShadows;
@@ -182,19 +188,82 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
     AvatarTone(background: Color(0x2EFB7185), foreground: Color(0xFFFDA4AF)),
   ];
 
-  /// Resolves exact tokens for any `(variant, colorTheme)` pair.
-  static AppVisualTokens resolve(UiVariant variant, ColorThemeId colorTheme) {
-    final isSoft = variant == UiVariant.soft;
+  /// Returns the exact Classic corner radius values for [profile].
+  static ({
+    double card,
+    double button,
+    double input,
+    double badge,
+    double hero,
+    double modal,
+    double inner,
+    double brandMark,
+  })
+  classicRadiiFor(ClassicRadius profile) {
+    return switch (profile) {
+      ClassicRadius.crisp => (
+        card: 8.0,
+        button: 6.0,
+        input: 6.0,
+        badge: 6.0,
+        hero: 8.0,
+        modal: 10.0,
+        inner: 6.0,
+        brandMark: 6.0,
+      ),
+      ClassicRadius.soft => (
+        card: 14.0,
+        button: 12.0,
+        input: 11.0,
+        badge: 10.0,
+        hero: 14.0,
+        modal: 16.0,
+        inner: 10.0,
+        brandMark: 8.0,
+      ),
+      ClassicRadius.plush => (
+        card: 20.0,
+        button: 16.0,
+        input: 15.0,
+        badge: 12.0,
+        hero: 20.0,
+        modal: 22.0,
+        inner: 14.0,
+        brandMark: 10.0,
+      ),
+      ClassicRadius.pill => (
+        card: 24.0,
+        button: 999.0,
+        input: 18.0,
+        badge: 999.0,
+        hero: 24.0,
+        modal: 26.0,
+        inner: 16.0,
+        brandMark: 12.0,
+      ),
+    };
+  }
 
-    final cardRadius = isSoft ? 22.0 : 8.0;
-    final buttonRadius = isSoft ? 16.0 : 6.0;
-    final inputRadius = isSoft ? 16.0 : 6.0;
-    final badgeRadius = isSoft ? 999.0 : 6.0;
-    final heroRadius = isSoft ? 26.0 : 8.0;
-    final modalRadius = isSoft ? 28.0 : 10.0;
+  /// Resolves exact tokens for any `(variant, colorTheme, classicRadius)` tuple.
+  static AppVisualTokens resolve(
+    UiVariant variant,
+    ColorThemeId colorTheme, {
+    ClassicRadius classicRadius = ClassicRadius.soft,
+  }) {
+    final isSoft = variant == UiVariant.soft;
+    final classic = classicRadiiFor(classicRadius);
+
+    final cardRadius = isSoft ? 22.0 : classic.card;
+    final buttonRadius = isSoft ? 16.0 : classic.button;
+    final inputRadius = isSoft ? 16.0 : classic.input;
+    final badgeRadius = isSoft ? 999.0 : classic.badge;
+    final heroRadius = isSoft ? 26.0 : classic.hero;
+    final modalRadius = isSoft ? 28.0 : classic.modal;
+    final innerRadius = isSoft ? 12.0 : classic.inner;
+    final brandMarkRadius = isSoft ? 11.0 : classic.brandMark;
     final borderWidth = isSoft ? 1.0 : 1.5;
 
-    return switch (colorTheme) {
+    final resolved = switch (colorTheme) {
       ColorThemeId.sage => _buildSage(
         variant: variant,
         isSoft: isSoft,
@@ -273,6 +342,11 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
         borderWidth: borderWidth,
       ),
     };
+    return resolved.copyWith(
+      classicRadius: classicRadius,
+      innerRadius: innerRadius,
+      brandMarkRadius: brandMarkRadius,
+    );
   }
 
   static AppVisualTokens _buildSage({
@@ -1090,6 +1164,9 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
     double? badgeRadius,
     double? heroRadius,
     double? modalRadius,
+    ClassicRadius? classicRadius,
+    double? innerRadius,
+    double? brandMarkRadius,
     List<BoxShadow>? cardShadows,
     List<BoxShadow>? heroShadows,
     List<BoxShadow>? floatShadows,
@@ -1154,6 +1231,9 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
       badgeRadius: badgeRadius ?? this.badgeRadius,
       heroRadius: heroRadius ?? this.heroRadius,
       modalRadius: modalRadius ?? this.modalRadius,
+      classicRadius: classicRadius ?? this.classicRadius,
+      innerRadius: innerRadius ?? this.innerRadius,
+      brandMarkRadius: brandMarkRadius ?? this.brandMarkRadius,
       cardShadows: cardShadows ?? this.cardShadows,
       heroShadows: heroShadows ?? this.heroShadows,
       floatShadows: floatShadows ?? this.floatShadows,
@@ -1236,6 +1316,11 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
       badgeRadius: lerpDouble(badgeRadius, other.badgeRadius, t) ?? badgeRadius,
       heroRadius: lerpDouble(heroRadius, other.heroRadius, t) ?? heroRadius,
       modalRadius: lerpDouble(modalRadius, other.modalRadius, t) ?? modalRadius,
+      classicRadius: t < 0.5 ? classicRadius : other.classicRadius,
+      innerRadius: lerpDouble(innerRadius, other.innerRadius, t) ?? innerRadius,
+      brandMarkRadius:
+          lerpDouble(brandMarkRadius, other.brandMarkRadius, t) ??
+          brandMarkRadius,
       cardShadows: t < 0.5 ? cardShadows : other.cardShadows,
       heroShadows: t < 0.5 ? heroShadows : other.heroShadows,
       floatShadows: t < 0.5 ? floatShadows : other.floatShadows,
