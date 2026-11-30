@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../providers/children_providers.dart';
@@ -32,13 +34,14 @@ class ChildDetailScreen extends ConsumerWidget {
   void _onRecordVisit(BuildContext context, WidgetRef ref) {
     final myFacilities = ref.read(myFacilitiesProvider).value ?? const [];
     if (myFacilities.isEmpty) {
+      final tokens = context.visualTokens;
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
+        SnackBar(
+          content: const Text(
             'Cannot record visit: You have no assigned health facilities.',
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: tokens.crimson,
         ),
       );
       return;
@@ -49,7 +52,7 @@ class ChildDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final tokens = context.visualTokens;
     final childDetailAsync = ref.watch(childDetailProvider(childId));
 
     return Scaffold(
@@ -71,16 +74,14 @@ class ChildDetailScreen extends ConsumerWidget {
             children: [
               Text(
                 child.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+                style: AppTheme.displayTextStyle(context, fontSize: 16),
               ),
               Text(
                 child.medicalRecordId,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontFamily: 'monospace',
-                  color: colorScheme.onSurfaceVariant,
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 11,
+                  color: tokens.inkMuted,
                 ),
               ),
             ],
@@ -116,12 +117,12 @@ class ChildDetailScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline, size: 48, color: colorScheme.error),
+                  Icon(Icons.error_outline, size: 48, color: tokens.crimson),
                   const SizedBox(height: 12),
                   Text(
                     'Failed to load child clinical profile',
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: colorScheme.error,
+                      color: tokens.crimson,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -189,8 +190,6 @@ class _ChildDetailContent extends StatelessWidget {
   }
 
   Widget _buildAlertBanners(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final hasContraindications =
         child.contraindicationNotes != null &&
         child.contraindicationNotes!.trim().isNotEmpty;
@@ -206,91 +205,25 @@ class _ChildDetailContent extends StatelessWidget {
       child: Column(
         children: [
           if (hasContraindications)
-            Container(
-              key: const Key('contraindication_alert_banner'),
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colorScheme.error),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.warning_rounded,
-                    color: colorScheme.onErrorContainer,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CLINICAL CONTRAINDICATION ALERT',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onErrorContainer,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          child.contraindicationNotes!,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onErrorContainer,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: AppAlertBanner(
+                key: const Key('contraindication_alert_banner'),
+                tone: AppAlertTone.danger,
+                icon: Icons.warning_rounded,
+                title: 'CLINICAL CONTRAINDICATION ALERT',
+                message: child.contraindicationNotes!,
               ),
             ),
           if (hasDisability)
-            Container(
-              key: const Key('disability_alert_banner'),
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.amber.shade100,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.amber.shade700),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.accessible_rounded,
-                    color: Colors.amber.shade900,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'RECORDED DISABILITY / SPECIAL CARE',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: Colors.amber.shade900,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          child.disability!,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: AppAlertBanner(
+                key: const Key('disability_alert_banner'),
+                tone: AppAlertTone.warning,
+                icon: Icons.accessible_rounded,
+                title: 'RECORDED DISABILITY / SPECIAL CARE',
+                message: child.disability!,
               ),
             ),
         ],

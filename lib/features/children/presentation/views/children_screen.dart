@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/utils/breakpoints.dart';
 
 import '../../../../shared/models/paginated_children.dart';
@@ -40,6 +41,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final filter = ref.watch(childrenFilterProvider);
     final filterNotifier = ref.read(childrenFilterProvider.notifier);
     final rosterAsync = ref.watch(childrenRosterProvider);
@@ -94,13 +96,14 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                           Icon(
                             Icons.error_outline_rounded,
                             size: 48,
-                            color: theme.colorScheme.error,
+                            color: tokens.crimson,
                           ),
                           const SizedBox(height: 12),
                           Text(
                             'Failed to load children roster',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+                            style: AppTheme.displayTextStyle(
+                              context,
+                              fontSize: 18,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -108,7 +111,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                             error.toString(),
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                              color: tokens.inkMuted,
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -147,6 +150,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
     ThemeData theme,
     ChildrenFilterNotifier filterNotifier,
   ) {
+    final tokens = context.visualTokens;
     return Center(
       key: const Key('children_roster_empty'),
       child: Padding(
@@ -157,21 +161,19 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
             Icon(
               Icons.people_outline_rounded,
               size: 56,
-              color: theme.colorScheme.onSurfaceVariant,
+              color: tokens.inkMuted,
             ),
             const SizedBox(height: 16),
             Text(
               'No children found matching criteria',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTheme.displayTextStyle(context, fontSize: 18),
             ),
             const SizedBox(height: 8),
             Text(
               'Try clearing some filters or register a new child.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: tokens.inkMuted,
               ),
             ),
             const SizedBox(height: 20),
@@ -230,10 +232,14 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
+                    color: context.visualTokens.paperAlt,
+                    borderRadius: BorderRadius.circular(
+                      context.visualTokens.isSoft ? 12 : 6,
+                    ),
+                    border: Border.all(
+                      color: context.visualTokens.borderColor,
+                      width: context.visualTokens.borderWidth,
+                    ),
                   ),
                   child: Row(
                     children: const [

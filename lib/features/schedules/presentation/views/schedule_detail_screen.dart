@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/schedules_providers.dart';
@@ -92,14 +93,14 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                       Icon(
                         Icons.error_outline_rounded,
                         size: 48,
-                        color: theme.colorScheme.error,
+                        color: context.visualTokens.crimson,
                       ),
                       const SizedBox(height: 16),
                       Text(
                         message,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.error,
+                          color: context.visualTokens.crimson,
                         ),
                       ),
                       const SizedBox(height: 16),

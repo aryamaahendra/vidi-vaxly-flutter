@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_list_item.dart';
+import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
 /// Table-like row view for expanded (desktop/tablet landscape) layouts.
@@ -36,38 +38,51 @@ class ChildTableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final primaryGuardian = child.guardians.firstOrNull;
 
     return InkWell(
       key: Key('child_row_${child.id}'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(tokens.isSoft ? 12 : 6),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
+          border: Border(bottom: BorderSide(color: tokens.divider)),
         ),
         child: Row(
           children: [
             // Name & MRID
             Expanded(
               flex: 3,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    child.name,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  InitialsAvatar(
+                    name: child.name,
+                    seed: child.medicalRecordId,
+                    size: 34,
                   ),
-                  Text(
-                    child.medicalRecordId,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontFamily: 'monospace',
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          child.name,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          child.medicalRecordId,
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 11,
+                            color: tokens.inkMuted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -81,12 +96,16 @@ class ChildTableRow extends StatelessWidget {
                 children: [
                   Text(
                     _formatDate(child.dateOfBirth),
-                    style: theme.textTheme.bodySmall,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 12,
+                      color: tokens.ink,
+                    ),
                   ),
                   Text(
                     _formatAge(child.dateOfBirth),
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: tokens.inkMuted,
                     ),
                   ),
                 ],
@@ -129,13 +148,19 @@ class ChildTableRow extends StatelessWidget {
                   if (child.latestGrowthMeasurement != null)
                     Text(
                       '${child.latestGrowthMeasurement!.weightKg.toStringAsFixed(1)} kg / ${child.latestGrowthMeasurement!.heightCm.toStringAsFixed(1)} cm',
-                      style: theme.textTheme.labelSmall,
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 11,
+                        color: tokens.ink,
+                      ),
                     ),
                   if (child.lastVisitDate != null)
                     Text(
                       'Visit: ${_formatDate(child.lastVisitDate!)}',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 11,
+                        color: tokens.inkMuted,
                       ),
                     ),
                   if (child.latestGrowthMeasurement == null &&

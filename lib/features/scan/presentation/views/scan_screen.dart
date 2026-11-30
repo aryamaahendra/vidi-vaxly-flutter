@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/providers/triage_providers.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../widgets/barcode_scanner_view.dart';
@@ -174,39 +176,39 @@ class ScanScreen extends ConsumerWidget {
     bool isExpanded = false,
   }) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
     return switch (triageState) {
-      TriageLookupIdle() => _buildIdlePrompt(theme, isExpanded: isExpanded),
-      TriageLookupLoading(:final medicalRecordId) => Card(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: theme.colorScheme.outlineVariant),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const CircularProgressIndicator(),
-                const SizedBox(height: 16),
-                Text(
-                  'Looking up Medical Record ID:',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+      TriageLookupIdle() => _buildIdlePrompt(
+        context,
+        theme,
+        isExpanded: isExpanded,
+      ),
+      TriageLookupLoading(:final medicalRecordId) => AppSurfaceCard(
+        padding: const EdgeInsets.all(32),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(
+                'Looking up Medical Record ID:',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: tokens.inkMuted,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  medicalRecordId,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.bold,
-                  ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                medicalRecordId,
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: tokens.ink,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -218,16 +220,10 @@ class ScanScreen extends ConsumerWidget {
         medicalRecordId: medicalRecordId,
         onScanAgain: () => ref.read(triageLookupProvider.notifier).reset(),
       ),
-      TriageLookupError(:final message, :final medicalRecordId) => Card(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(
-            color: theme.colorScheme.error.withValues(alpha: 0.5),
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Padding(
+      TriageLookupError(:final message, :final medicalRecordId) =>
+        AppSurfaceCard(
           padding: const EdgeInsets.all(24),
+          borderColor: tokens.isSoft ? tokens.dangerBorder : tokens.borderColor,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -235,16 +231,17 @@ class ScanScreen extends ConsumerWidget {
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
-                    color: theme.colorScheme.error,
+                    color: tokens.crimson,
                     size: 24,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Triage Lookup Failed',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.error,
+                      style: AppTheme.displayTextStyle(
+                        context,
+                        fontSize: 16,
+                        color: tokens.crimson,
                       ),
                     ),
                   ),
@@ -253,16 +250,16 @@ class ScanScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 message,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onErrorContainer,
-                ),
+                style: theme.textTheme.bodyMedium?.copyWith(color: tokens.ink),
               ),
               if (medicalRecordId != null) ...[
                 const SizedBox(height: 8),
                 Text(
                   'Attempted ID: $medicalRecordId',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: 'monospace',
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
+                    color: tokens.inkMuted,
                   ),
                 ),
               ],
@@ -286,50 +283,44 @@ class ScanScreen extends ConsumerWidget {
             ],
           ),
         ),
-      ),
     };
   }
 
-  Widget _buildIdlePrompt(ThemeData theme, {bool isExpanded = false}) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(isExpanded ? 48 : 24),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.document_scanner_outlined,
-                size: isExpanded ? 56 : 40,
-                color: theme.colorScheme.onSurfaceVariant.withValues(
-                  alpha: 0.6,
-                ),
+  Widget _buildIdlePrompt(
+    BuildContext context,
+    ThemeData theme, {
+    bool isExpanded = false,
+  }) {
+    final tokens = context.visualTokens;
+    return AppSurfaceCard(
+      padding: EdgeInsets.all(isExpanded ? 48 : 24),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.document_scanner_outlined,
+              size: isExpanded ? 56 : 40,
+              color: tokens.inkMuted.withValues(alpha: 0.65),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Ready to Triage',
+              style: AppTheme.displayTextStyle(
+                context,
+                fontSize: 16,
+                color: tokens.inkMuted,
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Ready to Triage',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Scan a KMS Card barcode/QR, enter a Medical Record ID, or pick a child from the recent list to view immunization and triage summary.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: tokens.inkMuted,
               ),
-              const SizedBox(height: 6),
-              Text(
-                'Scan a KMS Card barcode/QR, enter a Medical Record ID, or pick a child from the recent list to view immunization and triage summary.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );

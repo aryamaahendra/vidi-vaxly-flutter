@@ -207,6 +207,7 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final clinicalColors =
         theme.extension<ClinicalStatusColors>() ??
         (theme.brightness == Brightness.dark
@@ -287,8 +288,11 @@ class StatusBadge extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: border),
+          borderRadius: BorderRadius.circular(tokens.badgeRadius),
+          border: Border.all(
+            color: tokens.isSoft ? border : tokens.borderColor,
+            width: tokens.borderWidth,
+          ),
         ),
         child: content,
       ),

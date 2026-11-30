@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/catalogs.dart';
@@ -9,6 +10,7 @@ import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/providers/child_providers.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../models/visit_form_data.dart';
@@ -327,7 +329,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                 ? 'Clinical visit committed successfully.'
                 : 'Visit draft saved.',
           ),
-          backgroundColor: Colors.green.shade800,
+          backgroundColor: context.visualTokens.primary,
         ),
       );
       if (Navigator.of(context).canPop()) {
@@ -338,9 +340,6 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     // Data dependencies
     final childAsync = ref.watch(childDetailProvider(widget.childId));
     final user = ref.watch(currentUserProvider);
@@ -413,54 +412,20 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (submissionState.hasError) ...[
-                    Container(
+                    AppAlertBanner(
                       key: const Key('submission_error_banner'),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.error_outline,
-                            color: colorScheme.error,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Submission Failed',
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    color: colorScheme.onErrorContainer,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${submissionState.error}',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onErrorContainer,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          FilledButton.tonal(
-                            key: const Key('retry_submission_button'),
-                            onPressed: submissionState.isLoading
-                                ? null
-                                : () => _submit(
-                                    commit: _lastAttemptedCommit ?? false,
-                                    isRetry: true,
-                                  ),
-                            child: const Text('Retry'),
-                          ),
-                        ],
+                      tone: AppAlertTone.danger,
+                      title: 'Submission Failed',
+                      message: '${submissionState.error}',
+                      action: FilledButton.tonal(
+                        key: const Key('retry_submission_button'),
+                        onPressed: submissionState.isLoading
+                            ? null
+                            : () => _submit(
+                                commit: _lastAttemptedCommit ?? false,
+                                isRetry: true,
+                              ),
+                        child: const Text('Retry'),
                       ),
                     ),
                     const SizedBox(height: 16),

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/eligible_child.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
+import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../providers/schedules_providers.dart';
 
@@ -27,15 +30,14 @@ class EligibleChildrenSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Eligible Children Roster',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTheme.displayTextStyle(context, fontSize: 17),
         ),
         const SizedBox(height: 8),
 
@@ -57,9 +59,6 @@ class EligibleChildrenSection extends StatelessWidget {
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 8,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               ),
@@ -91,7 +90,7 @@ class EligibleChildrenSection extends StatelessWidget {
             child: Text(
               'No eligible children rostered for this Posyandu Schedule.',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: tokens.inkMuted,
               ),
             ),
           )
@@ -102,7 +101,7 @@ class EligibleChildrenSection extends StatelessWidget {
             child: Text(
               'No children match the active search or status filter.',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: tokens.inkMuted,
               ),
             ),
           )
@@ -138,21 +137,19 @@ class _EligibleChildrenTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
+    return AppSurfaceCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           // Table Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(8),
+              color: tokens.paperAlt,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(tokens.cardRadius),
               ),
             ),
             child: Row(
@@ -211,7 +208,7 @@ class _EligibleChildrenTable extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: children.length,
             separatorBuilder: (_, _) =>
-                Divider(height: 1, color: theme.colorScheme.outlineVariant),
+                Divider(height: 1, color: tokens.divider),
             itemBuilder: (context, index) {
               final child = children[index];
               return InkWell(
@@ -226,22 +223,38 @@ class _EligibleChildrenTable extends StatelessWidget {
                       // Child Name & ID
                       Expanded(
                         flex: 3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
-                            Text(
-                              child.name,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
+                            InitialsAvatar(
+                              name: child.name,
+                              seed:
+                                  child.medicalRecordId ??
+                                  child.canonicalChildId,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    child.name,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (child.medicalRecordId != null)
+                                    Text(
+                                      child.medicalRecordId!,
+                                      style: AppTheme.monoTextStyle(
+                                        context,
+                                        fontSize: 11,
+                                        color: tokens.inkMuted,
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                            if (child.medicalRecordId != null)
-                              Text(
-                                child.medicalRecordId!,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
                           ],
                         ),
                       ),
@@ -259,8 +272,10 @@ class _EligibleChildrenTable extends StatelessWidget {
                             ),
                             Text(
                               'DOB: ${child.formattedDateOfBirth}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                              style: AppTheme.monoTextStyle(
+                                context,
+                                fontSize: 11,
+                                color: tokens.inkMuted,
                               ),
                             ),
                           ],
@@ -287,8 +302,10 @@ class _EligibleChildrenTable extends StatelessWidget {
                                   if (child.guardianPhone != null)
                                     child.guardianPhone,
                                 ].join(' • '),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                style: AppTheme.monoTextStyle(
+                                  context,
+                                  fontSize: 11,
+                                  color: tokens.inkMuted,
                                 ),
                               ),
                           ],
@@ -338,79 +355,82 @@ class _EligibleChildCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
     final hasGuardianInfo =
         child.guardianName != null ||
         child.guardianPhone != null ||
         child.guardianRelationship != null;
 
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AppSurfaceCard(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InitialsAvatar(
+                  name: child.name,
+                  seed: child.medicalRecordId ?? child.canonicalChildId,
+                  size: 36,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        child.name,
+                        style: AppTheme.displayTextStyle(context, fontSize: 15),
+                      ),
+                      if (child.medicalRecordId != null)
                         Text(
-                          child.name,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                          child.medicalRecordId!,
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 11,
+                            color: tokens.inkMuted,
                           ),
                         ),
-                        if (child.medicalRecordId != null)
-                          Text(
-                            child.medicalRecordId!,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
-                  StatusBadge.fromStatus(child.serviceStatus.label),
-                ],
+                ),
+                StatusBadge.fromStatus(child.serviceStatus.label),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Age: ${child.formattedAge} (DOB: ${child.formattedDateOfBirth}) • Sex: ${child.gender ?? "-"}',
+              style: AppTheme.monoTextStyle(
+                context,
+                fontSize: 12,
+                color: tokens.ink,
               ),
-              const SizedBox(height: 6),
+            ),
+            if (hasGuardianInfo) ...[
+              const SizedBox(height: 2),
               Text(
-                'Age: ${child.formattedAge} (DOB: ${child.formattedDateOfBirth}) • Sex: ${child.gender ?? "-"}',
-                style: theme.textTheme.bodySmall,
+                'Guardian: ${child.guardianName ?? '-'}${child.guardianRelationship != null ? ' (${child.guardianRelationship})' : ''}${child.guardianPhone != null ? ' • ${child.guardianPhone}' : ''}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: tokens.inkMuted,
+                ),
               ),
-              if (hasGuardianInfo) ...[
-                const SizedBox(height: 2),
-                Text(
-                  'Guardian: ${child.guardianName ?? '-'}${child.guardianRelationship != null ? ' (${child.guardianRelationship})' : ''}${child.guardianPhone != null ? ' • ${child.guardianPhone}' : ''}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (child.suggestedDoses.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: child.suggestedDoses.map((dose) {
-                    return _SuggestedDoseBadge(dose: dose);
-                  }).toList(),
-                ),
-              ],
             ],
-          ),
+            if (child.suggestedDoses.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: child.suggestedDoses.map((dose) {
+                  return _SuggestedDoseBadge(dose: dose);
+                }).toList(),
+              ),
+            ],
+          ],
         ),
       ),
     );

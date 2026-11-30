@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/utils/date_utils.dart';
 
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/immunization_status.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../models/visit_form_data.dart';
@@ -395,7 +398,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Clinical visit committed successfully.'),
-            backgroundColor: Colors.green.shade800,
+            backgroundColor: context.visualTokens.primary,
           ),
         );
         if (Navigator.of(context).canPop()) {
@@ -406,7 +409,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Draft changes saved.'),
-          backgroundColor: Colors.green.shade800,
+          backgroundColor: context.visualTokens.primary,
         ),
       );
       if (Navigator.of(context).canPop()) {
@@ -418,7 +421,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final tokens = context.visualTokens;
 
     final visitDetailAsync = ref.watch(visitDetailProvider(widget.visitId));
     final vaccinesAsync = ref.watch(vaccinesCatalogProvider);
@@ -457,20 +460,18 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline, size: 48, color: colorScheme.error),
+                  Icon(Icons.error_outline, size: 48, color: tokens.crimson),
                   const SizedBox(height: 12),
                   Text(
                     'Failed to load visit details',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTheme.displayTextStyle(context, fontSize: 18),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '$error',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                      color: tokens.inkMuted,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -494,24 +495,18 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.lock_rounded,
-                        size: 56,
-                        color: colorScheme.error,
-                      ),
+                      Icon(Icons.lock_rounded, size: 56, color: tokens.crimson),
                       const SizedBox(height: 16),
                       Text(
                         'Committed Visit Locked',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTheme.displayTextStyle(context, fontSize: 20),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Committed visits are permanently locked and cannot be edited.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                          color: tokens.inkMuted,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -596,99 +591,52 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (submissionState.hasError) ...[
-                        Container(
+                        AppAlertBanner(
                           key: const Key('draft_submission_error_banner'),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: colorScheme.errorContainer,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.error_outline,
-                                color: colorScheme.error,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Update Failed',
-                                      style: theme.textTheme.titleSmall
-                                          ?.copyWith(
-                                            color: colorScheme.onErrorContainer,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${submissionState.error}',
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: colorScheme.onErrorContainer,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              FilledButton.tonal(
-                                key: const Key('retry_draft_update_button'),
-                                onPressed: submissionState.isLoading
-                                    ? null
-                                    : () => _submitChanges(
-                                        commitAfterSave: false,
-                                      ),
-                                child: const Text('Retry'),
-                              ),
-                            ],
+                          tone: AppAlertTone.danger,
+                          title: 'Update Failed',
+                          message: '${submissionState.error}',
+                          action: FilledButton.tonal(
+                            key: const Key('retry_draft_update_button'),
+                            onPressed: submissionState.isLoading
+                                ? null
+                                : () => _submitChanges(commitAfterSave: false),
+                            child: const Text('Retry'),
                           ),
                         ),
                         const SizedBox(height: 16),
                       ],
 
                       // Read-only Facility banner (encounters belong to facility where opened)
-                      Card(
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(color: colorScheme.outlineVariant),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.local_hospital_outlined,
-                                color: colorScheme.primary,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Facility',
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
-                                            color: colorScheme.onSurfaceVariant,
-                                          ),
+                      AppSurfaceCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.local_hospital_outlined,
+                              color: tokens.primary,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Facility',
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(color: tokens.inkMuted),
+                                  ),
+                                  Text(
+                                    visit.facility.name,
+                                    style: AppTheme.displayTextStyle(
+                                      context,
+                                      fontSize: 16,
                                     ),
-                                    Text(
-                                      visit.facility.name,
-                                      style: theme.textTheme.titleMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 16),

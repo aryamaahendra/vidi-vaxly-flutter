@@ -3,8 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../shared/models/clinical_triage.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
+import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
 /// Comprehensive clinical triage summary card.
@@ -61,6 +65,7 @@ class TriageSummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final session = ref.watch(sessionProvider);
 
     // Check staff assigned facilities count
@@ -70,37 +75,41 @@ class TriageSummaryCard extends ConsumerWidget {
     };
     final canRecordVisit = staffAssignedFacilitiesCount > 0;
 
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(
-          color: theme.colorScheme.primary.withValues(alpha: 0.3),
-          width: 1.5,
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return AppSurfaceCard(
+      padding: EdgeInsets.zero,
+      borderColor: tokens.isSoft
+          ? tokens.primary.withValues(alpha: 0.35)
+          : tokens.borderColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Header Bar with reset option
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
+            decoration: BoxDecoration(
+              color: tokens.primarySoft,
+              border: Border(
+                bottom: BorderSide(
+                  color: tokens.divider,
+                  width: tokens.borderWidth,
+                ),
+              ),
+            ),
             child: Row(
               children: [
                 Icon(
                   Icons.verified_user_rounded,
-                  color: theme.colorScheme.primary,
+                  color: tokens.primarySoftText,
                   size: 22,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Clinical Triage Resolved',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+                    style: AppTheme.displayTextStyle(
+                      context,
+                      fontSize: 16,
+                      color: tokens.primarySoftText,
                     ),
                   ),
                 ),
@@ -121,7 +130,7 @@ class TriageSummaryCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Demographics Row: Name, ID, Age, DOB, Sex, Blood Type
-                _buildDemographicsSection(theme),
+                _buildDemographicsSection(context, theme),
                 const SizedBox(height: 16),
 
                 // Contraindications & Disability Warnings
@@ -129,17 +138,21 @@ class TriageSummaryCard extends ConsumerWidget {
                         triage.contraindications!.trim().isNotEmpty) ||
                     (triage.disability != null &&
                         triage.disability!.trim().isNotEmpty)) ...[
-                  _buildWarningsSection(theme),
+                  _buildWarningsSection(),
                   const SizedBox(height: 16),
                 ],
 
                 // Immunization Status & Due Alerts
-                _buildImmunizationSection(theme),
+                _buildImmunizationSection(context, theme),
                 const SizedBox(height: 16),
 
                 // Growth Measurement
                 if (triage.latestGrowthMeasurement != null) ...[
-                  _buildGrowthSection(theme, triage.latestGrowthMeasurement!),
+                  _buildGrowthSection(
+                    context,
+                    theme,
+                    triage.latestGrowthMeasurement!,
+                  ),
                   const SizedBox(height: 16),
                 ],
 
@@ -149,11 +162,11 @@ class TriageSummaryCard extends ConsumerWidget {
 
                 // Recent Visits
                 if (triage.recentVisits.isNotEmpty) ...[
-                  _buildRecentVisitsSection(theme),
+                  _buildRecentVisitsSection(context, theme),
                   const SizedBox(height: 16),
                 ],
 
-                const Divider(height: 24),
+                Divider(height: 24, color: tokens.divider),
 
                 // Bottom Action Buttons: Record Visit & Open Full Record
                 _buildActionButtons(context, theme, canRecordVisit),
@@ -165,147 +178,117 @@ class TriageSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildDemographicsSection(ThemeData theme) {
-    return Column(
+  Widget _buildDemographicsSection(BuildContext context, ThemeData theme) {
+    final tokens = context.visualTokens;
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        InitialsAvatar(
+          name: triage.name,
+          seed: triage.medicalRecordId,
+          size: 46,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                triage.name,
+                style: AppTheme.displayTextStyle(context, fontSize: 20),
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  Text(
-                    triage.name,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.paperAlt,
+                      borderRadius: BorderRadius.circular(
+                        tokens.isSoft ? 8 : 4,
+                      ),
+                    ),
+                    child: Text(
+                      triage.medicalRecordId,
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: tokens.ink,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          triage.medicalRecordId,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontFamily: 'monospace',
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '${triage.sex.name.toUpperCase()} • ${_formatAge(triage.dateOfBirth)} (${_formatDate(triage.dateOfBirth)})',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    '${triage.sex.name.toUpperCase()} • ${_formatAge(triage.dateOfBirth)} (${_formatDate(triage.dateOfBirth)})',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: tokens.inkMuted,
+                    ),
                   ),
                 ],
               ),
-            ),
-            if (triage.bloodType != null)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.errorContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  'Blood: ${triage.bloodType!.name.toUpperCase()}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
+        if (triage.bloodType != null) ...[
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: tokens.coralSoft,
+              borderRadius: BorderRadius.circular(tokens.badgeRadius),
+              border: Border.all(
+                color: tokens.isSoft ? tokens.dangerBorder : tokens.borderColor,
+                width: tokens.borderWidth,
+              ),
+            ),
+            child: Text(
+              'Blood: ${triage.bloodType!.name.toUpperCase()}',
+              style: AppTheme.monoTextStyle(
+                context,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: tokens.crimson,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
 
-  Widget _buildWarningsSection(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF3CD),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFFFEEBA)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(
-                Icons.warning_amber_rounded,
-                color: Color(0xFF856404),
-                size: 20,
-              ),
-              SizedBox(width: 6),
-              Text(
-                'Clinical Attention Required',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF856404),
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-          if (triage.contraindications != null &&
-              triage.contraindications!.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Contraindications: ${triage.contraindications!}',
-              style: const TextStyle(
-                color: Color(0xFF856404),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-          if (triage.disability != null &&
-              triage.disability!.trim().isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              'Disability: ${triage.disability!}',
-              style: const TextStyle(
-                color: Color(0xFF856404),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ],
-      ),
+  Widget _buildWarningsSection() {
+    final parts = <String>[
+      if (triage.contraindications != null &&
+          triage.contraindications!.trim().isNotEmpty)
+        'Contraindications: ${triage.contraindications!}',
+      if (triage.disability != null && triage.disability!.trim().isNotEmpty)
+        'Disability: ${triage.disability!}',
+    ];
+    return AppAlertBanner(
+      tone: AppAlertTone.warning,
+      title: 'Clinical Attention Required',
+      message: parts.join('\n'),
     );
   }
 
-  Widget _buildImmunizationSection(ThemeData theme) {
+  Widget _buildImmunizationSection(BuildContext context, ThemeData theme) {
+    final tokens = context.visualTokens;
     final status = triage.immunizationStatus;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(10),
+        color: tokens.paperAlt,
+        borderRadius: BorderRadius.circular(tokens.isSoft ? 14 : 6),
+        border: tokens.isSoft
+            ? null
+            : Border.all(color: tokens.borderColor, width: 1.25),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -317,16 +300,16 @@ class TriageSummaryCard extends ConsumerWidget {
             children: [
               Text(
                 'Immunization Status:',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTheme.displayTextStyle(context, fontSize: 14),
               ),
               StatusBadge.fromStatus(status.childOverallStatus.toWire()),
               Text(
                 '• ${status.dosesCompleted} doses completed',
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: tokens.inkMuted,
                 ),
               ),
             ],
@@ -336,7 +319,11 @@ class TriageSummaryCard extends ConsumerWidget {
             Text(
               'Series Completion: ${status.seriesCompletion!.completedSeries}/${status.seriesCompletion!.totalSeries} completed'
               '${status.seriesCompletion!.isComplete ? ' (All Completed)' : ''}',
-              style: theme.textTheme.bodySmall,
+              style: AppTheme.monoTextStyle(
+                context,
+                fontSize: 12,
+                color: tokens.ink,
+              ),
             ),
           ],
 
@@ -344,10 +331,16 @@ class TriageSummaryCard extends ConsumerWidget {
           if (status.overdueDoses.isNotEmpty) ...[
             const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: theme.colorScheme.errorContainer.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(6),
+                color: tokens.coralSoft,
+                borderRadius: BorderRadius.circular(tokens.isSoft ? 10 : 6),
+                border: Border.all(
+                  color: tokens.isSoft
+                      ? tokens.dangerBorder
+                      : tokens.borderColor,
+                  width: tokens.isSoft ? 1.0 : 1.25,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,37 +349,50 @@ class TriageSummaryCard extends ConsumerWidget {
                     children: [
                       Icon(
                         Icons.error_outline_rounded,
-                        color: theme.colorScheme.onErrorContainer,
+                        color: tokens.crimson,
                         size: 16,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         'Overdue Doses (${status.overdueDoses.length}):',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onErrorContainer,
+                          fontWeight: FontWeight.w700,
+                          color: tokens.crimson,
                           fontSize: 12,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
                     children: status.overdueDoses.map((dose) {
-                      return Chip(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        label: Text(
-                          '${dose.vaccineName} #${dose.doseNumber}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: theme.colorScheme.onErrorContainer,
-                            fontWeight: FontWeight.w600,
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.surface,
+                          borderRadius: BorderRadius.circular(
+                            tokens.badgeRadius,
+                          ),
+                          border: Border.all(
+                            color: tokens.isSoft
+                                ? tokens.dangerBorder
+                                : tokens.borderColor,
                           ),
                         ),
-                        backgroundColor: theme.colorScheme.errorContainer,
+                        child: Text(
+                          '${dose.vaccineName} #${dose.doseNumber}',
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.crimson,
+                          ),
+                        ),
                       );
                     }).toList(),
                   ),
@@ -399,49 +405,66 @@ class TriageSummaryCard extends ConsumerWidget {
           if (status.dosesDueToday.isNotEmpty) ...[
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF3CD),
-                borderRadius: BorderRadius.circular(6),
+                color: tokens.ochreSoft,
+                borderRadius: BorderRadius.circular(tokens.isSoft ? 10 : 6),
+                border: Border.all(
+                  color: tokens.isSoft ? tokens.warnBorder : tokens.borderColor,
+                  width: tokens.isSoft ? 1.0 : 1.25,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    children: const [
+                    children: [
                       Icon(
                         Icons.schedule_rounded,
-                        color: Color(0xFF856404),
+                        color: tokens.warnText,
                         size: 16,
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Text(
                         'Doses Due Today:',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF856404),
+                          fontWeight: FontWeight.w700,
+                          color: tokens.warnText,
                           fontSize: 12,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
                     children: status.dosesDueToday.map((dose) {
-                      return Chip(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        label: Text(
-                          '${dose.vaccineName} #${dose.doseNumber}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF856404),
-                            fontWeight: FontWeight.w600,
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.warnIconBg,
+                          borderRadius: BorderRadius.circular(
+                            tokens.badgeRadius,
+                          ),
+                          border: Border.all(
+                            color: tokens.isSoft
+                                ? tokens.warnBorder
+                                : tokens.borderColor,
                           ),
                         ),
-                        backgroundColor: const Color(0xFFFFEEBA),
+                        child: Text(
+                          '${dose.vaccineName} #${dose.doseNumber}',
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.warnText,
+                          ),
+                        ),
                       );
                     }).toList(),
                   ),
@@ -454,49 +477,54 @@ class TriageSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildGrowthSection(ThemeData theme, TriageGrowthMeasurement growth) {
+  Widget _buildGrowthSection(
+    BuildContext context,
+    ThemeData theme,
+    TriageGrowthMeasurement growth,
+  ) {
+    final tokens = context.visualTokens;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(10),
+        color: tokens.paperAlt,
+        borderRadius: BorderRadius.circular(tokens.isSoft ? 14 : 6),
+        border: tokens.isSoft
+            ? null
+            : Border.all(color: tokens.borderColor, width: 1.25),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.straighten_rounded,
-                size: 18,
-                color: theme.colorScheme.primary,
-              ),
+              Icon(Icons.straighten_rounded, size: 18, color: tokens.primary),
               const SizedBox(width: 6),
               Text(
                 'Latest Growth (${_formatDate(growth.visitDate)})',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTheme.displayTextStyle(context, fontSize: 14),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             children: [
               _buildGrowthStat(
+                context,
                 theme,
                 'Weight',
                 '${growth.weightKg.toStringAsFixed(1)} kg',
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 20),
               _buildGrowthStat(
+                context,
                 theme,
                 'Height',
                 '${growth.heightCm.toStringAsFixed(1)} cm',
               ),
               if (growth.headCircumferenceCm != null) ...[
-                const SizedBox(width: 16),
+                const SizedBox(width: 20),
                 _buildGrowthStat(
+                  context,
                   theme,
                   'Head Circ.',
                   '${growth.headCircumferenceCm!.toStringAsFixed(1)} cm',
@@ -509,20 +537,27 @@ class TriageSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildGrowthStat(ThemeData theme, String label, String value) {
+  Widget _buildGrowthStat(
+    BuildContext context,
+    ThemeData theme,
+    String label,
+    String value,
+  ) {
+    final tokens = context.visualTokens;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          style: theme.textTheme.labelSmall?.copyWith(color: tokens.inkMuted),
         ),
         Text(
           value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+          style: AppTheme.monoTextStyle(
+            context,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: tokens.ink,
           ),
         ),
       ],
@@ -533,6 +568,7 @@ class TriageSummaryCard extends ConsumerWidget {
     BuildContext context,
     ThemeData theme,
   ) {
+    final tokens = context.visualTokens;
     final wilayah = triage.wilayah;
 
     return Column(
@@ -541,11 +577,7 @@ class TriageSummaryCard extends ConsumerWidget {
         // Wilayah summary
         Row(
           children: [
-            Icon(
-              Icons.location_on_outlined,
-              size: 18,
-              color: theme.colorScheme.primary,
-            ),
+            Icon(Icons.location_on_outlined, size: 18, color: tokens.primary),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -564,8 +596,8 @@ class TriageSummaryCard extends ConsumerWidget {
           Text(
             'Guardians:',
             style: theme.textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+              color: tokens.inkMuted,
             ),
           ),
           const SizedBox(height: 4),
@@ -577,7 +609,11 @@ class TriageSummaryCard extends ConsumerWidget {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  const Icon(Icons.person_outline_rounded, size: 16),
+                  Icon(
+                    Icons.person_outline_rounded,
+                    size: 16,
+                    color: tokens.inkMuted,
+                  ),
                   Text(
                     '${guardian.name} (${guardian.relationship})',
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -588,8 +624,10 @@ class TriageSummaryCard extends ConsumerWidget {
                       guardian.phone!.trim().isNotEmpty) ...[
                     Text(
                       guardian.phone!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 12,
+                        color: tokens.inkMuted,
                       ),
                     ),
                     IconButton(
@@ -618,15 +656,16 @@ class TriageSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildRecentVisitsSection(ThemeData theme) {
+  Widget _buildRecentVisitsSection(BuildContext context, ThemeData theme) {
+    final tokens = context.visualTokens;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Recent Clinical Visits (${triage.recentVisits.length}):',
           style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+            color: tokens.inkMuted,
           ),
         ),
         const SizedBox(height: 4),
@@ -635,12 +674,19 @@ class TriageSummaryCard extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Row(
               children: [
-                const Icon(Icons.event_available_rounded, size: 16),
+                Icon(
+                  Icons.event_available_rounded,
+                  size: 16,
+                  color: tokens.primary,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   '${_formatDate(visit.visitDate)} @ ${visit.facilityName}',
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
+                    color: tokens.ink,
                   ),
                 ),
                 if (visit.administeredVaccines.isNotEmpty) ...[
@@ -649,7 +695,7 @@ class TriageSummaryCard extends ConsumerWidget {
                     child: Text(
                       '(${visit.administeredVaccines.join(', ')})',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: tokens.inkMuted,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),

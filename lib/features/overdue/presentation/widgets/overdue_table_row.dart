@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/overdue.dart';
+import '../../../../shared/widgets/initials_avatar.dart';
 
 /// Table row view for expanded (desktop/tablet landscape) layouts.
 class OverdueTableRow extends StatelessWidget {
@@ -54,6 +55,7 @@ class OverdueTableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final clinicalColors =
         theme.extension<ClinicalStatusColors>() ??
         (theme.brightness == Brightness.dark
@@ -65,13 +67,11 @@ class OverdueTableRow extends StatelessWidget {
     return InkWell(
       key: Key('overdue_row_${child.id}'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(tokens.isSoft ? 12 : 6),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
+          border: Border(bottom: BorderSide(color: tokens.divider)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -79,21 +79,35 @@ class OverdueTableRow extends StatelessWidget {
             // 1. Child Name & MRID
             Expanded(
               flex: 3,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+              child: Row(
                 children: [
-                  Text(
-                    child.name,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  InitialsAvatar(
+                    name: child.name,
+                    seed: child.medicalRecordId,
+                    size: 34,
                   ),
-                  Text(
-                    child.medicalRecordId,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontFamily: 'monospace',
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          child.name,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          child.medicalRecordId,
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 11,
+                            color: tokens.inkMuted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -109,14 +123,17 @@ class OverdueTableRow extends StatelessWidget {
                 children: [
                   Text(
                     _formatAge(child.dateOfBirth),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w500,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
                     ),
                   ),
                   Text(
                     child.sex == ChildSex.male ? 'Male' : 'Female',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: tokens.inkMuted,
                     ),
                   ),
                 ],
@@ -140,7 +157,7 @@ class OverdueTableRow extends StatelessWidget {
                     Text(
                       child.facilityName!,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: tokens.inkMuted,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -165,18 +182,24 @@ class OverdueTableRow extends StatelessWidget {
                             color: clinicalColors.overdueContainer.withValues(
                               alpha: 0.5,
                             ),
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(
+                              tokens.isSoft ? 6 : 4,
+                            ),
                             border: Border.all(
-                              color: clinicalColors.overdue.withValues(
-                                alpha: 0.2,
-                              ),
+                              color: tokens.isSoft
+                                  ? clinicalColors.overdue.withValues(
+                                      alpha: 0.25,
+                                    )
+                                  : tokens.borderColor,
+                              width: tokens.isSoft ? 1.0 : 1.25,
                             ),
                           ),
                           child: Text(
                             '${dose.vaccineName} ${dose.doseNumber} (${_formatDate(dose.dueDate)})',
-                            style: theme.textTheme.labelSmall?.copyWith(
+                            style: AppTheme.monoTextStyle(
+                              context,
                               fontSize: 10,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                               color: clinicalColors.onOverdueContainer,
                             ),
                           ),
@@ -217,16 +240,21 @@ class OverdueTableRow extends StatelessWidget {
                                 Icon(
                                   Icons.phone_outlined,
                                   size: 12,
-                                  color: theme.colorScheme.primary,
+                                  color: tokens.primarySoftText,
                                 ),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     primaryGuardian.phone!,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: theme.colorScheme.primary,
-                                      decoration: TextDecoration.underline,
-                                    ),
+                                    style:
+                                        AppTheme.monoTextStyle(
+                                          context,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: tokens.primarySoftText,
+                                        ).copyWith(
+                                          decoration: TextDecoration.underline,
+                                        ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -234,7 +262,7 @@ class OverdueTableRow extends StatelessWidget {
                                 Icon(
                                   Icons.copy_rounded,
                                   size: 11,
-                                  color: theme.colorScheme.primary,
+                                  color: tokens.primarySoftText,
                                 ),
                               ],
                             ),
@@ -258,15 +286,20 @@ class OverdueTableRow extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: clinicalColors.overdueContainer,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(tokens.badgeRadius),
                     border: Border.all(
-                      color: clinicalColors.overdue.withValues(alpha: 0.3),
+                      color: tokens.isSoft
+                          ? clinicalColors.overdue.withValues(alpha: 0.3)
+                          : tokens.borderColor,
+                      width: tokens.borderWidth,
                     ),
                   ),
                   child: Text(
                     '${child.daysOverdue}d overdue',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
                       color: clinicalColors.onOverdueContainer,
                     ),
                   ),

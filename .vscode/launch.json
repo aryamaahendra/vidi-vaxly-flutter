@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Android Emulator (Local API 10.0.2.2:3090)",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": [
+        "--dart-define",
+        "API_BASE_URL=http://10.0.2.2:3090"
+      ]
+    },
+    {
+      "name": "Android Emulator (Mock Auth)",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": [
+        "--dart-define",
+        "USE_MOCK_AUTH=true"
+      ]
+    },
+    {
+      "name": "Desktop (localhost:3090)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "linux",
+      "toolArgs": [
+        "--dart-define",
+        "API_BASE_URL=http://localhost:3090"
+      ]
+    }
+  ]
+}

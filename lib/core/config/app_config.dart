@@ -21,10 +21,10 @@ class AppConfig {
   );
 
   /// Base URL of your backend API.
-  /// Defaults to `http://localhost:3099` via `String.fromEnvironment`.
+  /// Defaults to `http://localhost:3090` via `String.fromEnvironment`.
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:3099',
+    defaultValue: 'http://localhost:3090',
   );
 
   // --- Auth & System Endpoints ---

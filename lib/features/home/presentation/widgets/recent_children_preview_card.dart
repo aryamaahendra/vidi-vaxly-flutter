@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/child_list_item.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
+import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
 /// Recent Children preview panel on the field dashboard.
 ///
 /// Lists the 5 most recent children with:
+/// - Initials avatar
 /// - Child name
 /// - Wilayah name
 /// - Immunization Status badge
@@ -21,108 +25,87 @@ class RecentChildrenPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Section Header
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.child_care_rounded,
-                      color: theme.colorScheme.primary,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        'Recent Children',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                TextButton(
-                  key: const Key('view_all_children_button'),
-                  onPressed: () => context.go('/children'),
-                  child: const Text('View All Children'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (children.isEmpty)
-              _buildEmptyState(theme)
-            else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: children.length,
-                separatorBuilder: (context, index) => Divider(
-                  height: 16,
-                  color: theme.colorScheme.outlineVariant.withValues(
-                    alpha: 0.4,
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Section Header
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.child_care_rounded,
+                    color: tokens.primary,
+                    size: 20,
                   ),
-                ),
-                itemBuilder: (context, index) {
-                  final child = children[index];
-                  return _buildChildTile(context, theme, child);
-                },
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      'Recent Children',
+                      style: AppTheme.displayTextStyle(context, fontSize: 16),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
-          ],
-        ),
+              TextButton(
+                key: const Key('view_all_children_button'),
+                onPressed: () => context.go('/children'),
+                child: const Text('View All Children'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (children.isEmpty)
+            _buildEmptyState(context, theme)
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: children.length,
+              separatorBuilder: (context, index) =>
+                  Divider(height: 16, color: tokens.divider),
+              itemBuilder: (context, index) {
+                final child = children[index];
+                return _buildChildTile(context, theme, child);
+              },
+            ),
+        ],
       ),
     );
   }
 
-  Widget _buildEmptyState(ThemeData theme) {
+  Widget _buildEmptyState(BuildContext context, ThemeData theme) {
+    final tokens = context.visualTokens;
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        color: tokens.paperAlt,
+        borderRadius: BorderRadius.circular(tokens.isSoft ? 14 : 6),
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.people_outline_rounded,
-            size: 44,
-            color: theme.colorScheme.outline,
-          ),
-          const SizedBox(height: 12),
+          Icon(Icons.people_outline_rounded, size: 40, color: tokens.inkMuted),
+          const SizedBox(height: 10),
           Text(
             'No Children Registered',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.onSurface,
-            ),
+            style: AppTheme.displayTextStyle(context, fontSize: 15),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
           Text(
             'Tap "Register Child" to enroll children into the vaccination program.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),
         ],
@@ -135,26 +118,30 @@ class RecentChildrenPreviewCard extends StatelessWidget {
     ThemeData theme,
     ChildListItem child,
   ) {
+    final tokens = context.visualTokens;
     final status =
         child.immunizationStatus?.childOverallStatus ?? 'not_yet_due';
 
     return InkWell(
       key: Key('recent_child_item_${child.id}'),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(tokens.isSoft ? 12 : 6),
       onTap: () => context.push('/children/${child.id}'),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            InitialsAvatar(name: child.name, seed: child.id, size: 40),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     child.name,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -164,15 +151,15 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.location_on_outlined,
-                        size: 14,
-                        color: theme.colorScheme.onSurfaceVariant,
+                        size: 13,
+                        color: tokens.inkMuted,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           child.wilayah.name,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                            color: tokens.inkMuted,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -183,7 +170,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             StatusBadge.fromStatus(status, compact: true),
           ],
         ),

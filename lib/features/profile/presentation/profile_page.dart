@@ -1,161 +1,158 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/auth/session_provider.dart';
-import '../../../core/utils/breakpoints.dart';
+import '../../../shared/widgets/app_alert_banner.dart';
+import '../../../shared/widgets/app_hero_card.dart';
+import '../../../shared/widgets/app_surface_card.dart';
+import '../../../shared/widgets/appearance_switcher.dart';
 import '../../../shared/widgets/content_constraint.dart';
+import '../../../shared/widgets/initials_avatar.dart';
 import '../../../shared/widgets/status_badge.dart';
 import 'widgets/facility_card.dart';
 
 /// Clinical Profile screen displaying user identity, role, account status,
-/// assigned facilities, and a sign-out action.
+/// appearance settings, assigned facilities, and a sign-out action.
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final user = ref.watch(currentUserProvider);
 
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Profile'), centerTitle: true),
+        appBar: AppBar(title: const Text('Profile'), centerTitle: false),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
+
+    final identityContent = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        InitialsAvatar(name: user.name, seed: user.id, size: 56),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                user.name,
+                style: AppTheme.displayTextStyle(
+                  context,
+                  fontSize: 20,
+                  color: tokens.isSoft ? tokens.heroText : tokens.ink,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                user.email,
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 12,
+                  color: tokens.isSoft ? tokens.heroMuted : tokens.inkMuted,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  StatusBadge.fromStatus(user.role.name),
+                  StatusBadge.fromStatus(user.status.name),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final identityCard = tokens.isSoft
+        ? AppHeroCard(padding: const EdgeInsets.all(20), child: identityContent)
+        : AppSurfaceCard(
+            padding: const EdgeInsets.all(18),
+            child: identityContent,
+          );
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // User Avatar & Primary Identity
-        Center(
-          child: CircleAvatar(
-            radius: 44,
-            backgroundColor: theme.colorScheme.primaryContainer,
-            child: Icon(
-              Icons.person_rounded,
-              size: 50,
-              color: theme.colorScheme.onPrimaryContainer,
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          user.name,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          user.email,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // Badges: Role and Status
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            StatusBadge.fromStatus(user.role.name),
-            StatusBadge.fromStatus(user.status.name),
-          ],
-        ),
-        const SizedBox(height: 24),
+        identityCard,
+        const SizedBox(height: 20),
 
         // Assigned Facilities Section
-        Text(
-          'Assigned Facilities',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        if (user.facilities.isEmpty)
-          Card(
-            elevation: 0,
-            color: theme.colorScheme.surfaceContainerHighest.withValues(
-              alpha: 0.5,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    color: theme.colorScheme.error,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                'Assigned Facilities',
+                overflow: TextOverflow.ellipsis,
+                style: AppTheme.displayTextStyle(context, fontSize: 16),
               ),
             ),
+            const SizedBox(width: 8),
+            Text(
+              '${user.facilities.length} total',
+              style: AppTheme.monoTextStyle(
+                context,
+                fontSize: 12,
+                color: tokens.inkMuted,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+
+        if (user.facilities.isEmpty)
+          const AppAlertBanner(
+            tone: AppAlertTone.warning,
+            title: 'No Assigned Facilities',
+            message: 'No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.',
           )
         else
           ...user.facilities.map(
             (facility) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: FacilityCard(facility: facility),
             ),
           ),
 
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
 
-        // Sign Out Button
-        FilledButton.tonalIcon(
-          icon: const Icon(Icons.logout_rounded),
+        // Danger Sign Out Button
+        FilledButton.icon(
+          icon: const Icon(Icons.logout_rounded, size: 18),
           label: const Text('Sign Out'),
           style: FilledButton.styleFrom(
-            backgroundColor: theme.colorScheme.errorContainer,
-            foregroundColor: theme.colorScheme.onErrorContainer,
+            backgroundColor: tokens.coralSoft,
+            foregroundColor: tokens.crimson,
+            side: BorderSide(
+              color: tokens.isSoft ? tokens.dangerBorder : tokens.borderStrong,
+              width: tokens.borderWidth,
+            ),
             minimumSize: const Size.fromHeight(48),
           ),
           onPressed: () => ref.read(sessionProvider.notifier).logout(),
         ),
+        const SizedBox(height: 24),
+
+        // Interface Style & Color Theme Switcher
+        const AppearanceSettingsSection(),
       ],
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile'), centerTitle: true),
+      appBar: AppBar(title: const Text('Profile'), centerTitle: false),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            child: ContentConstraint(
-              maxWidth: 540,
-              child: context.isExpandedUp
-                  ? Card(
-                      elevation: 1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: content,
-                      ),
-                    )
-                  : content,
-            ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          child: Center(
+            child: ContentConstraint(maxWidth: 640, child: content),
           ),
         ),
       ),

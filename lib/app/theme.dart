@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../core/theme/app_appearance.dart';
+import '../core/theme/app_visual_tokens.dart';
+
+export '../core/theme/app_appearance.dart';
+export '../core/theme/app_visual_tokens.dart';
+
 /// Semantic clinical status colors for badges, indicators, and alerts.
 @immutable
 class ClinicalStatusColors extends ThemeExtension<ClinicalStatusColors> {
@@ -52,52 +58,78 @@ class ClinicalStatusColors extends ThemeExtension<ClinicalStatusColors> {
   final Color committedContainer;
   final Color onCommittedContainer;
 
+  /// Builds semantic clinical colors from the active [AppVisualTokens].
+  factory ClinicalStatusColors.fromTokens(AppVisualTokens tokens) {
+    return ClinicalStatusColors(
+      upToDate: tokens.tealDeep,
+      onUpToDate: tokens.onPrimary,
+      upToDateContainer: tokens.primarySoft,
+      onUpToDateContainer: tokens.primarySoftText,
+      overdue: tokens.crimson,
+      onOverdue: tokens.onCoral,
+      overdueContainer: tokens.coralSoft,
+      onOverdueContainer: tokens.crimson,
+      dueSoon: tokens.warnBar,
+      onDueSoon: tokens.onOchre,
+      dueSoonContainer: tokens.ochreSoft,
+      onDueSoonContainer: tokens.warnText,
+      draft: tokens.inkMuted,
+      onDraft: tokens.onInk,
+      draftContainer: tokens.paperAlt,
+      onDraftContainer: tokens.ink,
+      committed: tokens.skyText,
+      onCommitted: tokens.onPrimary,
+      committedContainer: tokens.skySoft,
+      onCommittedContainer: tokens.skyText,
+    );
+  }
+
   /// Default light clinical palette.
   static const light = ClinicalStatusColors(
-    upToDate: Color(0xFF1B6B40),
+    upToDate: Color(0xFF09685A),
     onUpToDate: Color(0xFFFFFFFF),
-    upToDateContainer: Color(0xFFD7F4E1),
-    onUpToDateContainer: Color(0xFF063A1D),
-    overdue: Color(0xFFBA1A1A),
+    upToDateContainer: Color(0xFFDFF5EE),
+    onUpToDateContainer: Color(0xFF09685A),
+    overdue: Color(0xFFB91C1C),
     onOverdue: Color(0xFFFFFFFF),
-    overdueContainer: Color(0xFFFFDAD6),
-    onOverdueContainer: Color(0xFF410002),
-    dueSoon: Color(0xFF8C5000),
-    onDueSoon: Color(0xFFFFFFFF),
-    dueSoonContainer: Color(0xFFFFDCBE),
-    onDueSoonContainer: Color(0xFF2C1600),
-    draft: Color(0xFF4C616B),
+    overdueContainer: Color(0xFFFFEFED),
+    onOverdueContainer: Color(0xFFB91C1C),
+    dueSoon: Color(0xFFD97706),
+    onDueSoon: Color(0xFF14171A),
+    dueSoonContainer: Color(0xFFFEF6E4),
+    onDueSoonContainer: Color(0xFF78350F),
+    draft: Color(0xFF4B6360),
     onDraft: Color(0xFFFFFFFF),
-    draftContainer: Color(0xFFCFE6F1),
-    onDraftContainer: Color(0xFF071E26),
-    committed: Color(0xFF1D5A90),
+    draftContainer: Color(0xFFE5EEEC),
+    onDraftContainer: Color(0xFF122624),
+    committed: Color(0xFF1D548A),
     onCommitted: Color(0xFFFFFFFF),
-    committedContainer: Color(0xFFD2E4FF),
-    onCommittedContainer: Color(0xFF001C3B),
+    committedContainer: Color(0xFFE2F0FF),
+    onCommittedContainer: Color(0xFF1D548A),
   );
 
   /// Default dark clinical palette.
   static const dark = ClinicalStatusColors(
-    upToDate: Color(0xFF7ED89D),
-    onUpToDate: Color(0xFF00391A),
-    upToDateContainer: Color(0xFF005228),
-    onUpToDateContainer: Color(0xFF99F5B7),
-    overdue: Color(0xFFFFB4AB),
-    onOverdue: Color(0xFF690005),
-    overdueContainer: Color(0xFF93000A),
-    onOverdueContainer: Color(0xFFFFDAD6),
-    dueSoon: Color(0xFFFFB878),
-    onDueSoon: Color(0xFF4A2800),
-    dueSoonContainer: Color(0xFF6A3B00),
-    onDueSoonContainer: Color(0xFFFFDCBE),
-    draft: Color(0xFFB3CAD5),
-    onDraft: Color(0xFF1E333C),
-    draftContainer: Color(0xFF354A53),
-    onDraftContainer: Color(0xFFCFE6F1),
-    committed: Color(0xFFA0C9FF),
-    onCommitted: Color(0xFF00325A),
-    committedContainer: Color(0xFF00497E),
-    onCommittedContainer: Color(0xFFD2E4FF),
+    upToDate: Color(0xFF9ED8B0),
+    onUpToDate: Color(0xFF091E12),
+    upToDateContainer: Color(0x267AC493),
+    onUpToDateContainer: Color(0xFF9FDCB3),
+    overdue: Color(0xFFFBA69F),
+    onOverdue: Color(0xFF260908),
+    overdueContainer: Color(0x24F38B82),
+    onOverdueContainer: Color(0xFFFBA69F),
+    dueSoon: Color(0xFFE6B84C),
+    onDueSoon: Color(0xFF1C1504),
+    dueSoonContainer: Color(0x24EFC45A),
+    onDueSoonContainer: Color(0xFFF7D97E),
+    draft: Color(0xFF98AB9D),
+    onDraft: Color(0xFF0C140F),
+    draftContainer: Color(0xFF162019),
+    onDraftContainer: Color(0xFFEBF2EC),
+    committed: Color(0xFF93D5FA),
+    onCommitted: Color(0xFF091E12),
+    committedContainer: Color(0x266EBDEB),
+    onCommittedContainer: Color(0xFF93D5FA),
   );
 
   @override
@@ -199,137 +231,209 @@ class ClinicalStatusColors extends ThemeExtension<ClinicalStatusColors> {
   }
 }
 
-/// Central theme definition for the application using clinical slate Material 3.
+/// Central theme builder supporting 2 UI styles (Soft Care & Classic) × 7 color palettes.
 class AppTheme {
   AppTheme._();
 
-  /// Primary clinical slate seed color.
-  static const Color slateSeedColor = Color(0xFF2C5E7A);
+  static ThemeData get lightTheme => build(UiVariant.soft, ColorThemeId.sage);
 
-  static ThemeData get lightTheme {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: slateSeedColor,
-      brightness: Brightness.light,
-    );
+  static ThemeData get darkTheme =>
+      build(UiVariant.soft, ColorThemeId.sageDark);
 
-    final baseTheme = ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      extensions: const [ClinicalStatusColors.light],
-    );
-
-    return baseTheme.copyWith(
-      textTheme: GoogleFonts.interTextTheme(baseTheme.textTheme),
-      appBarTheme: AppBarTheme(
-        elevation: 0,
-        centerTitle: true,
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: colorScheme.surfaceContainerLowest,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          borderSide: BorderSide(color: colorScheme.primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.error),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.error, width: 2),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
-          minimumSize: const Size.fromHeight(48),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
+  /// Monospace tabular text style (`IBM Plex Mono`) for metrics, MRNs, and codes.
+  static TextStyle monoTextStyle(
+    BuildContext context, {
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+  }) {
+    return GoogleFonts.ibmPlexMono(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
   }
 
-  static ThemeData get darkTheme {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: slateSeedColor,
-      brightness: Brightness.dark,
+  /// Display heading text style (`Outfit` in Soft Care, `Bricolage Grotesque` in Classic).
+  static TextStyle displayTextStyle(
+    BuildContext context, {
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+  }) {
+    final tokens = context.visualTokens;
+    return tokens.isSoft
+        ? GoogleFonts.outfit(
+            fontSize: fontSize,
+            fontWeight: fontWeight ?? FontWeight.w700,
+            color: color ?? tokens.ink,
+            letterSpacing: letterSpacing ?? -0.2,
+            height: height,
+          )
+        : GoogleFonts.bricolageGrotesque(
+            fontSize: fontSize,
+            fontWeight: fontWeight ?? FontWeight.w700,
+            color: color ?? tokens.ink,
+            letterSpacing: letterSpacing ?? -0.2,
+            height: height,
+          );
+  }
+
+  /// Builds a complete Material 3 [ThemeData] for [variant] and [colorTheme].
+  static ThemeData build(UiVariant variant, ColorThemeId colorTheme) {
+    final tokens = AppVisualTokens.resolve(variant, colorTheme);
+    final statusColors = ClinicalStatusColors.fromTokens(tokens);
+
+    final colorScheme = ColorScheme(
+      brightness: tokens.brightness,
+      primary: tokens.isSoft ? tokens.primary : tokens.accent,
+      onPrimary: tokens.isSoft ? tokens.onPrimary : tokens.onAccent,
+      primaryContainer: tokens.primarySoft,
+      onPrimaryContainer: tokens.primarySoftText,
+      secondary: tokens.skyText,
+      onSecondary: tokens.onPrimary,
+      secondaryContainer: tokens.skySoft,
+      onSecondaryContainer: tokens.skyText,
+      tertiary: tokens.warnBar,
+      onTertiary: tokens.onOchre,
+      tertiaryContainer: tokens.ochreSoft,
+      onTertiaryContainer: tokens.warnText,
+      error: tokens.crimson,
+      onError: tokens.onPrimary,
+      errorContainer: tokens.coralSoft,
+      onErrorContainer: tokens.crimson,
+      surface: tokens.surface,
+      onSurface: tokens.ink,
+      onSurfaceVariant: tokens.inkMuted,
+      surfaceContainerLowest: tokens.inputBg,
+      surfaceContainerLow: tokens.paper,
+      surfaceContainer: tokens.paperAlt,
+      surfaceContainerHigh: tokens.paperAlt,
+      surfaceContainerHighest: tokens.paperAlt,
+      outline: tokens.borderStrong,
+      outlineVariant: tokens.divider,
+      shadow: Colors.black,
+      scrim: Colors.black,
+      inverseSurface: tokens.ink,
+      onInverseSurface: tokens.onInk,
+      inversePrimary: tokens.primarySoft,
     );
 
     final baseTheme = ThemeData(
       useMaterial3: true,
+      brightness: tokens.brightness,
       colorScheme: colorScheme,
-      extensions: const [ClinicalStatusColors.dark],
+      scaffoldBackgroundColor: tokens.paper,
+      dividerColor: tokens.divider,
+      extensions: [tokens, statusColors],
     );
 
+    final bodyTextTheme = GoogleFonts.plusJakartaSansTextTheme(
+      baseTheme.textTheme,
+    ).apply(bodyColor: tokens.ink, displayColor: tokens.ink);
+
+    TextStyle displayStyle(TextStyle? base, FontWeight weight) {
+      final merged = base ?? const TextStyle();
+      return tokens.isSoft
+          ? GoogleFonts.outfit(textStyle: merged, fontWeight: weight)
+          : GoogleFonts.bricolageGrotesque(
+              textStyle: merged,
+              fontWeight: weight,
+            );
+    }
+
+    final textTheme = bodyTextTheme.copyWith(
+      displayLarge: displayStyle(bodyTextTheme.displayLarge, FontWeight.w700),
+      displayMedium: displayStyle(bodyTextTheme.displayMedium, FontWeight.w700),
+      displaySmall: displayStyle(bodyTextTheme.displaySmall, FontWeight.w700),
+      headlineLarge: displayStyle(bodyTextTheme.headlineLarge, FontWeight.w700),
+      headlineMedium: displayStyle(
+        bodyTextTheme.headlineMedium,
+        FontWeight.w700,
+      ),
+      headlineSmall: displayStyle(bodyTextTheme.headlineSmall, FontWeight.w700),
+      titleLarge: displayStyle(bodyTextTheme.titleLarge, FontWeight.w700),
+      titleMedium: displayStyle(bodyTextTheme.titleMedium, FontWeight.w600),
+    );
+
+    final inputBorderColor = tokens.isSoft
+        ? tokens.borderStrong
+        : tokens.borderColor;
+    final focusBorderColor = tokens.isSoft ? tokens.primary : tokens.tealDeep;
+
     return baseTheme.copyWith(
-      textTheme: GoogleFonts.interTextTheme(baseTheme.textTheme),
+      textTheme: textTheme,
       appBarTheme: AppBarTheme(
         elevation: 0,
-        centerTitle: true,
-        backgroundColor: colorScheme.surface,
-        foregroundColor: colorScheme.onSurface,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        backgroundColor: tokens.isSoft ? tokens.surfaceGlass : tokens.surface,
+        foregroundColor: tokens.ink,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: displayStyle(
+          const TextStyle(fontSize: 18, letterSpacing: -0.2),
+          FontWeight.w700,
+        ).copyWith(color: tokens.ink),
+        shape: Border(
+          bottom: BorderSide(
+            color: tokens.borderColor,
+            width: tokens.borderWidth,
+          ),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: tokens.surface,
+        surfaceTintColor: Colors.transparent,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          side: BorderSide(
+            color: tokens.borderColor,
+            width: tokens.borderWidth,
+          ),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: tokens.divider,
+        thickness: 1,
+        space: 1,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colorScheme.surfaceContainerLowest,
+        fillColor: tokens.isSoft ? tokens.inputBg : tokens.surface,
+        hintStyle: TextStyle(color: tokens.inkMuted.withValues(alpha: 0.65)),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(tokens.inputRadius),
+          borderSide: BorderSide(
+            color: inputBorderColor,
+            width: tokens.borderWidth,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(tokens.inputRadius),
+          borderSide: BorderSide(
+            color: inputBorderColor,
+            width: tokens.borderWidth,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          borderSide: BorderSide(color: colorScheme.primary, width: 2),
+          borderRadius: BorderRadius.circular(tokens.inputRadius),
+          borderSide: BorderSide(color: focusBorderColor, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.error),
+          borderRadius: BorderRadius.circular(tokens.inputRadius),
+          borderSide: BorderSide(
+            color: tokens.crimson,
+            width: tokens.borderWidth,
+          ),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: colorScheme.error, width: 2),
+          borderRadius: BorderRadius.circular(tokens.inputRadius),
+          borderSide: BorderSide(color: tokens.crimson, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -338,33 +442,181 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: colorScheme.primary,
-          foregroundColor: colorScheme.onPrimary,
+          backgroundColor: tokens.isSoft ? tokens.primary : tokens.accent,
+          foregroundColor: tokens.isSoft ? tokens.onPrimary : tokens.onAccent,
           minimumSize: const Size.fromHeight(48),
           elevation: 0,
+          side: tokens.isSoft
+              ? BorderSide.none
+              : BorderSide(
+                  color: tokens.borderStrong,
+                  width: tokens.borderWidth,
+                ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(tokens.buttonRadius),
           ),
-          textStyle: GoogleFonts.inter(
-            fontSize: 16,
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: tokens.isSoft ? tokens.primary : tokens.accent,
+          foregroundColor: tokens.isSoft ? tokens.onPrimary : tokens.onAccent,
           minimumSize: const Size(48, 48),
+          elevation: 0,
+          side: tokens.isSoft
+              ? BorderSide.none
+              : BorderSide(
+                  color: tokens.borderStrong,
+                  width: tokens.borderWidth,
+                ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(tokens.buttonRadius),
+          ),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundColor: tokens.ink,
+          backgroundColor: tokens.surface,
           minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: tokens.borderStrong,
+            width: tokens.borderWidth,
           ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(tokens.buttonRadius),
+          ),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: tokens.isSoft
+              ? tokens.primarySoftText
+              : tokens.tealDeep,
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: tokens.inputBg,
+        selectedColor: tokens.primarySoft,
+        labelStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: tokens.ink,
+        ),
+        side: BorderSide(color: tokens.borderColor, width: tokens.borderWidth),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.badgeRadius),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: tokens.isSoft ? tokens.surfaceGlass : tokens.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
+        indicatorColor: tokens.isSoft ? tokens.primarySoft : tokens.accent,
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.isSoft ? 999 : 6),
+          side: tokens.isSoft
+              ? BorderSide.none
+              : BorderSide(color: tokens.borderStrong, width: 1.25),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return GoogleFonts.plusJakartaSans(
+            fontSize: 11,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected
+                ? (tokens.isSoft ? tokens.primarySoftText : tokens.ink)
+                : tokens.inkMuted,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 20,
+            color: selected
+                ? (tokens.isSoft ? tokens.primarySoftText : tokens.onAccent)
+                : tokens.inkMuted,
+          );
+        }),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: tokens.surface,
+        indicatorColor: tokens.isSoft ? tokens.primarySoft : tokens.accent,
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.isSoft ? 999 : 6),
+          side: tokens.isSoft
+              ? BorderSide.none
+              : BorderSide(color: tokens.borderStrong, width: 1.25),
+        ),
+        selectedIconTheme: IconThemeData(
+          color: tokens.isSoft ? tokens.primarySoftText : tokens.onAccent,
+        ),
+        unselectedIconTheme: IconThemeData(color: tokens.inkMuted),
+        selectedLabelTextStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: tokens.isSoft ? tokens.primarySoftText : tokens.ink,
+        ),
+        unselectedLabelTextStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: tokens.inkMuted,
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: tokens.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.modalRadius),
+          side: BorderSide(
+            color: tokens.borderStrong,
+            width: tokens.borderWidth,
+          ),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: tokens.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(tokens.modalRadius),
+          ),
+          side: BorderSide(
+            color: tokens.borderStrong,
+            width: tokens.borderWidth,
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: tokens.ink,
+        contentTextStyle: GoogleFonts.plusJakartaSans(
+          color: tokens.onInk,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.isSoft ? 18 : 8),
+          side: tokens.isSoft
+              ? BorderSide.none
+              : BorderSide(color: tokens.borderStrong, width: 1.5),
         ),
       ),
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/posyandu_schedule_detail.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
 /// Header card displaying facility, date, status, notes, assigned staff, and progress metrics.
@@ -12,167 +14,165 @@ class ScheduleHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Row: Facility name & status badge
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top Row: Facility name & status badge
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      detail.facilityName,
+                      style: AppTheme.displayTextStyle(context, fontSize: 20),
+                    ),
+                    if (detail.facilityCode != null ||
+                        detail.wilayahName != null) ...[
+                      const SizedBox(height: 4),
                       Text(
-                        detail.facilityName,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
+                        [
+                          if (detail.facilityCode != null) detail.facilityCode,
+                          if (detail.wilayahName != null) detail.wilayahName,
+                        ].join(' • '),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: tokens.inkMuted,
                         ),
                       ),
-                      if (detail.facilityCode != null ||
-                          detail.wilayahName != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          [
-                            if (detail.facilityCode != null)
-                              detail.facilityCode,
-                            if (detail.wilayahName != null) detail.wilayahName,
-                          ].join(' • '),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                      if (detail.facilityAddress != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          detail.facilityAddress!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                StatusBadge.fromStatus(detail.status.name),
-              ],
-            ),
-            const Divider(height: 24),
-
-            // Date & Time
-            Wrap(
-              spacing: 16,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.calendar_today_rounded,
-                      size: 18,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      detail.formattedDate,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    if (detail.facilityAddress != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        detail.facilityAddress!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: tokens.inkMuted,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.access_time_rounded,
-                      size: 18,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      detail.formattedTime,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              StatusBadge.fromStatus(detail.status.name),
+            ],
+          ),
+          Divider(height: 24, color: tokens.divider),
 
-            // Assigned Staff
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.people_outline_rounded,
-                  size: 18,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Staff: ${detail.assignedStaffNames}',
-                    style: theme.textTheme.bodyMedium,
+          // Date & Time
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.calendar_today_rounded,
+                    size: 18,
+                    color: tokens.primary,
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 8),
+                  Text(
+                    detail.formattedDate,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.access_time_rounded,
+                    size: 18,
+                    color: tokens.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    detail.formattedTime,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
 
-            // Notes if present
-            if (detail.notes != null && detail.notes!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+          // Assigned Staff
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.people_outline_rounded,
+                size: 18,
+                color: tokens.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
                 child: Text(
-                  detail.notes!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontStyle: FontStyle.italic,
-                  ),
+                  'Staff: ${detail.assignedStaffNames}',
+                  style: theme.textTheme.bodyMedium,
                 ),
               ),
             ],
+          ),
 
-            const Divider(height: 24),
-
-            // Attendance Progress & Suggested Doses
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _ProgressMetric(
-                  label: 'Children Served',
-                  value:
-                      '${detail.servedChildrenCount} / ${detail.eligibleChildrenCount}',
-                  icon: Icons.how_to_reg_rounded,
+          // Notes if present
+          if (detail.notes != null && detail.notes!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: tokens.paperAlt,
+                borderRadius: BorderRadius.circular(tokens.isSoft ? 10 : 6),
+              ),
+              child: Text(
+                detail.notes!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontStyle: FontStyle.italic,
+                  color: tokens.ink,
                 ),
-                _ProgressMetric(
-                  label: 'Total Doses',
-                  value: '${detail.totalSuggestedDoses}',
-                  icon: Icons.vaccines_rounded,
-                ),
-              ],
+              ),
             ),
           ],
-        ),
+
+          Divider(height: 24, color: tokens.divider),
+
+          // Attendance Progress & Suggested Doses
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _ProgressMetric(
+                label: 'Children Served',
+                value:
+                    '${detail.servedChildrenCount} / ${detail.eligibleChildrenCount}',
+                icon: Icons.how_to_reg_rounded,
+              ),
+              _ProgressMetric(
+                label: 'Total Doses',
+                value: '${detail.totalSuggestedDoses}',
+                icon: Icons.vaccines_rounded,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -192,18 +192,21 @@ class _ProgressMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     return Column(
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 20, color: theme.colorScheme.primary),
+            Icon(icon, size: 20, color: tokens.primary),
             const SizedBox(width: 6),
             Text(
               value,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.primary,
+              style: AppTheme.monoTextStyle(
+                context,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: tokens.primary,
               ),
             ),
           ],
@@ -211,9 +214,7 @@ class _ProgressMetric extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
         ),
       ],
     );

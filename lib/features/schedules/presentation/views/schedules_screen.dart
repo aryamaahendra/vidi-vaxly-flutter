@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
@@ -45,6 +46,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final filter = ref.watch(schedulesFilterProvider);
     final filterNotifier = ref.read(schedulesFilterProvider.notifier);
     final schedulesAsync = ref.watch(schedulesListProvider);
@@ -222,7 +224,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                           Icon(
                             Icons.error_outline_rounded,
                             size: 48,
-                            color: theme.colorScheme.error,
+                            color: tokens.crimson,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -231,7 +233,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                 : 'Failed to load schedules. Please try again.',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.error,
+                              color: tokens.crimson,
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -258,20 +260,21 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                               Icon(
                                 Icons.calendar_today_outlined,
                                 size: 48,
-                                color: theme.colorScheme.onSurfaceVariant,
+                                color: tokens.inkMuted,
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'No Posyandu Schedules found',
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
+                                style: AppTheme.displayTextStyle(
+                                  context,
+                                  fontSize: 18,
                                 ),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 'Try adjusting your search or filters.',
                                 style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                  color: tokens.inkMuted,
                                 ),
                               ),
                             ],
@@ -314,11 +317,13 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                           vertical: 12,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: theme
-                                              .colorScheme
-                                              .surfaceContainerHighest,
+                                          color: tokens.paperAlt,
                                           borderRadius: BorderRadius.circular(
-                                            8,
+                                            tokens.isSoft ? 12 : 6,
+                                          ),
+                                          border: Border.all(
+                                            color: tokens.borderColor,
+                                            width: tokens.borderWidth,
                                           ),
                                         ),
                                         child: Row(

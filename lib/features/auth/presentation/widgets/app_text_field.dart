@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// A reusable text field with Material 3 styling and optional password toggle.
+import '../../../../app/theme.dart';
+
+/// A reusable text field with Soft Care / Classic styling and optional password toggle.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -39,14 +41,16 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           widget.label,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: tokens.ink,
           ),
         ),
         const SizedBox(height: 6),
@@ -56,14 +60,18 @@ class _AppTextFieldState extends State<AppTextField> {
           keyboardType: widget.keyboardType,
           validator: widget.validator,
           autofillHints: widget.autofillHints,
+          style: theme.textTheme.bodyMedium?.copyWith(color: tokens.ink),
           decoration: InputDecoration(
             hintText: widget.hint,
             prefixIcon: widget.prefixIcon,
             suffixIcon: widget.obscureText
                 ? IconButton(
                     icon: Icon(
-                      _obscured ? Icons.visibility_off : Icons.visibility,
-                      color: theme.colorScheme.onSurfaceVariant,
+                      _obscured
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 20,
+                      color: tokens.inkMuted,
                     ),
                     onPressed: () {
                       setState(() {

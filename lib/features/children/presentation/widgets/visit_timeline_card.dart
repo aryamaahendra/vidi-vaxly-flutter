@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/providers/visit_providers.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../providers/children_providers.dart';
 import 'kms_card.dart';
@@ -21,13 +23,14 @@ class VisitTimelineCard extends ConsumerWidget {
   void _onRecordVisitPressed(BuildContext context, WidgetRef ref) {
     final myFacilities = ref.read(myFacilitiesProvider).value ?? const [];
     if (myFacilities.isEmpty) {
+      final tokens = context.visualTokens;
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
+        SnackBar(
+          content: const Text(
             'Cannot record visit: You have no assigned health facilities.',
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: tokens.crimson,
         ),
       );
       return;
@@ -81,9 +84,9 @@ class VisitTimelineCard extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Visit draft successfully committed'),
-              backgroundColor: Colors.green,
+            SnackBar(
+              content: const Text('Visit draft successfully committed'),
+              backgroundColor: context.visualTokens.primary,
             ),
           );
         }
@@ -93,7 +96,7 @@ class VisitTimelineCard extends ConsumerWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to commit visit draft: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: context.visualTokens.crimson,
             ),
           );
         }
@@ -104,128 +107,117 @@ class VisitTimelineCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final tokens = context.visualTokens;
     final visitsAsync = ref.watch(childVisitsProvider(child.id));
     final myFacilities = ref.watch(myFacilitiesProvider).value ?? const [];
     final hasAssignedFacilities = myFacilities.isNotEmpty;
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outlineVariant.withAlpha(120)),
-      ),
-      color: colorScheme.surfaceContainerLowest,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header: Section title + Record Visit button
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                Text(
-                  'Visit Timeline',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                FilledButton.icon(
-                  key: const Key('timeline_record_visit_button'),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Record Visit'),
-                  onPressed: hasAssignedFacilities
-                      ? () => _onRecordVisitPressed(context, ref)
-                      : () => _onRecordVisitPressed(
-                          context,
-                          ref,
-                        ), // Trigger 0-facility guard
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            visitsAsync.when(
-              data: (visits) {
-                if (visits.isEmpty) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    alignment: Alignment.center,
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.event_note_outlined,
-                          size: 40,
-                          color: colorScheme.onSurfaceVariant.withAlpha(150),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'No clinical visits recorded yet.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                // Sort visits newest to oldest for timeline display
-                final sortedVisits = List<Visit>.from(visits)
-                  ..sort((a, b) => b.visitDate.compareTo(a.visitDate));
-
-                return Column(
-                  children: [
-                    for (int i = 0; i < sortedVisits.length; i++) ...[
-                      _buildVisitTile(
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header: Section title + Record Visit button
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Text(
+                'Visit Timeline',
+                style: AppTheme.displayTextStyle(context, fontSize: 17),
+              ),
+              FilledButton.icon(
+                key: const Key('timeline_record_visit_button'),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Record Visit'),
+                onPressed: hasAssignedFacilities
+                    ? () => _onRecordVisitPressed(context, ref)
+                    : () => _onRecordVisitPressed(
                         context,
                         ref,
-                        sortedVisits[i],
-                        isFirst: i == 0,
-                        isLast: i == sortedVisits.length - 1,
-                      ),
-                      if (i < sortedVisits.length - 1)
-                        const SizedBox(height: 16),
-                    ],
-                  ],
-                );
-              },
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: CircularProgressIndicator(),
-                ),
+                      ), // Trigger 0-facility guard
               ),
-              error: (err, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          visitsAsync.when(
+            data: (visits) {
+              if (visits.isEmpty) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  alignment: Alignment.center,
                   child: Column(
                     children: [
-                      Icon(Icons.error_outline, color: colorScheme.error),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Failed to load visits',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.error,
-                        ),
+                      Icon(
+                        Icons.event_note_outlined,
+                        size: 40,
+                        color: tokens.inkMuted.withValues(alpha: 0.6),
                       ),
                       const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: () =>
-                            ref.invalidate(childVisitsProvider(child.id)),
-                        child: const Text('Retry'),
+                      Text(
+                        'No clinical visits recorded yet.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: tokens.inkMuted,
+                        ),
                       ),
                     ],
                   ),
+                );
+              }
+
+              // Sort visits newest to oldest for timeline display
+              final sortedVisits = List<Visit>.from(visits)
+                ..sort((a, b) => b.visitDate.compareTo(a.visitDate));
+
+              return Column(
+                children: [
+                  for (int i = 0; i < sortedVisits.length; i++) ...[
+                    _buildVisitTile(
+                      context,
+                      ref,
+                      sortedVisits[i],
+                      isFirst: i == 0,
+                      isLast: i == sortedVisits.length - 1,
+                    ),
+                    if (i < sortedVisits.length - 1) const SizedBox(height: 16),
+                  ],
+                ],
+              );
+            },
+            loading: () => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(),
+              ),
+            ),
+            error: (err, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Icon(Icons.error_outline, color: tokens.crimson),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Failed to load visits',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: tokens.crimson,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () =>
+                          ref.invalidate(childVisitsProvider(child.id)),
+                      child: const Text('Retry'),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -238,20 +230,18 @@ class VisitTimelineCard extends ConsumerWidget {
     required bool isLast,
   }) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final tokens = context.visualTokens;
     final isCommitted = visit.isCommitted;
 
     return Container(
       decoration: BoxDecoration(
         color: isCommitted
-            ? colorScheme.surfaceContainerHighest.withAlpha(60)
-            : colorScheme.primaryContainer.withAlpha(50),
-        borderRadius: BorderRadius.circular(12),
+            ? tokens.paperAlt
+            : tokens.primarySoft.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(tokens.isSoft ? 14 : 6),
         border: Border.all(
-          color: isCommitted
-              ? colorScheme.outlineVariant.withAlpha(80)
-              : colorScheme.primary.withAlpha(120),
-          width: isCommitted ? 1 : 1.5,
+          color: isCommitted ? tokens.borderColor : tokens.primary,
+          width: isCommitted ? tokens.borderWidth : 1.5,
         ),
       ),
       padding: const EdgeInsets.all(16),
@@ -276,12 +266,15 @@ class VisitTimelineCard extends ConsumerWidget {
                       Icon(
                         Icons.event_outlined,
                         size: 16,
-                        color: colorScheme.primary,
+                        color: tokens.primary,
                       ),
                       Text(
                         KmsCard.formatDate(visit.visitDate),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
+                        style: AppTheme.monoTextStyle(
+                          context,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: tokens.ink,
                         ),
                       ),
                       StatusBadge.fromStatus(
@@ -294,7 +287,7 @@ class VisitTimelineCard extends ConsumerWidget {
                   Text(
                     '${visit.facility.name} • ${visit.recordedBy.name}',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                      color: tokens.inkMuted,
                     ),
                   ),
                 ],
@@ -341,13 +334,16 @@ class VisitTimelineCard extends ConsumerWidget {
                 Icon(
                   Icons.thermostat_outlined,
                   size: 16,
-                  color: Colors.orange.shade800,
+                  color: tokens.warnBar,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   'Temperature: ${visit.temperature}°C',
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
+                    color: tokens.ink,
                   ),
                 ),
               ],
@@ -357,12 +353,12 @@ class VisitTimelineCard extends ConsumerWidget {
           // Administered Vaccines
           if (visit.immunizations.isNotEmpty) ...[
             const SizedBox(height: 10),
-            const Divider(height: 1),
+            Divider(height: 1, color: tokens.divider),
             const SizedBox(height: 8),
             Text(
               'Administered Vaccines (${visit.immunizations.length}):',
               style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 4),
@@ -371,10 +367,10 @@ class VisitTimelineCard extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.vaccines_outlined,
                       size: 14,
-                      color: Colors.teal,
+                      color: tokens.primary,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -392,23 +388,22 @@ class VisitTimelineCard extends ConsumerWidget {
           // Growth Measurements
           if (visit.growthMeasurement != null) ...[
             const SizedBox(height: 10),
-            const Divider(height: 1),
+            Divider(height: 1, color: tokens.divider),
             const SizedBox(height: 8),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 6,
               runSpacing: 2,
               children: [
-                Icon(
-                  Icons.straighten_rounded,
-                  size: 14,
-                  color: colorScheme.primary,
-                ),
+                Icon(Icons.straighten_rounded, size: 14, color: tokens.primary),
                 Text(
                   'Growth: ${visit.growthMeasurement!.weightKg} kg, ${visit.growthMeasurement!.heightCm} cm'
                   '${visit.growthMeasurement!.headCircumferenceCm != null ? ', ${visit.growthMeasurement!.headCircumferenceCm} cm HC' : ''}',
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
                     fontWeight: FontWeight.w500,
+                    color: tokens.ink,
                   ),
                 ),
               ],
@@ -418,13 +413,13 @@ class VisitTimelineCard extends ConsumerWidget {
           // KIPI Reports
           if (visit.kipiReports.isNotEmpty) ...[
             const SizedBox(height: 10),
-            const Divider(height: 1),
+            Divider(height: 1, color: tokens.divider),
             const SizedBox(height: 8),
             Text(
               'Reported KIPI Adverse Events (${visit.kipiReports.length}):',
               style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.red.shade800,
+                fontWeight: FontWeight.w700,
+                color: tokens.crimson,
               ),
             ),
             const SizedBox(height: 4),
@@ -437,7 +432,7 @@ class VisitTimelineCard extends ConsumerWidget {
                     Icon(
                       Icons.warning_amber_rounded,
                       size: 14,
-                      color: Colors.red.shade700,
+                      color: tokens.crimson,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -445,7 +440,7 @@ class VisitTimelineCard extends ConsumerWidget {
                         '${kipi.reactionTypeNameSnapshot} for ${kipi.immunizationRecord.vaccineNameSnapshot} Dose ${kipi.immunizationRecord.doseNumber}'
                         '${kipi.notes != null ? ' — "${kipi.notes}"' : ''}',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.red.shade900,
+                          color: tokens.crimson,
                         ),
                       ),
                     ),

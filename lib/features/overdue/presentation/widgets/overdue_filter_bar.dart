@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../providers/overdue_providers.dart';
 
@@ -35,6 +37,7 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final filter = ref.watch(overdueFilterProvider);
     final filterNotifier = ref.read(overdueFilterProvider.notifier);
     final facilitiesAsync = ref.watch(myFacilitiesProvider);
@@ -68,7 +71,6 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                     },
                   )
                 : null,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 12,
@@ -277,13 +279,9 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
         // Expandable Wilayah selection panel
         if (_isWilayahExpanded) ...[
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: theme.colorScheme.outlineVariant),
-            ),
+          AppSurfaceCard(
+            color: tokens.paperAlt,
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -292,9 +290,7 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                   children: [
                     Text(
                       'Filter by Wilayah (Administrative Area)',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTheme.displayTextStyle(context, fontSize: 14),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, size: 18),

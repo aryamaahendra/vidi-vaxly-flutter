@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
+import '../../../shared/widgets/app_alert_banner.dart';
+import '../../../shared/widgets/app_hero_card.dart';
+import '../../../shared/widgets/app_surface_card.dart';
+import '../../../shared/widgets/appearance_switcher.dart';
+import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/content_constraint.dart';
 import 'providers/auth_providers.dart';
 import 'widgets/app_button.dart';
@@ -47,6 +53,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final loginState = ref.watch(authNotifierProvider);
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
     final errorMessage = loginState.hasError
         ? (loginState.error is AppException
@@ -54,75 +61,113 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               : loginState.error.toString())
         : null;
 
-    final formContent = Form(
+    final headerWidget = tokens.isSoft
+        ? AppHeroCard(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const BrandMark(size: 36),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Vidi-Vaxly Clinical',
+                            style: AppTheme.displayTextStyle(
+                              context,
+                              fontSize: 22,
+                              color: tokens.heroText,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Posyandu & Immunization Field App',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: tokens.heroMuted,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const CompactAppearanceButton(iconOnly: true),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Sign in with your assigned clinic staff or district administrator account to access catchment caseloads and KMS records.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: tokens.heroMuted,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const BrandMark(size: 38),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Vidi-Vaxly Clinical',
+                          style: AppTheme.displayTextStyle(
+                            context,
+                            fontSize: 22,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Posyandu & Immunization Field App',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: tokens.inkMuted,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const CompactAppearanceButton(iconOnly: true),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Sign in with your assigned clinic staff or district administrator account to access catchment caseloads and KMS records.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: tokens.inkMuted,
+                  height: 1.45,
+                ),
+              ),
+            ],
+          );
+
+    final formFields = Form(
       key: _formKey,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // App Icon / Logo
-          Icon(
-            Icons.local_hospital_rounded,
-            size: 64,
-            color: theme.colorScheme.primary,
-          ),
-          const SizedBox(height: 16),
-
-          // Title and subtitle
-          Text(
-            'Vidi-Vaxly Clinical',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Sign in to your clinical account',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 28),
-
-          // Error Banner
-          if (errorMessage != null) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: theme.colorScheme.error.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.error_outline_rounded,
-                    color: theme.colorScheme.error,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      errorMessage,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onErrorContainer,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-
-          // Email input
           AppTextField(
             controller: _emailController,
             label: 'Email Address',
@@ -133,8 +178,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             validator: Validators.validateEmail,
           ),
           const SizedBox(height: 16),
-
-          // Password input
           AppTextField(
             controller: _passwordController,
             label: 'Password',
@@ -144,29 +187,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             autofillHints: const [AutofillHints.password],
             validator: Validators.validatePassword,
           ),
-          const SizedBox(height: 24),
-
-          // Sign In Button
+          const SizedBox(height: 22),
           AppButton(
             text: 'Sign In',
             isLoading: loginState.isLoading,
             onPressed: _handleLogin,
           ),
-          const SizedBox(height: 16),
-
-          // Demo note only when mock auth is active
-          if (AppConfig.useMockAuth)
-            Text(
-              'Demo mode: mock authentication is active.\nDefault: kader.melati@vidi-vaxly.local',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
         ],
       ),
     );
+
+    final formSection = (tokens.isSoft || context.isExpandedUp)
+        ? AppSurfaceCard(padding: const EdgeInsets.all(20), child: formFields)
+        : formFields;
 
     return Scaffold(
       body: SafeArea(
@@ -174,19 +207,40 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             child: ContentConstraint(
-              maxWidth: 440,
-              child: context.isExpandedUp
-                  ? Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: formContent,
-                      ),
-                    )
-                  : formContent,
+              maxWidth: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  headerWidget,
+                  const SizedBox(height: 18),
+                  if (errorMessage != null) ...[
+                    AppAlertBanner(
+                      message: errorMessage,
+                      tone: AppAlertTone.danger,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  formSection,
+                  if (AppConfig.useMockAuth) ...[
+                    const SizedBox(height: 16),
+                    AppAlertBanner(
+                      tone: AppAlertTone.warning,
+                      icon: Icons.vpn_key_outlined,
+                      title: 'Demo Mode Active',
+                      message: 'Mock authentication is enabled.\nDefault: kader.melati@vidi-vaxly.local',
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  Text(
+                    'Vidi-Vaxly Maternal & Child Immunization Network',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: tokens.inkMuted,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/schedule_vaccine_summary.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 
 /// Cold-chain preparation summary per vaccine.
 class VaccineSummarySection extends StatelessWidget {
@@ -11,87 +13,85 @@ class VaccineSummarySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.medical_services_outlined,
-                  size: 20,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Cold-Chain Vaccine Preparation',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (summary.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.medical_services_outlined,
+                size: 20,
+                color: tokens.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
                 child: Text(
-                  'No vaccine dose preparation required for this session.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  'Cold-Chain Vaccine Preparation',
+                  style: AppTheme.displayTextStyle(context, fontSize: 16),
                 ),
-              )
-            else
-              ...summary.map((vac) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Wrap(
-                    spacing: 12,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        vac.vaccineName,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (summary.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                'No vaccine dose preparation required for this session.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: tokens.inkMuted,
+                ),
+              ),
+            )
+          else
+            ...summary.map((vac) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      vac.vaccineName,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                      Text(
-                        'Suggested: ${vac.totalSuggestedDoses}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                    ),
+                    Text(
+                      'Suggested: ${vac.totalSuggestedDoses}',
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 12,
+                        color: tokens.inkMuted,
                       ),
-                      Text(
-                        'Pending: ${vac.pendingDoses}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    ),
+                    Text(
+                      'Pending: ${vac.pendingDoses}',
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: tokens.primary,
                       ),
-                      Text(
-                        'Done: ${vac.administeredDoses}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.outline,
-                        ),
+                    ),
+                    Text(
+                      'Done: ${vac.administeredDoses}',
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 12,
+                        color: tokens.inkMuted,
                       ),
-                    ],
-                  ),
-                );
-              }),
-          ],
-        ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+        ],
       ),
     );
   }

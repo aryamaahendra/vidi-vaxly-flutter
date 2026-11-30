@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
+
 /// Card displaying a single KPI metric on the Field Dashboard.
 ///
 /// Features customizable semantic tones (such as warning/danger when overdue > 0),
-/// accessible labels, and responsive layout wrapping.
+/// tabular monospace numerals, and Soft Care / Classic token adaptation.
 class DashboardKpiCard extends StatelessWidget {
   const DashboardKpiCard({
     super.key,
@@ -14,6 +17,7 @@ class DashboardKpiCard extends StatelessWidget {
     this.backgroundColor,
     this.borderColor,
     this.iconColor,
+    this.onTap,
   });
 
   final String title;
@@ -23,66 +27,65 @@ class DashboardKpiCard extends StatelessWidget {
   final Color? backgroundColor;
   final Color? borderColor;
   final Color? iconColor;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final effectiveBorderColor =
-        borderColor ?? theme.colorScheme.outlineVariant.withValues(alpha: 0.6);
-    final effectiveBgColor = backgroundColor ?? theme.colorScheme.surface;
-    final effectiveIconColor = iconColor ?? theme.colorScheme.primary;
-    final effectiveValueColor = valueColor ?? theme.colorScheme.onSurface;
+    final tokens = context.visualTokens;
+    final effectiveIconColor = iconColor ?? tokens.primary;
+    final effectiveValueColor = valueColor ?? tokens.ink;
 
-    return Card(
-      elevation: 0,
-      color: effectiveBgColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: effectiveBorderColor),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: effectiveIconColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: effectiveIconColor, size: 26),
+    return AppSurfaceCard(
+      onTap: onTap,
+      color: backgroundColor,
+      borderColor: borderColor,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: effectiveIconColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(tokens.isSoft ? 14 : 6),
+              border: tokens.isSoft
+                  ? null
+                  : Border.all(color: tokens.borderColor, width: 1.25),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
+            child: Icon(icon, color: effectiveIconColor, size: 22),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: tokens.inkMuted,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: effectiveValueColor,
-                    ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: effectiveValueColor,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

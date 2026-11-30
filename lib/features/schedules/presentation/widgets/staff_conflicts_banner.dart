@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/schedule_staff_conflict.dart';
 
 /// Conditional warning callout when staff members are double booked.
@@ -16,29 +17,48 @@ class StaffConflictsBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final warningColor = theme.colorScheme.error;
+    final tokens = context.visualTokens;
 
     return Container(
       key: const Key('staff_conflicts_banner'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: warningColor.withValues(alpha: 0.5)),
+        color: tokens.coralSoft,
+        borderRadius: BorderRadius.circular(tokens.isSoft ? 16 : 8),
+        border: Border.all(
+          color: tokens.isSoft ? tokens.dangerBorder : tokens.borderColor,
+          width: tokens.borderWidth,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: warningColor),
-              const SizedBox(width: 8),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: tokens.dangerIconBg,
+                  borderRadius: BorderRadius.circular(tokens.isSoft ? 10 : 6),
+                  border: tokens.isSoft
+                      ? null
+                      : Border.all(color: tokens.borderColor, width: 1.25),
+                ),
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  color: tokens.crimson,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'Staff Scheduling Conflict Detected',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onErrorContainer,
+                  style: AppTheme.displayTextStyle(
+                    context,
+                    fontSize: 15,
+                    color: tokens.crimson,
                   ),
                 ),
               ),
@@ -48,6 +68,7 @@ class StaffConflictsBanner extends StatelessWidget {
           ...conflicts.map((conflict) {
             return InkWell(
               onTap: () => onConflictTap(conflict.conflictingScheduleId),
+              borderRadius: BorderRadius.circular(tokens.isSoft ? 8 : 4),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
@@ -58,7 +79,8 @@ class StaffConflictsBanner extends StatelessWidget {
                         child: Text(
                           '${conflict.staffName} is also assigned to ${conflict.conflictingFacilityName} (${conflict.formattedConflictTime})',
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onErrorContainer,
+                            color: tokens.crimson,
+                            fontWeight: FontWeight.w600,
                             decoration: TextDecoration.underline,
                           ),
                         ),
@@ -67,7 +89,7 @@ class StaffConflictsBanner extends StatelessWidget {
                       Icon(
                         Icons.arrow_forward_ios,
                         size: 14,
-                        color: theme.colorScheme.onErrorContainer,
+                        color: tokens.crimson,
                       ),
                     ],
                   ),

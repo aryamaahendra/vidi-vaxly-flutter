@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/children_providers.dart';
 import '../widgets/kms_card.dart';
@@ -66,9 +67,10 @@ class FullscreenKmsScreen extends ConsumerWidget {
                         child.name,
                         key: const Key('fullscreen_child_name'),
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineMedium?.copyWith(
+                        style: AppTheme.displayTextStyle(
+                          context,
+                          fontSize: 26,
                           color: Colors.black87,
-                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -114,10 +116,10 @@ class FullscreenKmsScreen extends ConsumerWidget {
                                 Text(
                                   child.medicalRecordId,
                                   key: const Key('fullscreen_child_mrid'),
-                                  style: const TextStyle(
-                                    fontFamily: 'monospace',
+                                  style: AppTheme.monoTextStyle(
+                                    context,
                                     fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w700,
                                     color: Colors.black87,
                                   ),
                                 ),

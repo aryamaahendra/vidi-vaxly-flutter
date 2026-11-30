@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/reference_providers.dart';
@@ -38,7 +39,6 @@ class ChildrenFilterBar extends ConsumerWidget {
                     },
                   )
                 : null,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 12,
@@ -58,7 +58,13 @@ class ChildrenFilterBar extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             // Sex filters
-            Text('Sex:', style: theme.textTheme.labelMedium),
+            Text(
+              'Sex:',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: context.visualTokens.inkMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             FilterChip(
               key: const Key('filter_chip_sex_all'),
               label: const Text('All'),
@@ -81,7 +87,13 @@ class ChildrenFilterBar extends ConsumerWidget {
             const SizedBox(width: 8),
 
             // Immunization Status filters
-            Text('Status:', style: theme.textTheme.labelMedium),
+            Text(
+              'Status:',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: context.visualTokens.inkMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             FilterChip(
               key: const Key('filter_chip_status_all'),
               label: const Text('All'),

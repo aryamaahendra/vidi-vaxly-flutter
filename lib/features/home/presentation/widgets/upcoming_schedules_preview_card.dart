@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../shared/widgets/status_badge.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
+import '../../../../shared/widgets/status_badge.dart';
 
 /// Upcoming Posyandu Schedules preview card on the Home Dashboard.
 ///
@@ -27,90 +30,75 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.calendar_month_rounded,
-                      color: theme.colorScheme.primary,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        'Upcoming Posyandu Schedules',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                TextButton(
-                  key: const Key('view_all_schedules_button'),
-                  onPressed: onViewAll ?? () => context.push('/schedules'),
-                  child: const Text('View All Schedules'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            // Content driven by AsyncValue
-            schedulesAsync.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              error: (error, _) =>
-                  _UpcomingSchedulesErrorView(error: error, onRetry: onRetry),
-              data: (schedules) {
-                if (schedules.isEmpty) {
-                  return const _UpcomingSchedulesEmptyView();
-                }
-                return ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: schedules.length,
-                  separatorBuilder: (context, index) => Divider(
-                    height: 16,
-                    color: theme.colorScheme.outlineVariant.withValues(
-                      alpha: 0.4,
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.calendar_month_rounded,
+                    color: tokens.primary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      'Upcoming Posyandu Schedules',
+                      style: AppTheme.displayTextStyle(context, fontSize: 16),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  itemBuilder: (context, index) {
-                    final schedule = schedules[index];
-                    return _UpcomingScheduleTile(
-                      schedule: schedule,
-                      onScheduleTap: onScheduleTap,
-                    );
-                  },
-                );
-              },
+                ],
+              ),
+              TextButton(
+                key: const Key('view_all_schedules_button'),
+                onPressed: onViewAll ?? () => context.push('/schedules'),
+                child: const Text('View All Schedules'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Content driven by AsyncValue
+          schedulesAsync.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 32),
+              child: Center(child: CircularProgressIndicator()),
             ),
-          ],
-        ),
+            error: (error, _) =>
+                _UpcomingSchedulesErrorView(error: error, onRetry: onRetry),
+            data: (schedules) {
+              if (schedules.isEmpty) {
+                return const _UpcomingSchedulesEmptyView();
+              }
+              return ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: schedules.length,
+                separatorBuilder: (context, index) =>
+                    Divider(height: 16, color: tokens.divider),
+                itemBuilder: (context, index) {
+                  final schedule = schedules[index];
+                  return _UpcomingScheduleTile(
+                    schedule: schedule,
+                    onScheduleTap: onScheduleTap,
+                  );
+                },
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -122,30 +110,30 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+      decoration: BoxDecoration(
+        color: tokens.paperAlt,
+        borderRadius: BorderRadius.circular(tokens.isSoft ? 14 : 6),
+      ),
       child: Column(
         children: [
           Icon(
             Icons.event_available_outlined,
             size: 40,
-            color: theme.colorScheme.outline,
+            color: tokens.inkMuted,
           ),
           const SizedBox(height: 10),
           Text(
             'No Upcoming Schedules',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.onSurface,
-            ),
+            style: AppTheme.displayTextStyle(context, fontSize: 15),
           ),
           const SizedBox(height: 4),
           Text(
             'No active or planned Posyandu sessions scheduled.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),
         ],
@@ -165,62 +153,19 @@ class _UpcomingSchedulesErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final message = error is AppException
         ? (error as AppException).message
         : 'Failed to load upcoming Posyandu schedules.';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: theme.colorScheme.error.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.error_outline_rounded,
-                color: theme.colorScheme.error,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Failed to load schedules',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.error,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              key: const Key('upcoming_schedules_retry_button'),
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry'),
-            ),
-          ),
-        ],
+    return AppAlertBanner(
+      tone: AppAlertTone.danger,
+      title: 'Failed to load schedules',
+      message: message,
+      action: TextButton.icon(
+        key: const Key('upcoming_schedules_retry_button'),
+        onPressed: onRetry,
+        icon: const Icon(Icons.refresh_rounded, size: 18),
+        label: const Text('Retry'),
       ),
     );
   }
@@ -238,8 +183,15 @@ class _UpcomingScheduleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final eligibleCount = schedule.eligibleChildrenCount;
+    final servedCount = schedule.servedChildrenCount;
     final dosesCount = schedule.totalSuggestedDoses;
+    final isToday = schedule.status == PosyanduScheduleStatus.today;
+    final progress = eligibleCount > 0
+        ? (servedCount / eligibleCount).clamp(0.0, 1.0)
+        : 0.0;
+    final pct = (progress * 100).round();
 
     return InkWell(
       key: Key('upcoming_schedule_item_${schedule.id}'),
@@ -250,84 +202,119 @@ class _UpcomingScheduleTile extends StatelessWidget {
           context.push('/schedules/${schedule.id}');
         }
       },
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(tokens.isSoft ? 12 : 6),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Facility name
-                  Text(
-                    schedule.facilityName,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  // Date and time wrap to prevent RenderFlex overflow on narrow widths
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.calendar_today_rounded,
-                            size: 14,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            schedule.formattedDate,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        schedule.facilityName,
+                        style: AppTheme.displayTextStyle(context, fontSize: 15),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Icon(
-                            Icons.schedule_rounded,
-                            size: 14,
-                            color: theme.colorScheme.onSurfaceVariant,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.calendar_today_rounded,
+                                size: 13,
+                                color: tokens.inkMuted,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                schedule.formattedDate,
+                                style: AppTheme.monoTextStyle(
+                                  context,
+                                  fontSize: 12,
+                                  color: tokens.inkMuted,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            schedule.formattedTime,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.schedule_rounded,
+                                size: 13,
+                                color: tokens.inkMuted,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                schedule.formattedTime,
+                                style: AppTheme.monoTextStyle(
+                                  context,
+                                  fontSize: 12,
+                                  color: tokens.inkMuted,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  // Eligible children & doses metric
-                  Text(
+                ),
+                const SizedBox(width: 12),
+                StatusBadge.fromStatus(schedule.status.toWire(), compact: true),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
                     '$eligibleCount eligible children • $dosesCount doses',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.primary,
+                      color: tokens.isSoft
+                          ? tokens.primarySoftText
+                          : tokens.tealDeep,
                       fontWeight: FontWeight.w600,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ],
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$servedCount/$eligibleCount ($pct%)',
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.ink,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 6,
+                backgroundColor: tokens.divider,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  isToday ? tokens.warnBar : tokens.primary,
+                ),
               ),
             ),
-            const SizedBox(width: 12),
-            // TODAY / UPCOMING status badge
-            StatusBadge.fromStatus(schedule.status.toWire(), compact: true),
           ],
         ),
       ),

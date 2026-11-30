@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme.dart';
+
 /// Pagination controls for Posyandu Schedules list.
 class SchedulesPaginationControls extends StatelessWidget {
   const SchedulesPaginationControls({
@@ -19,7 +21,7 @@ class SchedulesPaginationControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -32,8 +34,10 @@ class SchedulesPaginationControls extends StatelessWidget {
         children: [
           Text(
             'Total: $totalItems schedules',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+            style: AppTheme.monoTextStyle(
+              context,
+              fontSize: 12,
+              color: tokens.inkMuted,
             ),
           ),
           Row(
@@ -49,8 +53,11 @@ class SchedulesPaginationControls extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
                   'Page $currentPage of ${totalPages < 1 ? 1 : totalPages}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.ink,
                   ),
                 ),
               ),

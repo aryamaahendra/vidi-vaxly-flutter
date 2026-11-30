@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/user.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/widgets/app_hero_card.dart';
+import '../../../../shared/widgets/appearance_switcher.dart';
+import '../../../../shared/widgets/brand_mark.dart';
 import '../../../../shared/widgets/content_constraint.dart';
+import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../data/models/dashboard_summary.dart';
@@ -19,11 +26,11 @@ import 'widgets/upcoming_schedules_preview_card.dart';
 /// Field Dashboard screen for Vidi-Vaxly healthcare staff.
 ///
 /// Features:
-/// - Pull-to-refresh & AppBar refresh action
+/// - Pull-to-refresh & AppBar refresh action with `BrandMark` and `CompactAppearanceButton`
 /// - Immediate Retry UI on request failure
+/// - Soft Care greeting hero with `Scan KMS Card` CTA (Classic keeps it in Quick Actions)
 /// - KPI Summary Cards (`Total Children`, `Overdue Children` with semantic tone when > 0, `Assigned Facilities`)
 /// - 0-Facility banner for Staff users
-/// - Prominent quick actions (`Scan KMS Card`, `Register Child`)
 /// - Side-by-side or stacked Top Overdue and Recent Children preview cards
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -35,9 +42,19 @@ class HomePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home Dashboard'),
+        title: const Row(
+          children: [
+            BrandMark(size: 28),
+            SizedBox(width: 10),
+            Flexible(
+              child: Text('Home Dashboard', overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        ),
         centerTitle: false,
         actions: [
+          const CompactAppearanceButton(iconOnly: true),
+          const SizedBox(width: 4),
           IconButton(
             key: const Key('dashboard_refresh_button'),
             icon: const Icon(Icons.refresh_rounded),
@@ -47,6 +64,7 @@ class HomePage extends ConsumerWidget {
               ref.read(dashboardUpcomingSchedulesProvider.notifier).refresh();
             },
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
@@ -65,7 +83,7 @@ class HomePage extends ConsumerWidget {
             },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: ContentConstraint(
                 maxWidth: 1200,
                 child: _DashboardContent(summary: summary, session: session),
@@ -88,35 +106,44 @@ class _DashboardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final clinicalColors = context.clinicalColors;
 
-    // Check if authenticated user is Staff with 0 facilities
-    final isStaffWithoutFacilities = switch (session) {
-      SessionAuthenticated(:final user) =>
-        user.role == UserRole.staff && summary.assignedFacilityCount == 0,
-      _ => false,
+    final user = switch (session) {
+      SessionAuthenticated(:final user) => user,
+      _ => null,
     };
+
+    // Check if authenticated user is Staff with 0 facilities
+    final isStaffWithoutFacilities =
+        user != null &&
+        user.role == UserRole.staff &&
+        summary.assignedFacilityCount == 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Greeting Hero (Soft Care) or Editorial Header Strip (Classic)
+        _DashboardGreetingHeader(user: user),
+        const SizedBox(height: 14),
+
         // 0-facility warning callout
         if (isStaffWithoutFacilities) ...[
           const NoFacilitiesWarningBanner(),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
         ],
 
         // KPI Summary Cards
-        _buildKpiGrid(context, theme, clinicalColors),
-        const SizedBox(height: 24),
+        _buildKpiGrid(context, theme, tokens, clinicalColors),
+        const SizedBox(height: 14),
 
-        // Prominent Quick-Action Controls
-        const DashboardQuickActions(),
-        const SizedBox(height: 28),
+        // Prominent Quick-Action Controls (omit Scan KMS Card in Soft Care since Hero has it)
+        DashboardQuickActions(includeScanAction: !tokens.isSoft),
+        const SizedBox(height: 16),
 
         // Fault-isolated Upcoming Posyandu Schedules Preview
         const _UpcomingSchedulesSection(),
-        const SizedBox(height: 28),
+        const SizedBox(height: 20),
 
         // Responsive Previews: Side-by-side on expanded+ (>=840px), stacked on compact/medium
         ResponsiveBuilder(
@@ -131,6 +158,7 @@ class _DashboardContent extends StatelessWidget {
   Widget _buildKpiGrid(
     BuildContext context,
     ThemeData theme,
+    AppVisualTokens tokens,
     ClinicalStatusColors clinicalColors,
   ) {
     final windowSize = context.windowSize;
@@ -142,23 +170,21 @@ class _DashboardContent extends StatelessWidget {
         title: 'Total Children',
         value: summary.totalChildren.toString(),
         icon: Icons.people_alt_rounded,
-        iconColor: theme.colorScheme.primary,
+        iconColor: tokens.primary,
+        onTap: () => context.go('/children'),
       ),
       DashboardKpiCard(
         key: const Key('kpi_overdue_children'),
         title: 'Overdue Children',
         value: summary.overdueCount.toString(),
         icon: Icons.assignment_late_rounded,
-        iconColor: overdueTone
-            ? clinicalColors.overdue
-            : theme.colorScheme.primary,
+        iconColor: overdueTone ? clinicalColors.overdue : tokens.primary,
         valueColor: overdueTone ? clinicalColors.overdue : null,
-        backgroundColor: overdueTone
-            ? clinicalColors.overdueContainer.withValues(alpha: 0.25)
-            : null,
+        backgroundColor: overdueTone ? tokens.coralSoft : null,
         borderColor: overdueTone
-            ? clinicalColors.overdue.withValues(alpha: 0.4)
+            ? (tokens.isSoft ? tokens.dangerBorder : tokens.borderColor)
             : null,
+        onTap: () => context.go('/overdue'),
       ),
       DashboardKpiCard(
         key: const Key('kpi_assigned_facilities'),
@@ -166,14 +192,15 @@ class _DashboardContent extends StatelessWidget {
         value: summary.assignedFacilityCount.toString(),
         icon: Icons.local_hospital_rounded,
         iconColor: summary.assignedFacilityCount == 0
-            ? theme.colorScheme.error
-            : theme.colorScheme.secondary,
+            ? tokens.crimson
+            : tokens.skyText,
+        onTap: () => context.go('/profile'),
       ),
     ];
 
     // Responsive arrangement for the 3 KPI cards:
     // On compact: column of 3 cards
-    // On medium: 2 on row 1, 1 spanning on row 2 (or wrap)
+    // On medium: 2 on row 1, 1 spanning on row 2
     // On expanded+: row of 3 cards
     if (windowSize == WindowSize.compact) {
       return Column(
@@ -187,29 +214,13 @@ class _DashboardContent extends StatelessWidget {
       );
     }
 
-    if (windowSize == WindowSize.medium) {
-      return Column(
-        children: [
-          Row(
-            children: [
-              Expanded(child: cards[0]),
-              const SizedBox(width: 16),
-              Expanded(child: cards[1]),
-            ],
-          ),
-          const SizedBox(height: 16),
-          cards[2],
-        ],
-      );
-    }
-
-    // expanded, large, extraLarge
+    // medium, expanded, large, extraLarge
     return Row(
       children: [
         Expanded(child: cards[0]),
-        const SizedBox(width: 16),
+        const SizedBox(width: 14),
         Expanded(child: cards[1]),
-        const SizedBox(width: 16),
+        const SizedBox(width: 14),
         Expanded(child: cards[2]),
       ],
     );
@@ -248,6 +259,191 @@ class _DashboardContent extends StatelessWidget {
   }
 }
 
+class _DashboardGreetingHeader extends StatelessWidget {
+  const _DashboardGreetingHeader({required this.user});
+
+  final CurrentUser? user;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.visualTokens;
+    final scopeLabel = user?.role == UserRole.admin
+        ? 'District Overview'
+        : 'Field Catchment';
+    final subtitle = user != null ? '$scopeLabel · ${user!.name}' : scopeLabel;
+
+    if (!tokens.isSoft) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            subtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: tokens.inkMuted,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Clinical Dashboard',
+            style: AppTheme.displayTextStyle(context, fontSize: 22),
+          ),
+        ],
+      );
+    }
+
+    final ctaButton = Material(
+      color: tokens.heroCtaBg,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('quick_action_scan'),
+        onTap: () => context.go('/scan'),
+        borderRadius: BorderRadius.circular(14),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 46),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              mainAxisSize: context.isCompact
+                  ? MainAxisSize.max
+                  : MainAxisSize.min,
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: tokens.primarySoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.qr_code_scanner_rounded,
+                    size: 18,
+                    color: tokens.primarySoftText,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    'Scan KMS Card',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: tokens.heroCtaText,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: tokens.heroCtaText,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return AppHeroCard(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stackVertically =
+              context.isCompact || constraints.maxWidth < 480;
+          if (stackVertically) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: tokens.heroMuted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Clinical Dashboard',
+                            style: AppTheme.displayTextStyle(
+                              context,
+                              fontSize: 21,
+                              color: tokens.heroText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (user != null) ...[
+                      const SizedBox(width: 12),
+                      InitialsAvatar(
+                        name: user!.name,
+                        seed: user!.id,
+                        size: 40,
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ctaButton,
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (user != null) ...[
+                InitialsAvatar(name: user!.name, seed: user!.id, size: 42),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: tokens.heroMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Clinical Dashboard',
+                      style: AppTheme.displayTextStyle(
+                        context,
+                        fontSize: 21,
+                        color: tokens.heroText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              ctaButton,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 /// Fault-isolated consumer section for Upcoming Posyandu Schedules preview.
 class _UpcomingSchedulesSection extends ConsumerWidget {
   const _UpcomingSchedulesSection();
@@ -273,45 +469,22 @@ class _DashboardErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 48,
-              color: colorScheme.error,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Failed to load field dashboard',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: colorScheme.error,
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Could not retrieve recent children and overdue metrics. Please check your connection and try again.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
+        child: ContentConstraint(
+          maxWidth: 460,
+          child: AppAlertBanner(
+            tone: AppAlertTone.danger,
+            title: 'Failed to load field dashboard',
+            message: 'Could not retrieve recent children and overdue metrics. Please check your connection and try again.',
+            action: FilledButton.icon(
               key: const Key('dashboard_retry_button'),
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Retry'),
               onPressed: onRetry,
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
@@ -13,19 +14,18 @@ class ScheduleTableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
     final dateString = schedule.formattedDate;
     final timeString = schedule.formattedTime;
     final staffNames = schedule.assignedStaffNames;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(tokens.isSoft ? 12 : 6),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
+          border: Border(bottom: BorderSide(color: tokens.divider)),
         ),
         child: Row(
           children: [
@@ -37,14 +37,19 @@ class ScheduleTableRow extends StatelessWidget {
                 children: [
                   Text(
                     dateString,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
                     ),
                   ),
                   Text(
                     timeString,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 12,
+                      color: tokens.inkMuted,
                     ),
                   ),
                 ],
@@ -66,7 +71,7 @@ class ScheduleTableRow extends StatelessWidget {
                     Text(
                       schedule.wilayahName!,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: tokens.inkMuted,
                       ),
                     ),
                 ],
@@ -89,7 +94,7 @@ class ScheduleTableRow extends StatelessWidget {
               child: Text(
                 staffNames.isNotEmpty ? staffNames : '—',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: tokens.inkMuted,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -100,7 +105,12 @@ class ScheduleTableRow extends StatelessWidget {
               flex: 2,
               child: Text(
                 '${schedule.servedChildrenCount}/${schedule.eligibleChildrenCount}',
-                style: theme.textTheme.bodyMedium,
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.ink,
+                ),
               ),
             ),
             // Total Suggested Doses
@@ -108,7 +118,12 @@ class ScheduleTableRow extends StatelessWidget {
               flex: 2,
               child: Text(
                 '${schedule.totalSuggestedDoses}',
-                style: theme.textTheme.bodyMedium,
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.ink,
+                ),
               ),
             ),
           ],

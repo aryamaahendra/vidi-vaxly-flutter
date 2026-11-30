@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_guardian_input.dart';
@@ -10,6 +11,8 @@ import '../../../../shared/models/create_child_request.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/models/wilayah.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/children_providers.dart';
@@ -370,6 +373,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.visualTokens;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Register Child')),
@@ -384,521 +388,478 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (_errorMessage != null) ...[
-                    Container(
+                    AppAlertBanner(
                       key: const Key('register_child_error_banner'),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.error_outline,
-                            color: theme.colorScheme.onErrorContainer,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              _errorMessage!,
-                              style: TextStyle(
-                                color: theme.colorScheme.onErrorContainer,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      tone: AppAlertTone.danger,
+                      message: _errorMessage!,
                     ),
                     const SizedBox(height: 16),
                   ],
 
                   // 1. Child Demographics Card
-                  Card(
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(color: theme.colorScheme.outlineVariant),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Child Demographics',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
+                  AppSurfaceCard(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Child Demographics',
+                          style: AppTheme.displayTextStyle(
+                            context,
+                            fontSize: 17,
+                            color: tokens.primary,
                           ),
-                          const SizedBox(height: 16),
+                        ),
+                        const SizedBox(height: 16),
 
-                          // Full Name
-                          TextFormField(
-                            key: const Key('child_full_name_field'),
-                            controller: _childNameController,
-                            decoration: const InputDecoration(
-                              labelText: 'Child Full Name *',
-                              prefixIcon: Icon(Icons.person_outline),
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) {
-                                return 'Child full name is required';
-                              }
-                              return null;
-                            },
+                        // Full Name
+                        TextFormField(
+                          key: const Key('child_full_name_field'),
+                          controller: _childNameController,
+                          decoration: const InputDecoration(
+                            labelText: 'Child Full Name *',
+                            prefixIcon: Icon(Icons.person_outline),
+                            border: OutlineInputBorder(),
                           ),
-                          const SizedBox(height: 16),
+                          validator: (val) {
+                            if (val == null || val.trim().isEmpty) {
+                              return 'Child full name is required';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
 
-                          // NIK & Date of Birth Row
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final wide = constraints.maxWidth > 500;
-                              final nikField = TextFormField(
-                                key: const Key('child_nik_field'),
-                                controller: _childNikController,
-                                keyboardType: TextInputType.number,
+                        // NIK & Date of Birth Row
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final wide = constraints.maxWidth > 500;
+                            final nikField = TextFormField(
+                              key: const Key('child_nik_field'),
+                              controller: _childNikController,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                labelText: 'NIK (16 Digits)',
+                                prefixIcon: Icon(Icons.badge_outlined),
+                                border: OutlineInputBorder(),
+                                helperText: 'Optional national identity number',
+                              ),
+                              validator: (val) {
+                                if (val != null &&
+                                    val.trim().isNotEmpty &&
+                                    val.trim().length != 16) {
+                                  return 'NIK must be exactly 16 digits';
+                                }
+                                return null;
+                              },
+                            );
+
+                            final dobField = InkWell(
+                              key: const Key('child_dob_picker'),
+                              onTap: _pickDateOfBirth,
+                              child: InputDecorator(
                                 decoration: const InputDecoration(
-                                  labelText: 'NIK (16 Digits)',
-                                  prefixIcon: Icon(Icons.badge_outlined),
+                                  labelText: 'Date of Birth *',
+                                  prefixIcon: Icon(
+                                    Icons.calendar_today_outlined,
+                                  ),
                                   border: OutlineInputBorder(),
-                                  helperText:
-                                      'Optional national identity number',
                                 ),
-                                validator: (val) {
-                                  if (val != null &&
-                                      val.trim().isNotEmpty &&
-                                      val.trim().length != 16) {
-                                    return 'NIK must be exactly 16 digits';
-                                  }
-                                  return null;
-                                },
-                              );
+                                child: Text(
+                                  _dateOfBirth != null
+                                      ? '${_dateOfBirth!.year}-${_dateOfBirth!.month.toString().padLeft(2, '0')}-${_dateOfBirth!.day.toString().padLeft(2, '0')}'
+                                      : 'Select date of birth',
+                                  style: _dateOfBirth != null
+                                      ? theme.textTheme.bodyMedium
+                                      : theme.textTheme.bodyMedium?.copyWith(
+                                          color: theme.hintColor,
+                                        ),
+                                ),
+                              ),
+                            );
 
-                              final dobField = InkWell(
-                                key: const Key('child_dob_picker'),
-                                onTap: _pickDateOfBirth,
-                                child: InputDecorator(
+                            if (wide) {
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: nikField),
+                                  const SizedBox(width: 16),
+                                  Expanded(child: dobField),
+                                ],
+                              );
+                            }
+                            return Column(
+                              children: [
+                                nikField,
+                                const SizedBox(height: 16),
+                                dobField,
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Sex Segmented Selection
+                        Text('Sex *', style: theme.textTheme.labelMedium),
+                        const SizedBox(height: 6),
+                        SegmentedButton<ChildSex>(
+                          key: const Key('child_sex_segmented'),
+                          segments: const [
+                            ButtonSegment(
+                              value: ChildSex.male,
+                              label: Text('Male'),
+                              icon: Icon(Icons.male),
+                            ),
+                            ButtonSegment(
+                              value: ChildSex.female,
+                              label: Text('Female'),
+                              icon: Icon(Icons.female),
+                            ),
+                          ],
+                          selected: {_sex},
+                          onSelectionChanged: (selected) {
+                            setState(() {
+                              _sex = selected.first;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Place of Birth & Blood Type Row
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final wide = constraints.maxWidth > 500;
+                            final pobField = TextFormField(
+                              key: const Key('child_pob_field'),
+                              controller: _placeOfBirthController,
+                              decoration: const InputDecoration(
+                                labelText: 'Place of Birth',
+                                prefixIcon: Icon(Icons.location_city_outlined),
+                                border: OutlineInputBorder(),
+                              ),
+                            );
+
+                            final bloodTypeField =
+                                DropdownButtonFormField<ChildBloodType?>(
+                                  key: const Key('child_blood_type_dropdown'),
+                                  initialValue: _bloodType,
                                   decoration: const InputDecoration(
-                                    labelText: 'Date of Birth *',
-                                    prefixIcon: Icon(
-                                      Icons.calendar_today_outlined,
-                                    ),
+                                    labelText: 'Blood Type',
+                                    prefixIcon: Icon(Icons.bloodtype_outlined),
                                     border: OutlineInputBorder(),
                                   ),
-                                  child: Text(
-                                    _dateOfBirth != null
-                                        ? '${_dateOfBirth!.year}-${_dateOfBirth!.month.toString().padLeft(2, '0')}-${_dateOfBirth!.day.toString().padLeft(2, '0')}'
-                                        : 'Select date of birth',
-                                    style: _dateOfBirth != null
-                                        ? theme.textTheme.bodyMedium
-                                        : theme.textTheme.bodyMedium?.copyWith(
-                                            color: theme.hintColor,
-                                          ),
-                                  ),
-                                ),
-                              );
-
-                              if (wide) {
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(child: nikField),
-                                    const SizedBox(width: 16),
-                                    Expanded(child: dobField),
-                                  ],
-                                );
-                              }
-                              return Column(
-                                children: [
-                                  nikField,
-                                  const SizedBox(height: 16),
-                                  dobField,
-                                ],
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Sex Segmented Selection
-                          Text('Sex *', style: theme.textTheme.labelMedium),
-                          const SizedBox(height: 6),
-                          SegmentedButton<ChildSex>(
-                            key: const Key('child_sex_segmented'),
-                            segments: const [
-                              ButtonSegment(
-                                value: ChildSex.male,
-                                label: Text('Male'),
-                                icon: Icon(Icons.male),
-                              ),
-                              ButtonSegment(
-                                value: ChildSex.female,
-                                label: Text('Female'),
-                                icon: Icon(Icons.female),
-                              ),
-                            ],
-                            selected: {_sex},
-                            onSelectionChanged: (selected) {
-                              setState(() {
-                                _sex = selected.first;
-                              });
-                            },
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Place of Birth & Blood Type Row
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final wide = constraints.maxWidth > 500;
-                              final pobField = TextFormField(
-                                key: const Key('child_pob_field'),
-                                controller: _placeOfBirthController,
-                                decoration: const InputDecoration(
-                                  labelText: 'Place of Birth',
-                                  prefixIcon: Icon(
-                                    Icons.location_city_outlined,
-                                  ),
-                                  border: OutlineInputBorder(),
-                                ),
-                              );
-
-                              final bloodTypeField =
-                                  DropdownButtonFormField<ChildBloodType?>(
-                                    key: const Key('child_blood_type_dropdown'),
-                                    initialValue: _bloodType,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Blood Type',
-                                      prefixIcon: Icon(
-                                        Icons.bloodtype_outlined,
-                                      ),
-                                      border: OutlineInputBorder(),
+                                  items: const [
+                                    DropdownMenuItem(
+                                      value: null,
+                                      child: Text('Unknown'),
                                     ),
-                                    items: const [
-                                      DropdownMenuItem(
-                                        value: null,
-                                        child: Text('Unknown'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: ChildBloodType.a,
-                                        child: Text('A'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: ChildBloodType.b,
-                                        child: Text('B'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: ChildBloodType.ab,
-                                        child: Text('AB'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: ChildBloodType.o,
-                                        child: Text('O'),
-                                      ),
-                                    ],
-                                    onChanged: (val) {
-                                      setState(() {
-                                        _bloodType = val;
-                                      });
-                                    },
-                                  );
-
-                              if (wide) {
-                                return Row(
-                                  children: [
-                                    Expanded(child: pobField),
-                                    const SizedBox(width: 16),
-                                    Expanded(child: bloodTypeField),
+                                    DropdownMenuItem(
+                                      value: ChildBloodType.a,
+                                      child: Text('A'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: ChildBloodType.b,
+                                      child: Text('B'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: ChildBloodType.ab,
+                                      child: Text('AB'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: ChildBloodType.o,
+                                      child: Text('O'),
+                                    ),
                                   ],
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _bloodType = val;
+                                    });
+                                  },
                                 );
-                              }
-                              return Column(
+
+                            if (wide) {
+                              return Row(
                                 children: [
-                                  pobField,
-                                  const SizedBox(height: 16),
-                                  bloodTypeField,
+                                  Expanded(child: pobField),
+                                  const SizedBox(width: 16),
+                                  Expanded(child: bloodTypeField),
                                 ],
                               );
-                            },
-                          ),
-                          const SizedBox(height: 16),
+                            }
+                            return Column(
+                              children: [
+                                pobField,
+                                const SizedBox(height: 16),
+                                bloodTypeField,
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
 
-                          // Disabilities & Contraindications
-                          TextFormField(
-                            key: const Key('child_disabilities_field'),
-                            controller: _disabilitiesController,
-                            decoration: const InputDecoration(
-                              labelText: 'Disabilities (Optional)',
-                              prefixIcon: Icon(Icons.accessible_outlined),
-                              border: OutlineInputBorder(),
-                            ),
+                        // Disabilities & Contraindications
+                        TextFormField(
+                          key: const Key('child_disabilities_field'),
+                          controller: _disabilitiesController,
+                          decoration: const InputDecoration(
+                            labelText: 'Disabilities (Optional)',
+                            prefixIcon: Icon(Icons.accessible_outlined),
+                            border: OutlineInputBorder(),
                           ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            key: const Key('child_contraindications_field'),
-                            controller: _contraindicationsController,
-                            decoration: const InputDecoration(
-                              labelText:
-                                  'Contraindications / Allergies (Optional)',
-                              prefixIcon: Icon(Icons.warning_amber_outlined),
-                              border: OutlineInputBorder(),
-                            ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const Key('child_contraindications_field'),
+                          controller: _contraindicationsController,
+                          decoration: const InputDecoration(
+                            labelText:
+                                'Contraindications / Allergies (Optional)',
+                            prefixIcon: Icon(Icons.warning_amber_outlined),
+                            border: OutlineInputBorder(),
                           ),
-                          const SizedBox(height: 16),
+                        ),
+                        const SizedBox(height: 16),
 
-                          // Address
-                          TextFormField(
-                            key: const Key('child_address_field'),
-                            controller: _addressController,
-                            decoration: const InputDecoration(
-                              labelText: 'Street Address (Optional)',
-                              prefixIcon: Icon(Icons.home_outlined),
-                              border: OutlineInputBorder(),
-                            ),
+                        // Address
+                        TextFormField(
+                          key: const Key('child_address_field'),
+                          controller: _addressController,
+                          decoration: const InputDecoration(
+                            labelText: 'Street Address (Optional)',
+                            prefixIcon: Icon(Icons.home_outlined),
+                            border: OutlineInputBorder(),
                           ),
-                          const SizedBox(height: 20),
+                        ),
+                        const SizedBox(height: 20),
 
-                          // Child Wilayah Picker
-                          CascadingWilayahPicker(
-                            scope: 'child_domicile',
-                            keyPrefix: 'child_wilayah_picker_',
-                            labelText: 'Child Domicile (4 Levels, Required) *',
-                            onChanged: (leafWilayah) {
-                              setState(() {
-                                _childWilayahId = leafWilayah?.id;
-                              });
-                            },
-                          ),
-                        ],
-                      ),
+                        // Child Wilayah Picker
+                        CascadingWilayahPicker(
+                          scope: 'child_domicile',
+                          keyPrefix: 'child_wilayah_picker_',
+                          labelText: 'Child Domicile (4 Levels, Required) *',
+                          onChanged: (leafWilayah) {
+                            setState(() {
+                              _childWilayahId = leafWilayah?.id;
+                            });
+                          },
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),
 
                   // 2. Guardian Details Card
-                  Card(
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(color: theme.colorScheme.outlineVariant),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Guardian Details',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
+                  AppSurfaceCard(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Guardian Details',
+                          style: AppTheme.displayTextStyle(
+                            context,
+                            fontSize: 17,
+                            color: tokens.primary,
                           ),
-                          const SizedBox(height: 16),
+                        ),
+                        const SizedBox(height: 16),
 
-                          // Relationship & Primary Status
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final wide = constraints.maxWidth > 500;
-                              final relField =
-                                  DropdownButtonFormField<
-                                    ChildRelationshipType
-                                  >(
-                                    key: const Key(
-                                      'guardian_relationship_dropdown',
+                        // Relationship & Primary Status
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final wide = constraints.maxWidth > 500;
+                            final relField =
+                                DropdownButtonFormField<ChildRelationshipType>(
+                                  key: const Key(
+                                    'guardian_relationship_dropdown',
+                                  ),
+                                  initialValue: _guardianRelationship,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Relationship to Child *',
+                                    prefixIcon: Icon(
+                                      Icons.family_restroom_outlined,
                                     ),
-                                    initialValue: _guardianRelationship,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Relationship to Child *',
-                                      prefixIcon: Icon(
-                                        Icons.family_restroom_outlined,
-                                      ),
-                                      border: OutlineInputBorder(),
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  items: const [
+                                    DropdownMenuItem(
+                                      value: ChildRelationshipType.mother,
+                                      child: Text('Mother'),
                                     ),
-                                    items: const [
-                                      DropdownMenuItem(
-                                        value: ChildRelationshipType.mother,
-                                        child: Text('Mother'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: ChildRelationshipType.father,
-                                        child: Text('Father'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value: ChildRelationshipType.guardian,
-                                        child: Text('Guardian'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value:
-                                            ChildRelationshipType.grandmother,
-                                        child: Text('Grandmother'),
-                                      ),
-                                      DropdownMenuItem(
-                                        value:
-                                            ChildRelationshipType.grandfather,
-                                        child: Text('Grandfather'),
-                                      ),
-                                    ],
-                                    onChanged: (val) {
-                                      if (val != null) {
-                                        setState(() {
-                                          _guardianRelationship = val;
-                                        });
-                                      }
-                                    },
-                                  );
-
-                              final primarySwitch = SwitchListTile(
-                                key: const Key('guardian_is_primary_switch'),
-                                title: const Text('Primary Guardian'),
-                                value: _isPrimaryGuardian,
-                                onChanged: (val) {
-                                  setState(() {
-                                    _isPrimaryGuardian = val;
-                                  });
-                                },
-                              );
-
-                              if (wide) {
-                                return Row(
-                                  children: [
-                                    Expanded(child: relField),
-                                    const SizedBox(width: 16),
-                                    Expanded(child: primarySwitch),
+                                    DropdownMenuItem(
+                                      value: ChildRelationshipType.father,
+                                      child: Text('Father'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: ChildRelationshipType.guardian,
+                                      child: Text('Guardian'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: ChildRelationshipType.grandmother,
+                                      child: Text('Grandmother'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: ChildRelationshipType.grandfather,
+                                      child: Text('Grandfather'),
+                                    ),
                                   ],
+                                  onChanged: (val) {
+                                    if (val != null) {
+                                      setState(() {
+                                        _guardianRelationship = val;
+                                      });
+                                    }
+                                  },
                                 );
-                              }
-                              return Column(
-                                children: [relField, primarySwitch],
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 16),
 
-                          // Guardian Full Name
-                          TextFormField(
-                            key: const Key('guardian_full_name_field'),
-                            controller: _guardianNameController,
-                            decoration: const InputDecoration(
-                              labelText: 'Guardian Full Name *',
-                              prefixIcon: Icon(Icons.person_outline),
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (val) {
-                              if (val == null || val.trim().isEmpty) {
-                                return 'Guardian name is required';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
+                            final primarySwitch = SwitchListTile(
+                              key: const Key('guardian_is_primary_switch'),
+                              title: const Text('Primary Guardian'),
+                              value: _isPrimaryGuardian,
+                              onChanged: (val) {
+                                setState(() {
+                                  _isPrimaryGuardian = val;
+                                });
+                              },
+                            );
 
-                          // Guardian NIK & Phone
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final wide = constraints.maxWidth > 500;
-                              final nikField = TextFormField(
-                                key: const Key('guardian_nik_field'),
-                                controller: _guardianNikController,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: 'Guardian NIK (16 Digits) *',
-                                  prefixIcon: Icon(Icons.badge_outlined),
-                                  border: OutlineInputBorder(),
-                                ),
-                                validator: (val) {
-                                  if (val == null || val.trim().isEmpty) {
-                                    return 'Guardian NIK is required';
-                                  }
-                                  if (val.trim().length != 16) {
-                                    return 'Guardian NIK must be exactly 16 digits';
-                                  }
-                                  return null;
-                                },
-                              );
-
-                              final phoneField = TextFormField(
-                                key: const Key('guardian_phone_field'),
-                                controller: _guardianPhoneController,
-                                keyboardType: TextInputType.phone,
-                                decoration: const InputDecoration(
-                                  labelText: 'Phone Number *',
-                                  prefixIcon: Icon(Icons.phone_outlined),
-                                  border: OutlineInputBorder(),
-                                ),
-                                validator: (val) {
-                                  if (val == null || val.trim().isEmpty) {
-                                    return 'Guardian phone number is required';
-                                  }
-                                  return null;
-                                },
-                              );
-
-                              if (wide) {
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(child: nikField),
-                                    const SizedBox(width: 16),
-                                    Expanded(child: phoneField),
-                                  ],
-                                );
-                              }
-                              return Column(
+                            if (wide) {
+                              return Row(
                                 children: [
-                                  nikField,
-                                  const SizedBox(height: 16),
-                                  phoneField,
+                                  Expanded(child: relField),
+                                  const SizedBox(width: 16),
+                                  Expanded(child: primarySwitch),
                                 ],
                               );
-                            },
-                          ),
-                          const SizedBox(height: 16),
+                            }
+                            return Column(children: [relField, primarySwitch]);
+                          },
+                        ),
+                        const SizedBox(height: 16),
 
-                          // Guardian Address
-                          TextFormField(
-                            key: const Key('guardian_address_field'),
-                            controller: _guardianAddressController,
-                            decoration: const InputDecoration(
-                              labelText: 'Guardian Street Address (Optional)',
-                              prefixIcon: Icon(Icons.home_outlined),
-                              border: OutlineInputBorder(),
-                            ),
+                        // Guardian Full Name
+                        TextFormField(
+                          key: const Key('guardian_full_name_field'),
+                          controller: _guardianNameController,
+                          decoration: const InputDecoration(
+                            labelText: 'Guardian Full Name *',
+                            prefixIcon: Icon(Icons.person_outline),
+                            border: OutlineInputBorder(),
                           ),
-                          const SizedBox(height: 16),
+                          validator: (val) {
+                            if (val == null || val.trim().isEmpty) {
+                              return 'Guardian name is required';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 16),
 
-                          // Same Wilayah Checkbox
-                          CheckboxListTile(
-                            key: const Key('same_wilayah_checkbox'),
-                            title: const Text('Same Wilayah as Child'),
-                            subtitle: const Text(
-                              'Uncheck to specify a different administrative domicile for the guardian.',
-                            ),
-                            value: _sameWilayahAsChild,
-                            onChanged: (val) {
+                        // Guardian NIK & Phone
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final wide = constraints.maxWidth > 500;
+                            final nikField = TextFormField(
+                              key: const Key('guardian_nik_field'),
+                              controller: _guardianNikController,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                labelText: 'Guardian NIK (16 Digits) *',
+                                prefixIcon: Icon(Icons.badge_outlined),
+                                border: OutlineInputBorder(),
+                              ),
+                              validator: (val) {
+                                if (val == null || val.trim().isEmpty) {
+                                  return 'Guardian NIK is required';
+                                }
+                                if (val.trim().length != 16) {
+                                  return 'Guardian NIK must be exactly 16 digits';
+                                }
+                                return null;
+                              },
+                            );
+
+                            final phoneField = TextFormField(
+                              key: const Key('guardian_phone_field'),
+                              controller: _guardianPhoneController,
+                              keyboardType: TextInputType.phone,
+                              decoration: const InputDecoration(
+                                labelText: 'Phone Number *',
+                                prefixIcon: Icon(Icons.phone_outlined),
+                                border: OutlineInputBorder(),
+                              ),
+                              validator: (val) {
+                                if (val == null || val.trim().isEmpty) {
+                                  return 'Guardian phone number is required';
+                                }
+                                return null;
+                              },
+                            );
+
+                            if (wide) {
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: nikField),
+                                  const SizedBox(width: 16),
+                                  Expanded(child: phoneField),
+                                ],
+                              );
+                            }
+                            return Column(
+                              children: [
+                                nikField,
+                                const SizedBox(height: 16),
+                                phoneField,
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Guardian Address
+                        TextFormField(
+                          key: const Key('guardian_address_field'),
+                          controller: _guardianAddressController,
+                          decoration: const InputDecoration(
+                            labelText: 'Guardian Street Address (Optional)',
+                            prefixIcon: Icon(Icons.home_outlined),
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Same Wilayah Checkbox
+                        CheckboxListTile(
+                          key: const Key('same_wilayah_checkbox'),
+                          title: const Text('Same Wilayah as Child'),
+                          subtitle: const Text(
+                            'Uncheck to specify a different administrative domicile for the guardian.',
+                          ),
+                          value: _sameWilayahAsChild,
+                          onChanged: (val) {
+                            setState(() {
+                              _sameWilayahAsChild = val ?? true;
+                            });
+                          },
+                        ),
+
+                        // Separate Guardian Wilayah Picker
+                        if (!_sameWilayahAsChild) ...[
+                          const SizedBox(height: 12),
+                          CascadingWilayahPicker(
+                            scope: 'guardian_domicile',
+                            keyPrefix: 'guardian_wilayah_picker_',
+                            labelText:
+                                'Guardian Domicile (4 Levels, Required) *',
+                            onChanged: (leafWilayah) {
                               setState(() {
-                                _sameWilayahAsChild = val ?? true;
+                                _guardianWilayahId = leafWilayah?.id;
                               });
                             },
                           ),
-
-                          // Separate Guardian Wilayah Picker
-                          if (!_sameWilayahAsChild) ...[
-                            const SizedBox(height: 12),
-                            CascadingWilayahPicker(
-                              scope: 'guardian_domicile',
-                              keyPrefix: 'guardian_wilayah_picker_',
-                              labelText:
-                                  'Guardian Domicile (4 Levels, Required) *',
-                              onChanged: (leafWilayah) {
-                                setState(() {
-                                  _guardianWilayahId = leafWilayah?.id;
-                                });
-                              },
-                            ),
-                          ],
                         ],
-                      ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -921,9 +882,6 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                     ),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
                     ),
                     onPressed: _isSubmitting ? null : () => _submit(),
                   ),

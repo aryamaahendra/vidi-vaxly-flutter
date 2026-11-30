@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/utils/breakpoints.dart';
+import '../../shared/widgets/appearance_switcher.dart';
+import '../../shared/widgets/brand_mark.dart';
+import '../theme.dart';
 
 /// Specification of a top-level navigation destination in the adaptive shell.
 class AppDestination {
@@ -74,21 +77,35 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     // Uses MediaQuery.sizeOf(context).width via context.windowSize
     final windowSize = context.windowSize;
+    final tokens = context.visualTokens;
 
     if (windowSize == WindowSize.compact) {
       return Scaffold(
         body: navigationShell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: _onDestinationSelected,
-          destinations: [
-            for (final dest in appDestinations)
-              NavigationDestination(
-                icon: dest.icon,
-                selectedIcon: dest.selectedIcon,
-                label: dest.label,
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            color: tokens.isSoft ? tokens.surfaceGlass : tokens.surface,
+            border: Border(
+              top: BorderSide(
+                color: tokens.borderColor,
+                width: tokens.borderWidth,
               ),
-          ],
+            ),
+          ),
+          child: NavigationBar(
+            selectedIndex: navigationShell.currentIndex,
+            onDestinationSelected: _onDestinationSelected,
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            destinations: [
+              for (final dest in appDestinations)
+                NavigationDestination(
+                  icon: dest.icon,
+                  selectedIcon: dest.selectedIcon,
+                  label: dest.label,
+                ),
+            ],
+          ),
         ),
       );
     }
@@ -102,9 +119,36 @@ class AppShell extends StatelessWidget {
             selectedIndex: navigationShell.currentIndex,
             onDestinationSelected: _onDestinationSelected,
             extended: isExtended,
+            backgroundColor: tokens.surface,
             labelType: isExtended
                 ? NavigationRailLabelType.none
                 : NavigationRailLabelType.selected,
+            leading: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isExtended ? 16 : 8,
+                vertical: 12,
+              ),
+              child: isExtended
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const BrandMark(size: 32),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Vidi-Vaxly',
+                          style: AppTheme.displayTextStyle(
+                            context,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    )
+                  : const BrandMark(size: 32),
+            ),
+            trailing: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: CompactAppearanceButton(iconOnly: !isExtended),
+            ),
             destinations: [
               for (final dest in appDestinations)
                 NavigationRailDestination(
@@ -114,7 +158,11 @@ class AppShell extends StatelessWidget {
                 ),
             ],
           ),
-          const VerticalDivider(thickness: 1, width: 1),
+          VerticalDivider(
+            thickness: tokens.borderWidth,
+            width: tokens.borderWidth,
+            color: tokens.borderColor,
+          ),
           Expanded(child: navigationShell),
         ],
       ),
