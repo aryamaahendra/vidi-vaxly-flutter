@@ -323,7 +323,10 @@ void main() {
     // =========================================================================
     // Step 2: Dashboard
     // =========================================================================
-    expect(find.text('Home Dashboard'), findsOneWidget);
+    expect(
+      find.byKey(const Key('home_user_header_profile_tap')),
+      findsOneWidget,
+    );
     expect(find.byType(DashboardQuickActions), findsOneWidget);
 
     // =========================================================================
@@ -332,7 +335,7 @@ void main() {
     await tester.tap(find.text('Scanner'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Clinical Triage & Scan'), findsOneWidget);
+    expect(find.text('KMS Barcode & QR Scanner'), findsOneWidget);
 
     // Look up child by MRID in manual input
     final manualInput = find.byKey(const Key('scanner_manual_input_field'));
@@ -357,8 +360,6 @@ void main() {
     // Navigate to Children tab
     await tester.tap(find.text('Children'));
     await tester.pumpAndSettle();
-
-    expect(find.text('Children Roster'), findsOneWidget);
 
     // Tap Register Child button (FloatingActionButton or action button)
     final addBtn = find.byKey(const Key('register_child_button'));
@@ -500,7 +501,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Overdue Outreach Roster'), findsOneWidget);
     expect(find.text('Muhammad Rizky'), findsWidgets);
     expect(find.text('25d overdue'), findsWidgets);
 

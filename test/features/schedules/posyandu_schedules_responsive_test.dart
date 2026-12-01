@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
+import 'package:my_app/app/shell/raised_clean_bottom_nav.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/home/presentation/widgets/dashboard_quick_actions.dart';
 import 'package:my_app/features/schedules/presentation/views/schedules_screen.dart';
@@ -79,8 +80,8 @@ void main() {
         expect(find.byType(SchedulesScreen), findsOneWidget);
         expect(find.text('Posyandu Schedules'), findsOneWidget);
 
-        // Verify shell navigation remains visible on compact (NavigationBar)
-        expect(find.byType(NavigationBar), findsOneWidget);
+        // Verify shell navigation remains visible on compact (RaisedCleanBottomNav)
+        expect(find.byType(RaisedCleanBottomNav), findsOneWidget);
 
         // Tap back button in AppBar
         await tester.tap(find.byKey(const Key('schedules_back_button')));

@@ -47,27 +47,19 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
     final rosterAsync = ref.watch(childrenRosterProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Children Roster'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: context.isCompact
-                ? IconButton.filled(
-                    key: const Key('register_child_button'),
-                    icon: const Icon(Icons.person_add_outlined),
-                    tooltip: 'Register Child',
-                    onPressed: () => context.push('/children/new'),
-                  )
-                : FilledButton.icon(
-                    key: const Key('register_child_button'),
-                    icon: const Icon(Icons.person_add_outlined),
-                    label: const Text('Register Child'),
-                    onPressed: () => context.push('/children/new'),
-                  ),
-          ),
-        ],
-      ),
+      floatingActionButton: context.isCompact
+          ? FloatingActionButton(
+              key: const Key('register_child_button'),
+              tooltip: 'Register Child',
+              onPressed: () => context.push('/children/new'),
+              child: const Icon(Icons.person_add_outlined),
+            )
+          : FloatingActionButton.extended(
+              key: const Key('register_child_button'),
+              icon: const Icon(Icons.person_add_outlined),
+              label: const Text('Register Child'),
+              onPressed: () => context.push('/children/new'),
+            ),
       body: SafeArea(
         child: ContentConstraint(
           maxWidth: 1200,

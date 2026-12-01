@@ -182,7 +182,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Check Dashboard
-        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.byKey(const Key('home_user_header_profile_tap')),
+          findsOneWidget,
+        );
         expect(
           find.text('No assigned facilities. Contact your administrator.'),
           findsNothing,
@@ -218,7 +221,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify Dashboard page is now rendered
-        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.byKey(const Key('home_user_header_profile_tap')),
+          findsOneWidget,
+        );
 
         // Navigate to Profile to Sign Out
         await tester.tap(find.byIcon(Icons.person_outline));

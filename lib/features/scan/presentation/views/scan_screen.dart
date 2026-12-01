@@ -48,24 +48,32 @@ class ScanScreen extends ConsumerWidget {
     final triageState = ref.watch(triageLookupProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Clinical Triage & Scan'),
-        actions: [
-          if (triageState is! TriageLookupIdle)
-            IconButton(
-              key: const Key('scan_screen_reset_appbar_button'),
-              icon: const Icon(Icons.refresh_rounded),
-              tooltip: 'Reset lookup',
-              onPressed: () {
-                ref.read(triageLookupProvider.notifier).reset();
-              },
-            ),
-        ],
-      ),
       body: SafeArea(
-        child: ResponsiveBuilder(
-          compact: _buildCompactLayout(context, ref, triageState),
-          expanded: _buildExpandedLayout(context, ref, triageState),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (triageState is! TriageLookupIdle)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    key: const Key('scan_screen_reset_appbar_button'),
+                    icon: const Icon(Icons.refresh_rounded),
+                    tooltip: 'Reset lookup',
+                    onPressed: () {
+                      ref.read(triageLookupProvider.notifier).reset();
+                    },
+                  ),
+                ),
+              ),
+            Expanded(
+              child: ResponsiveBuilder(
+                compact: _buildCompactLayout(context, ref, triageState),
+                expanded: _buildExpandedLayout(context, ref, triageState),
+              ),
+            ),
+          ],
         ),
       ),
     );

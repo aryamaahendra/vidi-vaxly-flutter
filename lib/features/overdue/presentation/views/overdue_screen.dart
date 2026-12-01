@@ -72,44 +72,6 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
         filter.sex != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Overdue Outreach Roster'),
-        actions: [
-          // Total overdue count chip in app bar
-          overdueAsync.maybeWhen(
-            data: (response) => Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Center(
-                child: Container(
-                  key: const Key('overdue_total_count_badge'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tokens.coralSoft,
-                    borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                    border: Border.all(
-                      color: tokens.borderColor,
-                      width: tokens.borderWidth,
-                    ),
-                  ),
-                  child: Text(
-                    '${response.total} Overdue',
-                    style: AppTheme.monoTextStyle(
-                      context,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.crimson,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            orElse: () => const SizedBox.shrink(),
-          ),
-        ],
-      ),
       body: SafeArea(
         child: ContentConstraint(
           maxWidth: 1200,

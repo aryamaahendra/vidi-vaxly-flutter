@@ -3,9 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme/app_appearance.dart';
 import '../core/theme/app_visual_tokens.dart';
+import '../core/theme/raised_nav_theme.dart';
 
 export '../core/theme/app_appearance.dart';
 export '../core/theme/app_visual_tokens.dart';
+export '../core/theme/raised_nav_theme.dart';
 
 /// Semantic clinical status colors for badges, indicators, and alerts.
 @immutable
@@ -313,13 +315,17 @@ class AppTheme {
       inversePrimary: tokens.primarySoft,
     );
 
+    final raisedNavColors = tokens.isDark
+        ? RaisedNavColors.dark
+        : RaisedNavColors.light;
+
     final baseTheme = ThemeData(
       useMaterial3: true,
       brightness: tokens.brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: tokens.paper,
       dividerColor: tokens.divider,
-      extensions: [tokens, statusColors],
+      extensions: [tokens, statusColors, raisedNavColors],
     );
 
     final bodyTextTheme = GoogleFonts.plusJakartaSansTextTheme(

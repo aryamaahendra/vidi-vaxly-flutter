@@ -120,7 +120,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // 4. Verification: transitioned to Dashboard
-        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.byKey(const Key('home_user_header_profile_tap')),
+          findsOneWidget,
+        );
         expect(await tokenStorage.hasToken(), isTrue);
 
         // 5. Navigate to Profile and verify mock staff identity

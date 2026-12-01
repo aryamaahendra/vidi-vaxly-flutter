@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/app.dart';
+import 'package:my_app/app/shell/raised_clean_bottom_nav.dart';
 import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/theme/appearance_provider.dart';
+import 'package:my_app/features/overdue/presentation/views/overdue_screen.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 import 'package:my_app/shared/widgets/status_badge.dart';
@@ -122,7 +124,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Successfully transitioned to authenticated Home Dashboard
-        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.byKey(const Key('home_user_header_profile_tap')),
+          findsOneWidget,
+        );
       },
     );
 
@@ -438,15 +443,16 @@ void main() {
     }
 
     testWidgets(
-      'At 400px (compact): bottom NavigationBar shows 5 destinations',
+      'At 400px (compact): bottom RaisedCleanBottomNav shows 5 destinations',
       (tester) async {
         await pumpShell(tester, 400);
 
-        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(RaisedCleanBottomNav), findsOneWidget);
         expect(find.byType(NavigationRail), findsNothing);
 
-        expect(find.text('Dashboard'), findsOneWidget);
-        expect(find.text('Scanner'), findsOneWidget);
+        expect(find.text('Home'), findsOneWidget);
+        expect(find.text('Scan'), findsNothing);
+        expect(find.byIcon(Icons.qr_code_scanner_rounded), findsOneWidget);
         expect(find.text('Children'), findsOneWidget);
         expect(find.text('Overdue'), findsOneWidget);
         expect(find.text('Profile'), findsOneWidget);
@@ -458,7 +464,7 @@ void main() {
       (tester) async {
         await pumpShell(tester, 700);
 
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(RaisedCleanBottomNav), findsNothing);
         expect(find.byType(NavigationRail), findsOneWidget);
 
         final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
@@ -472,7 +478,7 @@ void main() {
       (tester) async {
         await pumpShell(tester, 1000);
 
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(RaisedCleanBottomNav), findsNothing);
         expect(find.byType(NavigationRail), findsOneWidget);
 
         final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
@@ -486,7 +492,7 @@ void main() {
       (tester) async {
         await pumpShell(tester, 1400);
 
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(RaisedCleanBottomNav), findsNothing);
         expect(find.byType(NavigationRail), findsOneWidget);
 
         final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
@@ -499,26 +505,29 @@ void main() {
       await pumpShell(tester, 400);
 
       // 1. Dashboard
-      expect(find.text('Home Dashboard'), findsOneWidget);
+      expect(
+        find.byKey(const Key('home_user_header_profile_tap')),
+        findsOneWidget,
+      );
 
       // 2. Scanner
-      await tester.tap(find.text('Scanner'));
+      await tester.tap(find.byIcon(Icons.qr_code_scanner_rounded));
       await tester.pumpAndSettle();
-      expect(find.text('Clinical Triage & Scan'), findsOneWidget);
+      expect(find.text('KMS Barcode & QR Scanner'), findsOneWidget);
 
       // 3. Children
       await tester.tap(find.text('Children'));
       await tester.pumpAndSettle();
-      expect(find.text('Children Roster'), findsOneWidget);
+      expect(find.byKey(const Key('register_child_button')), findsOneWidget);
       // 4. Overdue
       await tester.tap(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byType(RaisedCleanBottomNav),
           matching: find.text('Overdue'),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Overdue Outreach Roster'), findsOneWidget);
+      expect(find.byType(OverdueScreen), findsOneWidget);
 
       // 5. Profile
       await tester.tap(find.text('Profile'));
@@ -526,9 +535,12 @@ void main() {
       expect(find.text('Test Staff'), findsOneWidget);
 
       // Back to Dashboard
-      await tester.tap(find.text('Dashboard'));
+      await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
-      expect(find.text('Home Dashboard'), findsOneWidget);
+      expect(
+        find.byKey(const Key('home_user_header_profile_tap')),
+        findsOneWidget,
+      );
     });
   });
 }

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/utils/breakpoints.dart';
+import '../../shared/providers/overdue_badge_provider.dart';
 import '../../shared/widgets/brand_mark.dart';
 import '../theme.dart';
+import 'raised_clean_bottom_nav.dart';
 
 /// Specification of a top-level navigation destination in the adaptive shell.
 class AppDestination {
@@ -54,13 +57,13 @@ const List<AppDestination> appDestinations = [
   ),
 ];
 
-/// Adaptive application shell switching between a bottom [NavigationBar] and a [NavigationRail].
+/// Adaptive application shell switching between [RaisedCleanBottomNav] and a [NavigationRail].
 ///
 /// Layout behaviors based on screen width:
-/// - compact (< 600px): Bottom [NavigationBar].
+/// - compact (< 600px): Raised Dock + Clean Fill bottom bar ([RaisedCleanBottomNav]).
 /// - medium (600 - 839px): Left [NavigationRail] with labels shown when selected.
 /// - expanded and up (>= 840px): Left [NavigationRail] with `extended: true` (labels always visible).
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -72,39 +75,45 @@ class AppShell extends StatelessWidget {
     );
   }
 
+  /// Maps router branch index (0: home, 1: scan, 2: children, 3: overdue, 4: profile)
+  /// to the Raised Dock visual tab order (Home, Children, Scan, Overdue, Profile).
+  NavTab _branchToNavTab(int branchIndex) {
+    return switch (branchIndex) {
+      0 => NavTab.home,
+      1 => NavTab.scan,
+      2 => NavTab.children,
+      3 => NavTab.overdue,
+      4 => NavTab.profile,
+      _ => NavTab.home,
+    };
+  }
+
+  int _navTabToBranch(NavTab tab) {
+    return switch (tab) {
+      NavTab.home => 0,
+      NavTab.scan => 1,
+      NavTab.children => 2,
+      NavTab.overdue => 3,
+      NavTab.profile => 4,
+    };
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Uses MediaQuery.sizeOf(context).width via context.windowSize
     final windowSize = context.windowSize;
     final tokens = context.visualTokens;
 
     if (windowSize == WindowSize.compact) {
+      final overdueCount = ref.watch(overdueBadgeCountProvider).value ?? 0;
+
       return Scaffold(
+        extendBody: true,
         body: navigationShell,
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            color: tokens.surface,
-            border: Border(
-              top: BorderSide(
-                color: tokens.borderColor,
-                width: tokens.borderWidth,
-              ),
-            ),
-          ),
-          child: NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: _onDestinationSelected,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            destinations: [
-              for (final dest in appDestinations)
-                NavigationDestination(
-                  icon: dest.icon,
-                  selectedIcon: dest.selectedIcon,
-                  label: dest.label,
-                ),
-            ],
-          ),
+        bottomNavigationBar: RaisedCleanBottomNav(
+          currentTab: _branchToNavTab(navigationShell.currentIndex),
+          overdueCount: overdueCount,
+          onSelect: (tab) => _onDestinationSelected(_navTabToBranch(tab)),
         ),
       );
     }

@@ -611,7 +611,7 @@ void main() {
         );
 
         await tester.pumpAndSettle();
-        expect(find.text('Clinical Triage & Scan'), findsOneWidget);
+        expect(find.byType(AppBar), findsNothing);
         expect(find.text('KMS Barcode & QR Scanner'), findsOneWidget);
 
         // 2. Expanded / Desktop (1000px)
@@ -634,7 +634,7 @@ void main() {
         );
 
         await tester.pumpAndSettle();
-        expect(find.text('Clinical Triage & Scan'), findsOneWidget);
+        expect(find.byType(AppBar), findsNothing);
         expect(find.text('Ready to Triage'), findsOneWidget);
       },
     );

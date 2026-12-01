@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/app.dart';
+import 'package:my_app/app/shell/raised_clean_bottom_nav.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/children/data/models/child_detail.dart';
 import 'package:my_app/features/children/data/models/child_guardian.dart';
@@ -285,8 +286,8 @@ void main() {
             if (width < 600) {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(NavigationBar),
-                  matching: find.text('Scanner'),
+                  of: find.byType(RaisedCleanBottomNav),
+                  matching: find.byIcon(Icons.qr_code_scanner_rounded),
                 ),
               );
             } else {
@@ -309,7 +310,7 @@ void main() {
             if (width < 600) {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(NavigationBar),
+                  of: find.byType(RaisedCleanBottomNav),
                   matching: find.text('Children'),
                 ),
               );
@@ -333,7 +334,7 @@ void main() {
             if (width < 600) {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(NavigationBar),
+                  of: find.byType(RaisedCleanBottomNav),
                   matching: find.text('Overdue'),
                 ),
               );
@@ -357,7 +358,7 @@ void main() {
             if (width < 600) {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(NavigationBar),
+                  of: find.byType(RaisedCleanBottomNav),
                   matching: find.text('Profile'),
                 ),
               );

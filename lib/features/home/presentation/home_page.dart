@@ -7,7 +7,6 @@ import '../../../../core/auth/session_provider.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
-import '../../../../shared/widgets/brand_mark.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../../../../shared/widgets/status_badge.dart';
@@ -15,6 +14,7 @@ import '../data/models/dashboard_summary.dart';
 import 'providers/dashboard_providers.dart';
 import 'widgets/dashboard_kpi_card.dart';
 import 'widgets/dashboard_quick_actions.dart';
+import 'widgets/home_user_header.dart';
 import 'widgets/no_facilities_warning_banner.dart';
 import 'widgets/recent_children_preview_card.dart';
 import 'widgets/top_overdue_preview_card.dart';
@@ -23,9 +23,8 @@ import 'widgets/upcoming_schedules_preview_card.dart';
 /// Field Dashboard screen for Vidi-Vaxly healthcare staff.
 ///
 /// Features:
-/// - Pull-to-refresh & AppBar refresh action with `BrandMark`
-/// - Immediate Retry UI on request failure
-/// - Soft Care greeting hero with `Scan KMS Card` CTA (Classic keeps it in Quick Actions)
+/// - Inline user avatar header with refresh action
+/// - Pull-to-refresh & Immediate Retry UI on request failure
 /// - KPI Summary Cards (`Total Children`, `Overdue Children` with semantic tone when > 0, `Assigned Facilities`)
 /// - 0-Facility banner for Staff users
 /// - Side-by-side or stacked Top Overdue and Recent Children preview cards
@@ -37,54 +36,60 @@ class HomePage extends ConsumerWidget {
     final dashboardAsync = ref.watch(dashboardProvider);
     final session = ref.watch(sessionProvider);
 
+    final user = switch (session) {
+      SessionAuthenticated(:final user) => user,
+      _ => null,
+    };
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Row(
-          children: [
-            BrandMark(size: 28),
-            SizedBox(width: 10),
-            Flexible(
-              child: Text('Home Dashboard', overflow: TextOverflow.ellipsis),
-            ),
-          ],
-        ),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            key: const Key('dashboard_refresh_button'),
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh Dashboard',
-            onPressed: () {
-              ref.read(dashboardProvider.notifier).refresh();
-              ref.read(dashboardUpcomingSchedulesProvider.notifier).refresh();
-            },
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
       body: SafeArea(
-        child: dashboardAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => _DashboardErrorView(
-            error: error,
-            onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
-          ),
-          data: (summary) => RefreshIndicator(
-            onRefresh: () async {
-              await Future.wait([
-                ref.read(dashboardProvider.notifier).refresh(),
-                ref.read(dashboardUpcomingSchedulesProvider.notifier).refresh(),
-              ]);
-            },
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
               child: ContentConstraint(
                 maxWidth: 1200,
-                child: _DashboardContent(summary: summary, session: session),
+                child: HomeUserHeader(
+                  user: user,
+                  onRefresh: () {
+                    ref.read(dashboardProvider.notifier).refresh();
+                    ref
+                        .read(dashboardUpcomingSchedulesProvider.notifier)
+                        .refresh();
+                  },
+                  onProfileTap: () => context.go('/profile'),
+                ),
               ),
             ),
-          ),
+            Expanded(
+              child: dashboardAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, _) => _DashboardErrorView(
+                  error: error,
+                  onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
+                ),
+                data: (summary) => RefreshIndicator(
+                  onRefresh: () async {
+                    await Future.wait([
+                      ref.read(dashboardProvider.notifier).refresh(),
+                      ref
+                          .read(dashboardUpcomingSchedulesProvider.notifier)
+                          .refresh(),
+                    ]);
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(top: 6, bottom: 16),
+                    child: ContentConstraint(
+                      maxWidth: 1200,
+                      child: _DashboardContent(summary: summary, user: user),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -93,10 +98,10 @@ class HomePage extends ConsumerWidget {
 
 /// Content layout when dashboard summary has loaded.
 class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({required this.summary, required this.session});
+  const _DashboardContent({required this.summary, required this.user});
 
   final DashboardSummary summary;
-  final SessionState session;
+  final CurrentUser? user;
 
   @override
   Widget build(BuildContext context) {
@@ -104,24 +109,13 @@ class _DashboardContent extends StatelessWidget {
     final tokens = context.visualTokens;
     final clinicalColors = context.clinicalColors;
 
-    final user = switch (session) {
-      SessionAuthenticated(:final user) => user,
-      _ => null,
-    };
-
     // Check if authenticated user is Staff with 0 facilities
     final isStaffWithoutFacilities =
-        user != null &&
-        user.role == UserRole.staff &&
-        summary.assignedFacilityCount == 0;
+        user?.role == UserRole.staff && summary.assignedFacilityCount == 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Greeting Hero (Soft Care) or Editorial Header Strip (Classic)
-        _DashboardGreetingHeader(user: user),
-        const SizedBox(height: 14),
-
         // 0-facility warning callout
         if (isStaffWithoutFacilities) ...[
           const NoFacilitiesWarningBanner(),
@@ -246,40 +240,6 @@ class _DashboardContent extends StatelessWidget {
         const SizedBox(width: 24),
         Expanded(
           child: RecentChildrenPreviewCard(children: summary.recentChildren),
-        ),
-      ],
-    );
-  }
-}
-
-class _DashboardGreetingHeader extends StatelessWidget {
-  const _DashboardGreetingHeader({required this.user});
-
-  final CurrentUser? user;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = context.visualTokens;
-    final scopeLabel = user?.role == UserRole.admin
-        ? 'District Overview'
-        : 'Field Catchment';
-    final subtitle = user != null ? '$scopeLabel · ${user!.name}' : scopeLabel;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          subtitle,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: tokens.inkMuted,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          'Clinical Dashboard',
-          style: AppTheme.displayTextStyle(context, fontSize: 22),
         ),
       ],
     );

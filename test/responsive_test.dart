@@ -15,6 +15,7 @@ import 'helpers/fake_token_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
+import 'package:my_app/app/shell/raised_clean_bottom_nav.dart';
 import 'package:my_app/core/utils/breakpoints.dart';
 import 'package:my_app/shared/widgets/adaptive_grid.dart';
 import 'package:my_app/shared/widgets/content_constraint.dart';
@@ -197,16 +198,19 @@ void main() {
     }
 
     testWidgets(
-      'At 400px (compact): shows NavigationBar, hides NavigationRail, renders Dashboard',
+      'At 400px (compact): shows RaisedCleanBottomNav, hides NavigationRail, renders Dashboard',
       (tester) async {
         await pumpAuthenticatedApp(tester, 400);
 
-        // Verify bottom NavigationBar is present
-        expect(find.byType(NavigationBar), findsOneWidget);
+        // Verify bottom RaisedCleanBottomNav is present
+        expect(find.byType(RaisedCleanBottomNav), findsOneWidget);
         expect(find.byType(NavigationRail), findsNothing);
 
         // Verify Dashboard content rendered
-        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.byKey(const Key('home_user_header_profile_tap')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
         expect(find.byKey(const Key('kpi_overdue_children')), findsOneWidget);
         expect(
@@ -217,11 +221,11 @@ void main() {
     );
 
     testWidgets(
-      'At 700px (medium): shows unextended NavigationRail, hides NavigationBar, renders Dashboard',
+      'At 700px (medium): shows unextended NavigationRail, hides RaisedCleanBottomNav, renders Dashboard',
       (tester) async {
         await pumpAuthenticatedApp(tester, 700);
 
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(RaisedCleanBottomNav), findsNothing);
         expect(find.byType(NavigationRail), findsOneWidget);
 
         final navRail = tester.widget<NavigationRail>(
@@ -230,7 +234,10 @@ void main() {
         expect(navRail.extended, isFalse);
         expect(navRail.labelType, NavigationRailLabelType.selected);
 
-        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.byKey(const Key('home_user_header_profile_tap')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
       },
     );
@@ -240,7 +247,7 @@ void main() {
       (tester) async {
         await pumpAuthenticatedApp(tester, 1000);
 
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(RaisedCleanBottomNav), findsNothing);
         expect(find.byType(NavigationRail), findsOneWidget);
 
         final navRail = tester.widget<NavigationRail>(
@@ -248,7 +255,10 @@ void main() {
         );
         expect(navRail.extended, isTrue);
 
-        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.byKey(const Key('home_user_header_profile_tap')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
       },
     );
@@ -258,7 +268,7 @@ void main() {
       (tester) async {
         await pumpAuthenticatedApp(tester, 1400);
 
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(RaisedCleanBottomNav), findsNothing);
         expect(find.byType(NavigationRail), findsOneWidget);
 
         final navRail = tester.widget<NavigationRail>(
@@ -266,7 +276,10 @@ void main() {
         );
         expect(navRail.extended, isTrue);
 
-        expect(find.text('Home Dashboard'), findsOneWidget);
+        expect(
+          find.byKey(const Key('home_user_header_profile_tap')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
       },
     );
@@ -276,7 +289,10 @@ void main() {
       await pumpAuthenticatedApp(tester, 400);
 
       // Verify initially on Home
-      expect(find.text('Home Dashboard'), findsOneWidget);
+      expect(
+        find.byKey(const Key('home_user_header_profile_tap')),
+        findsOneWidget,
+      );
 
       // Switch to Profile tab
       await tester.tap(find.text('Profile'));
@@ -288,11 +304,14 @@ void main() {
       expect(find.text('STAFF'), findsOneWidget);
       expect(find.text('Puskesmas Test'), findsOneWidget);
 
-      // Switch back to Dashboard tab
-      await tester.tap(find.text('Dashboard'));
+      // Switch back to Home tab
+      await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Home Dashboard'), findsOneWidget);
+      expect(
+        find.byKey(const Key('home_user_header_profile_tap')),
+        findsOneWidget,
+      );
     });
   });
 }

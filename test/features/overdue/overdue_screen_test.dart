@@ -201,14 +201,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // 1. Total count badge
-        expect(
-          find.byKey(const Key('overdue_total_count_badge')),
-          findsOneWidget,
-        );
-        expect(find.text('2 Overdue'), findsOneWidget);
-
-        // 2. Overdue cards in compact list
+        // 1. Overdue cards in compact list
         expect(find.byKey(const Key('overdue_compact_list')), findsOneWidget);
         expect(find.byKey(const Key('overdue_card_child_1')), findsOneWidget);
         expect(find.byKey(const Key('overdue_card_child_2')), findsOneWidget);
