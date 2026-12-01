@@ -24,7 +24,7 @@ class InitialsAvatar extends StatelessWidget {
     final initials = getInitials(name);
     final toneIndex = getAvatarToneIndex(seed ?? name);
     final tone = tokens.avatarTones[toneIndex % tokens.avatarTones.length];
-    final radius = borderRadius ?? (tokens.isSoft ? size / 2 : 8.0);
+    final radius = borderRadius ?? 8.0;
 
     return Container(
       width: size,
@@ -33,9 +33,7 @@ class InitialsAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: tone.background,
         borderRadius: BorderRadius.circular(radius),
-        border: tokens.isSoft
-            ? null
-            : Border.all(color: tokens.borderColor, width: 1.25),
+        border: Border.all(color: tokens.borderColor, width: 1.25),
       ),
       child: Text(
         initials,

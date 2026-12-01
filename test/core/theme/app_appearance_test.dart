@@ -13,113 +13,52 @@ void main() {
   });
 
   group('appearanceProvider', () {
-    test('initializes with Soft Care and Sage Botanical', () {
+    test('initializes with Sage Botanical light theme and Plush radii', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
       final state = container.read(appearanceProvider);
-      expect(state.variant, UiVariant.soft);
       expect(state.colorTheme, ColorThemeId.sage);
-      expect(state.classicRadius, ClassicRadius.soft);
-      expect(state.isSoft, isTrue);
       expect(state.isDark, isFalse);
+
+      final tokens = AppVisualTokens.resolve(state.colorTheme);
+      expect(tokens.cardRadius, 20.0);
+      expect(tokens.buttonRadius, 16.0);
+      expect(tokens.inputRadius, 15.0);
+      expect(tokens.badgeRadius, 12.0);
+      expect(tokens.heroRadius, 20.0);
+      expect(tokens.modalRadius, 22.0);
+      expect(tokens.innerRadius, 14.0);
+      expect(tokens.brandMarkRadius, 10.0);
     });
 
-    test('setClassicRadius updates classicRadius and resolves tokens', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      final notifier = container.read(appearanceProvider.notifier);
-      notifier.setClassicRadius(ClassicRadius.plush);
-      expect(
-        container.read(appearanceProvider).classicRadius,
-        ClassicRadius.plush,
-      );
-
-      // Soft Care remains unchanged regardless of classicRadius.
-      final softTokens = AppVisualTokens.resolve(
-        UiVariant.soft,
-        ColorThemeId.sage,
-        classicRadius: ClassicRadius.crisp,
-      );
-      expect(softTokens.cardRadius, 22.0);
-      expect(softTokens.buttonRadius, 16.0);
-
-      // Classic resolves each profile accurately.
-      final crispTokens = AppVisualTokens.resolve(
-        UiVariant.classic,
-        ColorThemeId.sage,
-        classicRadius: ClassicRadius.crisp,
-      );
-      expect(crispTokens.cardRadius, 8.0);
-      expect(crispTokens.buttonRadius, 6.0);
-
-      final softClassicTokens = AppVisualTokens.resolve(
-        UiVariant.classic,
-        ColorThemeId.sage,
-        classicRadius: ClassicRadius.soft,
-      );
-      expect(softClassicTokens.cardRadius, 14.0);
-      expect(softClassicTokens.buttonRadius, 12.0);
-
-      final pillTokens = AppVisualTokens.resolve(
-        UiVariant.classic,
-        ColorThemeId.sage,
-        classicRadius: ClassicRadius.pill,
-      );
-      expect(pillTokens.cardRadius, 24.0);
-      expect(pillTokens.buttonRadius, 999.0);
-      expect(pillTokens.badgeRadius, 999.0);
-    });
-
-    test('setVariant and toggleVariant update UI style', () {
+    test('setColorTheme and toggleTheme switch between Sage and Obsidian', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
       final notifier = container.read(appearanceProvider.notifier);
 
-      notifier.setVariant(UiVariant.classic);
-      expect(container.read(appearanceProvider).variant, UiVariant.classic);
-      expect(container.read(appearanceProvider).isSoft, isFalse);
-
-      // Setting the same variant is a no-op.
-      notifier.setVariant(UiVariant.classic);
-      expect(container.read(appearanceProvider).variant, UiVariant.classic);
-
-      notifier.toggleVariant();
-      expect(container.read(appearanceProvider).variant, UiVariant.soft);
-
-      notifier.toggleVariant();
-      expect(container.read(appearanceProvider).variant, UiVariant.classic);
-    });
-
-    test('setColorTheme and nextColorTheme cycle through all themes', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      final notifier = container.read(appearanceProvider.notifier);
-
-      notifier.setColorTheme(ColorThemeId.midnight);
+      notifier.setColorTheme(ColorThemeId.obsidian);
       var state = container.read(appearanceProvider);
-      expect(state.colorTheme, ColorThemeId.midnight);
+      expect(state.colorTheme, ColorThemeId.obsidian);
       expect(state.isDark, isTrue);
 
-      // Reset to first theme and cycle through all kColorThemes.
-      notifier.setColorTheme(kColorThemes.first.id);
-      for (var i = 1; i < kColorThemes.length; i++) {
-        notifier.nextColorTheme();
-        expect(
-          container.read(appearanceProvider).colorTheme,
-          kColorThemes[i].id,
-        );
-      }
-
-      // Wraps back to the first theme.
-      notifier.nextColorTheme();
+      // Setting the same theme is a no-op.
+      notifier.setColorTheme(ColorThemeId.obsidian);
       expect(
         container.read(appearanceProvider).colorTheme,
-        kColorThemes.first.id,
+        ColorThemeId.obsidian,
       );
+
+      notifier.toggleTheme();
+      state = container.read(appearanceProvider);
+      expect(state.colorTheme, ColorThemeId.sage);
+      expect(state.isDark, isFalse);
+
+      notifier.toggleTheme();
+      state = container.read(appearanceProvider);
+      expect(state.colorTheme, ColorThemeId.obsidian);
+      expect(state.isDark, isTrue);
     });
   });
 
@@ -151,27 +90,25 @@ void main() {
     });
   });
 
-  group('AppTheme.build (all 14 variant x colorTheme combinations)', () {
-    for (final variant in UiVariant.values) {
-      for (final colorTheme in ColorThemeId.values) {
-        testWidgets('builds ${variant.name} + ${colorTheme.name}', (
-          tester,
-        ) async {
-          final meta = getColorThemeMeta(colorTheme);
-          final theme = AppTheme.build(variant, colorTheme);
+  group('AppTheme.build (Sage Botanical & Obsidian Violet)', () {
+    for (final colorTheme in ColorThemeId.values) {
+      testWidgets('builds Classic + Plush for ${colorTheme.name}', (
+        tester,
+      ) async {
+        final meta = getColorThemeMeta(colorTheme);
+        final theme = AppTheme.build(colorTheme);
 
-          expect(theme.brightness, meta.brightness);
+        expect(theme.brightness, meta.brightness);
 
-          final tokens = theme.extension<AppVisualTokens>();
-          expect(tokens, isNotNull);
-          expect(tokens!.variant, variant);
-          expect(tokens.colorTheme, colorTheme);
-          expect(tokens.brightness, meta.brightness);
+        final tokens = theme.extension<AppVisualTokens>();
+        expect(tokens, isNotNull);
+        expect(tokens!.colorTheme, colorTheme);
+        expect(tokens.brightness, meta.brightness);
+        expect(tokens.cardRadius, 20.0);
 
-          final statusColors = theme.extension<ClinicalStatusColors>();
-          expect(statusColors, isNotNull);
-        });
-      }
+        final statusColors = theme.extension<ClinicalStatusColors>();
+        expect(statusColors, isNotNull);
+      });
     }
   });
 }

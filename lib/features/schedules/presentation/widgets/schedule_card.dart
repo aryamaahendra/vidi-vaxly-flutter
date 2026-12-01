@@ -135,9 +135,7 @@ class ScheduleCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: tokens.paperAlt,
-                    borderRadius: BorderRadius.circular(
-                      tokens.isSoft ? 8 : tokens.badgeRadius,
-                    ),
+                    borderRadius: BorderRadius.circular(tokens.badgeRadius),
                   ),
                   child: Text(
                     'Attendance: ${schedule.servedChildrenCount}/${schedule.eligibleChildrenCount}',
@@ -156,9 +154,7 @@ class ScheduleCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: tokens.paperAlt,
-                    borderRadius: BorderRadius.circular(
-                      tokens.isSoft ? 8 : tokens.badgeRadius,
-                    ),
+                    borderRadius: BorderRadius.circular(tokens.badgeRadius),
                   ),
                   child: Text(
                     'Doses: ${schedule.totalSuggestedDoses}',

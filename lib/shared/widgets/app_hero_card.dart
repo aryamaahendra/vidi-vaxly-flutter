@@ -23,22 +23,15 @@ class AppHeroCard extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: tokens.isSoft ? null : tokens.surface,
-        gradient: tokens.isSoft
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [tokens.heroFrom, tokens.heroTo],
-              )
-            : null,
+        color: tokens.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: tokens.isSoft
-            ? null
-            : Border.all(color: tokens.borderColor, width: tokens.borderWidth),
-        boxShadow: tokens.heroShadows,
+        border: Border.all(
+          color: tokens.borderColor,
+          width: tokens.borderWidth,
+        ),
       ),
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: tokens.isSoft ? tokens.heroText : tokens.ink),
+        style: TextStyle(color: tokens.ink),
         child: child,
       ),
     );

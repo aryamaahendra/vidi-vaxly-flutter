@@ -44,9 +44,7 @@ class ChildTableRow extends StatelessWidget {
     return InkWell(
       key: Key('child_row_${child.id}'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(
-        tokens.isSoft ? 12 : tokens.innerRadius,
-      ),
+      borderRadius: BorderRadius.circular(tokens.innerRadius),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(

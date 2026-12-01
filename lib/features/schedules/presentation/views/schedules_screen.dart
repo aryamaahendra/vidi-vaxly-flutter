@@ -319,7 +319,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                         decoration: BoxDecoration(
                                           color: tokens.paperAlt,
                                           borderRadius: BorderRadius.circular(
-                                            tokens.isSoft ? 12 : 6,
+                                            6,
                                           ),
                                           border: Border.all(
                                             color: tokens.borderColor,

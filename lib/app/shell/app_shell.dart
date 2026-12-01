@@ -84,7 +84,7 @@ class AppShell extends StatelessWidget {
         body: navigationShell,
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
-            color: tokens.isSoft ? tokens.surfaceGlass : tokens.surface,
+            color: tokens.surface,
             border: Border(
               top: BorderSide(
                 color: tokens.borderColor,

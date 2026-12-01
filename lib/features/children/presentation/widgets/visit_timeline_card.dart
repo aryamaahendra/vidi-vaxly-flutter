@@ -238,9 +238,7 @@ class VisitTimelineCard extends ConsumerWidget {
         color: isCommitted
             ? tokens.paperAlt
             : tokens.primarySoft.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 14 : tokens.innerRadius,
-        ),
+        borderRadius: BorderRadius.circular(tokens.innerRadius),
         border: Border.all(
           color: isCommitted ? tokens.borderColor : tokens.primary,
           width: isCommitted ? tokens.borderWidth : 1.5,

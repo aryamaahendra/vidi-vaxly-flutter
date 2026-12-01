@@ -7,11 +7,9 @@ import '../../../../core/auth/session_provider.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
-import '../../../../shared/widgets/app_hero_card.dart';
 import '../../../../shared/widgets/appearance_switcher.dart';
 import '../../../../shared/widgets/brand_mark.dart';
 import '../../../../shared/widgets/content_constraint.dart';
-import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../data/models/dashboard_summary.dart';
@@ -137,8 +135,8 @@ class _DashboardContent extends StatelessWidget {
         _buildKpiGrid(context, theme, tokens, clinicalColors),
         const SizedBox(height: 14),
 
-        // Prominent Quick-Action Controls (omit Scan KMS Card in Soft Care since Hero has it)
-        DashboardQuickActions(includeScanAction: !tokens.isSoft),
+        // Prominent Quick-Action Controls
+        const DashboardQuickActions(includeScanAction: true),
         const SizedBox(height: 16),
 
         // Fault-isolated Upcoming Posyandu Schedules Preview
@@ -181,9 +179,7 @@ class _DashboardContent extends StatelessWidget {
         iconColor: overdueTone ? clinicalColors.overdue : tokens.primary,
         valueColor: overdueTone ? clinicalColors.overdue : null,
         backgroundColor: overdueTone ? tokens.coralSoft : null,
-        borderColor: overdueTone
-            ? (tokens.isSoft ? tokens.dangerBorder : tokens.borderColor)
-            : null,
+        borderColor: overdueTone ? tokens.borderColor : null,
         onTap: () => context.go('/overdue'),
       ),
       DashboardKpiCard(
@@ -273,173 +269,22 @@ class _DashboardGreetingHeader extends StatelessWidget {
         : 'Field Catchment';
     final subtitle = user != null ? '$scopeLabel · ${user!.name}' : scopeLabel;
 
-    if (!tokens.isSoft) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: tokens.inkMuted,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Clinical Dashboard',
-            style: AppTheme.displayTextStyle(context, fontSize: 22),
-          ),
-        ],
-      );
-    }
-
-    final ctaButton = Material(
-      color: tokens.heroCtaBg,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const Key('quick_action_scan'),
-        onTap: () => context.go('/scan'),
-        borderRadius: BorderRadius.circular(14),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 46),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(
-              mainAxisSize: context.isCompact
-                  ? MainAxisSize.max
-                  : MainAxisSize.min,
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: tokens.primarySoft,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.qr_code_scanner_rounded,
-                    size: 18,
-                    color: tokens.primarySoftText,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    'Scan KMS Card',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: tokens.heroCtaText,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: tokens.heroCtaText,
-                ),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          subtitle,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: tokens.inkMuted,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      ),
-    );
-
-    return AppHeroCard(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final stackVertically =
-              context.isCompact || constraints.maxWidth < 480;
-          if (stackVertically) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: tokens.heroMuted,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Clinical Dashboard',
-                            style: AppTheme.displayTextStyle(
-                              context,
-                              fontSize: 21,
-                              color: tokens.heroText,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (user != null) ...[
-                      const SizedBox(width: 12),
-                      InitialsAvatar(
-                        name: user!.name,
-                        seed: user!.id,
-                        size: 40,
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 12),
-                ctaButton,
-              ],
-            );
-          }
-
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (user != null) ...[
-                InitialsAvatar(name: user!.name, seed: user!.id, size: 42),
-                const SizedBox(width: 14),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: tokens.heroMuted,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Clinical Dashboard',
-                      style: AppTheme.displayTextStyle(
-                        context,
-                        fontSize: 21,
-                        color: tokens.heroText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              ctaButton,
-            ],
-          );
-        },
-      ),
+        const SizedBox(height: 2),
+        Text(
+          'Clinical Dashboard',
+          style: AppTheme.displayTextStyle(context, fontSize: 22),
+        ),
+      ],
     );
   }
 }

@@ -86,9 +86,7 @@ class GuardianCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: tokens.paperAlt,
                 borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                border: tokens.isSoft
-                    ? null
-                    : Border.all(color: tokens.borderColor),
+                border: Border.all(color: tokens.borderColor),
               ),
               child: Text(
                 guardian.relationshipType.name.toUpperCase(),

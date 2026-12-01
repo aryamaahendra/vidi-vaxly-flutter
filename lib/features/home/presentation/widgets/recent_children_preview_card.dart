@@ -91,9 +91,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 14 : tokens.innerRadius,
-        ),
+        borderRadius: BorderRadius.circular(tokens.innerRadius),
       ),
       child: Column(
         children: [
@@ -126,9 +124,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
 
     return InkWell(
       key: Key('recent_child_item_${child.id}'),
-      borderRadius: BorderRadius.circular(
-        tokens.isSoft ? 12 : tokens.innerRadius,
-      ),
+      borderRadius: BorderRadius.circular(tokens.innerRadius),
       onTap: () => context.push('/children/${child.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),

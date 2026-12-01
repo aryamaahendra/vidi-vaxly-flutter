@@ -39,7 +39,7 @@ class AppSurfaceCard extends StatelessWidget {
           color: borderColor ?? tokens.borderColor,
           width: borderWidth ?? tokens.borderWidth,
         ),
-        boxShadow: shadows ?? tokens.cardShadows,
+        boxShadow: shadows,
       ),
       child: Material(
         type: MaterialType.transparency,

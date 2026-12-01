@@ -77,9 +77,7 @@ class TriageSummaryCard extends ConsumerWidget {
 
     return AppSurfaceCard(
       padding: EdgeInsets.zero,
-      borderColor: tokens.isSoft
-          ? tokens.primary.withValues(alpha: 0.35)
-          : tokens.borderColor,
+      borderColor: tokens.borderColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -210,9 +208,7 @@ class TriageSummaryCard extends ConsumerWidget {
                     ),
                     decoration: BoxDecoration(
                       color: tokens.paperAlt,
-                      borderRadius: BorderRadius.circular(
-                        tokens.isSoft ? 8 : 4,
-                      ),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       triage.medicalRecordId,
@@ -243,7 +239,7 @@ class TriageSummaryCard extends ConsumerWidget {
               color: tokens.coralSoft,
               borderRadius: BorderRadius.circular(tokens.badgeRadius),
               border: Border.all(
-                color: tokens.isSoft ? tokens.dangerBorder : tokens.borderColor,
+                color: tokens.borderColor,
                 width: tokens.borderWidth,
               ),
             ),
@@ -285,12 +281,8 @@ class TriageSummaryCard extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 14 : tokens.innerRadius,
-        ),
-        border: tokens.isSoft
-            ? null
-            : Border.all(color: tokens.borderColor, width: 1.25),
+        borderRadius: BorderRadius.circular(tokens.innerRadius),
+        border: Border.all(color: tokens.borderColor, width: 1.25),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,15 +328,8 @@ class TriageSummaryCard extends ConsumerWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: tokens.coralSoft,
-                borderRadius: BorderRadius.circular(
-                  tokens.isSoft ? 10 : tokens.innerRadius,
-                ),
-                border: Border.all(
-                  color: tokens.isSoft
-                      ? tokens.dangerBorder
-                      : tokens.borderColor,
-                  width: tokens.isSoft ? 1.0 : 1.25,
-                ),
+                borderRadius: BorderRadius.circular(tokens.innerRadius),
+                border: Border.all(color: tokens.borderColor, width: 1.25),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -382,11 +367,7 @@ class TriageSummaryCard extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(
                             tokens.badgeRadius,
                           ),
-                          border: Border.all(
-                            color: tokens.isSoft
-                                ? tokens.dangerBorder
-                                : tokens.borderColor,
-                          ),
+                          border: Border.all(color: tokens.borderColor),
                         ),
                         child: Text(
                           '${dose.vaccineName} #${dose.doseNumber}',
@@ -412,13 +393,8 @@ class TriageSummaryCard extends ConsumerWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: tokens.ochreSoft,
-                borderRadius: BorderRadius.circular(
-                  tokens.isSoft ? 10 : tokens.innerRadius,
-                ),
-                border: Border.all(
-                  color: tokens.isSoft ? tokens.warnBorder : tokens.borderColor,
-                  width: tokens.isSoft ? 1.0 : 1.25,
-                ),
+                borderRadius: BorderRadius.circular(tokens.innerRadius),
+                border: Border.all(color: tokens.borderColor, width: 1.25),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,11 +432,7 @@ class TriageSummaryCard extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(
                             tokens.badgeRadius,
                           ),
-                          border: Border.all(
-                            color: tokens.isSoft
-                                ? tokens.warnBorder
-                                : tokens.borderColor,
-                          ),
+                          border: Border.all(color: tokens.borderColor),
                         ),
                         child: Text(
                           '${dose.vaccineName} #${dose.doseNumber}',
@@ -493,12 +465,8 @@ class TriageSummaryCard extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 14 : tokens.innerRadius,
-        ),
-        border: tokens.isSoft
-            ? null
-            : Border.all(color: tokens.borderColor, width: 1.25),
+        borderRadius: BorderRadius.circular(tokens.innerRadius),
+        border: Border.all(color: tokens.borderColor, width: 1.25),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -13,11 +13,7 @@ Widget _buildTestApp({required Widget home}) {
       builder: (context, ref, _) {
         final appearance = ref.watch(appearanceProvider);
         return MaterialApp(
-          theme: AppTheme.build(
-            appearance.variant,
-            appearance.colorTheme,
-            classicRadius: appearance.classicRadius,
-          ),
+          theme: AppTheme.build(appearance.colorTheme),
           home: home,
         );
       },
@@ -31,7 +27,9 @@ void main() {
   });
 
   group('AppearanceSettingsSection', () {
-    testWidgets('switches UI style and dark color theme live', (tester) async {
+    testWidgets('switches between Sage Botanical and Obsidian Violet live', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _buildTestApp(
           home: const Scaffold(
@@ -47,43 +45,31 @@ void main() {
       final element = tester.element(find.byType(AppearanceSettingsSection));
       final container = ProviderScope.containerOf(element);
 
-      expect(container.read(appearanceProvider).variant, UiVariant.soft);
       expect(container.read(appearanceProvider).colorTheme, ColorThemeId.sage);
       expect(container.read(appearanceProvider).isDark, isFalse);
 
-      await tester.tap(find.text('Classic'));
-      await tester.pumpAndSettle();
-      expect(container.read(appearanceProvider).variant, UiVariant.classic);
-      expect(find.text('Classic active'), findsOneWidget);
-      expect(find.text('Classic Corner Radius'), findsOneWidget);
-
-      await tester.tap(find.text('Plush'));
-      await tester.pumpAndSettle();
-      expect(
-        container.read(appearanceProvider).classicRadius,
-        ClassicRadius.plush,
-      );
-
-      await tester.tap(find.text('Soft Care'));
-      await tester.pumpAndSettle();
-      expect(container.read(appearanceProvider).variant, UiVariant.soft);
-      expect(find.text('Soft Care active'), findsOneWidget);
-      expect(find.text('Classic Corner Radius'), findsNothing);
-
-      await tester.ensureVisible(find.text('Midnight Teal'));
-      await tester.tap(find.text('Midnight Teal'));
+      await tester.ensureVisible(find.text('Obsidian Violet').first);
+      await tester.tap(find.text('Obsidian Violet').first);
       await tester.pumpAndSettle();
 
       final updated = container.read(appearanceProvider);
-      expect(updated.colorTheme, ColorThemeId.midnight);
+      expect(updated.colorTheme, ColorThemeId.obsidian);
       expect(updated.isDark, isTrue);
+
+      await tester.ensureVisible(find.text('Sage Botanical'));
+      await tester.tap(find.text('Sage Botanical'));
+      await tester.pumpAndSettle();
+
+      final reverted = container.read(appearanceProvider);
+      expect(reverted.colorTheme, ColorThemeId.sage);
+      expect(reverted.isDark, isFalse);
       expect(tester.takeException(), isNull);
     });
   });
 
   group('CompactAppearanceButton', () {
     testWidgets(
-      'opens quick switcher and updates style and theme without overflow on 360px viewport',
+      'opens quick switcher and updates theme without overflow on 360px viewport',
       (tester) async {
         tester.view.physicalSize = const Size(360, 800);
         tester.view.devicePixelRatio = 1.0;
@@ -119,24 +105,12 @@ void main() {
           tester.element(buttonFinder),
         );
 
-        await tester.tap(find.text('Classic'));
-        await tester.pumpAndSettle();
-        expect(container.read(appearanceProvider).variant, UiVariant.classic);
-        expect(find.text('Classic Corners'), findsOneWidget);
-
-        await tester.tap(find.text('Pill'));
-        await tester.pumpAndSettle();
-        expect(
-          container.read(appearanceProvider).classicRadius,
-          ClassicRadius.pill,
-        );
-
-        await tester.ensureVisible(find.text('Midnight'));
-        await tester.tap(find.text('Midnight'));
+        await tester.ensureVisible(find.text('Obsidian'));
+        await tester.tap(find.text('Obsidian'));
         await tester.pumpAndSettle();
 
         final updated = container.read(appearanceProvider);
-        expect(updated.colorTheme, ColorThemeId.midnight);
+        expect(updated.colorTheme, ColorThemeId.obsidian);
         expect(updated.isDark, isTrue);
         expect(tester.takeException(), isNull);
       },

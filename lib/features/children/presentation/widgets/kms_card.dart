@@ -103,9 +103,7 @@ class KmsCard extends ConsumerWidget {
                         ),
                         decoration: BoxDecoration(
                           color: tokens.paperAlt,
-                          borderRadius: BorderRadius.circular(
-                            tokens.isSoft ? 8 : 6,
-                          ),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: tokens.borderColor),
                         ),
                         child: Row(

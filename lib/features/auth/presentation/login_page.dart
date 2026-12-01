@@ -7,7 +7,6 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_alert_banner.dart';
-import '../../../shared/widgets/app_hero_card.dart';
 import '../../../shared/widgets/app_surface_card.dart';
 import '../../../shared/widgets/appearance_switcher.dart';
 import '../../../shared/widgets/brand_mark.dart';
@@ -61,106 +60,47 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               : loginState.error.toString())
         : null;
 
-    final headerWidget = tokens.isSoft
-        ? AppHeroCard(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: const BrandMark(size: 36),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Vidi-Vaxly Clinical',
-                            style: AppTheme.displayTextStyle(
-                              context,
-                              fontSize: 22,
-                              color: tokens.heroText,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Posyandu & Immunization Field App',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: tokens.heroMuted,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const CompactAppearanceButton(iconOnly: true),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Sign in with your assigned clinic staff or district administrator account to access catchment caseloads and KMS records.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: tokens.heroMuted,
-                    height: 1.45,
-                  ),
-                ),
-              ],
-            ),
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+    final headerWidget = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const BrandMark(size: 38),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const BrandMark(size: 38),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Vidi-Vaxly Clinical',
-                          style: AppTheme.displayTextStyle(
-                            context,
-                            fontSize: 22,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Posyandu & Immunization Field App',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: tokens.inkMuted,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    'Vidi-Vaxly Clinical',
+                    style: AppTheme.displayTextStyle(context, fontSize: 22),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Posyandu & Immunization Field App',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: tokens.inkMuted,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  const CompactAppearanceButton(iconOnly: true),
                 ],
               ),
-              const SizedBox(height: 14),
-              Text(
-                'Sign in with your assigned clinic staff or district administrator account to access catchment caseloads and KMS records.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: tokens.inkMuted,
-                  height: 1.45,
-                ),
-              ),
-            ],
-          );
+            ),
+            const SizedBox(width: 8),
+            const CompactAppearanceButton(iconOnly: true),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'Sign in with your assigned clinic staff or district administrator account to access catchment caseloads and KMS records.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: tokens.inkMuted,
+            height: 1.45,
+          ),
+        ),
+      ],
+    );
 
     final formFields = Form(
       key: _formKey,
@@ -197,7 +137,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ),
     );
 
-    final formSection = (tokens.isSoft || context.isExpandedUp)
+    final formSection = context.isExpandedUp
         ? AppSurfaceCard(padding: const EdgeInsets.all(20), child: formFields)
         : formFields;
 

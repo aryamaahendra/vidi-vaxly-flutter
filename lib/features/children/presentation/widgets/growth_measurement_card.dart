@@ -259,13 +259,8 @@ class GrowthMeasurementCard extends ConsumerWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 12 : tokens.innerRadius,
-        ),
-        border: Border.all(
-          color: tokens.borderColor,
-          width: tokens.isSoft ? 1.0 : 1.25,
-        ),
+        borderRadius: BorderRadius.circular(tokens.innerRadius),
+        border: Border.all(color: tokens.borderColor, width: 1.25),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

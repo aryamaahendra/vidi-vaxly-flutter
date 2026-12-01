@@ -83,9 +83,7 @@ class RecommendedDosesSection extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: tokens.paperAlt,
-                    borderRadius: BorderRadius.circular(
-                      tokens.isSoft ? 12 : tokens.innerRadius,
-                    ),
+                    borderRadius: BorderRadius.circular(tokens.innerRadius),
                   ),
                   child: Row(
                     children: [

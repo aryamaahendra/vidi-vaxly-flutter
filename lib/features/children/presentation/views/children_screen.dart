@@ -233,9 +233,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: context.visualTokens.paperAlt,
-                    borderRadius: BorderRadius.circular(
-                      context.visualTokens.isSoft ? 12 : 6,
-                    ),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: context.visualTokens.borderColor,
                       width: context.visualTokens.borderWidth,

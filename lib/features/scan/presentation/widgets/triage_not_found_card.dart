@@ -27,7 +27,7 @@ class TriageNotFoundCard extends StatelessWidget {
 
     return AppSurfaceCard(
       padding: const EdgeInsets.all(24),
-      borderColor: tokens.isSoft ? tokens.dangerBorder : tokens.borderColor,
+      borderColor: tokens.borderColor,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,12 +38,10 @@ class TriageNotFoundCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: tokens.coralSoft,
                 shape: BoxShape.circle,
-                border: tokens.isSoft
-                    ? null
-                    : Border.all(
-                        color: tokens.borderColor,
-                        width: tokens.borderWidth,
-                      ),
+                border: Border.all(
+                  color: tokens.borderColor,
+                  width: tokens.borderWidth,
+                ),
               ),
               child: Icon(
                 Icons.person_off_rounded,
@@ -70,9 +68,7 @@ class TriageNotFoundCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: tokens.paperAlt,
-                borderRadius: BorderRadius.circular(
-                  tokens.isSoft ? 8 : tokens.badgeRadius,
-                ),
+                borderRadius: BorderRadius.circular(tokens.badgeRadius),
                 border: Border.all(
                   color: tokens.borderColor,
                   width: tokens.borderWidth,

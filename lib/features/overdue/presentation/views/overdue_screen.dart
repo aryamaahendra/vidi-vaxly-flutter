@@ -90,9 +90,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
                     color: tokens.coralSoft,
                     borderRadius: BorderRadius.circular(tokens.badgeRadius),
                     border: Border.all(
-                      color: tokens.isSoft
-                          ? tokens.dangerBorder
-                          : tokens.borderColor,
+                      color: tokens.borderColor,
                       width: tokens.borderWidth,
                     ),
                   ),
@@ -304,9 +302,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: context.visualTokens.paperAlt,
-                    borderRadius: BorderRadius.circular(
-                      context.visualTokens.isSoft ? 12 : 6,
-                    ),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: context.visualTokens.borderColor,
                       width: context.visualTokens.borderWidth,

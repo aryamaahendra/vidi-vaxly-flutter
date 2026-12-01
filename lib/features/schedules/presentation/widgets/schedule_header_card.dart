@@ -141,9 +141,7 @@ class ScheduleHeaderCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: tokens.paperAlt,
-                borderRadius: BorderRadius.circular(
-                  tokens.isSoft ? 10 : tokens.innerRadius,
-                ),
+                borderRadius: BorderRadius.circular(tokens.innerRadius),
               ),
               child: Text(
                 detail.notes!,

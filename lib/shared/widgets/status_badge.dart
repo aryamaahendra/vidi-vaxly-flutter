@@ -290,7 +290,7 @@ class StatusBadge extends StatelessWidget {
           color: background,
           borderRadius: BorderRadius.circular(tokens.badgeRadius),
           border: Border.all(
-            color: tokens.isSoft ? border : tokens.borderColor,
+            color: tokens.borderColor,
             width: tokens.borderWidth,
           ),
         ),

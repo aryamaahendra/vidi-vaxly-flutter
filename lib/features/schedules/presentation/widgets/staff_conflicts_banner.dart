@@ -24,11 +24,9 @@ class StaffConflictsBanner extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: tokens.coralSoft,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 16 : tokens.cardRadius,
-        ),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(
-          color: tokens.isSoft ? tokens.dangerBorder : tokens.borderColor,
+          color: tokens.borderColor,
           width: tokens.borderWidth,
         ),
       ),
@@ -42,12 +40,8 @@ class StaffConflictsBanner extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   color: tokens.dangerIconBg,
-                  borderRadius: BorderRadius.circular(
-                    tokens.isSoft ? 10 : tokens.innerRadius,
-                  ),
-                  border: tokens.isSoft
-                      ? null
-                      : Border.all(color: tokens.borderColor, width: 1.25),
+                  borderRadius: BorderRadius.circular(tokens.innerRadius),
+                  border: Border.all(color: tokens.borderColor, width: 1.25),
                 ),
                 child: Icon(
                   Icons.warning_amber_rounded,
@@ -72,9 +66,7 @@ class StaffConflictsBanner extends StatelessWidget {
           ...conflicts.map((conflict) {
             return InkWell(
               onTap: () => onConflictTap(conflict.conflictingScheduleId),
-              borderRadius: BorderRadius.circular(
-                tokens.isSoft ? 8 : tokens.innerRadius,
-              ),
+              borderRadius: BorderRadius.circular(tokens.innerRadius),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(

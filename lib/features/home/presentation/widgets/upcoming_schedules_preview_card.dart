@@ -116,9 +116,7 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 14 : tokens.innerRadius,
-        ),
+        borderRadius: BorderRadius.circular(tokens.innerRadius),
       ),
       child: Column(
         children: [
@@ -204,9 +202,7 @@ class _UpcomingScheduleTile extends StatelessWidget {
           context.push('/schedules/${schedule.id}');
         }
       },
-      borderRadius: BorderRadius.circular(
-        tokens.isSoft ? 12 : tokens.innerRadius,
-      ),
+      borderRadius: BorderRadius.circular(tokens.innerRadius),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: Column(
@@ -286,9 +282,7 @@ class _UpcomingScheduleTile extends StatelessWidget {
                   child: Text(
                     '$eligibleCount eligible children • $dosesCount doses',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: tokens.isSoft
-                          ? tokens.primarySoftText
-                          : tokens.tealDeep,
+                      color: tokens.tealDeep,
                       fontWeight: FontWeight.w600,
                     ),
                     maxLines: 1,

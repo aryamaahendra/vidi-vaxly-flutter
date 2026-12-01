@@ -29,9 +29,7 @@ class AppAlertBanner extends StatelessWidget {
 
     final isWarning = tone == AppAlertTone.warning;
     final bg = isWarning ? tokens.ochreSoft : tokens.coralSoft;
-    final border = tokens.isSoft
-        ? (isWarning ? tokens.warnBorder : tokens.dangerBorder)
-        : tokens.borderColor;
+    final border = tokens.borderColor;
     final iconBg = isWarning ? tokens.warnIconBg : tokens.dangerIconBg;
     final fg = isWarning ? tokens.warnText : tokens.crimson;
     final effectiveIcon =
@@ -42,9 +40,7 @@ class AppAlertBanner extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 16 : tokens.cardRadius,
-        ),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(color: border, width: tokens.borderWidth),
       ),
       child: Row(
@@ -55,12 +51,8 @@ class AppAlertBanner extends StatelessWidget {
             height: 34,
             decoration: BoxDecoration(
               color: iconBg,
-              borderRadius: BorderRadius.circular(
-                tokens.isSoft ? 10 : tokens.innerRadius,
-              ),
-              border: tokens.isSoft
-                  ? null
-                  : Border.all(color: tokens.borderColor, width: 1.25),
+              borderRadius: BorderRadius.circular(tokens.innerRadius),
+              border: Border.all(color: tokens.borderColor, width: 1.25),
             ),
             child: Icon(effectiveIcon, size: 18, color: fg),
           ),

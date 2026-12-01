@@ -223,7 +223,7 @@ class ScanScreen extends ConsumerWidget {
       TriageLookupError(:final message, :final medicalRecordId) =>
         AppSurfaceCard(
           padding: const EdgeInsets.all(24),
-          borderColor: tokens.isSoft ? tokens.dangerBorder : tokens.borderColor,
+          borderColor: tokens.borderColor,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -59,19 +59,15 @@ class SplashScreen extends ConsumerWidget {
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Container(
-                              width: tokens.isSoft ? 56 : 48,
-                              height: tokens.isSoft ? 56 : 48,
+                              width: 48,
+                              height: 48,
                               decoration: BoxDecoration(
                                 color: tokens.coralSoft,
-                                borderRadius: BorderRadius.circular(
-                                  tokens.isSoft ? 20 : 6,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: tokens.borderColor,
+                                  width: tokens.borderWidth,
                                 ),
-                                border: tokens.isSoft
-                                    ? null
-                                    : Border.all(
-                                        color: tokens.borderColor,
-                                        width: tokens.borderWidth,
-                                      ),
                               ),
                               child: Icon(
                                 Icons.cloud_off_rounded,
@@ -132,19 +128,16 @@ class SplashScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(tokens.isSoft ? 16 : 12),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: tokens.surface,
-                      borderRadius: BorderRadius.circular(
-                        tokens.isSoft ? 28 : 10,
-                      ),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: tokens.borderColor,
                         width: tokens.borderWidth,
                       ),
-                      boxShadow: tokens.isSoft ? tokens.floatShadows : const [],
                     ),
-                    child: BrandMark(size: tokens.isSoft ? 48 : 44),
+                    child: const BrandMark(size: 44),
                   ),
                   const SizedBox(height: 20),
                   Text(
@@ -164,7 +157,7 @@ class SplashScreen extends ConsumerWidget {
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: tokens.isSoft ? tokens.primary : tokens.ink,
+                      color: tokens.ink,
                     ),
                   ),
                 ],

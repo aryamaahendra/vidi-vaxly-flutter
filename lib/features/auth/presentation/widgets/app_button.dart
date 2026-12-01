@@ -27,7 +27,7 @@ class AppButton extends StatelessWidget {
               width: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: tokens.isSoft ? tokens.onPrimary : tokens.onAccent,
+                color: tokens.onAccent,
               ),
             )
           : Row(

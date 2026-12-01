@@ -105,9 +105,7 @@ class TopOverduePreviewCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 14 : tokens.innerRadius,
-        ),
+        borderRadius: BorderRadius.circular(tokens.innerRadius),
       ),
       child: Column(
         children: [
@@ -150,9 +148,7 @@ class TopOverduePreviewCard extends StatelessWidget {
 
     return InkWell(
       key: Key('overdue_item_${child.id}'),
-      borderRadius: BorderRadius.circular(
-        tokens.isSoft ? 12 : tokens.innerRadius,
-      ),
+      borderRadius: BorderRadius.circular(tokens.innerRadius),
       onTap: () => context.push('/children/${child.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
@@ -216,12 +212,7 @@ class TopOverduePreviewCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: clinicalColors.overdueContainer,
                 borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                border: Border.all(
-                  color: tokens.isSoft
-                      ? clinicalColors.overdue.withValues(alpha: 0.3)
-                      : tokens.borderColor,
-                  width: tokens.isSoft ? 1 : 1.25,
-                ),
+                border: Border.all(color: tokens.borderColor, width: 1.25),
               ),
               child: Text(
                 '${child.daysOverdue}d overdue',

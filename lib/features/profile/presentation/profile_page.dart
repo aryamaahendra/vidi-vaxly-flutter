@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme.dart';
 import '../../../core/auth/session_provider.dart';
 import '../../../shared/widgets/app_alert_banner.dart';
-import '../../../shared/widgets/app_hero_card.dart';
 import '../../../shared/widgets/app_surface_card.dart';
 import '../../../shared/widgets/appearance_switcher.dart';
 import '../../../shared/widgets/content_constraint.dart';
@@ -43,7 +42,7 @@ class ProfilePage extends ConsumerWidget {
                 style: AppTheme.displayTextStyle(
                   context,
                   fontSize: 20,
-                  color: tokens.isSoft ? tokens.heroText : tokens.ink,
+                  color: tokens.ink,
                 ),
               ),
               const SizedBox(height: 2),
@@ -52,7 +51,7 @@ class ProfilePage extends ConsumerWidget {
                 style: AppTheme.monoTextStyle(
                   context,
                   fontSize: 12,
-                  color: tokens.isSoft ? tokens.heroMuted : tokens.inkMuted,
+                  color: tokens.inkMuted,
                 ),
               ),
               const SizedBox(height: 10),
@@ -70,12 +69,10 @@ class ProfilePage extends ConsumerWidget {
       ],
     );
 
-    final identityCard = tokens.isSoft
-        ? AppHeroCard(padding: const EdgeInsets.all(20), child: identityContent)
-        : AppSurfaceCard(
-            padding: const EdgeInsets.all(18),
-            child: identityContent,
-          );
+    final identityCard = AppSurfaceCard(
+      padding: const EdgeInsets.all(18),
+      child: identityContent,
+    );
 
     final content = Column(
       mainAxisSize: MainAxisSize.min,
@@ -132,7 +129,7 @@ class ProfilePage extends ConsumerWidget {
             backgroundColor: tokens.coralSoft,
             foregroundColor: tokens.crimson,
             side: BorderSide(
-              color: tokens.isSoft ? tokens.dangerBorder : tokens.borderStrong,
+              color: tokens.borderStrong,
               width: tokens.borderWidth,
             ),
             minimumSize: const Size.fromHeight(48),

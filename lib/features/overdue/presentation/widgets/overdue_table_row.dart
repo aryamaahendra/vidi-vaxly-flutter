@@ -67,9 +67,7 @@ class OverdueTableRow extends StatelessWidget {
     return InkWell(
       key: Key('overdue_row_${child.id}'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(
-        tokens.isSoft ? 12 : tokens.innerRadius,
-      ),
+      borderRadius: BorderRadius.circular(tokens.innerRadius),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
@@ -184,16 +182,10 @@ class OverdueTableRow extends StatelessWidget {
                             color: clinicalColors.overdueContainer.withValues(
                               alpha: 0.5,
                             ),
-                            borderRadius: BorderRadius.circular(
-                              tokens.isSoft ? 6 : 4,
-                            ),
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                              color: tokens.isSoft
-                                  ? clinicalColors.overdue.withValues(
-                                      alpha: 0.25,
-                                    )
-                                  : tokens.borderColor,
-                              width: tokens.isSoft ? 1.0 : 1.25,
+                              color: tokens.borderColor,
+                              width: 1.25,
                             ),
                           ),
                           child: Text(
@@ -290,9 +282,7 @@ class OverdueTableRow extends StatelessWidget {
                     color: clinicalColors.overdueContainer,
                     borderRadius: BorderRadius.circular(tokens.badgeRadius),
                     border: Border.all(
-                      color: tokens.isSoft
-                          ? clinicalColors.overdue.withValues(alpha: 0.3)
-                          : tokens.borderColor,
+                      color: tokens.borderColor,
                       width: tokens.borderWidth,
                     ),
                   ),

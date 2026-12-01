@@ -113,13 +113,9 @@ class ImmunizationStatusCard extends ConsumerWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: tokens.coralSoft,
-                    borderRadius: BorderRadius.circular(
-                      tokens.isSoft ? 12 : tokens.innerRadius,
-                    ),
+                    borderRadius: BorderRadius.circular(tokens.innerRadius),
                     border: Border.all(
-                      color: tokens.isSoft
-                          ? tokens.dangerBorder
-                          : tokens.borderColor,
+                      color: tokens.borderColor,
                       width: tokens.borderWidth,
                     ),
                   ),
@@ -170,13 +166,9 @@ class ImmunizationStatusCard extends ConsumerWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: tokens.ochreSoft,
-                    borderRadius: BorderRadius.circular(
-                      tokens.isSoft ? 12 : tokens.innerRadius,
-                    ),
+                    borderRadius: BorderRadius.circular(tokens.innerRadius),
                     border: Border.all(
-                      color: tokens.isSoft
-                          ? tokens.warnBorder
-                          : tokens.borderColor,
+                      color: tokens.borderColor,
                       width: tokens.borderWidth,
                     ),
                   ),
@@ -325,9 +317,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(
-          tokens.isSoft ? 10 : tokens.badgeRadius,
-        ),
+        borderRadius: BorderRadius.circular(tokens.badgeRadius),
         border: Border.all(color: tokens.borderColor),
       ),
       child: Row(

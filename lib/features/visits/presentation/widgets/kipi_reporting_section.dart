@@ -94,9 +94,7 @@ class KipiReportingSection extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: tokens.paperAlt,
-                      borderRadius: BorderRadius.circular(
-                        tokens.isSoft ? 12 : 6,
-                      ),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: Row(
                       children: [
