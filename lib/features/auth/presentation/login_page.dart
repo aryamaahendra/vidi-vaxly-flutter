@@ -8,7 +8,6 @@ import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_alert_banner.dart';
 import '../../../shared/widgets/app_surface_card.dart';
-import '../../../shared/widgets/appearance_switcher.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/content_constraint.dart';
 import 'providers/auth_providers.dart';
@@ -87,8 +86,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            const CompactAppearanceButton(iconOnly: true),
           ],
         ),
         const SizedBox(height: 14),

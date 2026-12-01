@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/auth/session_provider.dart';
+import '../../../core/theme/appearance_provider.dart';
 import '../../../shared/widgets/app_alert_banner.dart';
 import '../../../shared/widgets/app_surface_card.dart';
-import '../../../shared/widgets/appearance_switcher.dart';
 import '../../../shared/widgets/content_constraint.dart';
 import '../../../shared/widgets/initials_avatar.dart';
 import '../../../shared/widgets/status_badge.dart';
@@ -138,8 +138,8 @@ class ProfilePage extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
 
-        // Interface Style & Color Theme Switcher
-        const AppearanceSettingsSection(),
+        // Simple Dark / Light theme toggle
+        const _ThemeToggleCard(),
       ],
     );
 
@@ -151,6 +151,40 @@ class ProfilePage extends ConsumerWidget {
           child: Center(
             child: ContentConstraint(maxWidth: 640, child: content),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeToggleCard extends ConsumerWidget {
+  const _ThemeToggleCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appearance = ref.watch(appearanceProvider);
+    final tokens = context.visualTokens;
+    final theme = Theme.of(context);
+
+    return AppSurfaceCard(
+      padding: EdgeInsets.zero,
+      child: SwitchListTile(
+        key: const Key('profile_theme_switch'),
+        value: appearance.isDark,
+        onChanged: (_) => ref.read(appearanceProvider.notifier).toggleTheme(),
+        secondary: Icon(
+          appearance.isDark
+              ? Icons.dark_mode_outlined
+              : Icons.wb_sunny_outlined,
+          color: tokens.ink,
+        ),
+        title: Text(
+          'Dark Mode',
+          style: AppTheme.displayTextStyle(context, fontSize: 15),
+        ),
+        subtitle: Text(
+          appearance.isDark ? 'Dark theme enabled' : 'Light theme enabled',
+          style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
         ),
       ),
     );

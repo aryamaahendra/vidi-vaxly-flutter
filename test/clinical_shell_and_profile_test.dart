@@ -7,6 +7,7 @@ import 'package:my_app/app/app.dart';
 import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/core/theme/appearance_provider.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 import 'package:my_app/shared/widgets/status_badge.dart';
@@ -361,6 +362,54 @@ void main() {
 
       expect(find.text('Wilayah: Kecamatan Cilandak'), findsOneWidget);
       expect(find.textContaining('(null)'), findsNothing);
+    });
+
+    testWidgets('Toggles dark and light theme via Profile switch', (
+      tester,
+    ) async {
+      final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
+      final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(tokenStorage),
+            authRepositoryProvider.overrideWithValue(authRepository),
+          ],
+          child: const MyApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.pumpAndSettle();
+
+      final switchFinder = find.byKey(const Key('profile_theme_switch'));
+      expect(switchFinder, findsOneWidget);
+      expect(find.text('Dark Mode'), findsOneWidget);
+      expect(find.text('Light theme enabled'), findsOneWidget);
+
+      final container = ProviderScope.containerOf(tester.element(switchFinder));
+      expect(container.read(appearanceProvider).colorTheme, ColorThemeId.sage);
+      expect(container.read(appearanceProvider).isDark, isFalse);
+
+      await tester.ensureVisible(switchFinder);
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(appearanceProvider).colorTheme,
+        ColorThemeId.obsidian,
+      );
+      expect(container.read(appearanceProvider).isDark, isTrue);
+      expect(find.text('Dark theme enabled'), findsOneWidget);
+
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle();
+
+      expect(container.read(appearanceProvider).colorTheme, ColorThemeId.sage);
+      expect(container.read(appearanceProvider).isDark, isFalse);
+      expect(find.text('Light theme enabled'), findsOneWidget);
     });
   });
 

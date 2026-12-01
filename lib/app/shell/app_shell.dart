@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/utils/breakpoints.dart';
-import '../../shared/widgets/appearance_switcher.dart';
 import '../../shared/widgets/brand_mark.dart';
 import '../theme.dart';
 
@@ -144,10 +143,6 @@ class AppShell extends StatelessWidget {
                       ],
                     )
                   : const BrandMark(size: 32),
-            ),
-            trailing: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: CompactAppearanceButton(iconOnly: !isExtended),
             ),
             destinations: [
               for (final dest in appDestinations)

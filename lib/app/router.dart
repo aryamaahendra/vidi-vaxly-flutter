@@ -18,7 +18,6 @@ import '../features/overdue/presentation/views/overdue_screen.dart';
 import '../features/schedules/presentation/views/schedules_screen.dart';
 import '../features/schedules/presentation/views/schedule_detail_screen.dart';
 import '../shared/widgets/app_surface_card.dart';
-import '../shared/widgets/appearance_switcher.dart';
 import '../shared/widgets/brand_mark.dart';
 import '../shared/widgets/content_constraint.dart';
 import 'shell/app_shell.dart';
@@ -38,88 +37,76 @@ class SplashScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: switch (sessionState) {
-          SessionBootError(:final message) => Stack(
-            children: [
-              const Positioned(
-                top: 16,
-                right: 16,
-                child: CompactAppearanceButton(iconOnly: true),
-              ),
-              Center(
-                child: SingleChildScrollView(
+          SessionBootError(:final message) => Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ContentConstraint(
+                maxWidth: 400,
+                child: AppSurfaceCard(
                   padding: const EdgeInsets.all(24),
-                  child: ContentConstraint(
-                    maxWidth: 400,
-                    child: AppSurfaceCard(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: tokens.coralSoft,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: tokens.borderColor,
-                                  width: tokens.borderWidth,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.cloud_off_rounded,
-                                size: 26,
-                                color: tokens.crimson,
-                              ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: tokens.coralSoft,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: tokens.borderColor,
+                              width: tokens.borderWidth,
                             ),
                           ),
-                          const SizedBox(height: 18),
-                          Text(
-                            'Connection Failed',
-                            style: AppTheme.displayTextStyle(
-                              context,
-                              fontSize: 22,
-                            ),
+                          child: Icon(
+                            Icons.cloud_off_rounded,
+                            size: 26,
+                            color: tokens.crimson,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            message,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: tokens.inkMuted,
-                              height: 1.45,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          FilledButton.icon(
-                            onPressed: () => ref
-                                .read(sessionProvider.notifier)
-                                .retryStartupCheck(),
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text('Retry'),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          OutlinedButton.icon(
-                            onPressed: () =>
-                                ref.read(sessionProvider.notifier).logout(),
-                            icon: const Icon(Icons.logout_rounded, size: 18),
-                            label: const Text('Sign Out'),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 18),
+                      Text(
+                        'Connection Failed',
+                        style: AppTheme.displayTextStyle(context, fontSize: 22),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        message,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: tokens.inkMuted,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: () => ref
+                            .read(sessionProvider.notifier)
+                            .retryStartupCheck(),
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: const Text('Retry'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            ref.read(sessionProvider.notifier).logout(),
+                        icon: const Icon(Icons.logout_rounded, size: 18),
+                        label: const Text('Sign Out'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
           ),
           _ => Center(
             child: Padding(

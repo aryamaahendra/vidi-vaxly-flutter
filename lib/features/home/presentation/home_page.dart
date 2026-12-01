@@ -7,7 +7,6 @@ import '../../../../core/auth/session_provider.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
-import '../../../../shared/widgets/appearance_switcher.dart';
 import '../../../../shared/widgets/brand_mark.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
@@ -24,7 +23,7 @@ import 'widgets/upcoming_schedules_preview_card.dart';
 /// Field Dashboard screen for Vidi-Vaxly healthcare staff.
 ///
 /// Features:
-/// - Pull-to-refresh & AppBar refresh action with `BrandMark` and `CompactAppearanceButton`
+/// - Pull-to-refresh & AppBar refresh action with `BrandMark`
 /// - Immediate Retry UI on request failure
 /// - Soft Care greeting hero with `Scan KMS Card` CTA (Classic keeps it in Quick Actions)
 /// - KPI Summary Cards (`Total Children`, `Overdue Children` with semantic tone when > 0, `Assigned Facilities`)
@@ -51,8 +50,6 @@ class HomePage extends ConsumerWidget {
         ),
         centerTitle: false,
         actions: [
-          const CompactAppearanceButton(iconOnly: true),
-          const SizedBox(width: 4),
           IconButton(
             key: const Key('dashboard_refresh_button'),
             icon: const Icon(Icons.refresh_rounded),
