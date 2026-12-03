@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/app.dart';
-import 'package:my_app/app/shell/raised_clean_bottom_nav.dart';
+import 'package:forui/forui.dart';
 import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
@@ -254,7 +254,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Navigate to Profile tab
-        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.tap(find.byIcon(FLucideIcons.user));
         await tester.pumpAndSettle();
 
         // Verify user information
@@ -311,7 +311,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.tap(find.byIcon(FLucideIcons.user));
         await tester.pumpAndSettle();
         expect(
           find.text(
@@ -362,7 +362,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.tap(find.byIcon(FLucideIcons.user));
       await tester.pumpAndSettle();
 
       expect(find.text('Wilayah: Kecamatan Cilandak'), findsOneWidget);
@@ -386,7 +386,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.tap(find.byIcon(FLucideIcons.user));
       await tester.pumpAndSettle();
 
       final switchFinder = find.byKey(const Key('profile_theme_switch'));
@@ -443,63 +443,54 @@ void main() {
     }
 
     testWidgets(
-      'At 400px (compact): bottom RaisedCleanBottomNav shows 5 destinations',
+      'At 400px (compact): bottom FBottomNavigationBar shows 5 destinations',
       (tester) async {
         await pumpShell(tester, 400);
 
-        expect(find.byType(RaisedCleanBottomNav), findsOneWidget);
-        expect(find.byType(NavigationRail), findsNothing);
+        expect(find.byType(FBottomNavigationBar), findsOneWidget);
+        expect(find.byType(FSidebar), findsNothing);
 
-        expect(find.text('Home'), findsOneWidget);
-        expect(find.text('Scan'), findsNothing);
-        expect(find.byIcon(Icons.qr_code_scanner_rounded), findsOneWidget);
+        expect(find.text('Dashboard'), findsOneWidget);
+        expect(find.text('Scanner'), findsOneWidget);
+        expect(find.byIcon(FLucideIcons.qrCode), findsOneWidget);
         expect(find.text('Children'), findsOneWidget);
         expect(find.text('Overdue'), findsOneWidget);
         expect(find.text('Profile'), findsOneWidget);
       },
     );
 
-    testWidgets(
-      'At 700px (medium): compact NavigationRail shows 5 destinations',
-      (tester) async {
-        await pumpShell(tester, 700);
+    testWidgets('At 700px (medium): FSidebar shows 5 destinations', (
+      tester,
+    ) async {
+      await pumpShell(tester, 700);
 
-        expect(find.byType(RaisedCleanBottomNav), findsNothing);
-        expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(FBottomNavigationBar), findsNothing);
+      expect(find.byType(FSidebar), findsOneWidget);
 
-        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-        expect(rail.extended, isFalse);
-        expect(rail.destinations.length, 5);
-      },
-    );
+      expect(find.byType(FSidebarItem), findsNWidgets(5));
+    });
 
-    testWidgets(
-      'At 1000px (expanded): extended NavigationRail shows 5 destinations',
-      (tester) async {
-        await pumpShell(tester, 1000);
+    testWidgets('At 1000px (expanded): FSidebar shows 5 destinations', (
+      tester,
+    ) async {
+      await pumpShell(tester, 1000);
 
-        expect(find.byType(RaisedCleanBottomNav), findsNothing);
-        expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(FBottomNavigationBar), findsNothing);
+      expect(find.byType(FSidebar), findsOneWidget);
 
-        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-        expect(rail.extended, isTrue);
-        expect(rail.destinations.length, 5);
-      },
-    );
+      expect(find.byType(FSidebarItem), findsNWidgets(5));
+    });
 
-    testWidgets(
-      'At 1400px (large): extended NavigationRail shows 5 destinations',
-      (tester) async {
-        await pumpShell(tester, 1400);
+    testWidgets('At 1400px (large): FSidebar shows 5 destinations', (
+      tester,
+    ) async {
+      await pumpShell(tester, 1400);
 
-        expect(find.byType(RaisedCleanBottomNav), findsNothing);
-        expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(FBottomNavigationBar), findsNothing);
+      expect(find.byType(FSidebar), findsOneWidget);
 
-        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-        expect(rail.extended, isTrue);
-        expect(rail.destinations.length, 5);
-      },
-    );
+      expect(find.byType(FSidebarItem), findsNWidgets(5));
+    });
 
     testWidgets('Navigates across all 5 destinations cleanly', (tester) async {
       await pumpShell(tester, 400);
@@ -511,7 +502,7 @@ void main() {
       );
 
       // 2. Scanner
-      await tester.tap(find.byIcon(Icons.qr_code_scanner_rounded));
+      await tester.tap(find.byIcon(FLucideIcons.qrCode));
       await tester.pumpAndSettle();
       expect(find.text('KMS Barcode & QR Scanner'), findsOneWidget);
 
@@ -522,7 +513,7 @@ void main() {
       // 4. Overdue
       await tester.tap(
         find.descendant(
-          of: find.byType(RaisedCleanBottomNav),
+          of: find.byType(FBottomNavigationBar),
           matching: find.text('Overdue'),
         ),
       );
@@ -535,7 +526,7 @@ void main() {
       expect(find.text('Test Staff'), findsOneWidget);
 
       // Back to Dashboard
-      await tester.tap(find.text('Home'));
+      await tester.tap(find.text('Dashboard'));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('home_user_header_profile_tap')),

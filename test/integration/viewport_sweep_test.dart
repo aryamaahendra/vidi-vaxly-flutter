@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/app.dart';
-import 'package:my_app/app/shell/raised_clean_bottom_nav.dart';
+import 'package:forui/forui.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/children/data/models/child_detail.dart';
 import 'package:my_app/features/children/data/models/child_guardian.dart';
@@ -286,14 +286,14 @@ void main() {
             if (width < 600) {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(RaisedCleanBottomNav),
-                  matching: find.byIcon(Icons.qr_code_scanner_rounded),
+                  of: find.byType(FBottomNavigationBar),
+                  matching: find.byIcon(FLucideIcons.qrCode),
                 ),
               );
             } else {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(NavigationRail),
+                  of: find.byType(FSidebar),
                   matching: find.text('Scanner'),
                 ),
                 warnIfMissed: false,
@@ -310,14 +310,14 @@ void main() {
             if (width < 600) {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(RaisedCleanBottomNav),
+                  of: find.byType(FBottomNavigationBar),
                   matching: find.text('Children'),
                 ),
               );
             } else {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(NavigationRail),
+                  of: find.byType(FSidebar),
                   matching: find.text('Children'),
                 ),
                 warnIfMissed: false,
@@ -334,14 +334,14 @@ void main() {
             if (width < 600) {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(RaisedCleanBottomNav),
+                  of: find.byType(FBottomNavigationBar),
                   matching: find.text('Overdue'),
                 ),
               );
             } else {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(NavigationRail),
+                  of: find.byType(FSidebar),
                   matching: find.text('Overdue'),
                 ),
                 warnIfMissed: false,
@@ -358,14 +358,14 @@ void main() {
             if (width < 600) {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(RaisedCleanBottomNav),
+                  of: find.byType(FBottomNavigationBar),
                   matching: find.text('Profile'),
                 ),
               );
             } else {
               await tester.tap(
                 find.descendant(
-                  of: find.byType(NavigationRail),
+                  of: find.byType(FSidebar),
                   matching: find.text('Profile'),
                 ),
                 warnIfMissed: false,

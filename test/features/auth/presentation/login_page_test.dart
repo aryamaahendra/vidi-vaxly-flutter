@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
 import 'package:my_app/core/storage/token_storage.dart';
@@ -194,7 +195,7 @@ void main() {
         expect(find.text('1'), findsWidgets);
 
         // Check Profile
-        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.tap(find.byIcon(FLucideIcons.user));
         await tester.pumpAndSettle();
 
         expect(find.text('Posyandu Melati'), findsOneWidget);
@@ -227,7 +228,7 @@ void main() {
         );
 
         // Navigate to Profile to Sign Out
-        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.tap(find.byIcon(FLucideIcons.user));
         await tester.pumpAndSettle();
         // Tap Sign Out on profile page
         await tester.tap(find.text('Sign Out'));

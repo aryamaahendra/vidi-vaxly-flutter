@@ -278,7 +278,7 @@ void main() {
       final copyButton = find.byKey(const Key('copy_phone_child_1'));
       expect(copyButton, findsOneWidget);
       await tester.tap(copyButton);
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
 
       // Verify SnackBar
       expect(find.text('Copied +6281234567890 to clipboard'), findsOneWidget);
@@ -401,7 +401,7 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(const Key('record_visit_child_1')));
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
 
         expect(
           find.text(

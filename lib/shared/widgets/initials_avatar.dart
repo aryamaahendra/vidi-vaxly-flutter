@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../core/theme/app_appearance.dart';
 import '../../core/theme/app_visual_tokens.dart';
 
-/// Deterministic initials avatar tinted from [AppVisualTokens.avatarTones].
+/// Deterministic initials avatar tinted from [AppVisualTokens.avatarTones] using Forui [FAvatar].
 class InitialsAvatar extends StatelessWidget {
   const InitialsAvatar({
     super.key,
@@ -24,24 +25,22 @@ class InitialsAvatar extends StatelessWidget {
     final initials = getInitials(name);
     final toneIndex = getAvatarToneIndex(seed ?? name);
     final tone = tokens.avatarTones[toneIndex % tokens.avatarTones.length];
-    final radius = borderRadius ?? 8.0;
 
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: tone.background,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: tokens.borderColor, width: 1.25),
+    return FAvatar.raw(
+      size: size,
+      style: .delta(
+        backgroundColor: tone.background,
+        foregroundColor: tone.foreground,
       ),
-      child: Text(
-        initials,
-        style: TextStyle(
-          color: tone.foreground,
-          fontWeight: FontWeight.w700,
-          fontSize: size * 0.36,
-          letterSpacing: 0.2,
+      child: Center(
+        child: Text(
+          initials,
+          style: context.theme.typography.body.xs.copyWith(
+            color: tone.foreground,
+            fontWeight: FontWeight.w700,
+            fontSize: size * 0.36,
+            letterSpacing: 0.2,
+          ),
         ),
       ),
     );

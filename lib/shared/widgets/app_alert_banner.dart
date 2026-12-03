@@ -1,11 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../core/theme/app_visual_tokens.dart';
 
 /// Semantic severity tone for [AppAlertBanner].
 enum AppAlertTone { warning, danger }
 
-/// Inline clinical alert banner adapting to Soft Care vs Classic tokens.
+/// Inline clinical alert banner styled with Forui theme tokens and Lucide icons.
 class AppAlertBanner extends StatelessWidget {
   const AppAlertBanner({
     super.key,
@@ -25,7 +26,7 @@ class AppAlertBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
 
     final isWarning = tone == AppAlertTone.warning;
     final bg = isWarning ? tokens.ochreSoft : tokens.coralSoft;
@@ -34,7 +35,7 @@ class AppAlertBanner extends StatelessWidget {
     final fg = isWarning ? tokens.warnText : tokens.crimson;
     final effectiveIcon =
         icon ??
-        (isWarning ? Icons.warning_amber_rounded : Icons.error_outline_rounded);
+        (isWarning ? FLucideIcons.alertTriangle : FLucideIcons.alertCircle);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -65,7 +66,7 @@ class AppAlertBanner extends StatelessWidget {
                 if (title != null && title!.isNotEmpty) ...[
                   Text(
                     title!,
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    style: typography.body.xs.copyWith(
                       color: fg,
                       fontWeight: FontWeight.w700,
                     ),
@@ -74,7 +75,7 @@ class AppAlertBanner extends StatelessWidget {
                 ],
                 Text(
                   message,
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: typography.body.xs2.copyWith(
                     color: fg,
                     fontWeight: FontWeight.w500,
                     height: 1.35,

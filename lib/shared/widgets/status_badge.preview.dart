@@ -1,16 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:flutter/widgets.dart';
 
-import '../../app/theme.dart';
+import '../../app/forui_wrapper.dart';
 import 'status_badge.dart';
 
 Widget _badgeWrapper(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.lightTheme,
-    home: Scaffold(
-      body: Center(
-        child: Padding(padding: const EdgeInsets.all(16), child: child),
-      ),
+  return ForuiWrapper(
+    child: Center(
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
     ),
   );
 }

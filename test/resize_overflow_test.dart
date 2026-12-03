@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
 import 'package:my_app/core/storage/token_storage.dart';
@@ -69,7 +70,7 @@ void main() {
         );
 
         // Navigate to Profile using icon safely
-        await tester.tap(find.byIcon(Icons.person_outline));
+        await tester.tap(find.byIcon(FLucideIcons.user));
         await tester.pumpAndSettle();
         expect(
           tester.takeException(),
@@ -78,7 +79,7 @@ void main() {
         );
 
         // Navigate back to Home
-        await tester.tap(find.byIcon(Icons.home_outlined));
+        await tester.tap(find.byIcon(FLucideIcons.home));
         await tester.pumpAndSettle();
         expect(
           tester.takeException(),

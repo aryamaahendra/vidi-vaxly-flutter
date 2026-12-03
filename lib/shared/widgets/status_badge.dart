@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../app/theme.dart';
 export '../../app/theme.dart' show ClinicalStatusColors;
@@ -6,9 +7,9 @@ export '../../app/theme.dart' show ClinicalStatusColors;
 /// Helper extension to easily access [ClinicalStatusColors] from [BuildContext].
 extension ClinicalStatusColorsExtension on BuildContext {
   ClinicalStatusColors get clinicalColors {
-    final theme = Theme.of(this);
-    return theme.extension<ClinicalStatusColors>() ??
-        (theme.brightness == Brightness.dark
+    final theme = FTheme.of(this);
+    return theme.extensions.whereType<ClinicalStatusColors>().firstOrNull ??
+        (theme.colors.brightness == Brightness.dark
             ? ClinicalStatusColors.dark
             : ClinicalStatusColors.light);
   }
@@ -62,133 +63,133 @@ class StatusBadge extends StatelessWidget {
       'up_to_date' || 'uptodate' => StatusBadge(
         label: 'Up to Date',
         type: StatusBadgeType.upToDate,
-        icon: Icons.check_circle_rounded,
+        icon: FLucideIcons.checkCircle,
         compact: compact,
       ),
       'complete_for_age' || 'complete' => StatusBadge(
         label: 'Complete for Age',
         type: StatusBadgeType.completeForAge,
-        icon: Icons.verified_rounded,
+        icon: FLucideIcons.badgeCheck,
         compact: compact,
       ),
       'overdue' => StatusBadge(
         label: 'Overdue',
         type: StatusBadgeType.overdue,
-        icon: Icons.error_rounded,
+        icon: FLucideIcons.alertCircle,
         compact: compact,
       ),
       'due_soon' || 'due' => StatusBadge(
         label: 'Due Soon',
         type: StatusBadgeType.dueSoon,
-        icon: Icons.schedule_rounded,
+        icon: FLucideIcons.clock,
         compact: compact,
       ),
       'not_yet_due' => StatusBadge(
         label: 'Not Yet Due',
         type: StatusBadgeType.notYetDue,
-        icon: Icons.hourglass_empty_rounded,
+        icon: FLucideIcons.hourglass,
         compact: compact,
       ),
       'administered' => StatusBadge(
         label: 'Administered',
         type: StatusBadgeType.administered,
-        icon: Icons.done_all_rounded,
+        icon: FLucideIcons.checkCheck,
         compact: compact,
       ),
       'administered_off_schedule' => StatusBadge(
         label: 'Off Schedule',
         type: StatusBadgeType.administeredOffSchedule,
-        icon: Icons.published_with_changes_rounded,
+        icon: FLucideIcons.refreshCw,
         compact: compact,
       ),
       'committed' => StatusBadge(
         label: 'COMMITTED',
         type: StatusBadgeType.committed,
-        icon: Icons.lock_rounded,
+        icon: FLucideIcons.lock,
         compact: compact,
       ),
       'uncommitted' => StatusBadge(
         label: 'UNCOMMITTED',
         type: StatusBadgeType.uncommitted,
-        icon: Icons.edit_note_rounded,
+        icon: FLucideIcons.fileEdit,
         compact: compact,
       ),
       'draft' => StatusBadge(
         label: 'DRAFT',
         type: StatusBadgeType.draft,
-        icon: Icons.edit_note_rounded,
+        icon: FLucideIcons.fileEdit,
         compact: compact,
       ),
       'staff' => StatusBadge(
         label: 'STAFF',
         type: StatusBadgeType.staff,
-        icon: Icons.badge_rounded,
+        icon: FLucideIcons.userCheck,
         compact: compact,
       ),
       'admin' => StatusBadge(
         label: 'ADMIN',
         type: StatusBadgeType.admin,
-        icon: Icons.admin_panel_settings_rounded,
+        icon: FLucideIcons.shieldCheck,
         compact: compact,
       ),
       'active' => StatusBadge(
         label: 'Active',
         type: StatusBadgeType.active,
-        icon: Icons.check_rounded,
+        icon: FLucideIcons.check,
         compact: compact,
       ),
       'inactive' => StatusBadge(
         label: 'Inactive',
         type: StatusBadgeType.inactive,
-        icon: Icons.pause_circle_rounded,
+        icon: FLucideIcons.pauseCircle,
         compact: compact,
       ),
       'suspended' => StatusBadge(
         label: 'Suspended',
         type: StatusBadgeType.suspended,
-        icon: Icons.block_rounded,
+        icon: FLucideIcons.ban,
         compact: compact,
       ),
       'today' => StatusBadge(
         label: 'Today',
         type: StatusBadgeType.scheduleToday,
-        icon: Icons.event_available_rounded,
+        icon: FLucideIcons.calendarCheck,
         compact: compact,
       ),
       'upcoming' => StatusBadge(
         label: 'Upcoming',
         type: StatusBadgeType.scheduleUpcoming,
-        icon: Icons.event_note_rounded,
+        icon: FLucideIcons.calendar,
         compact: compact,
       ),
       'completed' => StatusBadge(
         label: 'Completed',
         type: StatusBadgeType.scheduleCompleted,
-        icon: Icons.task_alt_rounded,
+        icon: FLucideIcons.checkCircle2,
         compact: compact,
       ),
       'pending' => StatusBadge(
         label: 'Pending',
         type: StatusBadgeType.dueSoon,
-        icon: Icons.hourglass_top_rounded,
+        icon: FLucideIcons.hourglass,
         compact: compact,
       ),
       'partial' => StatusBadge(
         label: 'Partial',
         type: StatusBadgeType.uncommitted,
-        icon: Icons.published_with_changes_rounded,
+        icon: FLucideIcons.refreshCw,
         compact: compact,
       ),
       'served' => StatusBadge(
         label: 'Served',
         type: StatusBadgeType.completeForAge,
-        icon: Icons.check_circle_outline_rounded,
+        icon: FLucideIcons.checkCircle,
         compact: compact,
       ),
       'due_on_date' => StatusBadge(
         label: 'Due On Date',
         type: StatusBadgeType.dueSoon,
-        icon: Icons.event_rounded,
+        icon: FLucideIcons.calendar,
         compact: compact,
       ),
       _ => StatusBadge(
@@ -206,13 +207,8 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
-    final clinicalColors =
-        theme.extension<ClinicalStatusColors>() ??
-        (theme.brightness == Brightness.dark
-            ? ClinicalStatusColors.dark
-            : ClinicalStatusColors.light);
+    final clinicalColors = context.clinicalColors;
 
     final (background, foreground, border) = switch (type) {
       StatusBadgeType.upToDate ||
@@ -270,7 +266,7 @@ class StatusBadge extends StatelessWidget {
         ],
         Text(
           label,
-          style: (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
+          style: context.theme.typography.body.xs3.copyWith(
             color: foreground,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.3,
@@ -281,17 +277,23 @@ class StatusBadge extends StatelessWidget {
 
     return Semantics(
       label: 'Status: $label',
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 6 : 10,
-          vertical: compact ? 2 : 4,
-        ),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(tokens.badgeRadius),
-          border: Border.all(
-            color: tokens.borderColor,
-            width: tokens.borderWidth,
+      child: FBadge(
+        style: .delta(
+          decoration: .value(
+            BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(tokens.badgeRadius),
+              border: Border.all(
+                color: tokens.borderColor,
+                width: tokens.borderWidth,
+              ),
+            ),
+          ),
+          padding: .value(
+            EdgeInsets.symmetric(
+              horizontal: compact ? 6 : 10,
+              vertical: compact ? 2 : 4,
+            ),
           ),
         ),
         child: content,

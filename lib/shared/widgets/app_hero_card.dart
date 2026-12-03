@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../core/theme/app_visual_tokens.dart';
 
-/// Hero summary card using a 135° gradient in Soft Care or a crisp bordered surface in Classic.
+/// Hero summary card using Forui [FCard] and [AppVisualTokens] surface styling.
 class AppHeroCard extends StatelessWidget {
   const AppHeroCard({
     super.key,
@@ -20,19 +21,26 @@ class AppHeroCard extends StatelessWidget {
     final tokens = context.visualTokens;
     final radius = borderRadius ?? tokens.heroRadius;
 
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: tokens.borderColor,
-          width: tokens.borderWidth,
+    return FCard(
+      style: .delta(
+        decoration: .value(
+          BoxDecoration(
+            color: tokens.surface,
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: tokens.borderColor,
+              width: tokens.borderWidth,
+            ),
+          ),
         ),
+        padding: .value(EdgeInsets.zero),
       ),
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: tokens.ink),
-        child: child,
+      child: Padding(
+        padding: padding,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: tokens.ink),
+          child: child,
+        ),
       ),
     );
   }

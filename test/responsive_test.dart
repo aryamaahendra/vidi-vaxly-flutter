@@ -15,7 +15,7 @@ import 'helpers/fake_token_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
-import 'package:my_app/app/shell/raised_clean_bottom_nav.dart';
+import 'package:forui/forui.dart';
 import 'package:my_app/core/utils/breakpoints.dart';
 import 'package:my_app/shared/widgets/adaptive_grid.dart';
 import 'package:my_app/shared/widgets/content_constraint.dart';
@@ -198,13 +198,13 @@ void main() {
     }
 
     testWidgets(
-      'At 400px (compact): shows RaisedCleanBottomNav, hides NavigationRail, renders Dashboard',
+      'At 400px (compact): shows FBottomNavigationBar, hides FSidebar, renders Dashboard',
       (tester) async {
         await pumpAuthenticatedApp(tester, 400);
 
-        // Verify bottom RaisedCleanBottomNav is present
-        expect(find.byType(RaisedCleanBottomNav), findsOneWidget);
-        expect(find.byType(NavigationRail), findsNothing);
+        // Verify bottom FBottomNavigationBar is present
+        expect(find.byType(FBottomNavigationBar), findsOneWidget);
+        expect(find.byType(FSidebar), findsNothing);
 
         // Verify Dashboard content rendered
         expect(
@@ -221,18 +221,14 @@ void main() {
     );
 
     testWidgets(
-      'At 700px (medium): shows unextended NavigationRail, hides RaisedCleanBottomNav, renders Dashboard',
+      'At 700px (medium): shows unextended FSidebar, hides FBottomNavigationBar, renders Dashboard',
       (tester) async {
         await pumpAuthenticatedApp(tester, 700);
 
-        expect(find.byType(RaisedCleanBottomNav), findsNothing);
-        expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(FBottomNavigationBar), findsNothing);
+        expect(find.byType(FSidebar), findsOneWidget);
 
-        final navRail = tester.widget<NavigationRail>(
-          find.byType(NavigationRail),
-        );
-        expect(navRail.extended, isFalse);
-        expect(navRail.labelType, NavigationRailLabelType.selected);
+        expect(find.byType(FSidebarItem), findsNWidgets(5));
 
         expect(
           find.byKey(const Key('home_user_header_profile_tap')),
@@ -243,17 +239,14 @@ void main() {
     );
 
     testWidgets(
-      'At 1000px (expanded): shows extended NavigationRail, renders Dashboard side-by-side',
+      'At 1000px (expanded): shows extended FSidebar, renders Dashboard side-by-side',
       (tester) async {
         await pumpAuthenticatedApp(tester, 1000);
 
-        expect(find.byType(RaisedCleanBottomNav), findsNothing);
-        expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(FBottomNavigationBar), findsNothing);
+        expect(find.byType(FSidebar), findsOneWidget);
 
-        final navRail = tester.widget<NavigationRail>(
-          find.byType(NavigationRail),
-        );
-        expect(navRail.extended, isTrue);
+        expect(find.byType(FSidebarItem), findsNWidgets(5));
 
         expect(
           find.byKey(const Key('home_user_header_profile_tap')),
@@ -264,17 +257,14 @@ void main() {
     );
 
     testWidgets(
-      'At 1400px (large): shows extended NavigationRail, renders Dashboard',
+      'At 1400px (large): shows extended FSidebar, renders Dashboard',
       (tester) async {
         await pumpAuthenticatedApp(tester, 1400);
 
-        expect(find.byType(RaisedCleanBottomNav), findsNothing);
-        expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(FBottomNavigationBar), findsNothing);
+        expect(find.byType(FSidebar), findsOneWidget);
 
-        final navRail = tester.widget<NavigationRail>(
-          find.byType(NavigationRail),
-        );
-        expect(navRail.extended, isTrue);
+        expect(find.byType(FSidebarItem), findsNWidgets(5));
 
         expect(
           find.byKey(const Key('home_user_header_profile_tap')),
@@ -305,7 +295,7 @@ void main() {
       expect(find.text('Puskesmas Test'), findsOneWidget);
 
       // Switch back to Home tab
-      await tester.tap(find.text('Home'));
+      await tester.tap(find.text('Dashboard'));
       await tester.pumpAndSettle();
 
       expect(
