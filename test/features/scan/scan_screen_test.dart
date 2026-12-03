@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/scan/presentation/views/scan_screen.dart';
@@ -21,6 +21,7 @@ import 'package:my_app/shared/repositories/children_repository.dart';
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_children_repository.dart';
 import '../../helpers/fake_token_storage.dart';
+import '../../helpers/forui_test_wrapper.dart';
 
 class TestSessionNotifier extends SessionNotifier {
   TestSessionNotifier(this.initialState);
@@ -175,21 +176,11 @@ void main() {
     double width = 400,
     double height = 800,
   }) {
-    return ProviderScope(
+    return ForuiTestWrapper(
       overrides: overrides.cast(),
-      child: MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(size: Size(width, height)),
-          child: Scaffold(body: child),
-        ),
-        routes: {
-          '/children/new': (_) =>
-              const Scaffold(body: Text('Register Child Page')),
-          '/children/child_123': (_) =>
-              const Scaffold(body: Text('Child Detail Page')),
-          '/children/child_123/visits/new': (_) =>
-              const Scaffold(body: Text('New Visit Page')),
-        },
+      child: MediaQuery(
+        data: MediaQueryData(size: Size(width, height)),
+        child: FScaffold(child: child),
       ),
     );
   }
@@ -199,9 +190,9 @@ void main() {
       String? scannedId;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: BarcodeScannerView(
+        ForuiTestWrapper(
+          child: FScaffold(
+            child: BarcodeScannerView(
               onBarcodeScanned: (id) => scannedId = id,
               enableCameraOnSupportedPlatforms: false,
             ),
@@ -218,10 +209,10 @@ void main() {
       final buttonFinder = find.byKey(
         const Key('scanner_manual_submit_button'),
       );
-      expect(tester.widget<FilledButton>(buttonFinder).onPressed, isNotNull);
+      expect(tester.widget<FButton>(buttonFinder).onPress, isNotNull);
 
       await tester.tap(buttonFinder);
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(scannedId, 'IMN-2024-00042');
     });
@@ -232,9 +223,9 @@ void main() {
       String? scannedId;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: BarcodeScannerView(
+        ForuiTestWrapper(
+          child: FScaffold(
+            child: BarcodeScannerView(
               onBarcodeScanned: (id) => scannedId = id,
               enableCameraOnSupportedPlatforms: false,
             ),
@@ -256,14 +247,14 @@ void main() {
         String? scannedId;
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: BarcodeScannerView(
+          ForuiTestWrapper(
+            child: FScaffold(
+              child: BarcodeScannerView(
                 onBarcodeScanned: (id) => scannedId = id,
                 customCameraBuilder: (context, onScan) {
-                  return ElevatedButton(
+                  return FButton(
                     key: const Key('mock_camera_trigger_button'),
-                    onPressed: () => onScan('IMN-2024-CAMERA'),
+                    onPress: () => onScan('IMN-2024-CAMERA'),
                     child: const Text('Simulate Scan'),
                   );
                 },
@@ -278,7 +269,7 @@ void main() {
         );
 
         await tester.tap(find.byKey(const Key('mock_camera_trigger_button')));
-        await tester.pump();
+        await tester.pumpAndSettle();
 
         expect(scannedId, 'IMN-2024-CAMERA');
       },
@@ -370,7 +361,7 @@ void main() {
         const Key('triage_record_visit_button'),
       );
       expect(recordVisitButton, findsOneWidget);
-      expect(tester.widget<FilledButton>(recordVisitButton).onPressed, isNull);
+      expect(tester.widget<FButton>(recordVisitButton).onPress, isNull);
     });
 
     testWidgets('Record Visit button is enabled when staff has >= 1 facility', (
@@ -397,10 +388,7 @@ void main() {
         const Key('triage_record_visit_button'),
       );
       expect(recordVisitButton, findsOneWidget);
-      expect(
-        tester.widget<FilledButton>(recordVisitButton).onPressed,
-        isNotNull,
-      );
+      expect(tester.widget<FButton>(recordVisitButton).onPress, isNotNull);
     });
   });
 
@@ -427,6 +415,7 @@ void main() {
       );
       expect(scanAgainBtn, findsOneWidget);
       await tester.tap(scanAgainBtn);
+      await tester.pumpAndSettle();
       expect(scanAgainTriggered, isTrue);
 
       final registerBtn = find.byKey(
@@ -466,7 +455,7 @@ void main() {
       expect(childItemFinder, findsOneWidget);
 
       await tester.tap(childItemFinder);
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(selectedChild, isNotNull);
       expect(selectedChild!.medicalRecordId, 'IMN-2024-00042');
@@ -611,7 +600,7 @@ void main() {
         );
 
         await tester.pumpAndSettle();
-        expect(find.byType(AppBar), findsNothing);
+        expect(find.byType(FHeader), findsNothing);
         expect(find.text('KMS Barcode & QR Scanner'), findsOneWidget);
 
         // 2. Expanded / Desktop (1000px)
@@ -634,7 +623,7 @@ void main() {
         );
 
         await tester.pumpAndSettle();
-        expect(find.byType(AppBar), findsNothing);
+        expect(find.byType(FHeader), findsNothing);
         expect(find.text('Ready to Triage'), findsOneWidget);
       },
     );

@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_list_item.dart';
@@ -19,7 +20,7 @@ class RecentChildrenQuickPick extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     final tokens = context.visualTokens;
     final recentChildrenAsync = ref.watch(recentChildrenProvider);
 
@@ -31,7 +32,7 @@ class RecentChildrenQuickPick extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.history_rounded, size: 20, color: tokens.primary),
+              Icon(FLucideIcons.history, size: 20, color: tokens.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -44,14 +45,14 @@ class RecentChildrenQuickPick extends ConsumerWidget {
           const SizedBox(height: 4),
           Text(
             'Tap to triage recently accessed patient records without scanning',
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
           const SizedBox(height: 12),
           recentChildrenAsync.when(
             loading: () => const Center(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: CircularProgressIndicator(),
+                child: FCircularProgress(),
               ),
             ),
             error: (error, _) => AppAlertBanner(
@@ -65,7 +66,7 @@ class RecentChildrenQuickPick extends ConsumerWidget {
                   child: Center(
                     child: Text(
                       'No children registered yet.',
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: theme.typography.body.xs.copyWith(
                         color: tokens.inkMuted,
                       ),
                     ),
@@ -75,14 +76,9 @@ class RecentChildrenQuickPick extends ConsumerWidget {
 
               return Column(
                 children: paginated.items.map((child) {
-                  return ListTile(
+                  return FTile(
                     key: Key('quick_pick_child_${child.id}'),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    dense: true,
-                    leading: InitialsAvatar(
+                    prefix: InitialsAvatar(
                       name: child.name,
                       seed: child.medicalRecordId,
                       size: 36,
@@ -104,20 +100,19 @@ class RecentChildrenQuickPick extends ConsumerWidget {
                           ),
                           TextSpan(
                             text: ' • ${child.wilayah.name}',
-                            style: theme.textTheme.bodySmall?.copyWith(
+                            style: theme.typography.body.xs2.copyWith(
                               color: tokens.inkMuted,
-                              fontSize: 12,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 14,
+                    suffix: Icon(
+                      FLucideIcons.chevronRight,
+                      size: 16,
                       color: tokens.inkMuted,
                     ),
-                    onTap: () => onSelectChild(child),
+                    onPress: () => onSelectChild(child),
                   );
                 }).toList(),
               );

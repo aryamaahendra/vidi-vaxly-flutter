@@ -1,6 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+
+import '../../../../app/theme.dart';
 
 /// Callback signature when a barcode or QR code is detected or entered.
 typedef BarcodeScannedCallback = void Function(String barcode);
@@ -139,17 +143,13 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
+    final tokens = context.visualTokens;
     final isPlatformCameraSupported =
         ScannerInputBoundary.isCameraSupportedOnPlatform;
 
-    return Card(
+    return FCard(
       clipBehavior: Clip.antiAlias,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(16),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -162,12 +162,12 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
+                    color: theme.colors.secondary,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    Icons.qr_code_scanner_rounded,
-                    color: theme.colorScheme.onPrimaryContainer,
+                    FLucideIcons.scanLine,
+                    color: theme.colors.secondaryForeground,
                     size: 20,
                   ),
                 ),
@@ -178,7 +178,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                     children: [
                       Text(
                         'KMS Barcode & QR Scanner',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.typography.body.md.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -186,25 +186,24 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                         isPlatformCameraSupported
                             ? 'Scan KMS card barcode/QR or enter Medical Record ID'
                             : 'Manual lookup & handheld scanner mode (Desktop)',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        style: theme.typography.body.xs.copyWith(
+                          color: theme.colors.mutedForeground,
                         ),
                       ),
                     ],
                   ),
                 ),
                 if (isPlatformCameraSupported)
-                  IconButton(
+                  FButton.icon(
                     key: const Key('scanner_camera_toggle_button'),
-                    icon: Icon(
+                    variant: .ghost,
+                    size: .lg,
+                    onPress: _toggleCamera,
+                    child: Icon(
                       _cameraActive
-                          ? Icons.videocam_rounded
-                          : Icons.videocam_off_rounded,
+                          ? FLucideIcons.video
+                          : FLucideIcons.videoOff,
                     ),
-                    tooltip: _cameraActive
-                        ? 'Turn camera off'
-                        : 'Turn camera on',
-                    onPressed: _toggleCamera,
                   ),
               ],
             ),
@@ -250,7 +249,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                           height: 120,
                           decoration: BoxDecoration(
                             border: Border.all(
-                              color: theme.colorScheme.primary.withValues(
+                              color: theme.colors.primary.withValues(
                                 alpha: 0.8,
                               ),
                               width: 2,
@@ -269,23 +268,27 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.6),
+                            color: theme.colors.foreground.withValues(
+                              alpha: 0.75,
+                            ),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.circle,
-                                color: Colors.greenAccent,
-                                size: 8,
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: tokens.primary,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                              SizedBox(width: 4),
+                              const SizedBox(width: 4),
                               Text(
                                 'LIVE',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
+                                style: theme.typography.body.xs3.copyWith(
+                                  color: theme.colors.primaryForeground,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -303,56 +306,53 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
             // Manual Medical Record ID Input Field & Submit
             Text(
               'Manual Lookup / Handheld Wedge Scanner',
-              style: theme.textTheme.labelMedium?.copyWith(
+              style: theme.typography.body.xs.copyWith(
                 fontWeight: FontWeight.w600,
-                color: theme.colorScheme.onSurfaceVariant,
+                color: theme.colors.mutedForeground,
               ),
             ),
             const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: FTextField(
                     key: const Key('scanner_manual_input_field'),
-                    controller: _textController,
+                    control: FTextFieldControl.managed(
+                      controller: _textController,
+                      onChange: (_) => setState(() {}),
+                    ),
                     focusNode: _focusNode,
                     autofocus: widget.autofocusInput,
                     textInputAction: TextInputAction.search,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: InputDecoration(
-                      hintText: 'IMN-YYYY-NNNN',
-                      prefixIcon: const Icon(Icons.badge_outlined),
-                      suffixIcon: _textController.text.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18),
-                              onPressed: () {
-                                _textController.clear();
-                                setState(() {});
-                              },
-                            )
-                          : null,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
+                    hint: 'IMN-YYYY-NNNN',
+                    prefixBuilder: (context, style, states) => const Padding(
+                      padding: EdgeInsets.only(left: 12),
+                      child: Icon(FLucideIcons.idCard, size: 18),
                     ),
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _submitManual(),
+                    suffixBuilder: _textController.text.isNotEmpty
+                        ? (context, style, states) => FButton.icon(
+                            variant: .ghost,
+                            onPress: () {
+                              _textController.clear();
+                              setState(() {});
+                            },
+                            child: const Icon(FLucideIcons.x, size: 16),
+                          )
+                        : null,
+                    onSubmit: (_) => _submitManual(),
                   ),
                 ),
                 const SizedBox(width: 8),
                 SizedBox(
                   height: 48,
-                  child: FilledButton.icon(
+                  child: FButton(
                     key: const Key('scanner_manual_submit_button'),
-                    onPressed: _textController.text.trim().isEmpty
+                    onPress: _textController.text.trim().isEmpty
                         ? null
                         : _submitManual,
-                    icon: const Icon(Icons.search_rounded),
-                    label: const Text('Lookup'),
+                    prefix: const Icon(FLucideIcons.search),
+                    child: const Text('Lookup'),
                   ),
                 ),
               ],
@@ -363,23 +363,23 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
     );
   }
 
-  Widget _buildPermissionDeniedView(ThemeData theme) {
+  Widget _buildPermissionDeniedView(FThemeData theme) {
     return Container(
-      color: theme.colorScheme.surfaceContainerHighest,
+      color: theme.colors.muted,
       padding: const EdgeInsets.all(16),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.no_photography_rounded,
+              FLucideIcons.videoOff,
               size: 36,
-              color: theme.colorScheme.error,
+              color: theme.colors.destructive,
             ),
             const SizedBox(height: 8),
             Text(
               'Camera unavailable or permission denied',
-              style: theme.textTheme.bodyMedium?.copyWith(
+              style: theme.typography.body.sm.copyWith(
                 fontWeight: FontWeight.bold,
               ),
               textAlign: TextAlign.center,
@@ -387,8 +387,8 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
             const SizedBox(height: 4),
             Text(
               'Use the manual Medical Record ID lookup below.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              style: theme.typography.body.xs.copyWith(
+                color: theme.colors.mutedForeground,
               ),
               textAlign: TextAlign.center,
             ),

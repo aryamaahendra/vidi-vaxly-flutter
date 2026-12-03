@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -64,7 +65,7 @@ class TriageSummaryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     final tokens = context.visualTokens;
     final session = ref.watch(sessionProvider);
 
@@ -96,7 +97,7 @@ class TriageSummaryCard extends ConsumerWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.verified_user_rounded,
+                  FLucideIcons.shieldCheck,
                   color: tokens.primarySoftText,
                   size: 22,
                 ),
@@ -112,11 +113,12 @@ class TriageSummaryCard extends ConsumerWidget {
                   ),
                 ),
                 if (onReset != null)
-                  TextButton.icon(
+                  FButton(
                     key: const Key('triage_scan_again_action'),
-                    onPressed: onReset,
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('New Scan'),
+                    variant: .ghost,
+                    onPress: onReset,
+                    prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                    child: const Text('New Scan'),
                   ),
               ],
             ),
@@ -164,7 +166,9 @@ class TriageSummaryCard extends ConsumerWidget {
                   const SizedBox(height: 16),
                 ],
 
-                Divider(height: 24, color: tokens.divider),
+                const SizedBox(height: 12),
+                const FDivider(),
+                const SizedBox(height: 12),
 
                 // Bottom Action Buttons: Record Visit & Open Full Record
                 _buildActionButtons(context, theme, canRecordVisit),
@@ -176,7 +180,7 @@ class TriageSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildDemographicsSection(BuildContext context, ThemeData theme) {
+  Widget _buildDemographicsSection(BuildContext context, FThemeData theme) {
     final tokens = context.visualTokens;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,7 +226,7 @@ class TriageSummaryCard extends ConsumerWidget {
                   ),
                   Text(
                     '${triage.sex.name.toUpperCase()} • ${_formatAge(triage.dateOfBirth)} (${_formatDate(triage.dateOfBirth)})',
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: theme.typography.body.sm.copyWith(
                       color: tokens.inkMuted,
                     ),
                   ),
@@ -273,7 +277,7 @@ class TriageSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildImmunizationSection(BuildContext context, ThemeData theme) {
+  Widget _buildImmunizationSection(BuildContext context, FThemeData theme) {
     final tokens = context.visualTokens;
     final status = triage.immunizationStatus;
 
@@ -337,7 +341,7 @@ class TriageSummaryCard extends ConsumerWidget {
                   Row(
                     children: [
                       Icon(
-                        Icons.error_outline_rounded,
+                        FLucideIcons.circleAlert,
                         color: tokens.crimson,
                         size: 16,
                       ),
@@ -402,7 +406,7 @@ class TriageSummaryCard extends ConsumerWidget {
                   Row(
                     children: [
                       Icon(
-                        Icons.schedule_rounded,
+                        FLucideIcons.clock,
                         color: tokens.warnText,
                         size: 16,
                       ),
@@ -457,7 +461,7 @@ class TriageSummaryCard extends ConsumerWidget {
 
   Widget _buildGrowthSection(
     BuildContext context,
-    ThemeData theme,
+    FThemeData theme,
     TriageGrowthMeasurement growth,
   ) {
     final tokens = context.visualTokens;
@@ -473,7 +477,7 @@ class TriageSummaryCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.straighten_rounded, size: 18, color: tokens.primary),
+              Icon(FLucideIcons.ruler, size: 18, color: tokens.primary),
               const SizedBox(width: 6),
               Text(
                 'Latest Growth (${_formatDate(growth.visitDate)})',
@@ -515,7 +519,7 @@ class TriageSummaryCard extends ConsumerWidget {
 
   Widget _buildGrowthStat(
     BuildContext context,
-    ThemeData theme,
+    FThemeData theme,
     String label,
     String value,
   ) {
@@ -525,7 +529,7 @@ class TriageSummaryCard extends ConsumerWidget {
       children: [
         Text(
           label,
-          style: theme.textTheme.labelSmall?.copyWith(color: tokens.inkMuted),
+          style: theme.typography.body.xs2.copyWith(color: tokens.inkMuted),
         ),
         Text(
           value,
@@ -542,7 +546,7 @@ class TriageSummaryCard extends ConsumerWidget {
 
   Widget _buildWilayahAndGuardiansSection(
     BuildContext context,
-    ThemeData theme,
+    FThemeData theme,
   ) {
     final tokens = context.visualTokens;
     final wilayah = triage.wilayah;
@@ -553,12 +557,12 @@ class TriageSummaryCard extends ConsumerWidget {
         // Wilayah summary
         Row(
           children: [
-            Icon(Icons.location_on_outlined, size: 18, color: tokens.primary),
+            Icon(FLucideIcons.mapPin, size: 18, color: tokens.primary),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 'Wilayah: ${wilayah.name} (${wilayah.code})',
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -571,7 +575,7 @@ class TriageSummaryCard extends ConsumerWidget {
         if (triage.guardians.isNotEmpty) ...[
           Text(
             'Guardians:',
-            style: theme.textTheme.labelMedium?.copyWith(
+            style: theme.typography.body.xs.copyWith(
               fontWeight: FontWeight.w700,
               color: tokens.inkMuted,
             ),
@@ -585,14 +589,10 @@ class TriageSummaryCard extends ConsumerWidget {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  Icon(
-                    Icons.person_outline_rounded,
-                    size: 16,
-                    color: tokens.inkMuted,
-                  ),
+                  Icon(FLucideIcons.user, size: 16, color: tokens.inkMuted),
                   Text(
                     '${guardian.name} (${guardian.relationship})',
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: theme.typography.body.xs.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -606,21 +606,18 @@ class TriageSummaryCard extends ConsumerWidget {
                         color: tokens.inkMuted,
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.copy_rounded, size: 14),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Copy phone number',
-                      onPressed: () {
+                    FButton.icon(
+                      variant: .ghost,
+                      size: .lg,
+                      onPress: () {
                         Clipboard.setData(ClipboardData(text: guardian.phone!));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Copied ${guardian.phone} to clipboard',
-                            ),
-                            duration: const Duration(seconds: 2),
-                          ),
+                        showFToast(
+                          context: context,
+                          title: Text('Copied ${guardian.phone} to clipboard'),
+                          duration: const Duration(seconds: 2),
                         );
                       },
+                      child: const Icon(FLucideIcons.copy, size: 14),
                     ),
                   ],
                 ],
@@ -632,14 +629,14 @@ class TriageSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildRecentVisitsSection(BuildContext context, ThemeData theme) {
+  Widget _buildRecentVisitsSection(BuildContext context, FThemeData theme) {
     final tokens = context.visualTokens;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Recent Clinical Visits (${triage.recentVisits.length}):',
-          style: theme.textTheme.labelMedium?.copyWith(
+          style: theme.typography.body.xs.copyWith(
             fontWeight: FontWeight.w700,
             color: tokens.inkMuted,
           ),
@@ -651,7 +648,7 @@ class TriageSummaryCard extends ConsumerWidget {
             child: Row(
               children: [
                 Icon(
-                  Icons.event_available_rounded,
+                  FLucideIcons.calendarCheck,
                   size: 16,
                   color: tokens.primary,
                 ),
@@ -670,7 +667,7 @@ class TriageSummaryCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       '(${visit.administeredVaccines.join(', ')})',
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: theme.typography.body.xs.copyWith(
                         color: tokens.inkMuted,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -687,37 +684,41 @@ class TriageSummaryCard extends ConsumerWidget {
 
   Widget _buildActionButtons(
     BuildContext context,
-    ThemeData theme,
+    FThemeData theme,
     bool canRecordVisit,
   ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < 420;
 
-        final recordVisitButton = Tooltip(
-          message: canRecordVisit
-              ? 'Record a vaccination or growth check-in visit'
-              : 'You must have at least one assigned facility to record visits.',
-          child: SizedBox(
-            height: 48,
-            child: FilledButton.icon(
-              key: const Key('triage_record_visit_button'),
-              onPressed: canRecordVisit
-                  ? () => context.push('/children/${triage.id}/visits/new')
-                  : null,
-              icon: const Icon(Icons.add_task_rounded),
-              label: const Text('Record Visit'),
+        final recordVisitButton = ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: FButton(
+            key: const Key('triage_record_visit_button'),
+            size: .lg,
+            onPress: canRecordVisit
+                ? () => context.push('/children/${triage.id}/visits/new')
+                : null,
+            prefix: const Icon(FLucideIcons.clipboardPlus),
+            // Prevent label overflow inside FButton's internal Row on narrow screens.
+            child: const Flexible(
+              child: Text('Record Visit', overflow: TextOverflow.ellipsis),
             ),
           ),
         );
 
-        final openRecordButton = SizedBox(
-          height: 48,
-          child: OutlinedButton.icon(
+        final openRecordButton = ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: FButton(
             key: const Key('triage_open_record_button'),
-            onPressed: () => context.push('/children/${triage.id}'),
-            icon: const Icon(Icons.folder_shared_outlined),
-            label: const Text('Open Full Record'),
+            variant: .outline,
+            size: .lg,
+            onPress: () => context.push('/children/${triage.id}'),
+            prefix: const Icon(FLucideIcons.folderOpen),
+            // Prevent label overflow inside FButton's internal Row on narrow screens.
+            child: const Flexible(
+              child: Text('Open Full Record', overflow: TextOverflow.ellipsis),
+            ),
           ),
         );
 

@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/providers/triage_providers.dart';
@@ -47,8 +48,8 @@ class ScanScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final triageState = ref.watch(triageLookupProvider);
 
-    return Scaffold(
-      body: SafeArea(
+    return FScaffold(
+      child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -57,13 +58,17 @@ class ScanScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: IconButton(
-                    key: const Key('scan_screen_reset_appbar_button'),
-                    icon: const Icon(Icons.refresh_rounded),
-                    tooltip: 'Reset lookup',
-                    onPressed: () {
-                      ref.read(triageLookupProvider.notifier).reset();
-                    },
+                  child: FTooltip(
+                    tipBuilder: (context, _) => const Text('Reset lookup'),
+                    child: FButton.icon(
+                      key: const Key('scan_screen_reset_appbar_button'),
+                      variant: .ghost,
+                      size: .lg,
+                      onPress: () {
+                        ref.read(triageLookupProvider.notifier).reset();
+                      },
+                      child: const Icon(FLucideIcons.refreshCw),
+                    ),
                   ),
                 ),
               ),
@@ -183,26 +188,22 @@ class ScanScreen extends ConsumerWidget {
     TriageLookupState triageState, {
     bool isExpanded = false,
   }) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     final tokens = context.visualTokens;
 
     return switch (triageState) {
-      TriageLookupIdle() => _buildIdlePrompt(
-        context,
-        theme,
-        isExpanded: isExpanded,
-      ),
+      TriageLookupIdle() => _IdleTriagePrompt(isExpanded: isExpanded),
       TriageLookupLoading(:final medicalRecordId) => AppSurfaceCard(
         padding: const EdgeInsets.all(32),
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(),
+              const FCircularProgress(),
               const SizedBox(height: 16),
               Text(
                 'Looking up Medical Record ID:',
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: theme.typography.body.sm.copyWith(
                   color: tokens.inkMuted,
                 ),
               ),
@@ -238,7 +239,7 @@ class ScanScreen extends ConsumerWidget {
               Row(
                 children: [
                   Icon(
-                    Icons.error_outline_rounded,
+                    FLucideIcons.circleAlert,
                     color: tokens.crimson,
                     size: 24,
                   ),
@@ -258,7 +259,7 @@ class ScanScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 message,
-                style: theme.textTheme.bodyMedium?.copyWith(color: tokens.ink),
+                style: theme.typography.body.sm.copyWith(color: tokens.ink),
               ),
               if (medicalRecordId != null) ...[
                 const SizedBox(height: 8),
@@ -274,8 +275,10 @@ class ScanScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               Align(
                 alignment: Alignment.centerRight,
-                child: FilledButton.tonalIcon(
-                  onPressed: () {
+                child: FButton(
+                  variant: .secondary,
+                  prefix: const Icon(FLucideIcons.refreshCw),
+                  onPress: () {
                     if (medicalRecordId != null) {
                       ref
                           .read(triageLookupProvider.notifier)
@@ -284,8 +287,7 @@ class ScanScreen extends ConsumerWidget {
                       ref.read(triageLookupProvider.notifier).reset();
                     }
                   },
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Retry Lookup'),
+                  child: const Text('Retry Lookup'),
                 ),
               ),
             ],
@@ -293,12 +295,16 @@ class ScanScreen extends ConsumerWidget {
         ),
     };
   }
+}
 
-  Widget _buildIdlePrompt(
-    BuildContext context,
-    ThemeData theme, {
-    bool isExpanded = false,
-  }) {
+class _IdleTriagePrompt extends StatelessWidget {
+  const _IdleTriagePrompt({this.isExpanded = false});
+
+  final bool isExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
     final tokens = context.visualTokens;
     return AppSurfaceCard(
       padding: EdgeInsets.all(isExpanded ? 48 : 24),
@@ -307,7 +313,7 @@ class ScanScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.document_scanner_outlined,
+              FLucideIcons.scanLine,
               size: isExpanded ? 56 : 40,
               color: tokens.inkMuted.withValues(alpha: 0.65),
             ),
@@ -323,9 +329,7 @@ class ScanScreen extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(
               'Scan a KMS Card barcode/QR, enter a Medical Record ID, or pick a child from the recent list to view immunization and triage summary.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: tokens.inkMuted,
-              ),
+              style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
               textAlign: TextAlign.center,
             ),
           ],

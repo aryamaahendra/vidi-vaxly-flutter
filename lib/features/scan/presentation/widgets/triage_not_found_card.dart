@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -22,7 +23,7 @@ class TriageNotFoundCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     final tokens = context.visualTokens;
 
     return AppSurfaceCard(
@@ -43,11 +44,7 @@ class TriageNotFoundCard extends StatelessWidget {
                   width: tokens.borderWidth,
                 ),
               ),
-              child: Icon(
-                Icons.person_off_rounded,
-                size: 40,
-                color: tokens.crimson,
-              ),
+              child: Icon(FLucideIcons.userX, size: 40, color: tokens.crimson),
             ),
           ),
           const SizedBox(height: 16),
@@ -59,7 +56,7 @@ class TriageNotFoundCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'No registered child matches Medical Record ID:',
-            style: theme.textTheme.bodyMedium?.copyWith(color: tokens.inkMuted),
+            style: theme.typography.body.sm.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
@@ -88,32 +85,47 @@ class TriageNotFoundCard extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Verify the KMS card ID and try scanning again, or register this child as a new patient.',
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
           Row(
             children: [
               Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: OutlinedButton.icon(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: FButton(
                     key: const Key('triage_not_found_scan_again_button'),
-                    onPressed: onScanAgain,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Scan Again'),
+                    variant: .outline,
+                    size: .lg,
+                    onPress: onScanAgain,
+                    prefix: const Icon(FLucideIcons.refreshCw),
+                    // Prevent label overflow inside FButton's internal Row on narrow screens.
+                    child: const Flexible(
+                      child: Text(
+                        'Scan Again',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: FilledButton.icon(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: FButton(
                     key: const Key('triage_not_found_register_button'),
-                    onPressed: () => context.push('/children/new'),
-                    icon: const Icon(Icons.person_add_alt_1_rounded),
-                    label: const Text('Register Child'),
+                    size: .lg,
+                    onPress: () => context.push('/children/new'),
+                    prefix: const Icon(FLucideIcons.userPlus),
+                    // Prevent label overflow inside FButton's internal Row on narrow screens.
+                    child: const Flexible(
+                      child: Text(
+                        'Register Child',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
                 ),
               ),
