@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
-import '../../../app/theme.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/breakpoints.dart';
@@ -50,8 +50,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final loginState = ref.watch(authNotifierProvider);
-    final theme = Theme.of(context);
-    final tokens = context.visualTokens;
+    final theme = context.theme;
 
     final errorMessage = loginState.hasError
         ? (loginState.error is AppException
@@ -59,7 +58,77 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               : loginState.error.toString())
         : null;
 
-    final headerWidget = Column(
+    final formWidget = _LoginForm(
+      formKey: _formKey,
+      emailController: _emailController,
+      passwordController: _passwordController,
+      isLoading: loginState.isLoading,
+      onSubmit: _handleLogin,
+    );
+
+    final formSection = context.isExpandedUp
+        ? AppSurfaceCard(padding: const EdgeInsets.all(20), child: formWidget)
+        : formWidget;
+
+    return FScaffold(
+      childPad: false,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+            child: ContentConstraint(
+              maxWidth: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _LoginHeader(),
+                  const SizedBox(height: 18),
+                  if (errorMessage != null) ...[
+                    AppAlertBanner(
+                      message: errorMessage,
+                      tone: AppAlertTone.danger,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  formSection,
+                  if (AppConfig.useMockAuth) ...[
+                    const SizedBox(height: 16),
+                    const AppAlertBanner(
+                      tone: AppAlertTone.warning,
+                      icon: FLucideIcons.keyRound,
+                      title: 'Demo Mode Active',
+                      message: 'Mock authentication is enabled.\nDefault: kader.melati@vidi-vaxly.local',
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  Text(
+                    'Vidi-Vaxly Maternal & Child Immunization Network',
+                    textAlign: TextAlign.center,
+                    style: theme.typography.body.xs2.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoginHeader extends StatelessWidget {
+  const _LoginHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    final typography = theme.typography;
+
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
@@ -73,13 +142,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 children: [
                   Text(
                     'Vidi-Vaxly Clinical',
-                    style: AppTheme.displayTextStyle(context, fontSize: 22),
+                    style: typography.display.xl.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.foreground,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Posyandu & Immunization Field App',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: tokens.inkMuted,
+                    style: typography.body.xs.copyWith(
+                      color: colors.mutedForeground,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -91,96 +163,61 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         const SizedBox(height: 14),
         Text(
           'Sign in with your assigned clinic staff or district administrator account to access catchment caseloads and KMS records.',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: tokens.inkMuted,
+          style: typography.body.xs.copyWith(
+            color: colors.mutedForeground,
             height: 1.45,
           ),
         ),
       ],
     );
+  }
+}
 
-    final formFields = Form(
-      key: _formKey,
+class _LoginForm extends StatelessWidget {
+  const _LoginForm({
+    required this.formKey,
+    required this.emailController,
+    required this.passwordController,
+    required this.isLoading,
+    required this.onSubmit,
+  });
+
+  final GlobalKey<FormState> formKey;
+  final TextEditingController emailController;
+  final TextEditingController passwordController;
+  final bool isLoading;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: formKey,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppTextField(
-            controller: _emailController,
+            controller: emailController,
             label: 'Email Address',
             hint: 'kader@puskesmas.go.id',
             keyboardType: TextInputType.emailAddress,
-            prefixIcon: const Icon(Icons.email_outlined, size: 20),
+            prefixIcon: const Icon(FLucideIcons.mail, size: 20),
             autofillHints: const [AutofillHints.email],
             validator: Validators.validateEmail,
           ),
           const SizedBox(height: 16),
           AppTextField(
-            controller: _passwordController,
+            controller: passwordController,
             label: 'Password',
             hint: '••••••••',
             obscureText: true,
-            prefixIcon: const Icon(Icons.lock_outline, size: 20),
+            prefixIcon: const Icon(FLucideIcons.lock, size: 20),
             autofillHints: const [AutofillHints.password],
             validator: Validators.validatePassword,
           ),
           const SizedBox(height: 22),
-          AppButton(
-            text: 'Sign In',
-            isLoading: loginState.isLoading,
-            onPressed: _handleLogin,
-          ),
+          AppButton(text: 'Sign In', isLoading: isLoading, onPressed: onSubmit),
         ],
-      ),
-    );
-
-    final formSection = context.isExpandedUp
-        ? AppSurfaceCard(padding: const EdgeInsets.all(20), child: formFields)
-        : formFields;
-
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            child: ContentConstraint(
-              maxWidth: 420,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  headerWidget,
-                  const SizedBox(height: 18),
-                  if (errorMessage != null) ...[
-                    AppAlertBanner(
-                      message: errorMessage,
-                      tone: AppAlertTone.danger,
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  formSection,
-                  if (AppConfig.useMockAuth) ...[
-                    const SizedBox(height: 16),
-                    AppAlertBanner(
-                      tone: AppAlertTone.warning,
-                      icon: Icons.vpn_key_outlined,
-                      title: 'Demo Mode Active',
-                      message: 'Mock authentication is enabled.\nDefault: kader.melati@vidi-vaxly.local',
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  Text(
-                    'Vidi-Vaxly Maternal & Child Immunization Network',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: tokens.inkMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

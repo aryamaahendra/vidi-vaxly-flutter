@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -80,7 +80,7 @@ void main() {
       expect(find.text('Password'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
       // Clear default values
-      final textFields = find.byType(TextFormField);
+      final textFields = find.byType(FTextFormField);
       expect(textFields, findsNWidgets(2));
       await tester.enterText(textFields.at(0), '');
       await tester.enterText(textFields.at(1), '');
@@ -88,7 +88,7 @@ void main() {
 
       // Tap Sign In
       await tester.tap(find.text('Sign In'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       // Validation errors should be shown
       expect(find.text('Please enter your email'), findsOneWidget);
@@ -110,7 +110,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final textFields = find.byType(TextFormField);
+        final textFields = find.byType(FTextFormField);
         await tester.enterText(textFields.at(0), 'staff@vidi-vaxly.local');
         await tester.enterText(textFields.at(1), 'wrongpass');
         await tester.tap(find.text('Sign In'));
@@ -176,7 +176,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final textFields = find.byType(TextFormField);
+        final textFields = find.byType(FTextFormField);
         await tester.enterText(textFields.at(0), 'siti@posyandu.id');
         await tester.enterText(textFields.at(1), 'password123');
         await tester.tap(find.text('Sign In'));
@@ -215,7 +215,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Enter valid credentials and tap Sign In
-        final textFields = find.byType(TextFormField);
+        final textFields = find.byType(FTextFormField);
         await tester.enterText(textFields.at(0), 'staff@vidi-vaxly.local');
         await tester.enterText(textFields.at(1), 'password123');
         await tester.tap(find.text('Sign In'));
@@ -236,6 +236,63 @@ void main() {
 
         // Verify redirected back to Login page
         expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Password field is obscured by default and toggles visibility on tap',
+      (WidgetTester tester) async {
+        final tokenStorage = FakeTokenStorage();
+        final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
+
+        await tester.pumpWidget(
+          buildApp(tokenStorage: tokenStorage, authRepository: authRepository),
+        );
+        await tester.pumpAndSettle();
+
+        final editableTexts = tester.widgetList<EditableText>(
+          find.byType(EditableText),
+        );
+        expect(editableTexts.elementAt(1).obscureText, isTrue);
+
+        await tester.tap(find.byIcon(FLucideIcons.eyeOff));
+        await tester.pumpAndSettle();
+
+        final updatedEditableTexts = tester.widgetList<EditableText>(
+          find.byType(EditableText),
+        );
+        expect(updatedEditableTexts.elementAt(1).obscureText, isFalse);
+        expect(find.byIcon(FLucideIcons.eye), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Login screen renders without overflow at 400, 700, 1000, 1400 px and large text scaling',
+      (WidgetTester tester) async {
+        final tokenStorage = FakeTokenStorage();
+        final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
+
+        for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
+          tester.view.physicalSize = Size(width, 800);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          await tester.pumpWidget(
+            MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+              child: buildApp(
+                tokenStorage: tokenStorage,
+                authRepository: authRepository,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+          expect(find.text('Sign In'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
       },
     );
   });

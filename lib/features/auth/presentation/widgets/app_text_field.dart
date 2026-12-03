@@ -1,8 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
-
-/// A reusable text field with Soft Care / Classic styling and optional password toggle.
+/// A reusable Forui text form field with optional password visibility toggle.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -40,49 +39,41 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = context.visualTokens;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: tokens.ink,
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: widget.controller,
-          obscureText: _obscured,
-          keyboardType: widget.keyboardType,
-          validator: widget.validator,
-          autofillHints: widget.autofillHints,
-          style: theme.textTheme.bodyMedium?.copyWith(color: tokens.ink),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            prefixIcon: widget.prefixIcon,
-            suffixIcon: widget.obscureText
-                ? IconButton(
-                    icon: Icon(
-                      _obscured
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 20,
-                      color: tokens.inkMuted,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscured = !_obscured;
-                      });
-                    },
-                  )
-                : null,
-          ),
-        ),
-      ],
+    return FTextFormField(
+      control: FTextFieldControl.managed(controller: widget.controller),
+      label: Text(widget.label),
+      hint: widget.hint,
+      obscureText: _obscured,
+      keyboardType: widget.keyboardType,
+      validator: widget.validator,
+      autofillHints: widget.autofillHints,
+      prefixBuilder: widget.prefixIcon != null
+          ? (context, style, states) => Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: IconTheme(
+                data: style.iconStyle.resolve(states),
+                child: widget.prefixIcon!,
+              ),
+            )
+          : null,
+      suffixBuilder: widget.obscureText
+          ? (context, style, states) => ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: FButton.icon(
+                variant: .ghost,
+                size: .sm,
+                onPress: () {
+                  setState(() {
+                    _obscured = !_obscured;
+                  });
+                },
+                child: Icon(
+                  _obscured ? FLucideIcons.eyeOff : FLucideIcons.eye,
+                  semanticLabel: _obscured ? 'Show password' : 'Hide password',
+                ),
+              ),
+            )
+          : null,
     );
   }
 }

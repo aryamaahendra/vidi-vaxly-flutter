@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/app.dart';
@@ -102,15 +103,15 @@ void main() {
         expect(find.text('Sign In'), findsOneWidget);
 
         // 2. Fill login form with Kader Melati credentials
-        final emailFinder = find.byType(TextFormField).first;
-        final passwordFinder = find.byType(TextFormField).at(1);
+        final emailFinder = find.byType(FTextFormField).first;
+        final passwordFinder = find.byType(FTextFormField).at(1);
 
         await tester.enterText(emailFinder, 'kader.melati@vidi-vaxly.local');
         await tester.enterText(passwordFinder, 'password123');
         await tester.pump();
 
         // 3. Tap Sign In
-        final submitButton = find.widgetWithText(ElevatedButton, 'Sign In');
+        final submitButton = find.widgetWithText(FButton, 'Sign In');
         expect(submitButton, findsOneWidget);
         await tester.tap(submitButton);
 

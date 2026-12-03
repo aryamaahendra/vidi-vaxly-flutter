@@ -1,8 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
-
-/// An elevated button that displays a loading spinner when busy.
+/// A primary Forui button that displays a loading spinner when busy.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -17,28 +16,11 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.visualTokens;
-
-    return ElevatedButton(
-      onPressed: isLoading ? null : onPressed,
-      child: isLoading
-          ? SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: tokens.onAccent,
-              ),
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(text),
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward_rounded, size: 18),
-              ],
-            ),
+    return FButton(
+      size: .lg,
+      onPress: isLoading ? null : onPressed,
+      suffix: isLoading ? null : const Icon(FLucideIcons.arrowRight),
+      child: isLoading ? const FCircularProgress(size: .sm) : Text(text),
     );
   }
 }
