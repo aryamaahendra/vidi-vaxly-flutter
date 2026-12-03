@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../shared/models/growth_measurement.dart';
 
@@ -162,7 +163,7 @@ class GrowthTrendChartPainter extends CustomPainter {
         ..style = PaintingStyle.fill;
 
       final pointStroke = Paint()
-        ..color = Colors.white
+        ..color = gridColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
 
@@ -250,42 +251,40 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
 
     if (widget.points.isEmpty) {
       return Container(
-        height: widget.height,
+        constraints: BoxConstraints(minHeight: widget.height),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest.withAlpha(60),
+          color: colors.muted.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colorScheme.outlineVariant.withAlpha(80)),
+          border: Border.all(color: colors.border),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.show_chart_rounded,
+              FLucideIcons.lineChart,
               size: 40,
-              color: colorScheme.onSurfaceVariant.withAlpha(150),
+              color: colors.mutedForeground.withValues(alpha: 0.6),
             ),
             const SizedBox(height: 8),
             Text(
               'No growth measurements recorded yet',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+              style: typography.body.sm.copyWith(color: colors.mutedForeground),
             ),
           ],
         ),
       );
     }
 
-    final primaryColor = colorScheme.primary;
-    final secondaryColor = Colors.teal;
-    final gridColor = colorScheme.outlineVariant.withAlpha(80);
-    final textColor = colorScheme.onSurfaceVariant;
+    final primaryColor = colors.primary;
+    final secondaryColor = colors.secondaryForeground;
+    final gridColor = colors.border;
+    final textColor = colors.mutedForeground;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -296,39 +295,47 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
           spacing: 8,
           runSpacing: 6,
           children: [
-            FilterChip(
+            FButton(
               key: const Key('growth_chart_toggle_weight'),
-              label: const Text('Weight (kg)'),
-              selected: _showWeight,
-              onSelected: (selected) {
-                if (!selected && !_showHeight) {
+              variant: _showWeight ? .primary : .outline,
+              prefix: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _showWeight
+                      ? colors.primaryForeground
+                      : primaryColor.withValues(alpha: 0.4),
+                ),
+              ),
+              onPress: () {
+                if (_showWeight && !_showHeight) {
                   return; // Keep at least one selected
                 }
-                setState(() => _showWeight = selected);
+                setState(() => _showWeight = !_showWeight);
               },
-              avatar: CircleAvatar(
-                backgroundColor: _showWeight
-                    ? primaryColor
-                    : Colors.transparent,
-                radius: 4,
-              ),
+              child: const Text('Weight (kg)'),
             ),
-            FilterChip(
+            FButton(
               key: const Key('growth_chart_toggle_height'),
-              label: const Text('Height (cm)'),
-              selected: _showHeight,
-              onSelected: (selected) {
-                if (!selected && !_showWeight) {
+              variant: _showHeight ? .primary : .outline,
+              prefix: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _showHeight
+                      ? colors.primaryForeground
+                      : secondaryColor.withValues(alpha: 0.4),
+                ),
+              ),
+              onPress: () {
+                if (_showHeight && !_showWeight) {
                   return; // Keep at least one selected
                 }
-                setState(() => _showHeight = selected);
+                setState(() => _showHeight = !_showHeight);
               },
-              avatar: CircleAvatar(
-                backgroundColor: _showHeight
-                    ? secondaryColor
-                    : Colors.transparent,
-                radius: 4,
-              ),
+              child: const Text('Height (cm)'),
             ),
           ],
         ),

@@ -1,8 +1,10 @@
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/children/data/models/child_detail.dart';
@@ -109,8 +111,13 @@ void main() {
             authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
             childrenRepositoryProvider.overrideWithValue(fakeChildrenRepo),
           ],
-          child: const MaterialApp(
-            home: FullscreenKmsScreen(childId: 'ch_test_1'),
+          child: MaterialApp(
+            home: FTheme(
+              data: AppTheme.buildForui(ColorThemeId.sage),
+              child: const FToaster(
+                child: FullscreenKmsScreen(childId: 'ch_test_1'),
+              ),
+            ),
           ),
         ),
       );

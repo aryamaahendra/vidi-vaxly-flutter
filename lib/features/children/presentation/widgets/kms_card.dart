@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
@@ -46,18 +47,17 @@ class KmsCard extends ConsumerWidget {
 
   void _copyMedicalRecordId(BuildContext context) {
     Clipboard.setData(ClipboardData(text: child.medicalRecordId));
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Copied Medical Record ID to clipboard'),
-        duration: Duration(seconds: 2),
-      ),
+    showFToast(
+      context: context,
+      title: const Text('Copied Medical Record ID to clipboard'),
+      duration: const Duration(seconds: 2),
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final barcodeAsync = ref.watch(childBarcodeSvgProvider(child.id));
     final qrCodeAsync = ref.watch(childQrCodeSvgProvider(child.id));
@@ -92,10 +92,9 @@ class KmsCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     // Medical Record ID pill with copy button
-                    InkWell(
+                    GestureDetector(
                       key: const Key('copy_mrid_button'),
                       onTap: () => _copyMedicalRecordId(context),
-                      borderRadius: BorderRadius.circular(8),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -109,11 +108,7 @@ class KmsCard extends ConsumerWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.badge_outlined,
-                              size: 16,
-                              color: tokens.primary,
-                            ),
+                            context.theme.icons.chevronRight(context),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
@@ -129,11 +124,7 @@ class KmsCard extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Icon(
-                              Icons.copy_rounded,
-                              size: 14,
-                              color: tokens.inkMuted,
-                            ),
+                            context.theme.icons.check(context),
                           ],
                         ),
                       ),
@@ -143,19 +134,19 @@ class KmsCard extends ConsumerWidget {
               ),
               if (allowFullscreen) ...[
                 const SizedBox(width: 8),
-                IconButton.filledTonal(
+                FButton.icon(
                   key: const Key('kms_fullscreen_button'),
-                  tooltip: 'Fullscreen KMS',
-                  icon: const Icon(Icons.fullscreen_rounded),
-                  onPressed: () {
+                  variant: .secondary,
+                  onPress: () {
                     context.push('/children/${child.id}/kms');
                   },
+                  child: const Icon(FLucideIcons.maximize2),
                 ),
               ],
             ],
           ),
           const SizedBox(height: 16),
-          Divider(height: 1, color: tokens.divider),
+          const FDivider(),
           const SizedBox(height: 16),
 
           // Demographics & Clinical Information
@@ -165,56 +156,48 @@ class KmsCard extends ConsumerWidget {
             children: [
               _buildInfoItem(
                 context,
-                theme,
+                context.theme,
                 label: 'Date of Birth',
                 value: formatDate(child.dateOfBirth),
-                icon: Icons.cake_outlined,
               ),
               _buildInfoItem(
                 context,
-                theme,
+                context.theme,
                 label: 'Age',
                 value: formatAge(child.dateOfBirth),
-                icon: Icons.hourglass_top_outlined,
               ),
               _buildInfoItem(
                 context,
-                theme,
+                context.theme,
                 label: 'Sex',
                 value: child.sex == ChildSex.male ? 'Male' : 'Female',
-                icon: child.sex == ChildSex.male
-                    ? Icons.male_rounded
-                    : Icons.female_rounded,
               ),
               if (child.bloodType != null)
                 _buildInfoItem(
                   context,
-                  theme,
+                  context.theme,
                   label: 'Blood Type',
                   value: child.bloodType!.toWire(),
-                  icon: Icons.bloodtype_outlined,
                 ),
               _buildInfoItem(
                 context,
-                theme,
+                context.theme,
                 label: 'Wilayah',
                 value: child.wilayah.name,
-                icon: Icons.location_on_outlined,
               ),
               if (primaryGuardian != null)
                 _buildInfoItem(
                   context,
-                  theme,
+                  context.theme,
                   label: 'Guardian',
                   value:
                       '${primaryGuardian.name} (${primaryGuardian.relationshipType.name})',
-                  icon: Icons.family_restroom_outlined,
                 ),
             ],
           ),
 
           const SizedBox(height: 20),
-          Divider(height: 1, color: tokens.divider),
+          const FDivider(),
           const SizedBox(height: 16),
 
           // Barcode & QR Code Section with explicit safe bounds
@@ -230,9 +213,11 @@ class KmsCard extends ConsumerWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    // Why: high-contrast white surface required for reliable barcode scanning.
+                    // Why: high-contrast white surface required for reliable QR scanning.
+                    color: const Color(0xFFFFFFFF),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.grey.shade300),
+                    border: Border.all(color: colors.border),
                   ),
                   alignment: Alignment.center,
                   child: barcodeAsync.when(
@@ -246,21 +231,21 @@ class KmsCard extends ConsumerWidget {
                       child: SizedBox(
                         width: 24,
                         height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: FCircularProgress(),
                       ),
                     ),
                     error: (_, _) => Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.barcode_reader,
-                          size: 20,
-                          color: tokens.crimson,
+                          FLucideIcons.qrCode,
+                          size: 48,
+                          color: tokens.inkMuted,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           'Barcode unavailable',
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.crimson,
                           ),
                         ),
@@ -276,9 +261,10 @@ class KmsCard extends ConsumerWidget {
                 height: 84,
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  // Why: high-contrast white surface required for reliable QR scanning.
+                  color: const Color(0xFFFFFFFF),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(color: colors.border),
                 ),
                 alignment: Alignment.center,
                 child: qrCodeAsync.when(
@@ -293,14 +279,10 @@ class KmsCard extends ConsumerWidget {
                     child: SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: FCircularProgress(),
                     ),
                   ),
-                  error: (_, _) => Icon(
-                    Icons.qr_code_2_rounded,
-                    size: 32,
-                    color: tokens.crimson,
-                  ),
+                  error: (_, _) => context.theme.icons.circleAlert(context),
                 ),
               ),
             ],
@@ -312,17 +294,15 @@ class KmsCard extends ConsumerWidget {
 
   Widget _buildInfoItem(
     BuildContext context,
-    ThemeData theme, {
+    FThemeData theme, {
     required String label,
     required String value,
-    required IconData icon,
   }) {
     final tokens = context.visualTokens;
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 16, color: tokens.primary),
         const SizedBox(width: 6),
         Flexible(
           child: Column(
@@ -331,14 +311,14 @@ class KmsCard extends ConsumerWidget {
             children: [
               Text(
                 label,
-                style: theme.textTheme.labelSmall?.copyWith(
+                style: theme.typography.body.xs2.copyWith(
                   color: tokens.inkMuted,
                 ),
               ),
               Text(
                 value,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),

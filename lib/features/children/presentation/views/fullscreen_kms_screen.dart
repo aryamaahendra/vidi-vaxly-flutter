@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
@@ -22,32 +23,27 @@ class FullscreenKmsScreen extends ConsumerWidget {
     final barcodeAsync = ref.watch(childBarcodeSvgProvider(childId));
     final qrCodeAsync = ref.watch(childQrCodeSvgProvider(childId));
 
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        elevation: 0,
-        leading: IconButton(
-          key: const Key('fullscreen_kms_back_button'),
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/children/$childId');
-            }
-          },
-        ),
-        title: const Text(
-          'KMS Card Scanner View',
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
-        ),
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
+        prefixes: [
+          FHeaderAction.back(
+            key: const Key('fullscreen_kms_back_button'),
+            onPress: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/children/$childId');
+              }
+            },
+          ),
+        ],
+        title: const Text('KMS Card Scanner View'),
       ),
-      body: SafeArea(
+      child: SafeArea(
         child: childDetailAsync.when(
           data: (child) {
             return Center(
@@ -70,48 +66,40 @@ class FullscreenKmsScreen extends ConsumerWidget {
                         style: AppTheme.displayTextStyle(
                           context,
                           fontSize: 26,
-                          color: Colors.black87,
+                          color: colors.foreground,
                         ),
                       ),
                       const SizedBox(height: 8),
 
                       // Medical Record ID Pill with tap-to-copy
                       Center(
-                        child: InkWell(
+                        child: GestureDetector(
                           key: const Key('fullscreen_copy_mrid'),
                           onTap: () {
                             Clipboard.setData(
                               ClipboardData(text: child.medicalRecordId),
                             );
-                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Copied Medical Record ID to clipboard',
-                                ),
-                                duration: Duration(seconds: 2),
+                            showFToast(
+                              context: context,
+                              title: const Text(
+                                'Copied Medical Record ID to clipboard',
                               ),
+                              duration: const Duration(seconds: 2),
                             );
                           },
-                          borderRadius: BorderRadius.circular(8),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey.shade400),
+                              color: colors.muted,
+                              border: Border.all(color: colors.border),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
-                                  Icons.badge_outlined,
-                                  size: 18,
-                                  color: Colors.black87,
-                                ),
+                                context.theme.icons.chevronRight(context),
                                 const SizedBox(width: 8),
                                 Text(
                                   child.medicalRecordId,
@@ -120,15 +108,11 @@ class FullscreenKmsScreen extends ConsumerWidget {
                                     context,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
-                                    color: Colors.black87,
+                                    color: colors.foreground,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                const Icon(
-                                  Icons.copy_rounded,
-                                  size: 16,
-                                  color: Colors.black54,
-                                ),
+                                context.theme.icons.check(context),
                               ],
                             ),
                           ),
@@ -140,7 +124,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
                         'DOB: ${KmsCard.formatDate(child.dateOfBirth)} (${KmsCard.formatAge(child.dateOfBirth)}) • ${child.wilayah.name}',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.grey.shade700,
+                          color: colors.mutedForeground,
                           fontSize: 14,
                         ),
                       ),
@@ -151,15 +135,15 @@ class FullscreenKmsScreen extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.grey.shade300,
-                            width: 2,
+                          color: // Why: high-contrast white/black required for reliable QR/barcode scanning.
+                          const Color(
+                            0xFFFFFFFF,
                           ),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: colors.border, width: 2),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withAlpha(15),
+                              color: const Color(0xFF000000).withAlpha(15),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -167,13 +151,13 @@ class FullscreenKmsScreen extends ConsumerWidget {
                         ),
                         child: Column(
                           children: [
-                            const Text(
+                            Text(
                               'QR CODE',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 1.2,
-                                color: Colors.black54,
+                                color: colors.mutedForeground,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -186,14 +170,11 @@ class FullscreenKmsScreen extends ConsumerWidget {
                                   key: const Key('fullscreen_qr_svg'),
                                   fit: BoxFit.contain,
                                 ),
-                                loading: () => const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                                error: (_, _) => const Center(
-                                  child: Icon(
-                                    Icons.error_outline,
-                                    size: 48,
-                                    color: Colors.red,
+                                loading: () =>
+                                    const Center(child: FCircularProgress()),
+                                error: (_, _) => Center(
+                                  child: context.theme.icons.circleAlert(
+                                    context,
                                   ),
                                 ),
                               ),
@@ -208,15 +189,15 @@ class FullscreenKmsScreen extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.grey.shade300,
-                            width: 2,
+                          color: // Why: high-contrast white/black required for reliable QR/barcode scanning.
+                          const Color(
+                            0xFFFFFFFF,
                           ),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: colors.border, width: 2),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withAlpha(15),
+                              color: const Color(0xFF000000).withAlpha(15),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -224,13 +205,13 @@ class FullscreenKmsScreen extends ConsumerWidget {
                         ),
                         child: Column(
                           children: [
-                            const Text(
+                            Text(
                               'CODE 128 BARCODE',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 1.2,
-                                color: Colors.black54,
+                                color: colors.mutedForeground,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -242,14 +223,11 @@ class FullscreenKmsScreen extends ConsumerWidget {
                                   key: const Key('fullscreen_barcode_svg'),
                                   fit: BoxFit.contain,
                                 ),
-                                loading: () => const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                                error: (_, _) => const Center(
-                                  child: Icon(
-                                    Icons.error_outline,
-                                    size: 48,
-                                    color: Colors.red,
+                                loading: () =>
+                                    const Center(child: FCircularProgress()),
+                                error: (_, _) => Center(
+                                  child: context.theme.icons.circleAlert(
+                                    context,
                                   ),
                                 ),
                               ),
@@ -264,22 +242,20 @@ class FullscreenKmsScreen extends ConsumerWidget {
               ),
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: FCircularProgress()),
           error: (err, _) => Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.error_outline, size: 48, color: colorScheme.error),
+                context.theme.icons.circleAlert(context),
                 const SizedBox(height: 12),
                 Text(
                   'Failed to load KMS card',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colorScheme.error,
-                  ),
+                  style: typography.body.md.copyWith(color: colors.error),
                 ),
                 const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () {
+                FButton(
+                  onPress: () {
                     ref.invalidate(childDetailProvider(childId));
                     ref.invalidate(childBarcodeSvgProvider(childId));
                     ref.invalidate(childQrCodeSvgProvider(childId));

@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/immunization_status.dart';
@@ -23,7 +24,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final statusAsync = ref.watch(
       immunizationStatusProvider(ImmunizationStatusQuery(childId: childId)),
@@ -72,7 +73,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                       children: [
                         Text(
                           'Series Completion',
-                          style: theme.textTheme.labelMedium?.copyWith(
+                          style: typography.body.xs2.copyWith(
                             color: tokens.inkMuted,
                           ),
                         ),
@@ -89,17 +90,9 @@ class ImmunizationStatusCard extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        key: const Key('series_progress_indicator'),
-                        value: progress,
-                        minHeight: 8,
-                        backgroundColor: tokens.paperAlt,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          tokens.primary,
-                        ),
-                      ),
+                    FDeterminateProgress(
+                      key: const Key('series_progress_indicator'),
+                      value: progress,
                     ),
                   ],
                 ),
@@ -124,15 +117,11 @@ class ImmunizationStatusCard extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.error_outline_rounded,
-                            size: 18,
-                            color: tokens.crimson,
-                          ),
+                          Icon(FLucideIcons.alertCircle, color: tokens.crimson),
                           const SizedBox(width: 8),
                           Text(
                             'Overdue Vaccines (${status.overdueDoses.length})',
-                            style: theme.textTheme.labelLarge?.copyWith(
+                            style: typography.body.xs.copyWith(
                               color: tokens.crimson,
                               fontWeight: FontWeight.w700,
                             ),
@@ -178,14 +167,14 @@ class ImmunizationStatusCard extends ConsumerWidget {
                       Row(
                         children: [
                           Icon(
-                            Icons.schedule_rounded,
-                            size: 18,
-                            color: tokens.warnText,
+                            FLucideIcons.clock,
+                            color: context.theme.colors.primary,
+                            size: 20,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             'Next Due Vaccines',
-                            style: theme.textTheme.labelLarge?.copyWith(
+                            style: typography.body.xs.copyWith(
                               color: tokens.warnText,
                               fontWeight: FontWeight.w700,
                             ),
@@ -212,7 +201,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                 const SizedBox(height: 16),
               ],
 
-              Divider(height: 1, color: tokens.divider),
+              const FDivider(),
               const SizedBox(height: 12),
 
               // Vaccine Schedule Matrix / List
@@ -227,9 +216,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     'No vaccine schedules registered for child.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: tokens.inkMuted,
-                    ),
+                    style: typography.body.sm.copyWith(color: tokens.inkMuted),
                   ),
                 )
               else
@@ -244,7 +231,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                           children: [
                             Text(
                               vaccine.vaccineName,
-                              style: theme.textTheme.bodyMedium?.copyWith(
+                              style: typography.body.sm.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -270,7 +257,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Divider(height: 1, color: tokens.divider),
+                  const FDivider(),
                 ],
             ],
           );
@@ -278,7 +265,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
         loading: () => const Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: CircularProgressIndicator(),
+            child: FCircularProgress(),
           ),
         ),
         error: (err, _) => Center(
@@ -286,17 +273,16 @@ class ImmunizationStatusCard extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                Icon(Icons.error_outline, color: tokens.crimson),
+                Icon(FLucideIcons.alertCircle, color: tokens.crimson),
                 const SizedBox(height: 8),
                 Text(
                   'Failed to load immunization status',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: tokens.crimson,
-                  ),
+                  style: typography.body.sm.copyWith(color: tokens.crimson),
                 ),
                 const SizedBox(height: 8),
-                TextButton(
-                  onPressed: () => ref.invalidate(
+                FButton(
+                  variant: .ghost,
+                  onPress: () => ref.invalidate(
                     immunizationStatusProvider(
                       ImmunizationStatusQuery(childId: childId),
                     ),

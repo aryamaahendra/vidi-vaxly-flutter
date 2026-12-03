@@ -1,8 +1,10 @@
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/children/data/models/child_detail.dart';
@@ -248,7 +250,12 @@ void main() {
         immunizationStatusRepositoryProvider.overrideWithValue(fakeImmRepo),
         facilityRepositoryProvider.overrideWithValue(fakeFacilityRepo),
       ],
-      child: const MaterialApp(home: ChildDetailScreen(childId: 'ch_test_1')),
+      child: MaterialApp(
+        home: FTheme(
+          data: AppTheme.buildForui(ColorThemeId.sage),
+          child: const FToaster(child: ChildDetailScreen(childId: 'ch_test_1')),
+        ),
+      ),
     );
   }
 
@@ -569,7 +576,7 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(const Key('timeline_record_visit_button')));
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
 
         expect(
           find.text(
@@ -622,8 +629,8 @@ void main() {
           const Key('child_detail_edit_button'),
         );
         expect(editButtonFinder, findsOneWidget);
-        final iconButton = tester.widget<IconButton>(editButtonFinder);
-        expect(iconButton.onPressed, isNotNull);
+        final iconButton = tester.widget<FHeaderAction>(editButtonFinder);
+        expect(iconButton.onPress, isNotNull);
       },
     );
 
@@ -659,8 +666,8 @@ void main() {
         const Key('child_detail_edit_button'),
       );
       expect(editButtonFinder, findsOneWidget);
-      final iconButton = tester.widget<IconButton>(editButtonFinder);
-      expect(iconButton.onPressed, isNotNull);
+      final iconButton = tester.widget<FHeaderAction>(editButtonFinder);
+      expect(iconButton.onPress, isNotNull);
     });
   });
 }

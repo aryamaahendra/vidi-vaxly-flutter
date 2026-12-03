@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -23,15 +24,12 @@ class VisitTimelineCard extends ConsumerWidget {
   void _onRecordVisitPressed(BuildContext context, WidgetRef ref) {
     final myFacilities = ref.read(myFacilitiesProvider).value ?? const [];
     if (myFacilities.isEmpty) {
-      final tokens = context.visualTokens;
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Cannot record visit: You have no assigned health facilities.',
-          ),
-          backgroundColor: tokens.crimson,
+      showFToast(
+        context: context,
+        title: const Text(
+          'Cannot record visit: You have no assigned health facilities.',
         ),
+        variant: .destructive,
       );
       return;
     }
@@ -43,24 +41,43 @@ class VisitTimelineCard extends ConsumerWidget {
     WidgetRef ref,
     Visit visit,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showFDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Commit Visit Draft?'),
-        content: const Text(
-          'Are you sure you want to commit this visit draft? This will finalize all administered doses and growth measurements.',
+      builder: (ctx, style, animation) => FDialog(
+        style: style,
+        animation: animation,
+        builder: (ctx, dialogStyle) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Commit Visit Draft?', style: dialogStyle.titleTextStyle),
+              const SizedBox(height: 8),
+              Text(
+                'Are you sure you want to commit this visit draft? This will finalize all administered doses and growth measurements.',
+                style: dialogStyle.bodyTextStyle,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  FButton(
+                    variant: .outline,
+                    onPress: () => Navigator.of(ctx).pop(false),
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 8),
+                  FButton(
+                    key: const Key('confirm_commit_draft_button'),
+                    onPress: () => Navigator.of(ctx).pop(true),
+                    child: const Text('Commit Draft'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const Key('confirm_commit_draft_button'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Commit Draft'),
-          ),
-        ],
       ),
     );
 
@@ -82,22 +99,17 @@ class VisitTimelineCard extends ConsumerWidget {
         ref.read(clinicalEpochProvider.notifier).notifyMutation();
 
         if (context.mounted) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Visit draft successfully committed'),
-              backgroundColor: context.visualTokens.primary,
-            ),
+          showFToast(
+            context: context,
+            title: const Text('Visit draft successfully committed'),
           );
         }
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Failed to commit visit draft: $e'),
-              backgroundColor: context.visualTokens.crimson,
-            ),
+          showFToast(
+            context: context,
+            title: Text('Failed to commit visit draft: $e'),
+            variant: .destructive,
           );
         }
       }
@@ -106,7 +118,6 @@ class VisitTimelineCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
     final visitsAsync = ref.watch(childVisitsProvider(child.id));
     final myFacilities = ref.watch(myFacilitiesProvider).value ?? const [];
@@ -128,16 +139,16 @@ class VisitTimelineCard extends ConsumerWidget {
                 'Visit Timeline',
                 style: AppTheme.displayTextStyle(context, fontSize: 17),
               ),
-              FilledButton.icon(
+              FButton(
                 key: const Key('timeline_record_visit_button'),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Record Visit'),
-                onPressed: hasAssignedFacilities
+                prefix: const Icon(FLucideIcons.plus, size: 18),
+                onPress: hasAssignedFacilities
                     ? () => _onRecordVisitPressed(context, ref)
                     : () => _onRecordVisitPressed(
                         context,
                         ref,
                       ), // Trigger 0-facility guard
+                child: const Text('Record Visit'),
               ),
             ],
           ),
@@ -151,15 +162,11 @@ class VisitTimelineCard extends ConsumerWidget {
                   alignment: Alignment.center,
                   child: Column(
                     children: [
-                      Icon(
-                        Icons.event_note_outlined,
-                        size: 40,
-                        color: tokens.inkMuted.withValues(alpha: 0.6),
-                      ),
+                      context.theme.icons.chevronRight(context),
                       const SizedBox(height: 8),
                       Text(
                         'No clinical visits recorded yet.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: context.theme.typography.body.sm.copyWith(
                           color: tokens.inkMuted,
                         ),
                       ),
@@ -190,7 +197,7 @@ class VisitTimelineCard extends ConsumerWidget {
             loading: () => const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(),
+                child: FCircularProgress(),
               ),
             ),
             error: (err, _) => Center(
@@ -198,17 +205,18 @@ class VisitTimelineCard extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    Icon(Icons.error_outline, color: tokens.crimson),
+                    context.theme.icons.circleAlert(context),
                     const SizedBox(height: 8),
                     Text(
                       'Failed to load visits',
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                      style: context.theme.typography.body.sm.copyWith(
                         color: tokens.crimson,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () =>
+                    FButton(
+                      variant: .ghost,
+                      onPress: () =>
                           ref.invalidate(childVisitsProvider(child.id)),
                       child: const Text('Retry'),
                     ),
@@ -229,7 +237,6 @@ class VisitTimelineCard extends ConsumerWidget {
     required bool isFirst,
     required bool isLast,
   }) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
     final isCommitted = visit.isCommitted;
 
@@ -263,11 +270,7 @@ class VisitTimelineCard extends ConsumerWidget {
                     spacing: 6,
                     runSpacing: 4,
                     children: [
-                      Icon(
-                        Icons.event_outlined,
-                        size: 16,
-                        color: tokens.primary,
-                      ),
+                      context.theme.icons.chevronRight(context),
                       Text(
                         KmsCard.formatDate(visit.visitDate),
                         style: AppTheme.monoTextStyle(
@@ -286,7 +289,7 @@ class VisitTimelineCard extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Text(
                     '${visit.facility.name} • ${visit.recordedBy.name}',
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: context.theme.typography.body.xs.copyWith(
                       color: tokens.inkMuted,
                     ),
                   ),
@@ -298,26 +301,19 @@ class VisitTimelineCard extends ConsumerWidget {
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    OutlinedButton(
+                    FButton(
                       key: Key('edit_draft_button_${visit.id}'),
-                      style: OutlinedButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      onPressed: () {
+                      variant: .outline,
+                      onPress: () {
                         context.push(
                           '/children/${child.id}/visits/${visit.id}/edit',
                         );
                       },
                       child: const Text('Edit Draft'),
                     ),
-                    FilledButton(
+                    FButton(
                       key: Key('commit_draft_button_${visit.id}'),
-                      style: FilledButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      onPressed: () =>
+                      onPress: () =>
                           _confirmAndCommitDraft(context, ref, visit),
                       child: const Text('Commit Draft'),
                     ),
@@ -331,11 +327,7 @@ class VisitTimelineCard extends ConsumerWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(
-                  Icons.thermostat_outlined,
-                  size: 16,
-                  color: tokens.warnBar,
-                ),
+                context.theme.icons.chevronRight(context),
                 const SizedBox(width: 6),
                 Text(
                   'Temperature: ${visit.temperature}°C',
@@ -353,11 +345,11 @@ class VisitTimelineCard extends ConsumerWidget {
           // Administered Vaccines
           if (visit.immunizations.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Divider(height: 1, color: tokens.divider),
+            const FDivider(),
             const SizedBox(height: 8),
             Text(
               'Administered Vaccines (${visit.immunizations.length}):',
-              style: theme.textTheme.labelMedium?.copyWith(
+              style: context.theme.typography.body.xs.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -367,17 +359,13 @@ class VisitTimelineCard extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.vaccines_outlined,
-                      size: 14,
-                      color: tokens.primary,
-                    ),
+                    context.theme.icons.check(context),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         '${imm.vaccineNameSnapshot} (Dose ${imm.doseNumber})'
                         '${imm.lotBatch != null ? ' • Lot: ${imm.lotBatch}' : ''}',
-                        style: theme.textTheme.bodySmall,
+                        style: context.theme.typography.body.xs,
                       ),
                     ),
                   ],
@@ -388,14 +376,14 @@ class VisitTimelineCard extends ConsumerWidget {
           // Growth Measurements
           if (visit.growthMeasurement != null) ...[
             const SizedBox(height: 10),
-            Divider(height: 1, color: tokens.divider),
+            const FDivider(),
             const SizedBox(height: 8),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 6,
               runSpacing: 2,
               children: [
-                Icon(Icons.straighten_rounded, size: 14, color: tokens.primary),
+                context.theme.icons.chevronRight(context),
                 Text(
                   'Growth: ${visit.growthMeasurement!.weightKg} kg, ${visit.growthMeasurement!.heightCm} cm'
                   '${visit.growthMeasurement!.headCircumferenceCm != null ? ', ${visit.growthMeasurement!.headCircumferenceCm} cm HC' : ''}',
@@ -413,11 +401,11 @@ class VisitTimelineCard extends ConsumerWidget {
           // KIPI Reports
           if (visit.kipiReports.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Divider(height: 1, color: tokens.divider),
+            const FDivider(),
             const SizedBox(height: 8),
             Text(
               'Reported KIPI Adverse Events (${visit.kipiReports.length}):',
-              style: theme.textTheme.labelMedium?.copyWith(
+              style: context.theme.typography.body.xs.copyWith(
                 fontWeight: FontWeight.w700,
                 color: tokens.crimson,
               ),
@@ -429,17 +417,13 @@ class VisitTimelineCard extends ConsumerWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.warning_amber_rounded,
-                      size: 14,
-                      color: tokens.crimson,
-                    ),
+                    context.theme.icons.circleAlert(context),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         '${kipi.reactionTypeNameSnapshot} for ${kipi.immunizationRecord.vaccineNameSnapshot} Dose ${kipi.immunizationRecord.doseNumber}'
                         '${kipi.notes != null ? ' — "${kipi.notes}"' : ''}',
-                        style: theme.textTheme.bodySmall?.copyWith(
+                        style: context.theme.typography.body.xs.copyWith(
                           color: tokens.crimson,
                         ),
                       ),

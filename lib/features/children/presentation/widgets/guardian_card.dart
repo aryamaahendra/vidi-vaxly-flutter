@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_detail.dart';
@@ -14,7 +15,6 @@ class GuardianCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
     final guardians = child.guardians;
 
@@ -25,11 +25,7 @@ class GuardianCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.family_restroom_rounded,
-                size: 20,
-                color: tokens.primary,
-              ),
+              Icon(FLucideIcons.users, size: 20, color: tokens.primary),
               const SizedBox(width: 8),
               Text(
                 'Guardians (${guardians.length})',
@@ -41,7 +37,7 @@ class GuardianCard extends StatelessWidget {
           if (guardians.isEmpty)
             Text(
               'No guardians recorded for this child.',
-              style: theme.textTheme.bodyMedium?.copyWith(
+              style: context.theme.typography.body.sm.copyWith(
                 color: tokens.inkMuted,
               ),
             )
@@ -50,7 +46,7 @@ class GuardianCard extends StatelessWidget {
               _buildGuardianRow(context, guardians[i]),
               if (i < guardians.length - 1) ...[
                 const SizedBox(height: 8),
-                Divider(height: 1, color: tokens.divider),
+                const FDivider(),
                 const SizedBox(height: 8),
               ],
             ],
@@ -60,7 +56,6 @@ class GuardianCard extends StatelessWidget {
   }
 
   Widget _buildGuardianRow(BuildContext context, ChildGuardian guardian) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
 
     return Column(
@@ -75,7 +70,7 @@ class GuardianCard extends StatelessWidget {
                 guardian.name,
                 key: Key('guardian_name_${guardian.id}'),
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyLarge?.copyWith(
+                style: context.theme.typography.body.md.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -90,7 +85,7 @@ class GuardianCard extends StatelessWidget {
               ),
               child: Text(
                 guardian.relationshipType.name.toUpperCase(),
-                style: theme.textTheme.labelSmall?.copyWith(
+                style: context.theme.typography.body.xs2.copyWith(
                   fontWeight: FontWeight.w700,
                   color: tokens.inkMuted,
                 ),
@@ -124,7 +119,9 @@ class GuardianCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             'Address: ${guardian.address}',
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: context.theme.typography.body.xs.copyWith(
+              color: tokens.inkMuted,
+            ),
           ),
         ],
       ],

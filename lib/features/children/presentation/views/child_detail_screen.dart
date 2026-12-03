@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -34,15 +35,12 @@ class ChildDetailScreen extends ConsumerWidget {
   void _onRecordVisit(BuildContext context, WidgetRef ref) {
     final myFacilities = ref.read(myFacilitiesProvider).value ?? const [];
     if (myFacilities.isEmpty) {
-      final tokens = context.visualTokens;
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Cannot record visit: You have no assigned health facilities.',
-          ),
-          backgroundColor: tokens.crimson,
+      showFToast(
+        context: context,
+        title: const Text(
+          'Cannot record visit: You have no assigned health facilities.',
         ),
+        variant: .destructive,
       );
       return;
     }
@@ -51,26 +49,29 @@ class ChildDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final childDetailAsync = ref.watch(childDetailProvider(childId));
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          key: const Key('child_detail_back_button'),
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/children');
-            }
-          },
-        ),
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
+        prefixes: [
+          FHeaderAction.back(
+            key: const Key('child_detail_back_button'),
+            onPress: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/children');
+              }
+            },
+          ),
+        ],
         title: childDetailAsync.maybeWhen(
           data: (child) => Column(
             crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 child.name,
@@ -88,47 +89,45 @@ class ChildDetailScreen extends ConsumerWidget {
           ),
           orElse: () => const Text('Child Clinical Profile'),
         ),
-        actions: [
-          IconButton(
+        suffixes: [
+          FHeaderAction(
             key: const Key('child_detail_edit_button'),
-            tooltip: 'Edit Child',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => context.push('/children/$childId/edit'),
+            icon: const Icon(FLucideIcons.pencil),
+            onPress: () => context.push('/children/$childId/edit'),
           ),
-          IconButton(
+          FHeaderAction(
             key: const Key('child_detail_record_visit_button'),
-            tooltip: 'Record Visit',
-            icon: const Icon(Icons.post_add_rounded),
-            onPressed: () => _onRecordVisit(context, ref),
+            icon: const Icon(FLucideIcons.filePlus),
+            onPress: () => _onRecordVisit(context, ref),
           ),
-          const SizedBox(width: 8),
         ],
       ),
-      body: SafeArea(
+      child: SafeArea(
         child: childDetailAsync.when(
           data: (child) => _ChildDetailContent(
             child: child,
             onRecordVisit: () => _onRecordVisit(context, ref),
           ),
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: FCircularProgress()),
           error: (err, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline, size: 48, color: tokens.crimson),
+                  Icon(
+                    FLucideIcons.alertCircle,
+                    size: 48,
+                    color: tokens.crimson,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'Failed to load child clinical profile',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: tokens.crimson,
-                    ),
+                    style: typography.body.md.copyWith(color: tokens.crimson),
                   ),
                   const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () =>
-                        ref.invalidate(childDetailProvider(childId)),
+                  FButton(
+                    onPress: () => ref.invalidate(childDetailProvider(childId)),
                     child: const Text('Retry'),
                   ),
                 ],
@@ -210,7 +209,6 @@ class _ChildDetailContent extends StatelessWidget {
               child: AppAlertBanner(
                 key: const Key('contraindication_alert_banner'),
                 tone: AppAlertTone.danger,
-                icon: Icons.warning_rounded,
                 title: 'CLINICAL CONTRAINDICATION ALERT',
                 message: child.contraindicationNotes!,
               ),
@@ -221,7 +219,6 @@ class _ChildDetailContent extends StatelessWidget {
               child: AppAlertBanner(
                 key: const Key('disability_alert_banner'),
                 tone: AppAlertTone.warning,
-                icon: Icons.accessible_rounded,
                 title: 'RECORDED DISABILITY / SPECIAL CARE',
                 message: child.disability!,
               ),

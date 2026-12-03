@@ -1,21 +1,23 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
+import '../../../../app/forui_wrapper.dart';
 import '../../../../shared/models/growth_measurement.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 import 'growth_trend_chart.dart';
 
 Widget _chartWrapper(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.lightTheme,
-    home: Scaffold(
-      body: Center(
+  return ForuiWrapper(
+    child: FScaffold(
+      child: Center(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
-            child: Card(
-              child: Padding(padding: const EdgeInsets.all(16), child: child),
+            child: AppSurfaceCard(
+              padding: const EdgeInsets.all(16),
+              child: child,
             ),
           ),
         ),

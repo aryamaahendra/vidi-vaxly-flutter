@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/visit_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
+import 'growth_history_table.dart';
 import 'growth_trend_chart.dart';
 import 'kms_card.dart';
 
@@ -23,7 +25,6 @@ class GrowthMeasurementCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
     final growthHistoryAsync = ref.watch(childGrowthHistoryProvider(child.id));
 
@@ -73,7 +74,6 @@ class GrowthMeasurementCard extends ConsumerWidget {
                           : '—',
                       delta: _formatDelta(latestPoint?.weightDeltaKg, 'kg'),
                       isPositive: (latestPoint?.weightDeltaKg ?? 0) >= 0,
-                      icon: Icons.monitor_weight_outlined,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -86,7 +86,6 @@ class GrowthMeasurementCard extends ConsumerWidget {
                           : '—',
                       delta: _formatDelta(latestPoint?.heightDeltaCm, 'cm'),
                       isPositive: (latestPoint?.heightDeltaCm ?? 0) >= 0,
-                      icon: Icons.height_rounded,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -104,7 +103,6 @@ class GrowthMeasurementCard extends ConsumerWidget {
                       ),
                       isPositive:
                           (latestPoint?.headCircumferenceDeltaCm ?? 0) >= 0,
-                      icon: Icons.face_retouching_natural_rounded,
                     ),
                   ),
                 ],
@@ -116,7 +114,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
 
               if (points.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                Divider(height: 1, color: tokens.divider),
+                const FDivider(),
                 const SizedBox(height: 16),
 
                 // Measurement History Table with Deltas
@@ -126,92 +124,9 @@ class GrowthMeasurementCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
 
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: DataTable(
-                    horizontalMargin: 8,
-                    columnSpacing: 16,
-                    columns: const [
-                      DataColumn(label: Text('Date')),
-                      DataColumn(label: Text('Age')),
-                      DataColumn(label: Text('Weight')),
-                      DataColumn(label: Text('Height')),
-                      DataColumn(label: Text('Head Circ.')),
-                      DataColumn(label: Text('Weight Δ')),
-                      DataColumn(label: Text('Height Δ')),
-                    ],
-                    rows: points.reversed.map((p) {
-                      return DataRow(
-                        cells: [
-                          DataCell(
-                            Text(
-                              KmsCard.formatDate(p.visitDate),
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          DataCell(Text(KmsCard.formatAge(child.dateOfBirth))),
-                          DataCell(
-                            Text(
-                              '${p.measurement.weightKg} kg',
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              '${p.measurement.heightCm} cm',
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              p.measurement.headCircumferenceCm != null
-                                  ? '${p.measurement.headCircumferenceCm} cm'
-                                  : '—',
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              _formatDelta(p.weightDeltaKg, 'kg'),
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: (p.weightDeltaKg ?? 0) >= 0
-                                    ? tokens.primary
-                                    : tokens.crimson,
-                              ),
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              _formatDelta(p.heightDeltaCm, 'cm'),
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: (p.heightDeltaCm ?? 0) >= 0
-                                    ? tokens.primary
-                                    : tokens.crimson,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    }).toList(),
-                  ),
+                GrowthHistoryTable(
+                  points: points,
+                  dateOfBirth: child.dateOfBirth,
                 ),
               ],
             ],
@@ -220,7 +135,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
         loading: () => const Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: CircularProgressIndicator(),
+            child: FCircularProgress(),
           ),
         ),
         error: (err, _) => Center(
@@ -228,11 +143,11 @@ class GrowthMeasurementCard extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                Icon(Icons.error_outline, color: tokens.crimson),
+                Icon(FLucideIcons.alertCircle, color: tokens.crimson),
                 const SizedBox(height: 8),
                 Text(
                   'Failed to load growth measurements',
-                  style: theme.textTheme.bodyMedium?.copyWith(
+                  style: context.theme.typography.body.sm.copyWith(
                     color: tokens.crimson,
                   ),
                 ),
@@ -250,9 +165,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
     required String value,
     required String delta,
     required bool isPositive,
-    required IconData icon,
   }) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
 
     return Container(
@@ -270,10 +183,9 @@ class GrowthMeasurementCard extends ConsumerWidget {
             spacing: 4,
             runSpacing: 2,
             children: [
-              Icon(icon, size: 14, color: tokens.primary),
               Text(
                 label,
-                style: theme.textTheme.labelSmall?.copyWith(
+                style: context.theme.typography.body.xs2.copyWith(
                   color: tokens.inkMuted,
                 ),
               ),

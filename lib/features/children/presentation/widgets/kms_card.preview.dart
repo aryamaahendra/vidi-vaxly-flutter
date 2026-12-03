@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
+import '../../../../app/forui_wrapper.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_list_item.dart';
@@ -19,10 +20,9 @@ Widget _kmsCardWrapper(Widget child) {
         (ref, id) => '<svg width="100" height="100"><rect width="100" height="100" fill="black"/></svg>',
       ),
     ],
-    child: MaterialApp(
-      theme: AppTheme.lightTheme,
-      home: Scaffold(
-        body: Center(
+    child: ForuiWrapper(
+      child: FScaffold(
+        child: Center(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: ConstrainedBox(
