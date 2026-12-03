@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/shared/models/wilayah.dart';
@@ -7,6 +7,7 @@ import 'package:my_app/shared/providers/reference_providers.dart';
 import 'package:my_app/shared/widgets/cascading_wilayah_picker.dart';
 
 import '../../helpers/fake_wilayah_repository.dart';
+import '../../helpers/forui_test_wrapper.dart';
 
 void main() {
   testWidgets(
@@ -16,19 +17,18 @@ void main() {
       Wilayah? chosenDesa;
 
       await tester.pumpWidget(
-        ProviderScope(
+        ForuiTestWrapper(
           overrides: [
             wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
           ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: CascadingWilayahPicker(
-                  labelText: 'Wilayah Domicile',
-                  onChanged: (val) {
-                    chosenDesa = val;
-                  },
-                ),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: CascadingWilayahPicker(
+                labelText: 'Wilayah Domicile',
+                onChanged: (val) {
+                  chosenDesa = val;
+                },
               ),
             ),
           ),
@@ -93,9 +93,9 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: CascadingWilayahPicker(labelText: 'Wilayah Domicile'),
+          child: const ForuiTestWrapper(
+            child: SingleChildScrollView(
+              child: CascadingWilayahPicker(labelText: 'Wilayah Domicile'),
             ),
           ),
         ),
