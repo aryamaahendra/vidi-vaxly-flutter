@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/children/data/models/child_guardian.dart';
@@ -17,6 +17,7 @@ import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_children_repository.dart';
 import '../../helpers/fake_facility_repository.dart';
 import '../../helpers/fake_token_storage.dart';
+import '../../helpers/forui_test_wrapper.dart';
 
 void main() {
   setUp(() {
@@ -119,18 +120,16 @@ void main() {
       tokenStorage: fakeTokenStorage,
     );
 
-    return ProviderScope(
+    return ForuiTestWrapper(
       overrides: [
         tokenStorageProvider.overrideWithValue(fakeTokenStorage),
         authRepositoryProvider.overrideWithValue(fakeAuthRepo),
         childrenRepositoryProvider.overrideWithValue(fakeRepo),
         facilityRepositoryProvider.overrideWithValue(fakeFacilityRepo),
       ],
-      child: MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(size: surfaceSize),
-          child: const ChildrenScreen(),
-        ),
+      child: MediaQuery(
+        data: MediaQueryData(size: surfaceSize),
+        child: const ChildrenScreen(),
       ),
     );
   }
@@ -314,9 +313,9 @@ void main() {
     final pageSizeHeight = tester
         .getSize(find.byKey(const Key('children_pagination_page_size_button')))
         .height;
-    expect(prevHeight, 40.0);
-    expect(jumpHeight, 40.0);
-    expect(pageSizeHeight, 40.0);
+    expect(prevHeight, 48.0);
+    expect(jumpHeight, 48.0);
+    expect(pageSizeHeight, 48.0);
 
     // Tap Next
     await tester.tap(find.byKey(const Key('children_pagination_next_button')));
@@ -458,4 +457,42 @@ void main() {
     expect(find.byKey(const Key('children_roster_error')), findsNothing);
     expect(find.byKey(const Key('children_compact_list')), findsOneWidget);
   });
+
+  testWidgets(
+    'Roster renders with Forui across 400, 700, 1000, and 1400 logical px without overflow',
+    (tester) async {
+      final fakeRepo = FakeChildrenRepository(
+        childrenList: PaginatedChildren(
+          items: [sampleChild1, sampleChild2],
+          total: 2,
+          page: 1,
+          pageSize: 15,
+          totalPages: 1,
+        ),
+      );
+      final fakeFacilityRepo = FakeFacilityRepository();
+
+      for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1.0;
+
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            fakeRepo: fakeRepo,
+            fakeFacilityRepo: fakeFacilityRepo,
+            surfaceSize: Size(width, 900),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(FScaffold), findsOneWidget);
+        expect(find.text('Ahmad Dahlan'), findsOneWidget);
+        expect(find.text('Siti Aminah'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    },
+  );
 }

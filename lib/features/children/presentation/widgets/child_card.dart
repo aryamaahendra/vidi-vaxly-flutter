@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
@@ -38,7 +39,6 @@ class ChildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
     final primaryGuardian = child.guardians.firstOrNull;
 
@@ -93,37 +93,31 @@ class ChildCard extends StatelessWidget {
               spacing: 16,
               runSpacing: 6,
               children: [
-                _infoItem(
-                  theme,
-                  tokens,
-                  Icons.cake_outlined,
-                  '${_formatDate(child.dateOfBirth)} (${_formatAge(child.dateOfBirth)})',
+                _ChildInfoItem(
+                  icon: FLucideIcons.cake,
+                  text:
+                      '${_formatDate(child.dateOfBirth)} (${_formatAge(child.dateOfBirth)})',
                 ),
-                _infoItem(
-                  theme,
-                  tokens,
-                  child.sex == ChildSex.male ? Icons.male : Icons.female,
-                  child.sex == ChildSex.male ? 'Male' : 'Female',
+                _ChildInfoItem(
+                  icon: FLucideIcons.user,
+                  text: child.sex == ChildSex.male ? 'Male' : 'Female',
                 ),
-                _infoItem(
-                  theme,
-                  tokens,
-                  Icons.location_on_outlined,
-                  child.wilayah.name,
+                _ChildInfoItem(
+                  icon: FLucideIcons.mapPin,
+                  text: child.wilayah.name,
                 ),
                 if (primaryGuardian != null)
-                  _infoItem(
-                    theme,
-                    tokens,
-                    Icons.person_outline,
-                    '${primaryGuardian.name} (${primaryGuardian.relationshipType.toWire().toLowerCase()})',
+                  _ChildInfoItem(
+                    icon: FLucideIcons.users,
+                    text:
+                        '${primaryGuardian.name} (${primaryGuardian.relationshipType.toWire().toLowerCase()})',
                   ),
               ],
             ),
             if (child.latestGrowthMeasurement != null ||
                 child.lastVisitDate != null) ...[
               const SizedBox(height: 10),
-              Divider(height: 1, color: tokens.divider),
+              const FDivider(),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 12,
@@ -156,13 +150,19 @@ class ChildCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _infoItem(
-    ThemeData theme,
-    AppVisualTokens tokens,
-    IconData icon,
-    String text,
-  ) {
+class _ChildInfoItem extends StatelessWidget {
+  const _ChildInfoItem({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = context.theme.typography;
+    final tokens = context.visualTokens;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -172,7 +172,7 @@ class ChildCard extends StatelessWidget {
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: typography.body.xs2.copyWith(color: tokens.inkMuted),
           ),
         ),
       ],

@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -39,28 +40,40 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final filter = ref.watch(childrenFilterProvider);
     final filterNotifier = ref.read(childrenFilterProvider.notifier);
     final rosterAsync = ref.watch(childrenRosterProvider);
     final totalCount = rosterAsync.asData?.value.total;
 
-    return Scaffold(
-      floatingActionButton: context.isCompact
-          ? FloatingActionButton(
-              key: const Key('register_child_button'),
-              tooltip: 'Register Child',
-              onPressed: () => context.push('/children/new'),
-              child: const Icon(Icons.person_add_outlined),
+    return FScaffold(
+      header: FHeader(
+        title: const Text('Children'),
+        suffixes: [
+          if (context.isCompact)
+            FTooltip(
+              tipBuilder: (context, _) => const Text('Register Child'),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                child: FButton.icon(
+                  key: const Key('register_child_button'),
+                  onPress: () => context.push('/children/new'),
+                  child: const Icon(FLucideIcons.userPlus),
+                ),
+              ),
             )
-          : FloatingActionButton.extended(
+          else
+            FButton(
               key: const Key('register_child_button'),
-              icon: const Icon(Icons.person_add_outlined),
-              label: const Text('Register Child'),
-              onPressed: () => context.push('/children/new'),
+              prefix: const Icon(FLucideIcons.userPlus),
+              onPress: () => context.push('/children/new'),
+              child: const Text('Register Child'),
             ),
-      body: SafeArea(
+        ],
+      ),
+      child: SafeArea(
+        top: false,
         child: ContentConstraint(
           maxWidth: 1200,
           child: Column(
@@ -80,7 +93,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                 child: rosterAsync.when(
                   loading: () => const Center(
                     key: Key('children_roster_loading'),
-                    child: CircularProgressIndicator(),
+                    child: FCircularProgress(),
                   ),
                   error: (error, _) => Center(
                     key: const Key('children_roster_error'),
@@ -90,7 +103,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.error_outline_rounded,
+                            FLucideIcons.circleAlert,
                             size: 48,
                             color: tokens.crimson,
                           ),
@@ -106,17 +119,17 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                           Text(
                             error.toString(),
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
+                            style: typography.body.xs2.copyWith(
                               color: tokens.inkMuted,
                             ),
                           ),
                           const SizedBox(height: 16),
-                          FilledButton.icon(
+                          FButton(
                             key: const Key('children_roster_retry_button'),
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Retry'),
-                            onPressed: () =>
+                            prefix: const Icon(FLucideIcons.refreshCw),
+                            onPress: () =>
                                 ref.invalidate(childrenRosterProvider),
+                            child: const Text('Retry'),
                           ),
                         ],
                       ),
@@ -124,14 +137,18 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                   ),
                   data: (paginated) {
                     if (paginated.items.isEmpty) {
-                      return _buildEmptyState(theme, filterNotifier);
+                      return _ChildrenEmptyState(
+                        onClearFilters: () {
+                          _searchController.clear();
+                          filterNotifier.reset();
+                        },
+                      );
                     }
-                    return _buildRosterList(
-                      context,
-                      paginated,
-                      filter.page,
-                      filter.pageSize,
-                      filterNotifier,
+                    return _ChildrenRosterList(
+                      paginated: paginated,
+                      currentPage: filter.page,
+                      pageSize: filter.pageSize,
+                      filterNotifier: filterNotifier,
                     );
                   },
                 ),
@@ -142,11 +159,16 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
       ),
     );
   }
+}
 
-  Widget _buildEmptyState(
-    ThemeData theme,
-    ChildrenFilterNotifier filterNotifier,
-  ) {
+class _ChildrenEmptyState extends StatelessWidget {
+  const _ChildrenEmptyState({required this.onClearFilters});
+
+  final VoidCallback onClearFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     return Center(
       key: const Key('children_roster_empty'),
@@ -155,11 +177,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.people_outline_rounded,
-              size: 56,
-              color: tokens.inkMuted,
-            ),
+            Icon(FLucideIcons.users, size: 56, color: tokens.inkMuted),
             const SizedBox(height: 16),
             Text(
               'No children found matching criteria',
@@ -169,9 +187,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
             Text(
               'Try clearing some filters or register a new child.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: tokens.inkMuted,
-              ),
+              style: typography.body.sm.copyWith(color: tokens.inkMuted),
             ),
             const SizedBox(height: 20),
             Wrap(
@@ -179,17 +195,15 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
               runSpacing: 8,
               alignment: WrapAlignment.center,
               children: [
-                OutlinedButton(
+                FButton(
                   key: const Key('empty_state_clear_filters_button'),
-                  onPressed: () {
-                    _searchController.clear();
-                    filterNotifier.reset();
-                  },
+                  variant: .outline,
+                  onPress: onClearFilters,
                   child: const Text('Clear Filters'),
                 ),
-                FilledButton(
+                FButton(
                   key: const Key('empty_state_register_child_button'),
-                  onPressed: () => context.push('/children/new'),
+                  onPress: () => context.push('/children/new'),
                   child: const Text('Register Child'),
                 ),
               ],
@@ -199,14 +213,23 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
       ),
     );
   }
+}
 
-  Widget _buildRosterList(
-    BuildContext context,
-    PaginatedChildren paginated,
-    int currentPage,
-    int pageSize,
-    ChildrenFilterNotifier filterNotifier,
-  ) {
+class _ChildrenRosterList extends StatelessWidget {
+  const _ChildrenRosterList({
+    required this.paginated,
+    required this.currentPage,
+    required this.pageSize,
+    required this.filterNotifier,
+  });
+
+  final PaginatedChildren paginated;
+  final int currentPage;
+  final int pageSize;
+  final ChildrenFilterNotifier filterNotifier;
+
+  @override
+  Widget build(BuildContext context) {
     final rosterContent = ResponsiveBuilder(
       compact: ListView.builder(
         key: const Key('children_compact_list'),

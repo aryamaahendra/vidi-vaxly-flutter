@@ -1,11 +1,14 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/facility.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/widgets/app_filter_chip.dart';
 import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../providers/children_providers.dart';
 
@@ -32,10 +35,9 @@ class ChildrenFilterBar extends ConsumerWidget {
   final String wilayahScope;
 
   void _openFilterSheet(BuildContext context) {
-    showModalBottomSheet<void>(
+    showFSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+      side: FLayout.btt,
       builder: (sheetContext) => _FilterStudioBottomSheet(
         searchController: searchController,
         wilayahScope: wilayahScope,
@@ -89,7 +91,7 @@ class ChildrenFilterBar extends ConsumerWidget {
               _PlushFilterButton(
                 key: const Key('bottom_sheet_filter_button'),
                 label: 'Filters',
-                icon: Icons.tune_rounded,
+                icon: FLucideIcons.slidersHorizontal,
                 selected: filterCount > 0,
                 badgeCount: filterCount,
                 onTap: () => _openFilterSheet(context),
@@ -117,24 +119,28 @@ class ChildrenFilterBar extends ConsumerWidget {
                   ),
                 ),
               if (filter.immunizationStatus != null)
-                InputChip(
-                  label: Text(_statusLabel(filter.immunizationStatus)),
-                  onDeleted: () => filterNotifier.setImmunizationStatus(null),
+                AppFilterChip(
+                  label: _statusLabel(filter.immunizationStatus),
+                  selected: true,
+                  onSelected: (_) => filterNotifier.setImmunizationStatus(null),
                 ),
               if (filter.sex != null)
-                InputChip(
-                  label: Text('Sex: ${_sexLabel(filter.sex)}'),
-                  onDeleted: () => filterNotifier.setSex(null),
+                AppFilterChip(
+                  label: 'Sex: ${_sexLabel(filter.sex)}',
+                  selected: true,
+                  onSelected: (_) => filterNotifier.setSex(null),
                 ),
               if (filter.facilityId != null)
-                InputChip(
-                  label: Text(facilityName ?? 'Facility'),
-                  onDeleted: () => filterNotifier.setFacilityId(null),
+                AppFilterChip(
+                  label: facilityName ?? 'Facility',
+                  selected: true,
+                  onSelected: (_) => filterNotifier.setFacilityId(null),
                 ),
               if (filter.wilayahId != null)
-                InputChip(
-                  label: const Text('Wilayah'),
-                  onDeleted: () {
+                AppFilterChip(
+                  label: 'Wilayah',
+                  selected: true,
+                  onSelected: (_) {
                     ref
                         .read(wilayahCascadeFamily(wilayahScope).notifier)
                         .reset();
@@ -142,11 +148,11 @@ class ChildrenFilterBar extends ConsumerWidget {
                   },
                 ),
               if (anyActive)
-                ActionChip(
+                AppFilterChip(
                   key: const Key('children_filter_clear_all'),
-                  avatar: const Icon(Icons.close_rounded, size: 15),
-                  label: const Text('Clear all'),
-                  onPressed: () =>
+                  label: 'Clear all',
+                  selected: false,
+                  onSelected: (_) =>
                       _resetAllFilters(ref, searchController, wilayahScope),
                 ),
             ],
@@ -222,45 +228,37 @@ class _ChildrenSearchField extends StatelessWidget {
       valueListenable: controller,
       builder: (context, value, _) {
         final hasText = value.text.isNotEmpty;
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: _kFilterControlHeight),
-          child: TextField(
-            key: const Key('children_search_input'),
-            controller: controller,
-            textInputAction: TextInputAction.search,
-            textAlignVertical: TextAlignVertical.center,
-            decoration: InputDecoration(
-              isDense: true,
-              constraints: const BoxConstraints(
-                minHeight: _kFilterControlHeight,
-              ),
-              hintText: hintText,
-              filled: true,
-              fillColor: tokens.inputBg,
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: tokens.inkMuted,
-                size: 20,
-              ),
-              suffixIcon: hasText
-                  ? IconButton(
-                      key: const Key('children_search_clear_button'),
-                      tooltip: 'Clear search',
-                      icon: Icon(
-                        Icons.close_rounded,
-                        color: tokens.inkMuted,
-                        size: 18,
-                      ),
-                      onPressed: onCleared,
-                    )
-                  : null,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 12,
-              ),
-            ),
-            onSubmitted: onSubmitted,
+        return FTextField(
+          key: const Key('children_search_input'),
+          control: FTextFieldControl.managed(controller: controller),
+          hint: hintText,
+          textInputAction: TextInputAction.search,
+          prefixBuilder: (context, style, variants) => Padding(
+            padding: const EdgeInsets.only(left: 12, right: 6),
+            child: Icon(FLucideIcons.search, color: tokens.inkMuted, size: 18),
           ),
+          suffixBuilder: hasText
+              ? (context, style, variants) => FTooltip(
+                  tipBuilder: (context, _) => const Text('Clear search'),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    child: FButton.icon(
+                      key: const Key('children_search_clear_button'),
+                      variant: .ghost,
+                      onPress: onCleared,
+                      child: Icon(
+                        FLucideIcons.x,
+                        color: tokens.inkMuted,
+                        size: 16,
+                      ),
+                    ),
+                  ),
+                )
+              : null,
+          onSubmit: onSubmitted,
         );
       },
     );
@@ -285,67 +283,60 @@ class _PlushFilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final bg = selected ? tokens.primarySoft : tokens.surface;
     final fg = selected ? tokens.primarySoftText : tokens.ink;
 
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(tokens.inputRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(tokens.inputRadius),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: _kFilterControlHeight),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(tokens.inputRadius),
-            border: Border.all(
-              color: selected ? tokens.borderStrong : tokens.borderColor,
-              width: tokens.borderWidth,
-            ),
+    return FTappable(
+      onPress: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: _kFilterControlHeight),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(tokens.inputRadius),
+          border: Border.all(
+            color: selected ? tokens.borderStrong : tokens.borderColor,
+            width: tokens.borderWidth,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 17, color: fg),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: fg,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 17, color: fg),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              label,
+              style: typography.body.xs2.copyWith(
+                color: fg,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+            if (badgeCount > 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: tokens.accent,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: tokens.borderStrong, width: 1),
+                ),
+                child: Text(
+                  '$badgeCount',
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.onAccent,
+                  ),
                 ),
               ),
-              if (badgeCount > 0) ...[
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tokens.accent,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: tokens.borderStrong, width: 1),
-                  ),
-                  child: Text(
-                    '$badgeCount',
-                    style: AppTheme.monoTextStyle(
-                      context,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.onAccent,
-                    ),
-                  ),
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -363,7 +354,7 @@ class _FilterStudioBottomSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final filter = ref.watch(childrenFilterProvider);
     final filterNotifier = ref.read(childrenFilterProvider.notifier);
@@ -408,8 +399,9 @@ class _FilterStudioBottomSheet extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      TextButton(
-                        onPressed: () => _resetAllFilters(
+                      FButton(
+                        variant: .ghost,
+                        onPress: () => _resetAllFilters(
                           ref,
                           searchController,
                           wilayahScope,
@@ -430,7 +422,7 @@ class _FilterStudioBottomSheet extends ConsumerWidget {
                   children: [
                     Text(
                       'Immunization Status',
-                      style: theme.textTheme.labelMedium?.copyWith(
+                      style: typography.body.xs2.copyWith(
                         color: tokens.inkMuted,
                         fontWeight: FontWeight.w700,
                       ),
@@ -444,7 +436,7 @@ class _FilterStudioBottomSheet extends ConsumerWidget {
 
                     Text(
                       'Sex',
-                      style: theme.textTheme.labelMedium?.copyWith(
+                      style: typography.body.xs2.copyWith(
                         color: tokens.inkMuted,
                         fontWeight: FontWeight.w700,
                       ),
@@ -479,7 +471,7 @@ class _FilterStudioBottomSheet extends ConsumerWidget {
 
                     Text(
                       'Wilayah',
-                      style: theme.textTheme.labelMedium?.copyWith(
+                      style: typography.body.xs2.copyWith(
                         color: tokens.inkMuted,
                         fontWeight: FontWeight.w700,
                       ),
@@ -496,8 +488,8 @@ class _FilterStudioBottomSheet extends ConsumerWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
+              child: FButton(
+                onPress: () => Navigator.of(context).pop(),
                 child: const Text('Done'),
               ),
             ),
@@ -520,9 +512,7 @@ class _QuickStatusStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
-    final statusColors =
-        Theme.of(context).extension<ClinicalStatusColors>() ??
-        ClinicalStatusColors.fromTokens(tokens);
+    final statusColors = context.theme.extension<ClinicalStatusColors>();
 
     final options = <(ChildOverallStatus?, String, Key, Color?, Color?)>[
       (null, 'All', const Key('filter_chip_status_all'), null, null),
@@ -558,29 +548,25 @@ class _QuickStatusStrip extends StatelessWidget {
         final bg = selected ? (selBg ?? tokens.primarySoft) : tokens.surface;
         final fg = selected ? (selFg ?? tokens.primarySoftText) : tokens.ink;
 
-        return Material(
-          color: bg,
-          borderRadius: BorderRadius.circular(tokens.badgeRadius),
-          child: InkWell(
-            key: key,
-            onTap: () => onChanged(status),
-            borderRadius: BorderRadius.circular(tokens.badgeRadius),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 40),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                border: Border.all(
-                  color: selected ? tokens.borderStrong : tokens.borderColor,
-                  width: tokens.borderWidth,
-                ),
+        return FTappable(
+          key: key,
+          onPress: () => onChanged(status),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(tokens.badgeRadius),
+              border: Border.all(
+                color: selected ? tokens.borderStrong : tokens.borderColor,
+                width: tokens.borderWidth,
               ),
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: fg,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                ),
+            ),
+            child: Text(
+              label,
+              style: context.theme.typography.body.xs2.copyWith(
+                color: fg,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
           ),
@@ -625,9 +611,13 @@ class _SexSegmentedRow extends StatelessWidget {
             onTap: () => onChanged(sex),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: isSelected ? tokens.surface : Colors.transparent,
+                color: isSelected
+                    ? tokens.surface
+                    : tokens.surface.withValues(alpha: 0),
                 borderRadius: BorderRadius.circular(tokens.badgeRadius - 3),
                 border: isSelected
                     ? Border.all(color: tokens.borderStrong, width: 1.25)
@@ -635,7 +625,7 @@ class _SexSegmentedRow extends StatelessWidget {
               ),
               child: Text(
                 label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                style: context.theme.typography.body.xs2.copyWith(
                   color: isSelected ? tokens.ink : tokens.inkMuted,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),
@@ -659,34 +649,32 @@ class _PlushFacilityDropdown extends StatelessWidget {
   final String? selectedFacilityId;
   final ValueChanged<String?> onChanged;
 
+  // FSelect<String> requires non-null item values, so use a sentinel for "All".
+  static const _allFacilitiesValue = '__all__';
+
   @override
   Widget build(BuildContext context) {
     final safeValue = facilities.any((f) => f.id == selectedFacilityId)
-        ? selectedFacilityId
-        : null;
+        ? selectedFacilityId!
+        : _allFacilitiesValue;
 
-    return DropdownButtonFormField<String?>(
+    return FSelect<String>(
       key: const Key('children_filter_facility_dropdown'),
-      initialValue: safeValue,
-      isExpanded: true,
-      decoration: const InputDecoration(
-        labelText: 'Facility',
-        prefixIcon: Icon(Icons.local_hospital_outlined, size: 18),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      control: FSelectControl.managed(
+        initial: safeValue,
+        onChange: (val) =>
+            onChanged(val == null || val == _allFacilitiesValue ? null : val),
       ),
-      items: [
-        const DropdownMenuItem<String?>(
-          value: null,
-          child: Text('All Facilities'),
-        ),
-        ...facilities.map(
-          (f) => DropdownMenuItem<String?>(
-            value: f.id,
-            child: Text(f.name, overflow: TextOverflow.ellipsis),
-          ),
-        ),
-      ],
-      onChanged: onChanged,
+      label: const Text('Facility'),
+      hint: 'All Facilities',
+      prefixBuilder: (context, style, variants) => const Padding(
+        padding: EdgeInsets.only(left: 12, right: 6),
+        child: Icon(FLucideIcons.hospital, size: 18),
+      ),
+      items: {
+        'All Facilities': _allFacilitiesValue,
+        for (final f in facilities) f.name: f.id,
+      },
     );
   }
 }

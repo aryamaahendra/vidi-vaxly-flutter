@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/utils/breakpoints.dart';
 
-const double _kStepperControlHeight = 40;
+const double _kStepperControlHeight = 48;
 
 /// Footer split pagination stepper for the Children roster.
 ///
@@ -34,7 +35,6 @@ class ChildrenPaginationControls extends StatelessWidget {
     }
 
     final tokens = context.visualTokens;
-    final isCompact = context.isCompact;
     final safeTotalPages = totalPages < 1 ? 1 : totalPages;
     final onPrevious = currentPage > 1
         ? () => onPageSelected(currentPage - 1)
@@ -43,9 +43,8 @@ class ChildrenPaginationControls extends StatelessWidget {
         ? () => onPageSelected(currentPage + 1)
         : null;
 
-    // Pad right on compact screens so controls stay clear of the bottom-right FAB.
     return Padding(
-      padding: EdgeInsets.fromLTRB(0, 10, isCompact ? 68 : 0, 10),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -112,64 +111,84 @@ class _StepperControlsRow extends StatelessWidget {
 
   void _showQuickJumpDialog(BuildContext context) {
     final pageCount = totalPages.clamp(1, _pageSizesDialogLimit);
-    showDialog<void>(
+    showFDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Jump to Page'),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360, maxHeight: 280),
-          child: SingleChildScrollView(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: List<Widget>.generate(pageCount, (index) {
-                final page = index + 1;
-                final isActive = page == currentPage;
-                final tokens = dialogContext.visualTokens;
-                return Material(
-                  color: isActive ? tokens.accent : tokens.surface,
-                  borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                  child: InkWell(
-                    onTap: () {
-                      Navigator.of(dialogContext).pop();
-                      onPageSelected(page);
-                    },
-                    borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                    child: Container(
-                      width: _kStepperControlHeight,
-                      height: _kStepperControlHeight,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                        border: Border.all(
-                          color: isActive
-                              ? tokens.borderStrong
-                              : tokens.borderColor,
-                          width: tokens.borderWidth,
+      builder: (dialogContext, style, animation) => FDialog(
+        animation: animation,
+        builder: (context, dialogStyle) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Jump to Page', style: dialogStyle.titleTextStyle),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 360,
+                  maxHeight: 280,
+                ),
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: List<Widget>.generate(pageCount, (index) {
+                      final page = index + 1;
+                      final isActive = page == currentPage;
+                      final tokens = dialogContext.visualTokens;
+                      return FTappable(
+                        onPress: () {
+                          Navigator.of(dialogContext).pop();
+                          onPageSelected(page);
+                        },
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minWidth: _kStepperControlHeight,
+                            minHeight: _kStepperControlHeight,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: isActive ? tokens.accent : tokens.surface,
+                            borderRadius: BorderRadius.circular(
+                              tokens.badgeRadius,
+                            ),
+                            border: Border.all(
+                              color: isActive
+                                  ? tokens.borderStrong
+                                  : tokens.borderColor,
+                              width: tokens.borderWidth,
+                            ),
+                          ),
+                          child: Text(
+                            '$page',
+                            style: AppTheme.monoTextStyle(
+                              dialogContext,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isActive ? tokens.onAccent : tokens.ink,
+                            ),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        '$page',
-                        style: AppTheme.monoTextStyle(
-                          dialogContext,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: isActive ? tokens.onAccent : tokens.ink,
-                        ),
-                      ),
-                    ),
+                      );
+                    }),
                   ),
-                );
-              }),
-            ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  FButton(
+                    variant: .outline,
+                    onPress: () => Navigator.of(dialogContext).pop(),
+                    child: const Text('Close'),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
-          ),
-        ],
       ),
     );
   }
@@ -186,7 +205,7 @@ class _StepperControlsRow extends StatelessWidget {
         children: [
           if (!isCompact) ...[
             _PlushNavIconButton(
-              icon: Icons.first_page_rounded,
+              icon: FLucideIcons.chevronsLeft,
               tooltip: 'First page',
               onPressed: currentPage > 1 ? () => onPageSelected(1) : null,
             ),
@@ -194,44 +213,40 @@ class _StepperControlsRow extends StatelessWidget {
           ],
           _PlushNavIconButton(
             key: const Key('children_pagination_prev_button'),
-            icon: Icons.chevron_left_rounded,
+            icon: FLucideIcons.chevronLeft,
             tooltip: 'Previous page',
             onPressed: onPrevious,
           ),
           const SizedBox(width: 6),
           Flexible(
-            child: Material(
-              color: tokens.primarySoft,
-              borderRadius: BorderRadius.circular(tokens.badgeRadius),
-              child: InkWell(
-                key: const Key('children_pagination_jump_button'),
-                onTap: totalPages > 1
-                    ? () => _showQuickJumpDialog(context)
-                    : null,
-                borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: _kStepperControlHeight,
+            child: FTappable(
+              key: const Key('children_pagination_jump_button'),
+              onPress: totalPages > 1
+                  ? () => _showQuickJumpDialog(context)
+                  : null,
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: _kStepperControlHeight,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: tokens.primarySoft,
+                  borderRadius: BorderRadius.circular(tokens.badgeRadius),
+                  border: Border.all(
+                    color: tokens.borderColor,
+                    width: tokens.borderWidth,
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                    border: Border.all(
-                      color: tokens.borderColor,
-                      width: tokens.borderWidth,
-                    ),
-                  ),
-                  child: Text(
-                    'Page $currentPage of $totalPages',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTheme.monoTextStyle(
-                      context,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.primarySoftText,
-                    ),
+                ),
+                child: Text(
+                  'Page $currentPage of $totalPages',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: tokens.primarySoftText,
                   ),
                 ),
               ),
@@ -240,14 +255,14 @@ class _StepperControlsRow extends StatelessWidget {
           const SizedBox(width: 6),
           _PlushNavIconButton(
             key: const Key('children_pagination_next_button'),
-            icon: Icons.chevron_right_rounded,
+            icon: FLucideIcons.chevronRight,
             tooltip: 'Next page',
             onPressed: onNext,
           ),
           if (!isCompact) ...[
             const SizedBox(width: 6),
             _PlushNavIconButton(
-              icon: Icons.last_page_rounded,
+              icon: FLucideIcons.chevronsRight,
               tooltip: 'Last page',
               onPressed: currentPage < totalPages
                   ? () => onPageSelected(totalPages)
@@ -277,34 +292,32 @@ class _PlushNavIconButton extends StatelessWidget {
     final tokens = context.visualTokens;
     final enabled = onPressed != null;
 
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: enabled ? tokens.surface : tokens.paperAlt,
-        borderRadius: BorderRadius.circular(tokens.badgeRadius),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(tokens.badgeRadius),
-          child: Container(
-            width: _kStepperControlHeight,
-            height: _kStepperControlHeight,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(tokens.badgeRadius),
-              border: Border.all(
-                color: enabled
-                    ? tokens.borderColor
-                    : tokens.borderColor.withValues(alpha: 0.35),
-                width: tokens.borderWidth,
-              ),
-            ),
-            child: Icon(
-              icon,
-              size: 18,
+    return FTooltip(
+      tipBuilder: (context, _) => Text(tooltip),
+      child: FTappable(
+        onPress: onPressed,
+        child: Container(
+          constraints: const BoxConstraints(
+            minWidth: _kStepperControlHeight,
+            minHeight: _kStepperControlHeight,
+          ),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: enabled ? tokens.surface : tokens.paperAlt,
+            borderRadius: BorderRadius.circular(tokens.badgeRadius),
+            border: Border.all(
               color: enabled
-                  ? tokens.ink
-                  : tokens.inkMuted.withValues(alpha: 0.45),
+                  ? tokens.borderColor
+                  : tokens.borderColor.withValues(alpha: 0.35),
+              width: tokens.borderWidth,
             ),
+          ),
+          child: Icon(
+            icon,
+            size: 18,
+            color: enabled
+                ? tokens.ink
+                : tokens.inkMuted.withValues(alpha: 0.45),
           ),
         ),
       ),
@@ -327,19 +340,25 @@ class _PageSizeDropdownButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
 
-    return PopupMenuButton<int>(
+    return FPopoverMenu.tiles(
       key: const Key('children_pagination_page_size_button'),
-      tooltip: 'Items per page',
-      onSelected: onPageSizeChanged,
-      itemBuilder: (_) => _pageSizes
-          .map(
-            (size) =>
-                PopupMenuItem<int>(value: size, child: Text('$size / page')),
-          )
-          .toList(),
+      menu: [
+        FTileGroup(
+          children: _pageSizes
+              .map(
+                (size) => FTile(
+                  title: Text('$size / page'),
+                  onPress: () => onPageSizeChanged(size),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+      builder: (context, controller, child) =>
+          FTappable(onPress: controller.toggle, child: child!),
       child: Container(
-        height: _kStepperControlHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        constraints: const BoxConstraints(minHeight: _kStepperControlHeight),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: tokens.surface,
@@ -362,11 +381,7 @@ class _PageSizeDropdownButton extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 16,
-              color: tokens.inkMuted,
-            ),
+            Icon(FLucideIcons.chevronDown, size: 16, color: tokens.inkMuted),
           ],
         ),
       ),

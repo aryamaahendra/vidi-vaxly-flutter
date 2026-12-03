@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
@@ -37,14 +38,13 @@ class ChildTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final primaryGuardian = child.guardians.firstOrNull;
 
-    return InkWell(
+    return FTappable(
       key: Key('child_row_${child.id}'),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(tokens.innerRadius),
+      onPress: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
@@ -69,7 +69,7 @@ class ChildTableRow extends StatelessWidget {
                       children: [
                         Text(
                           child.name,
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                          style: typography.body.sm.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -104,9 +104,7 @@ class ChildTableRow extends StatelessWidget {
                   ),
                   Text(
                     _formatAge(child.dateOfBirth),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: tokens.inkMuted,
-                    ),
+                    style: typography.body.xs3.copyWith(color: tokens.inkMuted),
                   ),
                 ],
               ),
@@ -116,7 +114,7 @@ class ChildTableRow extends StatelessWidget {
               width: 70,
               child: Text(
                 child.sex == ChildSex.male ? 'Male' : 'Female',
-                style: theme.textTheme.bodySmall,
+                style: typography.body.xs2,
               ),
             ),
             // Wilayah
@@ -124,7 +122,7 @@ class ChildTableRow extends StatelessWidget {
               flex: 2,
               child: Text(
                 child.wilayah.name,
-                style: theme.textTheme.bodySmall,
+                style: typography.body.xs2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -135,7 +133,7 @@ class ChildTableRow extends StatelessWidget {
                 primaryGuardian != null
                     ? '${primaryGuardian.name} (${primaryGuardian.relationshipType.toWire().toLowerCase()})'
                     : '-',
-                style: theme.textTheme.bodySmall,
+                style: typography.body.xs2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -165,7 +163,7 @@ class ChildTableRow extends StatelessWidget {
                     ),
                   if (child.latestGrowthMeasurement == null &&
                       child.lastVisitDate == null)
-                    Text('-', style: theme.textTheme.bodySmall),
+                    Text('-', style: typography.body.xs2),
                 ],
               ),
             ),
