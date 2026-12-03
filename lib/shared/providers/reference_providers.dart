@@ -341,8 +341,10 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         level: WilayahLevel.provinsi,
         pageSize: 1000,
       );
+      if (!ref.mounted) return;
       state = state.copyWith(provinsiList: res.items, isLoading: false);
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }

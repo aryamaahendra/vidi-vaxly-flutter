@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/utils/breakpoints.dart';
-
 import '../../../../shared/models/paginated_children.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
@@ -45,6 +44,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
     final filter = ref.watch(childrenFilterProvider);
     final filterNotifier = ref.read(childrenFilterProvider.notifier);
     final rosterAsync = ref.watch(childrenRosterProvider);
+    final totalCount = rosterAsync.asData?.value.total;
 
     return Scaffold(
       floatingActionButton: context.isCompact
@@ -66,10 +66,14 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 16),
-              // Search & Filter controls
-              ChildrenFilterBar(searchController: _searchController),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+
+              // Search & Filter controls (Bottom-Sheet Studio)
+              ChildrenFilterBar(
+                searchController: _searchController,
+                totalCount: totalCount,
+              ),
+              const SizedBox(height: 14),
 
               // Roster Content Area
               Expanded(
@@ -126,6 +130,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                       context,
                       paginated,
                       filter.page,
+                      filter.pageSize,
                       filterNotifier,
                     );
                   },
@@ -169,8 +174,10 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
               children: [
                 OutlinedButton(
                   key: const Key('empty_state_clear_filters_button'),
@@ -180,7 +187,6 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                   },
                   child: const Text('Clear Filters'),
                 ),
-                const SizedBox(width: 12),
                 FilledButton(
                   key: const Key('empty_state_register_child_button'),
                   onPressed: () => context.push('/children/new'),
@@ -198,121 +204,115 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
     BuildContext context,
     PaginatedChildren paginated,
     int currentPage,
+    int pageSize,
     ChildrenFilterNotifier filterNotifier,
   ) {
-    return Column(
-      children: [
-        Expanded(
-          child: ResponsiveBuilder(
-            compact: ListView.builder(
-              key: const Key('children_compact_list'),
-              itemCount: paginated.items.length,
-              itemBuilder: (context, index) {
-                final child = paginated.items[index];
-                return ChildCard(
-                  child: child,
-                  onTap: () => context.push('/children/${child.id}'),
-                );
-              },
+    final rosterContent = ResponsiveBuilder(
+      compact: ListView.builder(
+        key: const Key('children_compact_list'),
+        itemCount: paginated.items.length,
+        itemBuilder: (context, index) {
+          final child = paginated.items[index];
+          return ChildCard(
+            child: child,
+            onTap: () => context.push('/children/${child.id}'),
+          );
+        },
+      ),
+      expanded: Column(
+        children: [
+          // Table header
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: context.visualTokens.paperAlt,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: context.visualTokens.borderColor,
+                width: context.visualTokens.borderWidth,
+              ),
             ),
-            expanded: Column(
-              children: [
-                // Table header
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.visualTokens.paperAlt,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: context.visualTokens.borderColor,
-                      width: context.visualTokens.borderWidth,
-                    ),
-                  ),
-                  child: Row(
-                    children: const [
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          'Child Name / MRID',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          'DOB / Age',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 70,
-                        child: Text(
-                          'Sex',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          'Wilayah',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          'Primary Guardian',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          'Growth / Visit',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 155,
-                        child: Text(
-                          'Status',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
+            child: Row(
+              children: const [
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    'Child Name / MRID',
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 Expanded(
-                  child: ListView.builder(
-                    key: const Key('children_expanded_table'),
-                    itemCount: paginated.items.length,
-                    itemBuilder: (context, index) {
-                      final child = paginated.items[index];
-                      return ChildTableRow(
-                        child: child,
-                        onTap: () => context.push('/children/${child.id}'),
-                      );
-                    },
+                  flex: 2,
+                  child: Text(
+                    'DOB / Age',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                SizedBox(
+                  width: 70,
+                  child: Text(
+                    'Sex',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'Wilayah',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'Primary Guardian',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'Growth / Visit',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                SizedBox(
+                  width: 155,
+                  child: Text(
+                    'Status',
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
             ),
           ),
-        ),
-        // Pagination Controls
+          Expanded(
+            child: ListView.builder(
+              key: const Key('children_expanded_table'),
+              itemCount: paginated.items.length,
+              itemBuilder: (context, index) {
+                final child = paginated.items[index];
+                return ChildTableRow(
+                  child: child,
+                  onTap: () => context.push('/children/${child.id}'),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Column(
+      children: [
+        Expanded(child: rosterContent),
         ChildrenPaginationControls(
           currentPage: currentPage,
           totalPages: paginated.totalPages,
           totalItems: paginated.total,
-          onPrevious: currentPage > 1
-              ? () => filterNotifier.setPage(currentPage - 1)
-              : null,
-          onNext: currentPage < paginated.totalPages
-              ? () => filterNotifier.setPage(currentPage + 1)
-              : null,
+          pageSize: pageSize,
+          onPageSelected: filterNotifier.setPage,
+          onPageSizeChanged: filterNotifier.setPageSize,
         ),
       ],
     );

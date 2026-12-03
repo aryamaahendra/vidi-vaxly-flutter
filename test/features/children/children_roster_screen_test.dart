@@ -253,8 +253,12 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    // Select female chip
+    // Open Bottom-Sheet filter studio and select female
+    await tester.tap(find.byKey(const Key('bottom_sheet_filter_button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('filter_chip_sex_female')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
     // Clear filters button should appear
@@ -289,17 +293,105 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Page 1 of 2'), findsOneWidget);
-    expect(find.text('Total: 25 children'), findsOneWidget);
+    expect(find.text('1–15 of 25'), findsOneWidget);
 
-    // Previous should be disabled
-    final prevBtn = tester.widget<IconButton>(
-      find.byKey(const Key('children_pagination_prev_button')),
-    );
-    expect(prevBtn.onPressed, isNull);
+    // Verify equal heights on search input + filter button (48px) and stepper controls (40px)
+    final searchHeight = tester
+        .getSize(find.byKey(const Key('children_search_input')))
+        .height;
+    final filterButtonHeight = tester
+        .getSize(find.byKey(const Key('bottom_sheet_filter_button')))
+        .height;
+    expect(searchHeight, 48.0);
+    expect(filterButtonHeight, 48.0);
+
+    final prevHeight = tester
+        .getSize(find.byKey(const Key('children_pagination_prev_button')))
+        .height;
+    final jumpHeight = tester
+        .getSize(find.byKey(const Key('children_pagination_jump_button')))
+        .height;
+    final pageSizeHeight = tester
+        .getSize(find.byKey(const Key('children_pagination_page_size_button')))
+        .height;
+    expect(prevHeight, 40.0);
+    expect(jumpHeight, 40.0);
+    expect(pageSizeHeight, 40.0);
 
     // Tap Next
     await tester.tap(find.byKey(const Key('children_pagination_next_button')));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('Footer pagination renders cleanly at both 400px and 1000px', (
+    tester,
+  ) async {
+    for (final size in [const Size(400, 800), const Size(1000, 800)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final fakeRepo = FakeChildrenRepository(
+        childrenList: PaginatedChildren(
+          items: [sampleChild1, sampleChild2],
+          total: 42,
+          page: 1,
+          pageSize: 15,
+          totalPages: 3,
+        ),
+      );
+      final fakeFacilityRepo = FakeFacilityRepository();
+
+      await tester.pumpWidget(
+        createWidgetUnderTest(
+          fakeRepo: fakeRepo,
+          fakeFacilityRepo: fakeFacilityRepo,
+          surfaceSize: size,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Page 1 of 3'), findsOneWidget);
+      expect(find.text('1–15 of 42'), findsOneWidget);
+    }
+  });
+
+  testWidgets('BottomSheetStudio filter bar opens modal sheet', (tester) async {
+    final fakeRepo = FakeChildrenRepository(
+      childrenList: PaginatedChildren(
+        items: [sampleChild1],
+        total: 1,
+        page: 1,
+        pageSize: 15,
+        totalPages: 1,
+      ),
+    );
+    final fakeFacilityRepo = FakeFacilityRepository();
+
+    await tester.pumpWidget(
+      createWidgetUnderTest(
+        fakeRepo: fakeRepo,
+        fakeFacilityRepo: fakeFacilityRepo,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Pagination stepper remains visible even on a single-page roster
+    expect(find.text('Page 1 of 1'), findsOneWidget);
+    expect(find.text('1–1 of 1'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bottom_sheet_filter_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Filter Children'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('filter_chip_sex_male')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sex: Male'), findsOneWidget);
   });
 
   testWidgets(

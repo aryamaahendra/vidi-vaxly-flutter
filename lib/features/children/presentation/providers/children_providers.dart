@@ -151,6 +151,11 @@ class ChildrenFilterNotifier extends Notifier<ChildrenFilterState> {
     state = state.copyWith(page: page);
   }
 
+  void setPageSize(int pageSize) {
+    if (pageSize <= 0 || pageSize == state.pageSize) return;
+    state = state.copyWith(page: 1, pageSize: pageSize);
+  }
+
   void reset() {
     state = const ChildrenFilterState();
   }
