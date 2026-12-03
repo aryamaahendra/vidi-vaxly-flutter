@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
@@ -43,31 +44,25 @@ class OverdueTableRow extends StatelessWidget {
 
   void _copyPhoneNumber(BuildContext context, String phone) {
     Clipboard.setData(ClipboardData(text: phone));
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Copied $phone to clipboard'),
-        duration: const Duration(seconds: 2),
-      ),
+    showFToast(
+      context: context,
+      title: Text('Copied $phone to clipboard'),
+      icon: const Icon(FLucideIcons.check),
+      duration: const Duration(seconds: 2),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     final tokens = context.visualTokens;
-    final clinicalColors =
-        theme.extension<ClinicalStatusColors>() ??
-        (theme.brightness == Brightness.dark
-            ? ClinicalStatusColors.dark
-            : ClinicalStatusColors.light);
+    final clinicalColors = theme.extension<ClinicalStatusColors>();
 
     final primaryGuardian = child.guardians.firstOrNull;
 
-    return InkWell(
+    return GestureDetector(
       key: Key('overdue_row_${child.id}'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(tokens.innerRadius),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
@@ -94,7 +89,7 @@ class OverdueTableRow extends StatelessWidget {
                       children: [
                         Text(
                           child.name,
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                          style: theme.typography.body.sm.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -132,7 +127,7 @@ class OverdueTableRow extends StatelessWidget {
                   ),
                   Text(
                     child.sex == ChildSex.male ? 'Male' : 'Female',
-                    style: theme.textTheme.labelSmall?.copyWith(
+                    style: theme.typography.body.xs.copyWith(
                       color: tokens.inkMuted,
                     ),
                   ),
@@ -149,14 +144,14 @@ class OverdueTableRow extends StatelessWidget {
                 children: [
                   Text(
                     child.wilayahName,
-                    style: theme.textTheme.bodySmall,
+                    style: theme.typography.body.xs,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (child.facilityName != null &&
                       child.facilityName!.trim().isNotEmpty)
                     Text(
                       child.facilityName!,
-                      style: theme.textTheme.labelSmall?.copyWith(
+                      style: theme.typography.body.xs.copyWith(
                         color: tokens.inkMuted,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -182,7 +177,6 @@ class OverdueTableRow extends StatelessWidget {
                             color: clinicalColors.overdueContainer.withValues(
                               alpha: 0.5,
                             ),
-                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                               color: tokens.borderColor,
                               width: 1.25,
@@ -200,7 +194,7 @@ class OverdueTableRow extends StatelessWidget {
                         );
                       }).toList(),
                     )
-                  : Text('-', style: theme.textTheme.bodySmall),
+                  : Text('-', style: theme.typography.body.xs),
             ),
 
             // 5. Guardian Contact (with tap-to-copy phone)
@@ -213,7 +207,7 @@ class OverdueTableRow extends StatelessWidget {
                       children: [
                         Text(
                           '${primaryGuardian.name}${primaryGuardian.relationship != null ? ' (${primaryGuardian.relationship})' : ''}',
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: theme.typography.body.xs.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -221,9 +215,8 @@ class OverdueTableRow extends StatelessWidget {
                         if (primaryGuardian.phone != null &&
                             primaryGuardian.phone!.trim().isNotEmpty) ...[
                           const SizedBox(height: 2),
-                          InkWell(
+                          GestureDetector(
                             key: Key('copy_phone_${child.id}'),
-                            borderRadius: BorderRadius.circular(4),
                             onTap: () => _copyPhoneNumber(
                               context,
                               primaryGuardian.phone!,
@@ -232,7 +225,7 @@ class OverdueTableRow extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.phone_outlined,
+                                  FLucideIcons.phone,
                                   size: 12,
                                   color: tokens.primarySoftText,
                                 ),
@@ -254,7 +247,7 @@ class OverdueTableRow extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Icon(
-                                  Icons.copy_rounded,
+                                  FLucideIcons.copy,
                                   size: 11,
                                   color: tokens.primarySoftText,
                                 ),
@@ -264,7 +257,7 @@ class OverdueTableRow extends StatelessWidget {
                         ],
                       ],
                     )
-                  : Text('-', style: theme.textTheme.bodySmall),
+                  : Text('-', style: theme.typography.body.xs),
             ),
 
             // 6. Days Overdue Badge
@@ -301,16 +294,14 @@ class OverdueTableRow extends StatelessWidget {
 
             // 7. Action: Record Visit
             SizedBox(
-              width: 140,
-              child: FilledButton.tonalIcon(
+              width: 190,
+              child: FButton(
                 key: Key('record_visit_${child.id}'),
-                onPressed: onRecordVisit,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                ),
-                icon: const Icon(Icons.post_add_rounded, size: 16),
-                label: const Text(
+                variant: FButtonVariant.secondary,
+                size: FButtonSizeVariant.sm,
+                prefix: const Icon(FLucideIcons.filePlus2, size: 16),
+                onPress: onRecordVisit,
+                child: const Text(
                   'Record Visit',
                   style: TextStyle(fontSize: 12),
                 ),

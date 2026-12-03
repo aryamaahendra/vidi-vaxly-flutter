@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
+import '../../../../app/forui_wrapper.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/overdue.dart';
 import 'overdue_card.dart';
@@ -9,10 +10,10 @@ import 'overdue_pagination_controls.dart';
 import 'overdue_table_row.dart';
 
 Widget _overduePreviewWrapper(Widget child, {double maxWidth = 800}) {
-  return MaterialApp(
-    theme: AppTheme.lightTheme,
-    home: Scaffold(
-      body: SingleChildScrollView(
+  return ForuiWrapper(
+    child: FScaffold(
+      childPad: false,
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Center(
           child: ConstrainedBox(

@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 
@@ -43,11 +44,13 @@ class OverduePaginationControls extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton.outlined(
-                key: const Key('overdue_pagination_prev_button'),
-                icon: const Icon(Icons.chevron_left),
-                tooltip: 'Previous page',
-                onPressed: onPrevious,
+              FTooltip(
+                tipBuilder: (context, _) => const Text('Previous page'),
+                child: FButton.icon(
+                  key: const Key('overdue_pagination_prev_button'),
+                  onPress: onPrevious,
+                  child: const Icon(FLucideIcons.chevronLeft),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -61,11 +64,13 @@ class OverduePaginationControls extends StatelessWidget {
                   ),
                 ),
               ),
-              IconButton.outlined(
-                key: const Key('overdue_pagination_next_button'),
-                icon: const Icon(Icons.chevron_right),
-                tooltip: 'Next page',
-                onPressed: onNext,
+              FTooltip(
+                tipBuilder: (context, _) => const Text('Next page'),
+                child: FButton.icon(
+                  key: const Key('overdue_pagination_next_button'),
+                  onPress: onNext,
+                  child: const Icon(FLucideIcons.chevronRight),
+                ),
               ),
             ],
           ),

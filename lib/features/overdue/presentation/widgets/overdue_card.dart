@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
@@ -44,24 +45,19 @@ class OverdueCard extends StatelessWidget {
 
   void _copyPhoneNumber(BuildContext context, String phone) {
     Clipboard.setData(ClipboardData(text: phone));
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Copied $phone to clipboard'),
-        duration: const Duration(seconds: 2),
-      ),
+    showFToast(
+      context: context,
+      title: Text('Copied $phone to clipboard'),
+      icon: const Icon(FLucideIcons.check),
+      duration: const Duration(seconds: 2),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     final tokens = context.visualTokens;
-    final clinicalColors =
-        theme.extension<ClinicalStatusColors>() ??
-        (theme.brightness == Brightness.dark
-            ? ClinicalStatusColors.dark
-            : ClinicalStatusColors.light);
+    final clinicalColors = theme.extension<ClinicalStatusColors>();
 
     final primaryGuardian = child.guardians.firstOrNull;
 
@@ -143,19 +139,19 @@ class OverdueCard extends StatelessWidget {
                 _infoItem(
                   theme,
                   tokens,
-                  Icons.cake_outlined,
+                  FLucideIcons.cake,
                   '${_formatDate(child.dateOfBirth)} (${_formatAge(child.dateOfBirth)})',
                 ),
                 _infoItem(
                   theme,
                   tokens,
-                  child.sex == ChildSex.male ? Icons.male : Icons.female,
+                  FLucideIcons.user,
                   child.sex == ChildSex.male ? 'Male' : 'Female',
                 ),
                 _infoItem(
                   theme,
                   tokens,
-                  Icons.location_on_outlined,
+                  FLucideIcons.mapPin,
                   child.wilayahName,
                 ),
                 if (child.facilityName != null &&
@@ -163,7 +159,7 @@ class OverdueCard extends StatelessWidget {
                   _infoItem(
                     theme,
                     tokens,
-                    Icons.local_hospital_outlined,
+                    FLucideIcons.building2,
                     child.facilityName!,
                   ),
               ],
@@ -174,7 +170,7 @@ class OverdueCard extends StatelessWidget {
             if (child.overdueDoses.isNotEmpty) ...[
               Text(
                 'Overdue Doses:',
-                style: theme.textTheme.labelMedium?.copyWith(
+                style: theme.typography.body.xs.copyWith(
                   fontWeight: FontWeight.w700,
                   color: tokens.ink,
                 ),
@@ -193,7 +189,6 @@ class OverdueCard extends StatelessWidget {
                       color: clinicalColors.overdueContainer.withValues(
                         alpha: 0.5,
                       ),
-                      borderRadius: BorderRadius.circular(6),
                       border: Border.all(
                         color: tokens.borderColor,
                         width: 1.25,
@@ -205,7 +200,7 @@ class OverdueCard extends StatelessWidget {
                       runSpacing: 2,
                       children: [
                         Icon(
-                          Icons.vaccines_outlined,
+                          FLucideIcons.syringe,
                           size: 14,
                           color: clinicalColors.overdue,
                         ),
@@ -236,16 +231,16 @@ class OverdueCard extends StatelessWidget {
 
             // Guardian Contact Section
             if (primaryGuardian != null) ...[
-              Divider(height: 1, color: tokens.divider),
+              const FDivider(),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.person_outline, size: 16, color: tokens.inkMuted),
+                  Icon(FLucideIcons.user, size: 16, color: tokens.inkMuted),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       '${primaryGuardian.name}${primaryGuardian.relationship != null ? ' (${primaryGuardian.relationship})' : ''}',
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: theme.typography.body.xs.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -254,9 +249,8 @@ class OverdueCard extends StatelessWidget {
                   if (primaryGuardian.phone != null &&
                       primaryGuardian.phone!.trim().isNotEmpty) ...[
                     const SizedBox(width: 8),
-                    InkWell(
+                    GestureDetector(
                       key: Key('copy_phone_${child.id}'),
-                      borderRadius: BorderRadius.circular(6),
                       onTap: () =>
                           _copyPhoneNumber(context, primaryGuardian.phone!),
                       child: Padding(
@@ -268,7 +262,7 @@ class OverdueCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.phone_outlined,
+                              FLucideIcons.phone,
                               size: 14,
                               color: tokens.primarySoftText,
                             ),
@@ -284,7 +278,7 @@ class OverdueCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Icon(
-                              Icons.copy_rounded,
+                              FLucideIcons.copy,
                               size: 12,
                               color: tokens.primarySoftText,
                             ),
@@ -301,11 +295,12 @@ class OverdueCard extends StatelessWidget {
             // Action button row: Record Visit
             Align(
               alignment: Alignment.centerRight,
-              child: FilledButton.tonalIcon(
+              child: FButton(
                 key: Key('record_visit_${child.id}'),
-                icon: const Icon(Icons.post_add_rounded, size: 18),
-                label: const Text('Record Visit'),
-                onPressed: onRecordVisit,
+                variant: FButtonVariant.secondary,
+                prefix: const Icon(FLucideIcons.filePlus2, size: 18),
+                onPress: onRecordVisit,
+                child: const Text('Record Visit'),
               ),
             ),
           ],
@@ -315,7 +310,7 @@ class OverdueCard extends StatelessWidget {
   }
 
   Widget _infoItem(
-    ThemeData theme,
+    FThemeData theme,
     AppVisualTokens tokens,
     IconData icon,
     String text,
@@ -329,7 +324,7 @@ class OverdueCard extends StatelessWidget {
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
         ),
       ],

@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/features/overdue/presentation/views/overdue_screen.dart';
 import 'package:my_app/shared/models/catalogs.dart';
@@ -172,7 +176,16 @@ void main() {
         facilityRepositoryProvider.overrideWithValue(facRepo),
         wilayahRepositoryProvider.overrideWithValue(wilRepo),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: FLocalizations.localizationsDelegates,
+        supportedLocales: FLocalizations.supportedLocales,
+        theme: AppTheme.build(ColorThemeId.sage),
+        builder: (context, child) => FTheme(
+          data: AppTheme.buildForui(ColorThemeId.sage),
+          child: FToaster(child: child ?? const SizedBox.shrink()),
+        ),
+      ),
     );
   }
 
@@ -853,7 +866,90 @@ void main() {
 
       expect(fakeOverdueRepo.recordedQueries.last['page'], 2);
     });
+    testWidgets('renders Forui FScaffold and FCircularProgress while loading', (
+      tester,
+    ) async {
+      final completer = Completer<OverdueListResponse>();
+      final repo = _PendingOverdueRepository(completer.future);
+      await tester.pumpWidget(createTestApp(overdueRepository: repo));
+      await tester.pump();
+
+      expect(find.byType(FScaffold), findsOneWidget);
+      expect(find.byType(FCircularProgress), findsOneWidget);
+
+      completer.complete(
+        const OverdueListResponse(
+          items: [],
+          total: 0,
+          page: 1,
+          pageSize: 15,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets(
+      'renders cleanly with no overflow at 400, 700, 1000, and 1400px',
+      (tester) async {
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        tester.view.devicePixelRatio = 1.0;
+
+        final repo = FakeOverdueRepository(
+          overdueResponse: OverdueListResponse(
+            items: [sampleChild1, sampleChild2],
+            total: 2,
+            page: 1,
+            pageSize: 15,
+            totalPages: 1,
+            hasNextPage: false,
+            hasPreviousPage: false,
+          ),
+        );
+
+        for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
+          tester.view.physicalSize = Size(width, 900);
+          await tester.pumpWidget(createTestApp(overdueRepository: repo));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          if (width < 840) {
+            expect(
+              find.byKey(const Key('overdue_compact_list')),
+              findsOneWidget,
+            );
+          } else {
+            expect(
+              find.byKey(const Key('overdue_expanded_table')),
+              findsOneWidget,
+            );
+          }
+        }
+      },
+    );
   });
+}
+
+class _PendingOverdueRepository extends FakeOverdueRepository {
+  _PendingOverdueRepository(this._future);
+
+  final Future<OverdueListResponse> _future;
+
+  @override
+  Future<OverdueListResponse> getOverdue({
+    int page = 1,
+    int pageSize = 15,
+    String? search,
+    OverdueRange? overdueRange,
+    String? vaccineName,
+    String? facilityId,
+    String? wilayahId,
+    ChildSex? sex,
+    DateTime? asOf,
+  }) => _future;
 }
 
 class TestSessionNotifier extends SessionNotifier {

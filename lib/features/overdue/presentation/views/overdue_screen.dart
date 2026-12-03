@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -40,15 +41,13 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
   void _onRecordVisit(BuildContext context, String childId) {
     final myFacilities = ref.read(myFacilitiesProvider).value ?? const [];
     if (myFacilities.isEmpty) {
-      final tokens = context.visualTokens;
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Cannot record visit: You have no assigned health facilities.',
-          ),
-          backgroundColor: tokens.crimson,
+      showFToast(
+        context: context,
+        title: const Text(
+          'Cannot record visit: You have no assigned health facilities.',
         ),
+        icon: const Icon(FLucideIcons.alertCircle),
+        variant: FToastVariant.destructive,
       );
       return;
     }
@@ -57,7 +56,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     final tokens = context.visualTokens;
     final filter = ref.watch(overdueFilterProvider);
     final filterNotifier = ref.read(overdueFilterProvider.notifier);
@@ -71,8 +70,9 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
         filter.wilayahId != null ||
         filter.sex != null;
 
-    return Scaffold(
-      body: SafeArea(
+    return FScaffold(
+      childPad: false,
+      child: SafeArea(
         child: ContentConstraint(
           maxWidth: 1200,
           child: Column(
@@ -88,7 +88,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
                 child: overdueAsync.when(
                   loading: () => const Center(
                     key: Key('overdue_roster_loading'),
-                    child: CircularProgressIndicator(),
+                    child: FCircularProgress(),
                   ),
                   error: (error, _) => Center(
                     key: const Key('overdue_roster_error'),
@@ -98,7 +98,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.error_outline_rounded,
+                            FLucideIcons.alertCircle,
                             size: 48,
                             color: tokens.crimson,
                           ),
@@ -114,17 +114,16 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
                           Text(
                             error.toString(),
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
+                            style: theme.typography.body.xs.copyWith(
                               color: tokens.inkMuted,
                             ),
                           ),
                           const SizedBox(height: 16),
-                          FilledButton.icon(
+                          FButton(
                             key: const Key('overdue_roster_retry_button'),
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Retry'),
-                            onPressed: () =>
-                                ref.invalidate(overdueListProvider),
+                            prefix: const Icon(FLucideIcons.refreshCw),
+                            onPress: () => ref.invalidate(overdueListProvider),
+                            child: const Text('Retry'),
                           ),
                         ],
                       ),
@@ -155,7 +154,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
   }
 
   Widget _buildEmptyState(
-    ThemeData theme,
+    FThemeData theme,
     bool hasActiveFilters,
     OverdueFilterNotifier filterNotifier,
   ) {
@@ -168,7 +167,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.search_off_rounded, size: 56, color: tokens.inkMuted),
+              Icon(FLucideIcons.searchX, size: 56, color: tokens.inkMuted),
               const SizedBox(height: 16),
               Text(
                 'No matches for active filters',
@@ -178,22 +177,23 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
               Text(
                 'Try adjusting or resetting your filter criteria.',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: theme.typography.body.xs.copyWith(
                   color: tokens.inkMuted,
                 ),
               ),
               const SizedBox(height: 20),
-              OutlinedButton.icon(
+              FButton(
                 key: const Key('empty_state_clear_filters_button'),
-                icon: const Icon(Icons.clear, size: 16),
-                label: const Text('Clear Filters'),
-                onPressed: () {
+                variant: FButtonVariant.outline,
+                prefix: const Icon(FLucideIcons.x, size: 16),
+                onPress: () {
                   _searchController.clear();
                   ref
                       .read(wilayahCascadeFamily(kOverdueWilayahScope).notifier)
                       .reset();
                   filterNotifier.reset();
                 },
+                child: const Text('Clear Filters'),
               ),
             ],
           ),
@@ -208,11 +208,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.check_circle_outline_rounded,
-              size: 56,
-              color: tokens.primary,
-            ),
+            Icon(FLucideIcons.checkCircle2, size: 56, color: tokens.primary),
             const SizedBox(height: 16),
             Text(
               'No overdue children in scope',
@@ -222,9 +218,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
             Text(
               'All children in your assigned facilities are currently up to date on scheduled immunizations.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: tokens.inkMuted,
-              ),
+              style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
             ),
           ],
         ),
@@ -315,7 +309,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
                         ),
                       ),
                       SizedBox(
-                        width: 140,
+                        width: 190,
                         child: Text(
                           'Action',
                           style: TextStyle(fontWeight: FontWeight.bold),

@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/widgets/app_filter_chip.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../providers/overdue_providers.dart';
@@ -36,7 +38,7 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = context.theme;
     final tokens = context.visualTokens;
     final filter = ref.watch(overdueFilterProvider);
     final filterNotifier = ref.read(overdueFilterProvider.notifier);
@@ -55,28 +57,28 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Search text field
-        TextField(
+        FTextField(
           key: const Key('overdue_search_input'),
-          controller: widget.searchController,
-          decoration: InputDecoration(
-            hintText: 'Search by child name or Medical Record ID...',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: widget.searchController.text.isNotEmpty
-                ? IconButton(
-                    key: const Key('overdue_search_clear_button'),
-                    icon: const Icon(Icons.clear),
-                    onPressed: () {
-                      widget.searchController.clear();
-                      filterNotifier.setSearch(null);
-                    },
-                  )
-                : null,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
+          control: FTextFieldControl.managed(
+            controller: widget.searchController,
           ),
-          onSubmitted: (val) {
+          hint: 'Search by child name or Medical Record ID...',
+          prefixBuilder: (context, style, states) => const Padding(
+            padding: EdgeInsetsDirectional.only(start: 12),
+            child: Icon(FLucideIcons.search, size: 16),
+          ),
+          suffixBuilder: widget.searchController.text.isNotEmpty
+              ? (context, style, states) => FButton.icon(
+                  key: const Key('overdue_search_clear_button'),
+                  variant: FButtonVariant.ghost,
+                  onPress: () {
+                    widget.searchController.clear();
+                    filterNotifier.setSearch(null);
+                  },
+                  child: const Icon(FLucideIcons.x, size: 16),
+                )
+              : null,
+          onSubmit: (val) {
             filterNotifier.setSearch(val.trim().isEmpty ? null : val.trim());
           },
         ),
@@ -89,30 +91,35 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             // Overdue Range FilterChips
-            Text('Overdue Range:', style: theme.textTheme.labelMedium),
-            FilterChip(
+            Text(
+              'Overdue Range:',
+              style: theme.typography.body.xs.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            AppFilterChip(
               key: const Key('filter_chip_range_all'),
-              label: const Text('All'),
+              label: 'All',
               selected: filter.overdueRange == null,
               onSelected: (_) => filterNotifier.setOverdueRange(null),
             ),
-            FilterChip(
+            AppFilterChip(
               key: const Key('filter_chip_range_under_1_month'),
-              label: Text(OverdueRange.under1Month.label),
+              label: OverdueRange.under1Month.label,
               selected: filter.overdueRange == OverdueRange.under1Month,
               onSelected: (_) =>
                   filterNotifier.setOverdueRange(OverdueRange.under1Month),
             ),
-            FilterChip(
+            AppFilterChip(
               key: const Key('filter_chip_range_1_to_3_months'),
-              label: Text(OverdueRange.oneToThreeMonths.label),
+              label: OverdueRange.oneToThreeMonths.label,
               selected: filter.overdueRange == OverdueRange.oneToThreeMonths,
               onSelected: (_) =>
                   filterNotifier.setOverdueRange(OverdueRange.oneToThreeMonths),
             ),
-            FilterChip(
+            AppFilterChip(
               key: const Key('filter_chip_range_over_3_months'),
-              label: Text(OverdueRange.overThreeMonths.label),
+              label: OverdueRange.overThreeMonths.label,
               selected: filter.overdueRange == OverdueRange.overThreeMonths,
               onSelected: (_) =>
                   filterNotifier.setOverdueRange(OverdueRange.overThreeMonths),
@@ -121,22 +128,27 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
             const SizedBox(width: 8),
 
             // Sex FilterChips
-            Text('Sex:', style: theme.textTheme.labelMedium),
-            FilterChip(
+            Text(
+              'Sex:',
+              style: theme.typography.body.xs.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            AppFilterChip(
               key: const Key('filter_chip_sex_all'),
-              label: const Text('All'),
+              label: 'All',
               selected: filter.sex == null,
               onSelected: (_) => filterNotifier.setSex(null),
             ),
-            FilterChip(
+            AppFilterChip(
               key: const Key('filter_chip_sex_male'),
-              label: const Text('Male'),
+              label: 'Male',
               selected: filter.sex == ChildSex.male,
               onSelected: (_) => filterNotifier.setSex(ChildSex.male),
             ),
-            FilterChip(
+            AppFilterChip(
               key: const Key('filter_chip_sex_female'),
-              label: const Text('Female'),
+              label: 'Female',
               selected: filter.sex == ChildSex.female,
               onSelected: (_) => filterNotifier.setSex(ChildSex.female),
             ),
@@ -148,38 +160,31 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
               data: (catalogs) {
                 if (catalogs.vaccines.isEmpty) return const SizedBox.shrink();
                 return Container(
-                  constraints: const BoxConstraints(maxWidth: 220),
+                  constraints: const BoxConstraints(maxWidth: 240),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Vaccine:', style: theme.textTheme.labelMedium),
-                      const SizedBox(width: 4),
+                      Text(
+                        'Vaccine:',
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
                       Flexible(
-                        child: DropdownButton<String?>(
+                        child: FSelect<String>(
                           key: const Key('overdue_filter_vaccine_dropdown'),
-                          value: filter.vaccineName,
-                          isExpanded: true,
-                          hint: const Text('All Vaccines'),
-                          items: [
-                            const DropdownMenuItem<String?>(
-                              value: null,
-                              child: Text(
-                                'All Vaccines',
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                          hint: 'All Vaccines',
+                          control: FSelectControl.lifted(
+                            value: filter.vaccineName,
+                            onChange: (val) => filterNotifier.setVaccineName(
+                              val == '' ? null : val,
                             ),
-                            ...catalogs.vaccines.map(
-                              (v) => DropdownMenuItem<String?>(
-                                value: v.name,
-                                child: Text(
-                                  v.name,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-                          ],
-                          onChanged: (val) =>
-                              filterNotifier.setVaccineName(val),
+                          ),
+                          items: {
+                            'All Vaccines': '',
+                            for (final v in catalogs.vaccines) v.name: v.name,
+                          },
                         ),
                       ),
                     ],
@@ -196,37 +201,31 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
               data: (facilities) {
                 if (facilities.isEmpty) return const SizedBox.shrink();
                 return Container(
-                  constraints: const BoxConstraints(maxWidth: 220),
+                  constraints: const BoxConstraints(maxWidth: 240),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Facility:', style: theme.textTheme.labelMedium),
-                      const SizedBox(width: 4),
+                      Text(
+                        'Facility:',
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
                       Flexible(
-                        child: DropdownButton<String?>(
+                        child: FSelect<String>(
                           key: const Key('overdue_filter_facility_dropdown'),
-                          value: filter.facilityId,
-                          isExpanded: true,
-                          hint: const Text('All Assigned'),
-                          items: [
-                            const DropdownMenuItem<String?>(
-                              value: null,
-                              child: Text(
-                                'All Assigned',
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                          hint: 'All Assigned',
+                          control: FSelectControl.lifted(
+                            value: filter.facilityId,
+                            onChange: (val) => filterNotifier.setFacilityId(
+                              val == '' ? null : val,
                             ),
-                            ...facilities.map(
-                              (f) => DropdownMenuItem<String?>(
-                                value: f.id,
-                                child: Text(
-                                  f.name,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-                          ],
-                          onChanged: (val) => filterNotifier.setFacilityId(val),
+                          ),
+                          items: {
+                            'All Assigned': '',
+                            for (final f in facilities) f.name: f.id,
+                          },
                         ),
                       ),
                     ],
@@ -238,40 +237,44 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
 
             const SizedBox(width: 8),
 
-            // Wilayah Toggle ActionChip
-            ActionChip(
+            // Wilayah Toggle Button
+            FButton(
               key: const Key('overdue_filter_wilayah_toggle_button'),
-              avatar: Icon(
+              variant: FButtonVariant.outline,
+              size: FButtonSizeVariant.sm,
+              prefix: Icon(
                 _isWilayahExpanded
-                    ? Icons.keyboard_arrow_up
-                    : Icons.location_on_outlined,
+                    ? FLucideIcons.chevronUp
+                    : FLucideIcons.mapPin,
                 size: 16,
               ),
-              label: Text(
-                filter.wilayahId != null
-                    ? 'Wilayah: Selected'
-                    : 'Filter Wilayah',
-              ),
-              onPressed: () {
+              onPress: () {
                 setState(() {
                   _isWilayahExpanded = !_isWilayahExpanded;
                 });
               },
+              child: Text(
+                filter.wilayahId != null
+                    ? 'Wilayah: Selected'
+                    : 'Filter Wilayah',
+              ),
             ),
 
             // Clear all filters if any active
             if (hasActiveFilters)
-              ActionChip(
+              FButton(
                 key: const Key('overdue_filter_clear_all'),
-                avatar: const Icon(Icons.clear, size: 16),
-                label: const Text('Clear Filters'),
-                onPressed: () {
+                variant: FButtonVariant.outline,
+                size: FButtonSizeVariant.sm,
+                prefix: const Icon(FLucideIcons.x, size: 16),
+                onPress: () {
                   widget.searchController.clear();
                   ref
                       .read(wilayahCascadeFamily(widget.wilayahScope).notifier)
                       .reset();
                   filterNotifier.reset();
                 },
+                child: const Text('Clear Filters'),
               ),
           ],
         ),
@@ -292,14 +295,18 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                       'Filter by Wilayah (Administrative Area)',
                       style: AppTheme.displayTextStyle(context, fontSize: 14),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.close, size: 18),
-                      tooltip: 'Close Wilayah Filter',
-                      onPressed: () {
-                        setState(() {
-                          _isWilayahExpanded = false;
-                        });
-                      },
+                    FTooltip(
+                      tipBuilder: (context, _) =>
+                          const Text('Close Wilayah Filter'),
+                      child: FButton.icon(
+                        variant: FButtonVariant.ghost,
+                        onPress: () {
+                          setState(() {
+                            _isWilayahExpanded = false;
+                          });
+                        },
+                        child: const Icon(FLucideIcons.x, size: 18),
+                      ),
                     ),
                   ],
                 ),
@@ -315,11 +322,12 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: TextButton.icon(
+                    child: FButton(
                       key: const Key('overdue_clear_wilayah_button'),
-                      icon: const Icon(Icons.clear, size: 14),
-                      label: const Text('Clear Wilayah Filter'),
-                      onPressed: () {
+                      variant: FButtonVariant.ghost,
+                      size: FButtonSizeVariant.sm,
+                      prefix: const Icon(FLucideIcons.x, size: 14),
+                      onPress: () {
                         ref
                             .read(
                               wilayahCascadeFamily(widget.wilayahScope)
@@ -328,6 +336,7 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                             .reset();
                         _onWilayahChanged(null);
                       },
+                      child: const Text('Clear Wilayah Filter'),
                     ),
                   ),
                 ],
