@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/schedule_staff_conflict.dart';
@@ -16,7 +17,7 @@ class StaffConflictsBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return Container(
@@ -44,7 +45,7 @@ class StaffConflictsBanner extends StatelessWidget {
                   border: Border.all(color: tokens.borderColor, width: 1.25),
                 ),
                 child: Icon(
-                  Icons.warning_amber_rounded,
+                  FLucideIcons.triangleAlert,
                   color: tokens.crimson,
                   size: 18,
                 ),
@@ -64,9 +65,8 @@ class StaffConflictsBanner extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           ...conflicts.map((conflict) {
-            return InkWell(
-              onTap: () => onConflictTap(conflict.conflictingScheduleId),
-              borderRadius: BorderRadius.circular(tokens.innerRadius),
+            return FTappable(
+              onPress: () => onConflictTap(conflict.conflictingScheduleId),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
@@ -76,7 +76,7 @@ class StaffConflictsBanner extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '${conflict.staffName} is also assigned to ${conflict.conflictingFacilityName} (${conflict.formattedConflictTime})',
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                          style: typography.body.sm.copyWith(
                             color: tokens.crimson,
                             fontWeight: FontWeight.w600,
                             decoration: TextDecoration.underline,
@@ -85,7 +85,7 @@ class StaffConflictsBanner extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Icon(
-                        Icons.arrow_forward_ios,
+                        FLucideIcons.chevronRight,
                         size: 14,
                         color: tokens.crimson,
                       ),

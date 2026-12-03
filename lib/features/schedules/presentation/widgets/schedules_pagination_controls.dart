@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 
@@ -43,11 +44,14 @@ class SchedulesPaginationControls extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton.outlined(
-                key: const Key('schedules_pagination_prev_button'),
-                icon: const Icon(Icons.chevron_left),
-                tooltip: 'Previous page',
-                onPressed: onPrevious,
+              Semantics(
+                label: 'Previous page',
+                child: FButton.icon(
+                  key: const Key('schedules_pagination_prev_button'),
+                  variant: FButtonVariant.outline,
+                  onPress: onPrevious,
+                  child: const Icon(FLucideIcons.chevronLeft),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -61,11 +65,14 @@ class SchedulesPaginationControls extends StatelessWidget {
                   ),
                 ),
               ),
-              IconButton.outlined(
-                key: const Key('schedules_pagination_next_button'),
-                icon: const Icon(Icons.chevron_right),
-                tooltip: 'Next page',
-                onPressed: onNext,
+              Semantics(
+                label: 'Next page',
+                child: FButton.icon(
+                  key: const Key('schedules_pagination_next_button'),
+                  variant: FButtonVariant.outline,
+                  onPress: onNext,
+                  child: const Icon(FLucideIcons.chevronRight),
+                ),
               ),
             ],
           ),

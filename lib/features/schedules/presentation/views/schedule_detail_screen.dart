@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -47,7 +48,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final detailAsync = ref.watch(scheduleDetailProvider(widget.scheduleId));
 
     return PopScope(
@@ -60,26 +61,28 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
           context.go('/schedules');
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
+      child: FScaffold(
+        childPad: false,
+        header: FHeader.nested(
           title: const Text('Posyandu Schedule Detail'),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back to Schedules',
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/schedules');
-              }
-            },
-          ),
+          prefixes: [
+            FHeaderAction.back(
+              key: const Key('schedule_detail_back_button'),
+              onPress: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/schedules');
+                }
+              },
+            ),
+          ],
         ),
-        body: ContentConstraint(
+        child: ContentConstraint(
           maxWidth: 1200,
           padding: EdgeInsets.zero,
           child: detailAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const Center(child: FCircularProgress()),
             error: (error, _) {
               final message = error is AppException
                   ? error.message
@@ -91,7 +94,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.error_outline_rounded,
+                        FLucideIcons.circleAlert,
                         size: 48,
                         color: context.visualTokens.crimson,
                       ),
@@ -99,17 +102,17 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                       Text(
                         message,
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: typography.body.md.copyWith(
                           color: context.visualTokens.crimson,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      FilledButton.icon(
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Retry'),
-                        onPressed: () => ref.invalidate(
+                      FButton(
+                        prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+                        onPress: () => ref.invalidate(
                           scheduleDetailProvider(widget.scheduleId),
                         ),
+                        child: const Text('Retry'),
                       ),
                     ],
                   ),

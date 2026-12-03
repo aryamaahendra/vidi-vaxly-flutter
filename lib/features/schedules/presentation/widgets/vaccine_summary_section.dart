@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/schedule_vaccine_summary.dart';
@@ -12,7 +13,7 @@ class VaccineSummarySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return AppSurfaceCard(
@@ -22,11 +23,7 @@ class VaccineSummarySection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.medical_services_outlined,
-                size: 20,
-                color: tokens.primary,
-              ),
+              Icon(FLucideIcons.syringe, size: 20, color: tokens.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -42,9 +39,7 @@ class VaccineSummarySection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 'No vaccine dose preparation required for this session.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: tokens.inkMuted,
-                ),
+                style: typography.body.sm.copyWith(color: tokens.inkMuted),
               ),
             )
           else
@@ -58,7 +53,7 @@ class VaccineSummarySection extends StatelessWidget {
                   children: [
                     Text(
                       vac.vaccineName,
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                      style: typography.body.sm.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),

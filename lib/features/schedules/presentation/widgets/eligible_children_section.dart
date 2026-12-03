@@ -1,4 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
+
+import '../../../../shared/widgets/app_filter_chip.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/utils/breakpoints.dart';
@@ -29,7 +32,7 @@ class EligibleChildrenSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return Column(
@@ -45,22 +48,23 @@ class EligibleChildrenSection extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: searchController,
-                decoration: InputDecoration(
-                  hintText: 'Search child name or Medical Record ID...',
-                  prefixIcon: const Icon(Icons.search, size: 20),
-                  suffixIcon: searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 18),
-                          onPressed: () => searchController.clear(),
-                        )
-                      : null,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
+              child: FTextField(
+                control: FTextFieldControl.managed(
+                  controller: searchController,
                 ),
+                hint: 'Search child name or Medical Record ID...',
+                prefixBuilder: (context, style, states) => const Padding(
+                  padding: EdgeInsets.only(left: 12),
+                  child: Icon(FLucideIcons.search, size: 20),
+                ),
+                suffixBuilder: (context, style, states) =>
+                    searchController.text.isNotEmpty
+                    ? FButton.icon(
+                        variant: FButtonVariant.ghost,
+                        onPress: () => searchController.clear(),
+                        child: const Icon(FLucideIcons.x, size: 18),
+                      )
+                    : const SizedBox.shrink(),
               ),
             ),
           ],
@@ -73,8 +77,8 @@ class EligibleChildrenSection extends StatelessWidget {
           runSpacing: 4,
           children: EligibleChildrenRosterStatusFilter.values.map((f) {
             final isSelected = currentFilter == f;
-            return FilterChip(
-              label: Text(f.label),
+            return AppFilterChip(
+              label: f.label,
               selected: isSelected,
               onSelected: (_) => onFilterChanged(f),
             );
@@ -89,9 +93,7 @@ class EligibleChildrenSection extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               'No eligible children rostered for this Posyandu Schedule.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: tokens.inkMuted,
-              ),
+              style: typography.body.sm.copyWith(color: tokens.inkMuted),
             ),
           )
         else if (filteredChildren.isEmpty)
@@ -100,9 +102,7 @@ class EligibleChildrenSection extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               'No children match the active search or status filter.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: tokens.inkMuted,
-              ),
+              style: typography.body.sm.copyWith(color: tokens.inkMuted),
             ),
           )
         else if (context.isExpandedUp)
@@ -136,7 +136,7 @@ class _EligibleChildrenTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return AppSurfaceCard(
@@ -158,7 +158,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                   flex: 3,
                   child: Text(
                     'Child Name & ID',
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -167,7 +167,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                   flex: 2,
                   child: Text(
                     'Age / Sex',
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -176,7 +176,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                   flex: 3,
                   child: Text(
                     'Guardian',
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -185,7 +185,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                   flex: 2,
                   child: Text(
                     'Status',
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -194,7 +194,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                   flex: 4,
                   child: Text(
                     'Suggested Doses',
-                    style: theme.textTheme.titleSmall?.copyWith(
+                    style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -207,12 +207,11 @@ class _EligibleChildrenTable extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: children.length,
-            separatorBuilder: (_, _) =>
-                Divider(height: 1, color: tokens.divider),
+            separatorBuilder: (_, _) => const FDivider(),
             itemBuilder: (context, index) {
               final child = children[index];
-              return InkWell(
-                onTap: () => onChildTap(child),
+              return FTappable(
+                onPress: () => onChildTap(child),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -239,7 +238,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                                 children: [
                                   Text(
                                     child.name,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                    style: typography.body.sm.copyWith(
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -266,7 +265,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                           children: [
                             Text(
                               '${child.formattedAge} • ${child.gender ?? "-"}',
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              style: typography.body.xs.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -289,7 +288,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                           children: [
                             Text(
                               child.guardianName ?? '-',
-                              style: theme.textTheme.bodySmall?.copyWith(
+                              style: typography.body.xs.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -354,7 +353,7 @@ class _EligibleChildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     final hasGuardianInfo =
@@ -415,9 +414,7 @@ class _EligibleChildCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 'Guardian: ${child.guardianName ?? '-'}${child.guardianRelationship != null ? ' (${child.guardianRelationship})' : ''}${child.guardianPhone != null ? ' • ${child.guardianPhone}' : ''}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: tokens.inkMuted,
-                ),
+                style: typography.body.xs.copyWith(color: tokens.inkMuted),
               ),
             ],
             if (child.suggestedDoses.isNotEmpty) ...[
@@ -467,7 +464,10 @@ class _SuggestedDoseBadge extends StatelessWidget {
     ];
 
     if (tooltipParts.isNotEmpty) {
-      return Tooltip(message: tooltipParts.join('\n'), child: badge);
+      return FTooltip(
+        tipBuilder: (context, controller) => Text(tooltipParts.join('\n')),
+        child: badge,
+      );
     }
     return badge;
   }

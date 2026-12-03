@@ -135,5 +135,37 @@ void main() {
         await tester.pumpAndSettle();
       }
     });
+
+    testWidgets(
+      'SchedulesScreen uses Forui widgets (no Material UI) and handles search, filters, and detail navigation',
+      (tester) async {
+        final fakeRepo = FakePosyanduSchedulesRepository();
+        await pumpAppAtWidth(tester, width: 400, schedulesRepo: fakeRepo);
+
+        await tester.tap(find.byKey(const Key('quick_action_schedules')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(FScaffold), findsWidgets);
+        expect(find.byKey(const Key('schedules_back_button')), findsOneWidget);
+        expect(find.byType(FTextField), findsOneWidget);
+        expect(find.byType(Scaffold), findsNothing);
+        expect(find.byType(AppBar), findsNothing);
+        expect(find.byType(FilterChip), findsNothing);
+        expect(find.byType(ChoiceChip), findsNothing);
+        expect(find.byType(Card), findsNothing);
+
+        // Tap first schedule card to open ScheduleDetailScreen
+        await tester.tap(find.byType(ScheduleCard).first);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('schedule_detail_back_button')),
+          findsOneWidget,
+        );
+        expect(find.byType(Scaffold), findsNothing);
+        expect(find.byType(AppBar), findsNothing);
+        expect(find.byType(Card), findsNothing);
+      },
+    );
   });
 }

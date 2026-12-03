@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
@@ -13,15 +14,14 @@ class ScheduleTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final dateString = schedule.formattedDate;
     final timeString = schedule.formattedTime;
     final staffNames = schedule.assignedStaffNames;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(tokens.innerRadius),
+    return FTappable(
+      onPress: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
@@ -63,14 +63,14 @@ class ScheduleTableRow extends StatelessWidget {
                 children: [
                   Text(
                     schedule.facilityName,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (schedule.wilayahName != null)
                     Text(
                       schedule.wilayahName!,
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: typography.body.xs.copyWith(
                         color: tokens.inkMuted,
                       ),
                     ),
@@ -93,9 +93,7 @@ class ScheduleTableRow extends StatelessWidget {
               flex: 3,
               child: Text(
                 staffNames.isNotEmpty ? staffNames : '—',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: tokens.inkMuted,
-                ),
+                style: typography.body.xs.copyWith(color: tokens.inkMuted),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

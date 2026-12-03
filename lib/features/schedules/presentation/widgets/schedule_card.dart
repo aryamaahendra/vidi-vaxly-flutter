@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
@@ -14,7 +15,7 @@ class ScheduleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final dateString = schedule.formattedDate;
     final timeString = schedule.formattedTime;
@@ -44,7 +45,7 @@ class ScheduleCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           schedule.wilayahName!,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
                         ),
@@ -66,7 +67,11 @@ class ScheduleCard extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.event_outlined, size: 16, color: tokens.primary),
+                    Icon(
+                      FLucideIcons.calendar,
+                      size: 16,
+                      color: tokens.primary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       dateString,
@@ -82,11 +87,7 @@ class ScheduleCard extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.schedule_outlined,
-                      size: 16,
-                      color: tokens.inkMuted,
-                    ),
+                    Icon(FLucideIcons.clock, size: 16, color: tokens.inkMuted),
                     const SizedBox(width: 6),
                     Text(
                       timeString,
@@ -105,16 +106,12 @@ class ScheduleCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.people_outline_rounded,
-                    size: 16,
-                    color: tokens.inkMuted,
-                  ),
+                  Icon(FLucideIcons.users, size: 16, color: tokens.inkMuted),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'Staff: $staffNames',
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: typography.body.xs.copyWith(
                         color: tokens.inkMuted,
                       ),
                     ),

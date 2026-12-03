@@ -1,11 +1,14 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
+import '../../../../shared/widgets/app_choice_chip.dart';
+import '../../../../shared/widgets/app_filter_chip.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../widgets/posyandu_facility_dropdown.dart';
 import '../providers/schedules_providers.dart';
@@ -45,7 +48,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final filter = ref.watch(schedulesFilterProvider);
     final filterNotifier = ref.read(schedulesFilterProvider.notifier);
@@ -62,56 +65,60 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
           context.go('/home');
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            key: const Key('schedules_back_button'),
-            icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back',
-            onPressed: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/home');
-              }
-            },
-          ),
+      child: FScaffold(
+        childPad: false,
+        header: FHeader.nested(
           title: const Text('Posyandu Schedules'),
-          actions: [
-            IconButton(
+          prefixes: [
+            FHeaderAction.back(
+              key: const Key('schedules_back_button'),
+              onPress: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/home');
+                }
+              },
+            ),
+          ],
+          suffixes: [
+            FHeaderAction(
               key: const Key('schedules_refresh_button'),
-              icon: const Icon(Icons.refresh_rounded),
-              tooltip: 'Refresh',
-              onPressed: () => ref.invalidate(schedulesListProvider),
+              icon: const Icon(FLucideIcons.refreshCw),
+              onPress: () => ref.invalidate(schedulesListProvider),
             ),
           ],
         ),
-        body: ContentConstraint(
+        child: ContentConstraint(
           maxWidth: 1200,
           child: Column(
             children: [
               // Filter / Search Bar
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: TextField(
+                child: FTextField(
                   key: const Key('schedules_search_input'),
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: 'Search facility, wilayah, or staff...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            key: const Key('schedules_search_clear_button'),
-                            icon: const Icon(Icons.clear_rounded),
-                            onPressed: () {
-                              _searchController.clear();
-                              filterNotifier.setSearch(null);
-                            },
-                          )
-                        : null,
-                    isDense: true,
+                  control: FTextFieldControl.managed(
+                    controller: _searchController,
                   ),
-                  onSubmitted: (value) => filterNotifier.setSearch(value),
+                  hint: 'Search facility, wilayah, or staff...',
+                  prefixBuilder: (context, style, states) => const Padding(
+                    padding: EdgeInsets.only(left: 12),
+                    child: Icon(FLucideIcons.search, size: 18),
+                  ),
+                  suffixBuilder: (context, style, states) =>
+                      _searchController.text.isNotEmpty
+                      ? FButton.icon(
+                          key: const Key('schedules_search_clear_button'),
+                          variant: FButtonVariant.ghost,
+                          onPress: () {
+                            _searchController.clear();
+                            filterNotifier.setSearch(null);
+                          },
+                          child: const Icon(FLucideIcons.x, size: 16),
+                        )
+                      : const SizedBox.shrink(),
+                  onSubmit: (value) => filterNotifier.setSearch(value),
                 ),
               ),
               // Filter chips, Facility dropdown, and Clear filters
@@ -125,65 +132,49 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    FilterChip(
+                    AppFilterChip(
                       key: const Key('filter_my_schedules_chip'),
                       selected: filter.mySchedules ?? false,
-                      label: const Text('My Schedules'),
+                      label: 'My Schedules',
                       onSelected: (selected) =>
                           filterNotifier.setMySchedules(selected),
                     ),
-                    ChoiceChip(
+                    AppChoiceChip(
                       key: const Key('filter_status_all_chip'),
                       selected:
                           filter.status == PosyanduScheduleQueryStatus.all,
-                      label: const Text('All'),
-                      onSelected: (selected) {
-                        if (selected) {
-                          filterNotifier.setStatus(
-                            PosyanduScheduleQueryStatus.all,
-                          );
-                        }
-                      },
+                      label: 'All',
+                      onSelected: () => filterNotifier.setStatus(
+                        PosyanduScheduleQueryStatus.all,
+                      ),
                     ),
-                    ChoiceChip(
+                    AppChoiceChip(
                       key: const Key('filter_status_today_chip'),
                       selected:
                           filter.status == PosyanduScheduleQueryStatus.today,
-                      label: const Text('Today'),
-                      onSelected: (selected) {
-                        if (selected) {
-                          filterNotifier.setStatus(
-                            PosyanduScheduleQueryStatus.today,
-                          );
-                        }
-                      },
+                      label: 'Today',
+                      onSelected: () => filterNotifier.setStatus(
+                        PosyanduScheduleQueryStatus.today,
+                      ),
                     ),
-                    ChoiceChip(
+                    AppChoiceChip(
                       key: const Key('filter_status_upcoming_chip'),
                       selected:
                           filter.status == PosyanduScheduleQueryStatus.upcoming,
-                      label: const Text('Upcoming'),
-                      onSelected: (selected) {
-                        if (selected) {
-                          filterNotifier.setStatus(
-                            PosyanduScheduleQueryStatus.upcoming,
-                          );
-                        }
-                      },
+                      label: 'Upcoming',
+                      onSelected: () => filterNotifier.setStatus(
+                        PosyanduScheduleQueryStatus.upcoming,
+                      ),
                     ),
-                    ChoiceChip(
+                    AppChoiceChip(
                       key: const Key('filter_status_completed_chip'),
                       selected:
                           filter.status ==
                           PosyanduScheduleQueryStatus.completed,
-                      label: const Text('Completed'),
-                      onSelected: (selected) {
-                        if (selected) {
-                          filterNotifier.setStatus(
-                            PosyanduScheduleQueryStatus.completed,
-                          );
-                        }
-                      },
+                      label: 'Completed',
+                      onSelected: () => filterNotifier.setStatus(
+                        PosyanduScheduleQueryStatus.completed,
+                      ),
                     ),
                     // Posyandu Facility Dropdown
                     PosyanduFacilityDropdown(
@@ -194,25 +185,30 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                     ),
                     // Clear all filters if any active
                     if (hasActiveFilters)
-                      ActionChip(
+                      FButton(
                         key: const Key('schedules_filter_clear_all'),
-                        avatar: const Icon(Icons.clear, size: 16),
-                        label: const Text('Clear Filters'),
-                        onPressed: () {
+                        variant: FButtonVariant.outline,
+                        size: FButtonSizeVariant.sm,
+                        prefix: const Icon(FLucideIcons.x, size: 16),
+                        onPress: () {
                           _searchController.clear();
                           filterNotifier.reset();
                         },
+                        child: const Text('Clear Filters'),
                       ),
                   ],
                 ),
               ),
-              const Divider(height: 16),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: FDivider(),
+              ),
               // Body Content (Loading / Error / Empty / Data)
               Expanded(
                 child: schedulesAsync.when(
                   loading: () => const Center(
                     key: Key('schedules_loading_indicator'),
-                    child: CircularProgressIndicator(),
+                    child: FCircularProgress(),
                   ),
                   error: (error, _) => Center(
                     key: const Key('schedules_error_state'),
@@ -222,7 +218,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.error_outline_rounded,
+                            FLucideIcons.circleAlert,
                             size: 48,
                             color: tokens.crimson,
                           ),
@@ -232,17 +228,20 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                 ? error.message
                                 : 'Failed to load schedules. Please try again.',
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
+                            style: typography.body.sm.copyWith(
                               color: tokens.crimson,
                             ),
                           ),
                           const SizedBox(height: 16),
-                          FilledButton.icon(
+                          FButton(
                             key: const Key('schedules_retry_button'),
-                            onPressed: () =>
+                            onPress: () =>
                                 ref.invalidate(schedulesListProvider),
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text('Retry'),
+                            prefix: const Icon(
+                              FLucideIcons.refreshCw,
+                              size: 18,
+                            ),
+                            child: const Text('Retry'),
                           ),
                         ],
                       ),
@@ -258,7 +257,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.calendar_today_outlined,
+                                FLucideIcons.calendar,
                                 size: 48,
                                 color: tokens.inkMuted,
                               ),
@@ -273,7 +272,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                               const SizedBox(height: 6),
                               Text(
                                 'Try adjusting your search or filters.',
-                                style: theme.textTheme.bodyMedium?.copyWith(
+                                style: typography.body.sm.copyWith(
                                   color: tokens.inkMuted,
                                 ),
                               ),
@@ -332,10 +331,8 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                               flex: 3,
                                               child: Text(
                                                 'Date & Time',
-                                                style: theme
-                                                    .textTheme
-                                                    .titleSmall
-                                                    ?.copyWith(
+                                                style: typography.body.sm
+                                                    .copyWith(
                                                       fontWeight:
                                                           FontWeight.bold,
                                                     ),
@@ -345,10 +342,8 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                               flex: 3,
                                               child: Text(
                                                 'Facility / Wilayah',
-                                                style: theme
-                                                    .textTheme
-                                                    .titleSmall
-                                                    ?.copyWith(
+                                                style: typography.body.sm
+                                                    .copyWith(
                                                       fontWeight:
                                                           FontWeight.bold,
                                                     ),
@@ -358,10 +353,8 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                               width: 100,
                                               child: Text(
                                                 'Status',
-                                                style: theme
-                                                    .textTheme
-                                                    .titleSmall
-                                                    ?.copyWith(
+                                                style: typography.body.sm
+                                                    .copyWith(
                                                       fontWeight:
                                                           FontWeight.bold,
                                                     ),
@@ -371,10 +364,8 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                               flex: 3,
                                               child: Text(
                                                 'Assigned Staff',
-                                                style: theme
-                                                    .textTheme
-                                                    .titleSmall
-                                                    ?.copyWith(
+                                                style: typography.body.sm
+                                                    .copyWith(
                                                       fontWeight:
                                                           FontWeight.bold,
                                                     ),
@@ -384,10 +375,8 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                               flex: 2,
                                               child: Text(
                                                 'Attendance',
-                                                style: theme
-                                                    .textTheme
-                                                    .titleSmall
-                                                    ?.copyWith(
+                                                style: typography.body.sm
+                                                    .copyWith(
                                                       fontWeight:
                                                           FontWeight.bold,
                                                     ),
@@ -397,10 +386,8 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                               flex: 2,
                                               child: Text(
                                                 'Doses',
-                                                style: theme
-                                                    .textTheme
-                                                    .titleSmall
-                                                    ?.copyWith(
+                                                style: typography.body.sm
+                                                    .copyWith(
                                                       fontWeight:
                                                           FontWeight.bold,
                                                     ),

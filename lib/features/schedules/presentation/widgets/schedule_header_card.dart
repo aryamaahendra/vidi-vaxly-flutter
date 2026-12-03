@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/posyandu_schedule_detail.dart';
@@ -13,7 +14,7 @@ class ScheduleHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return AppSurfaceCard(
@@ -41,7 +42,7 @@ class ScheduleHeaderCard extends StatelessWidget {
                           if (detail.facilityCode != null) detail.facilityCode,
                           if (detail.wilayahName != null) detail.wilayahName,
                         ].join(' • '),
-                        style: theme.textTheme.bodySmall?.copyWith(
+                        style: typography.body.xs.copyWith(
                           color: tokens.inkMuted,
                         ),
                       ),
@@ -50,7 +51,7 @@ class ScheduleHeaderCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         detail.facilityAddress!,
-                        style: theme.textTheme.bodySmall?.copyWith(
+                        style: typography.body.xs.copyWith(
                           color: tokens.inkMuted,
                         ),
                       ),
@@ -62,7 +63,10 @@ class ScheduleHeaderCard extends StatelessWidget {
               StatusBadge.fromStatus(detail.status.name),
             ],
           ),
-          Divider(height: 24, color: tokens.divider),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: const FDivider(),
+          ),
 
           // Date & Time
           Wrap(
@@ -73,11 +77,7 @@ class ScheduleHeaderCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
-                    size: 18,
-                    color: tokens.primary,
-                  ),
+                  Icon(FLucideIcons.calendar, size: 18, color: tokens.primary),
                   const SizedBox(width: 8),
                   Text(
                     detail.formattedDate,
@@ -93,11 +93,7 @@ class ScheduleHeaderCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.access_time_rounded,
-                    size: 18,
-                    color: tokens.primary,
-                  ),
+                  Icon(FLucideIcons.clock, size: 18, color: tokens.primary),
                   const SizedBox(width: 8),
                   Text(
                     detail.formattedTime,
@@ -118,16 +114,12 @@ class ScheduleHeaderCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.people_outline_rounded,
-                size: 18,
-                color: tokens.primary,
-              ),
+              Icon(FLucideIcons.users, size: 18, color: tokens.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Staff: ${detail.assignedStaffNames}',
-                  style: theme.textTheme.bodyMedium,
+                  style: typography.body.sm,
                 ),
               ),
             ],
@@ -145,7 +137,7 @@ class ScheduleHeaderCard extends StatelessWidget {
               ),
               child: Text(
                 detail.notes!,
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: typography.body.sm.copyWith(
                   fontStyle: FontStyle.italic,
                   color: tokens.ink,
                 ),
@@ -153,22 +145,27 @@ class ScheduleHeaderCard extends StatelessWidget {
             ),
           ],
 
-          Divider(height: 24, color: tokens.divider),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: const FDivider(),
+          ),
 
           // Attendance Progress & Suggested Doses
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          Wrap(
+            spacing: 16,
+            runSpacing: 12,
+            alignment: WrapAlignment.spaceAround,
             children: [
               _ProgressMetric(
                 label: 'Children Served',
                 value:
                     '${detail.servedChildrenCount} / ${detail.eligibleChildrenCount}',
-                icon: Icons.how_to_reg_rounded,
+                icon: FLucideIcons.userCheck,
               ),
               _ProgressMetric(
                 label: 'Total Doses',
                 value: '${detail.totalSuggestedDoses}',
-                icon: Icons.vaccines_rounded,
+                icon: FLucideIcons.syringe,
               ),
             ],
           ),
@@ -191,7 +188,7 @@ class _ProgressMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     return Column(
       children: [
@@ -212,10 +209,7 @@ class _ProgressMetric extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 2),
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
-        ),
+        Text(label, style: typography.body.xs.copyWith(color: tokens.inkMuted)),
       ],
     );
   }
