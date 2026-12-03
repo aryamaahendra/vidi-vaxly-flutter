@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -31,7 +32,7 @@ class DashboardKpiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final effectiveIconColor = iconColor ?? tokens.primary;
     final effectiveValueColor = valueColor ?? tokens.ink;
@@ -63,7 +64,7 @@ class DashboardKpiCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: typography.body.xs.copyWith(
                     color: tokens.inkMuted,
                     fontWeight: FontWeight.w600,
                   ),

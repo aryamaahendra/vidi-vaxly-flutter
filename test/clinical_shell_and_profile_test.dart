@@ -282,6 +282,51 @@ void main() {
     );
 
     testWidgets(
+      'ProfilePage uses Forui components with zero Material UI widgets',
+      (tester) async {
+        final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
+        const testUser = CurrentUser(
+          id: 'usr_staff_1',
+          name: 'Siti Aminah',
+          email: 'siti.aminah@puskesmas.go.id',
+          role: UserRole.staff,
+          status: UserStatus.active,
+          facilities: [
+            AssignedFacility(
+              id: 'fac_1',
+              name: 'Posyandu Mawar 1',
+              type: FacilityType.posyandu,
+            ),
+          ],
+        );
+        final authRepository = FakeAuthRepository(
+          tokenStorage: tokenStorage,
+          currentUser: testUser,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              tokenStorageProvider.overrideWithValue(tokenStorage),
+              authRepositoryProvider.overrideWithValue(authRepository),
+            ],
+            child: const MyApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(FLucideIcons.user));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(FScaffold), findsWidgets);
+        expect(find.byType(FSwitch), findsOneWidget);
+        expect(find.byType(FButton), findsOneWidget);
+        expect(find.byType(Scaffold), findsNothing);
+        expect(find.byType(Switch), findsNothing);
+      },
+    );
+
+    testWidgets(
       'Renders empty facilities callout notice when staff has zero facilities assigned',
       (tester) async {
         final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');

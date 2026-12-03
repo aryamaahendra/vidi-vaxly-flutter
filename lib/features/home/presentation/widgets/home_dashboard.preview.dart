@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import 'upcoming_schedules_preview_card.dart';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:flutter/widget_previews.dart';
 
 import '../../../../app/theme.dart';
@@ -18,15 +19,20 @@ import 'recent_children_preview_card.dart';
 import 'top_overdue_preview_card.dart';
 
 Widget _dashboardPreviewWrapper(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.lightTheme,
-    home: Scaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800),
-            child: child,
+  return Localizations(
+    locale: const Locale('en'),
+    delegates: FLocalizations.localizationsDelegates,
+    child: FTheme(
+      data: AppTheme.buildForui(ColorThemeId.values.first),
+      child: FScaffold(
+        childPad: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -132,20 +138,25 @@ Widget kpiCardNormalPreview() => _dashboardPreviewWrapper(
   const DashboardKpiCard(
     title: 'Total Children',
     value: '142',
-    icon: Icons.people_alt_rounded,
+    icon: FLucideIcons.users,
   ),
 );
 
 @Preview(name: 'KPI Card Overdue Danger Tone', group: 'Dashboard KPI')
 Widget kpiCardOverduePreview() => _dashboardPreviewWrapper(
-  const DashboardKpiCard(
-    title: 'Overdue Children',
-    value: '12',
-    icon: Icons.assignment_late_rounded,
-    iconColor: Color(0xFFBA1A1A),
-    valueColor: Color(0xFFBA1A1A),
-    backgroundColor: Color(0x33FFDAD6),
-    borderColor: Color(0x66BA1A1A),
+  Builder(
+    builder: (context) {
+      final tokens = context.visualTokens;
+      return DashboardKpiCard(
+        title: 'Overdue Children',
+        value: '12',
+        icon: FLucideIcons.triangleAlert,
+        iconColor: tokens.crimson,
+        valueColor: tokens.crimson,
+        backgroundColor: tokens.coralSoft,
+        borderColor: tokens.borderColor,
+      );
+    },
   ),
 );
 

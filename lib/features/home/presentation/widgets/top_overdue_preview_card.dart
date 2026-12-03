@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -30,7 +31,7 @@ class TopOverduePreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final clinicalColors = context.clinicalColors;
 
@@ -50,7 +51,7 @@ class TopOverduePreviewCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.assignment_late_rounded,
+                    FLucideIcons.triangleAlert,
                     color: totalOverdueCount > 0
                         ? clinicalColors.overdue
                         : tokens.primary,
@@ -66,31 +67,36 @@ class TopOverduePreviewCard extends StatelessWidget {
                   ),
                 ],
               ),
-              TextButton(
+              FButton(
                 key: const Key('view_all_overdue_button'),
-                onPressed: () => context.go('/overdue'),
-                style: TextButton.styleFrom(
-                  foregroundColor: totalOverdueCount > 0
-                      ? tokens.crimson
+                variant: .ghost,
+                onPress: () => context.go('/overdue'),
+                child: Text(
+                  'View All Overdue',
+                  style: totalOverdueCount > 0
+                      ? TextStyle(color: tokens.crimson)
                       : null,
                 ),
-                child: const Text('View All Overdue'),
               ),
             ],
           ),
           const SizedBox(height: 12),
           if (overdueChildren.isEmpty)
-            _buildEmptyState(context, theme)
+            _buildEmptyState(context, typography)
           else
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: overdueChildren.length,
-              separatorBuilder: (context, index) =>
-                  Divider(height: 16, color: tokens.divider),
+              separatorBuilder: (context, index) => const FDivider(),
               itemBuilder: (context, index) {
                 final child = overdueChildren[index];
-                return _buildChildTile(context, theme, child, clinicalColors);
+                return _buildChildTile(
+                  context,
+                  typography,
+                  child,
+                  clinicalColors,
+                );
               },
             ),
         ],
@@ -98,7 +104,7 @@ class TopOverduePreviewCard extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, ThemeData theme) {
+  Widget _buildEmptyState(BuildContext context, FTypography typography) {
     final tokens = context.visualTokens;
 
     return Container(
@@ -110,7 +116,7 @@ class TopOverduePreviewCard extends StatelessWidget {
       child: Column(
         children: [
           Icon(
-            Icons.celebration_rounded,
+            FLucideIcons.partyPopper,
             size: 40,
             color: context.clinicalColors.upToDate,
           ),
@@ -127,7 +133,7 @@ class TopOverduePreviewCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'No children in your catchment area are currently overdue for vaccinations.',
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: typography.body.xs.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),
         ],
@@ -137,7 +143,7 @@ class TopOverduePreviewCard extends StatelessWidget {
 
   Widget _buildChildTile(
     BuildContext context,
-    ThemeData theme,
+    FTypography typography,
     OverdueChild child,
     ClinicalStatusColors clinicalColors,
   ) {
@@ -146,10 +152,9 @@ class TopOverduePreviewCard extends StatelessWidget {
         ? child.overdueDoses.map((d) => d.vaccineName).join(', ')
         : 'Scheduled doses';
 
-    return InkWell(
+    return FTappable(
       key: Key('overdue_item_${child.id}'),
-      borderRadius: BorderRadius.circular(tokens.innerRadius),
-      onTap: () => context.push('/children/${child.id}'),
+      onPress: () => context.push('/children/${child.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: Row(
@@ -163,7 +168,7 @@ class TopOverduePreviewCard extends StatelessWidget {
                 children: [
                   Text(
                     child.name,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.w700,
                       color: tokens.ink,
                     ),
@@ -186,7 +191,7 @@ class TopOverduePreviewCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(
-                        Icons.vaccines_rounded,
+                        FLucideIcons.syringe,
                         size: 13,
                         color: tokens.inkMuted,
                       ),
@@ -194,7 +199,7 @@ class TopOverduePreviewCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           missedVaccines,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
                           maxLines: 1,

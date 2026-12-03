@@ -1,6 +1,17 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        CircularProgressIndicator,
+        ElevatedButton,
+        FilledButton,
+        IconButton,
+        Scaffold;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
+
+import '../../helpers/forui_test_wrapper.dart';
+
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/errors/app_exception.dart';
@@ -117,9 +128,8 @@ void main() {
         childrenRepositoryProvider.overrideWithValue(childrenRepo),
         overdueRepositoryProvider.overrideWithValue(overdueRepo),
       ],
-      child: MaterialApp(
-        theme: AppTheme.lightTheme,
-        home: MediaQuery(
+      child: ForuiTestWrapper(
+        child: MediaQuery(
           data: MediaQueryData(size: Size(width, height)),
           child: const HomePage(),
         ),
@@ -413,6 +423,29 @@ void main() {
         greaterThan(initialGetOverdueCount),
       );
     });
+
+    testWidgets(
+      'HomePage uses Forui components with zero Material UI widgets',
+      (tester) async {
+        final childrenRepo = FakeChildrenRepository();
+        final overdueRepo = FakeOverdueRepository();
+
+        await tester.pumpWidget(
+          createTestWidget(
+            childrenRepo: childrenRepo,
+            overdueRepo: overdueRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(FScaffold), findsOneWidget);
+        expect(find.byType(Scaffold), findsNothing);
+        expect(find.byType(IconButton), findsNothing);
+        expect(find.byType(ElevatedButton), findsNothing);
+        expect(find.byType(FilledButton), findsNothing);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+      },
+    );
   });
 
   group('Field Dashboard Error State & Immediate Retry', () {

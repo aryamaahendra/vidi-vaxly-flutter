@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -24,7 +25,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return AppSurfaceCard(
@@ -42,11 +43,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.child_care_rounded,
-                    color: tokens.primary,
-                    size: 20,
-                  ),
+                  Icon(FLucideIcons.baby, color: tokens.primary, size: 20),
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(
@@ -57,26 +54,26 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                   ),
                 ],
               ),
-              TextButton(
+              FButton(
                 key: const Key('view_all_children_button'),
-                onPressed: () => context.go('/children'),
+                variant: .ghost,
+                onPress: () => context.go('/children'),
                 child: const Text('View All Children'),
               ),
             ],
           ),
           const SizedBox(height: 12),
           if (children.isEmpty)
-            _buildEmptyState(context, theme)
+            _buildEmptyState(context, typography)
           else
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: children.length,
-              separatorBuilder: (context, index) =>
-                  Divider(height: 16, color: tokens.divider),
+              separatorBuilder: (context, index) => const FDivider(),
               itemBuilder: (context, index) {
                 final child = children[index];
-                return _buildChildTile(context, theme, child);
+                return _buildChildTile(context, typography, child);
               },
             ),
         ],
@@ -84,7 +81,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, ThemeData theme) {
+  Widget _buildEmptyState(BuildContext context, FTypography typography) {
     final tokens = context.visualTokens;
 
     return Container(
@@ -95,7 +92,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.people_outline_rounded, size: 40, color: tokens.inkMuted),
+          Icon(FLucideIcons.users, size: 40, color: tokens.inkMuted),
           const SizedBox(height: 10),
           Text(
             'No Children Registered',
@@ -105,7 +102,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Tap "Register Child" to enroll children into the vaccination program.',
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: typography.body.xs.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),
         ],
@@ -115,17 +112,16 @@ class RecentChildrenPreviewCard extends StatelessWidget {
 
   Widget _buildChildTile(
     BuildContext context,
-    ThemeData theme,
+    FTypography typography,
     ChildListItem child,
   ) {
     final tokens = context.visualTokens;
     final status =
         child.immunizationStatus?.childOverallStatus ?? 'not_yet_due';
 
-    return InkWell(
+    return FTappable(
       key: Key('recent_child_item_${child.id}'),
-      borderRadius: BorderRadius.circular(tokens.innerRadius),
-      onTap: () => context.push('/children/${child.id}'),
+      onPress: () => context.push('/children/${child.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: Row(
@@ -139,7 +135,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                 children: [
                   Text(
                     child.name,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.w700,
                       color: tokens.ink,
                     ),
@@ -150,7 +146,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(
-                        Icons.location_on_outlined,
+                        FLucideIcons.mapPin,
                         size: 13,
                         color: tokens.inkMuted,
                       ),
@@ -158,7 +154,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           child.wilayah.name,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
                           maxLines: 1,

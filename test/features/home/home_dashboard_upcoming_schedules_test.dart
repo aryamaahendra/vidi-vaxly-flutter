@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/forui_test_wrapper.dart';
+
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_app/app/forui_wrapper.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/home/presentation/home_page.dart';
@@ -115,9 +119,8 @@ void main() {
     if (container != null) {
       return UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: MediaQuery(
+        child: ForuiTestWrapper(
+          child: MediaQuery(
             data: MediaQueryData(size: Size(width, height)),
             child: const HomePage(),
           ),
@@ -127,9 +130,8 @@ void main() {
 
     return ProviderScope(
       overrides: overrides,
-      child: MaterialApp(
-        theme: AppTheme.lightTheme,
-        home: MediaQuery(
+      child: ForuiTestWrapper(
+        child: MediaQuery(
           data: MediaQueryData(size: Size(width, height)),
           child: const HomePage(),
         ),
@@ -326,14 +328,8 @@ void main() {
         final initialSchedulesCallCount = schedulesRepo.getSchedulesCallCount;
         final initialChildrenCallCount = childrenRepo.getChildrenCallCount;
 
-        // Trigger pull-to-refresh fling down on scroll view
-        await tester.fling(
-          find.byType(SingleChildScrollView),
-          const Offset(0, 300),
-          1000,
-        );
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 1));
+        // Trigger refresh via dashboard refresh button
+        await tester.tap(find.byKey(const Key('dashboard_refresh_button')));
         await tester.pumpAndSettle();
 
         expect(
@@ -485,7 +481,9 @@ void main() {
               ),
             ],
             child: MaterialApp.router(
-              theme: AppTheme.lightTheme,
+              localizationsDelegates: FLocalizations.localizationsDelegates,
+              supportedLocales: FLocalizations.supportedLocales,
+              builder: (context, child) => ForuiWrapper(child: child!),
               routerConfig: router,
             ),
           ),
@@ -556,7 +554,9 @@ void main() {
               ),
             ],
             child: MaterialApp.router(
-              theme: AppTheme.lightTheme,
+              localizationsDelegates: FLocalizations.localizationsDelegates,
+              supportedLocales: FLocalizations.supportedLocales,
+              builder: (context, child) => ForuiWrapper(child: child!),
               routerConfig: router,
             ),
           ),

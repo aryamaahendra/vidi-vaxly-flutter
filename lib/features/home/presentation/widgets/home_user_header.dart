@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/user.dart';
@@ -23,7 +24,7 @@ class HomeUserHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final info = _UserHeaderInfo.fromUser(user);
 
@@ -31,10 +32,9 @@ class HomeUserHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
-          child: InkWell(
+          child: FTappable(
             key: const Key('home_user_header_profile_tap'),
-            onTap: onProfileTap,
-            borderRadius: BorderRadius.circular(12),
+            onPress: onProfileTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
               child: Row(
@@ -63,7 +63,7 @@ class HomeUserHeader extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '${info.roleLabel} · ${info.facilityLabel}',
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                             fontWeight: FontWeight.w600,
                           ),
@@ -79,18 +79,15 @@ class HomeUserHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        IconButton(
-          key: const Key('dashboard_refresh_button'),
-          icon: const Icon(Icons.refresh_rounded),
-          tooltip: 'Refresh Dashboard',
-          onPressed: onRefresh,
-          style: IconButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            backgroundColor: tokens.paperAlt,
-            foregroundColor: tokens.ink,
-            side: BorderSide(
-              color: tokens.borderColor,
-              width: tokens.borderWidth,
+        FTooltip(
+          tipBuilder: (context, _) => const Text('Refresh Dashboard'),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: FButton.icon(
+              key: const Key('dashboard_refresh_button'),
+              variant: .outline,
+              onPress: onRefresh,
+              child: const Icon(FLucideIcons.refreshCw, size: 18),
             ),
           ),
         ),

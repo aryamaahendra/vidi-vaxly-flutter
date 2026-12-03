@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/app/theme.dart';
 import 'package:my_app/features/home/presentation/widgets/home_user_header.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/widgets/initials_avatar.dart';
+
+import '../../../../helpers/forui_test_wrapper.dart';
 
 void main() {
   const singleFacilityUser = CurrentUser(
@@ -46,16 +47,13 @@ void main() {
     VoidCallback? onRefresh,
     VoidCallback? onProfileTap,
   }) {
-    return MaterialApp(
-      theme: AppTheme.lightTheme,
-      home: Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: HomeUserHeader(
-            user: user,
-            onRefresh: onRefresh ?? () {},
-            onProfileTap: onProfileTap ?? () {},
-          ),
+    return ForuiTestWrapper(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: HomeUserHeader(
+          user: user,
+          onRefresh: onRefresh ?? () {},
+          onProfileTap: onProfileTap ?? () {},
         ),
       ),
     );
@@ -96,9 +94,11 @@ void main() {
       );
 
       await tester.tap(find.byKey(const Key('home_user_header_profile_tap')));
+      await tester.pumpAndSettle();
       expect(profileTapped, isTrue);
 
       await tester.tap(find.byKey(const Key('dashboard_refresh_button')));
+      await tester.pumpAndSettle();
       expect(refreshed, isTrue);
     });
 

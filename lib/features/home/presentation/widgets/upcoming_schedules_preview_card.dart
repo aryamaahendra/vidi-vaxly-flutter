@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -47,11 +48,7 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.calendar_month_rounded,
-                    color: tokens.primary,
-                    size: 20,
-                  ),
+                  Icon(FLucideIcons.calendar, color: tokens.primary, size: 20),
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(
@@ -62,9 +59,10 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
                   ),
                 ],
               ),
-              TextButton(
+              FButton(
                 key: const Key('view_all_schedules_button'),
-                onPressed: onViewAll ?? () => context.push('/schedules'),
+                variant: .ghost,
+                onPress: onViewAll ?? () => context.push('/schedules'),
                 child: const Text('View All Schedules'),
               ),
             ],
@@ -74,7 +72,7 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
           schedulesAsync.when(
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: FCircularProgress()),
             ),
             error: (error, _) =>
                 _UpcomingSchedulesErrorView(error: error, onRetry: onRetry),
@@ -86,8 +84,7 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: schedules.length,
-                separatorBuilder: (context, index) =>
-                    Divider(height: 16, color: tokens.divider),
+                separatorBuilder: (context, index) => const FDivider(),
                 itemBuilder: (context, index) {
                   final schedule = schedules[index];
                   return _UpcomingScheduleTile(
@@ -109,7 +106,7 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return Container(
@@ -120,11 +117,7 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.event_available_outlined,
-            size: 40,
-            color: tokens.inkMuted,
-          ),
+          Icon(FLucideIcons.calendarCheck, size: 40, color: tokens.inkMuted),
           const SizedBox(height: 10),
           Text(
             'No Upcoming Schedules',
@@ -133,7 +126,7 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'No active or planned Posyandu sessions scheduled.',
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: typography.body.xs.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),
         ],
@@ -161,11 +154,12 @@ class _UpcomingSchedulesErrorView extends StatelessWidget {
       tone: AppAlertTone.danger,
       title: 'Failed to load schedules',
       message: message,
-      action: TextButton.icon(
+      action: FButton(
         key: const Key('upcoming_schedules_retry_button'),
-        onPressed: onRetry,
-        icon: const Icon(Icons.refresh_rounded, size: 18),
-        label: const Text('Retry'),
+        variant: .ghost,
+        onPress: onRetry,
+        prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+        child: const Text('Retry'),
       ),
     );
   }
@@ -182,27 +176,25 @@ class _UpcomingScheduleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final eligibleCount = schedule.eligibleChildrenCount;
     final servedCount = schedule.servedChildrenCount;
     final dosesCount = schedule.totalSuggestedDoses;
-    final isToday = schedule.status == PosyanduScheduleStatus.today;
     final progress = eligibleCount > 0
         ? (servedCount / eligibleCount).clamp(0.0, 1.0)
         : 0.0;
     final pct = (progress * 100).round();
 
-    return InkWell(
+    return FTappable(
       key: Key('upcoming_schedule_item_${schedule.id}'),
-      onTap: () {
+      onPress: () {
         if (onScheduleTap != null) {
           onScheduleTap!(schedule.id);
         } else {
           context.push('/schedules/${schedule.id}');
         }
       },
-      borderRadius: BorderRadius.circular(tokens.innerRadius),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: Column(
@@ -231,7 +223,7 @@ class _UpcomingScheduleTile extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.calendar_today_rounded,
+                                FLucideIcons.calendar,
                                 size: 13,
                                 color: tokens.inkMuted,
                               ),
@@ -250,7 +242,7 @@ class _UpcomingScheduleTile extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.schedule_rounded,
+                                FLucideIcons.clock,
                                 size: 13,
                                 color: tokens.inkMuted,
                               ),
@@ -281,7 +273,7 @@ class _UpcomingScheduleTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '$eligibleCount eligible children • $dosesCount doses',
-                    style: theme.textTheme.labelSmall?.copyWith(
+                    style: typography.body.xs2.copyWith(
                       color: tokens.tealDeep,
                       fontWeight: FontWeight.w600,
                     ),
@@ -304,14 +296,7 @@ class _UpcomingScheduleTile extends StatelessWidget {
             const SizedBox(height: 6),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                backgroundColor: tokens.divider,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  isToday ? tokens.warnBar : tokens.primary,
-                ),
-              ),
+              child: FDeterminateProgress(value: progress),
             ),
           ],
         ),

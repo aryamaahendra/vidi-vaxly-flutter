@@ -1,7 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:my_app/app/forui_wrapper.dart';
 import 'package:my_app/features/home/presentation/widgets/dashboard_quick_actions.dart';
+
+import '../../../../helpers/forui_test_wrapper.dart';
 
 void main() {
   testWidgets(
@@ -15,33 +20,40 @@ void main() {
           GoRoute(
             path: '/home',
             builder: (context, state) =>
-                const Scaffold(body: DashboardQuickActions()),
+                const FScaffold(child: DashboardQuickActions()),
           ),
           GoRoute(
             path: '/scan',
             builder: (context, state) {
               navigatedRoute = '/scan';
-              return const Scaffold(body: Text('Scan Screen'));
+              return const FScaffold(child: Text('Scan Screen'));
             },
           ),
           GoRoute(
             path: '/children/new',
             builder: (context, state) {
               navigatedRoute = '/children/new';
-              return const Scaffold(body: Text('Register Child Screen'));
+              return const FScaffold(child: Text('Register Child Screen'));
             },
           ),
           GoRoute(
             path: '/schedules',
             builder: (context, state) {
               navigatedRoute = '/schedules';
-              return const Scaffold(body: Text('Schedules Screen'));
+              return const FScaffold(child: Text('Schedules Screen'));
             },
           ),
         ],
       );
 
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: FLocalizations.localizationsDelegates,
+          supportedLocales: FLocalizations.supportedLocales,
+          builder: (context, child) => ForuiWrapper(child: child!),
+          routerConfig: router,
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('quick_action_scan')), findsOneWidget);
@@ -65,7 +77,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: DashboardQuickActions())),
+        const ForuiTestWrapper(child: DashboardQuickActions()),
       );
       await tester.pumpAndSettle();
 
@@ -78,7 +90,7 @@ void main() {
       // 2. Wide viewport (900x600) -> Row layout
       tester.view.physicalSize = const Size(900, 600);
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: DashboardQuickActions())),
+        const ForuiTestWrapper(child: DashboardQuickActions()),
       );
       await tester.pumpAndSettle();
 

@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -19,20 +20,23 @@ class DashboardQuickActions extends StatelessWidget {
     final isCompact = context.isCompact;
     final tokens = context.visualTokens;
 
-    final scanButton = FilledButton.icon(
+    final scanButton = FButton(
       key: const Key('quick_action_scan'),
-      onPressed: () => context.go('/scan'),
-      icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
-      label: const Text('Scan KMS Card'),
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 50),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      size: .lg,
+      onPress: () => context.go('/scan'),
+      prefix: const Icon(FLucideIcons.qrCode, size: 20),
+      child: const Flexible(
+        child: Text(
+          'Scan KMS Card',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
 
     final registerCard = _QuickActionTile(
       key: const Key('quick_action_register'),
-      icon: Icons.person_add_rounded,
+      icon: FLucideIcons.userPlus,
       iconBg: tokens.primarySoft,
       iconFg: tokens.primarySoftText,
       label: 'Register Child',
@@ -41,7 +45,7 @@ class DashboardQuickActions extends StatelessWidget {
 
     final schedulesCard = _QuickActionTile(
       key: const Key('quick_action_schedules'),
-      icon: Icons.calendar_month_rounded,
+      icon: FLucideIcons.calendar,
       iconBg: tokens.ochreSoft,
       iconFg: tokens.warnText,
       label: 'Posyandu Schedules',
@@ -108,7 +112,7 @@ class _QuickActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
 
     return AppSurfaceCard(
       onTap: onTap,
@@ -131,13 +135,13 @@ class _QuickActionTile extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge?.copyWith(
+              style: typography.body.sm.copyWith(
                 color: tokens.ink,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          Icon(Icons.chevron_right_rounded, size: 18, color: tokens.inkMuted),
+          Icon(FLucideIcons.chevronRight, size: 18, color: tokens.inkMuted),
         ],
       ),
     );

@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -41,8 +42,9 @@ class HomePage extends ConsumerWidget {
       _ => null,
     };
 
-    return Scaffold(
-      body: SafeArea(
+    return FScaffold(
+      childPad: false,
+      child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -64,27 +66,17 @@ class HomePage extends ConsumerWidget {
             ),
             Expanded(
               child: dashboardAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: FCircularProgress()),
                 error: (error, _) => _DashboardErrorView(
                   error: error,
                   onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
                 ),
-                data: (summary) => RefreshIndicator(
-                  onRefresh: () async {
-                    await Future.wait([
-                      ref.read(dashboardProvider.notifier).refresh(),
-                      ref
-                          .read(dashboardUpcomingSchedulesProvider.notifier)
-                          .refresh(),
-                    ]);
-                  },
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(top: 6, bottom: 16),
-                    child: ContentConstraint(
-                      maxWidth: 1200,
-                      child: _DashboardContent(summary: summary, user: user),
-                    ),
+                data: (summary) => SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(top: 6, bottom: 16),
+                  child: ContentConstraint(
+                    maxWidth: 1200,
+                    child: _DashboardContent(summary: summary, user: user),
                   ),
                 ),
               ),
@@ -105,7 +97,6 @@ class _DashboardContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
     final clinicalColors = context.clinicalColors;
 
@@ -123,7 +114,7 @@ class _DashboardContent extends StatelessWidget {
         ],
 
         // KPI Summary Cards
-        _buildKpiGrid(context, theme, tokens, clinicalColors),
+        _buildKpiGrid(context, tokens, clinicalColors),
         const SizedBox(height: 14),
 
         // Prominent Quick-Action Controls
@@ -146,7 +137,6 @@ class _DashboardContent extends StatelessWidget {
 
   Widget _buildKpiGrid(
     BuildContext context,
-    ThemeData theme,
     AppVisualTokens tokens,
     ClinicalStatusColors clinicalColors,
   ) {
@@ -158,7 +148,7 @@ class _DashboardContent extends StatelessWidget {
         key: const Key('kpi_total_children'),
         title: 'Total Children',
         value: summary.totalChildren.toString(),
-        icon: Icons.people_alt_rounded,
+        icon: FLucideIcons.users,
         iconColor: tokens.primary,
         onTap: () => context.go('/children'),
       ),
@@ -166,7 +156,7 @@ class _DashboardContent extends StatelessWidget {
         key: const Key('kpi_overdue_children'),
         title: 'Overdue Children',
         value: summary.overdueCount.toString(),
-        icon: Icons.assignment_late_rounded,
+        icon: FLucideIcons.triangleAlert,
         iconColor: overdueTone ? clinicalColors.overdue : tokens.primary,
         valueColor: overdueTone ? clinicalColors.overdue : null,
         backgroundColor: overdueTone ? tokens.coralSoft : null,
@@ -177,7 +167,7 @@ class _DashboardContent extends StatelessWidget {
         key: const Key('kpi_assigned_facilities'),
         title: 'Assigned Facilities',
         value: summary.assignedFacilityCount.toString(),
-        icon: Icons.local_hospital_rounded,
+        icon: FLucideIcons.hospital,
         iconColor: summary.assignedFacilityCount == 0
             ? tokens.crimson
             : tokens.skyText,
@@ -280,11 +270,11 @@ class _DashboardErrorView extends StatelessWidget {
             tone: AppAlertTone.danger,
             title: 'Failed to load field dashboard',
             message: 'Could not retrieve recent children and overdue metrics. Please check your connection and try again.',
-            action: FilledButton.icon(
+            action: FButton(
               key: const Key('dashboard_retry_button'),
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry'),
-              onPressed: onRetry,
+              prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+              onPress: onRetry,
+              child: const Text('Retry'),
             ),
           ),
         ),

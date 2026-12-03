@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/user.dart';
@@ -13,7 +14,7 @@ class FacilityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final wilayah = facility.wilayah;
 
@@ -32,8 +33,8 @@ class FacilityCard extends StatelessWidget {
             ),
             child: Icon(
               facility.type == FacilityType.posyandu
-                  ? Icons.home_work_outlined
-                  : Icons.local_hospital_outlined,
+                  ? FLucideIcons.house
+                  : FLucideIcons.hospital,
               size: 19,
               color: tokens.skyText,
             ),
@@ -78,7 +79,7 @@ class FacilityCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.location_on_outlined,
+                        FLucideIcons.mapPin,
                         size: 14,
                         color: tokens.inkMuted,
                       ),
@@ -86,7 +87,7 @@ class FacilityCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           facility.address!,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
                         ),
@@ -99,18 +100,14 @@ class FacilityCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.map_outlined,
-                        size: 14,
-                        color: tokens.inkMuted,
-                      ),
+                      Icon(FLucideIcons.map, size: 14, color: tokens.inkMuted),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           wilayah.code.isNotEmpty
                               ? 'Wilayah: ${wilayah.name} (${wilayah.code})'
                               : 'Wilayah: ${wilayah.name}',
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
                         ),

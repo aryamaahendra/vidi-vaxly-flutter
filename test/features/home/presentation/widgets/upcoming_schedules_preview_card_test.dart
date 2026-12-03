@@ -1,11 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/features/home/presentation/widgets/upcoming_schedules_preview_card.dart';
 import 'package:my_app/shared/models/posyandu_schedule.dart';
+
+import '../../../../helpers/forui_test_wrapper.dart';
 
 void main() {
   setUp(() {
@@ -18,18 +20,15 @@ void main() {
     VoidCallback? onViewAll,
     ValueChanged<String>? onScheduleTap,
   }) {
-    return MaterialApp(
-      theme: AppTheme.lightTheme,
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: UpcomingSchedulesPreviewCard(
-              schedulesAsync: schedulesAsync,
-              onRetry: onRetry,
-              onViewAll: onViewAll,
-              onScheduleTap: onScheduleTap,
-            ),
+    return ForuiTestWrapper(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: UpcomingSchedulesPreviewCard(
+            schedulesAsync: schedulesAsync,
+            onRetry: onRetry,
+            onViewAll: onViewAll,
+            onScheduleTap: onScheduleTap,
           ),
         ),
       ),
@@ -44,7 +43,7 @@ void main() {
         buildTestWidget(schedulesAsync: const AsyncValue.loading()),
       );
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(FCircularProgress), findsOneWidget);
       expect(find.text('Upcoming Posyandu Schedules'), findsOneWidget);
     });
 
@@ -133,6 +132,7 @@ void main() {
       await tester.tap(
         find.byKey(const Key('upcoming_schedules_retry_button')),
       );
+      await tester.pumpAndSettle();
       await tester.pump();
 
       expect(retryCalled, isTrue);
@@ -155,7 +155,7 @@ void main() {
           findsOneWidget,
         );
         await tester.tap(find.byKey(const Key('view_all_schedules_button')));
-        await tester.pump();
+        await tester.pumpAndSettle();
 
         expect(viewAllCalled, isTrue);
       },
@@ -187,7 +187,7 @@ void main() {
         expect(itemFinder, findsOneWidget);
 
         await tester.tap(itemFinder);
-        await tester.pump();
+        await tester.pumpAndSettle();
 
         expect(tappedId, 'sch_42');
       },
