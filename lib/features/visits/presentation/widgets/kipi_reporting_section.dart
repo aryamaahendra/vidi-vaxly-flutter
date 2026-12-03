@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/catalogs.dart';
@@ -36,7 +37,7 @@ class KipiReportingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return AppSurfaceCard(
@@ -46,42 +47,32 @@ class KipiReportingSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.report_problem_outlined,
-                size: 20,
-                color: tokens.crimson,
-              ),
+              Icon(FLucideIcons.triangleAlert, size: 20, color: tokens.crimson),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'KIPI Report (Adverse Event)',
-                  style: AppTheme.displayTextStyle(context, fontSize: 16),
+                  style: context.theme.typography.display.xs,
                 ),
               ),
-              Switch.adaptive(
+              FSwitch(
                 key: const Key('kipi_reporting_switch'),
                 value: enabled,
-                onChanged: onEnabledChanged,
+                onChange: onEnabledChanged,
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             'Report adverse reactions to previously administered vaccine doses.',
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
           if (enabled) ...[
             const SizedBox(height: 16),
             priorImmunizationsAsync.when(
               loading: () => const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
-                child: Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
+                child: Center(child: FCircularProgress(size: .sm)),
               ),
               error: (err, _) => AppAlertBanner(
                 tone: AppAlertTone.danger,
@@ -94,12 +85,12 @@ class KipiReportingSection extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: tokens.paperAlt,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(tokens.innerRadius),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          Icons.info_outline,
+                          FLucideIcons.info,
                           size: 20,
                           color: tokens.primary,
                         ),
@@ -107,7 +98,7 @@ class KipiReportingSection extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'No prior immunization records found for this child to link a KIPI report.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
+                            style: typography.body.sm.copyWith(
                               color: tokens.inkMuted,
                             ),
                           ),
@@ -121,20 +112,26 @@ class KipiReportingSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Reported Events',
-                          style: AppTheme.displayTextStyle(
-                            context,
-                            fontSize: 14,
+                        Expanded(
+                          child: Text(
+                            'Reported Events',
+                            style: context.theme.typography.display.xs,
                           ),
                         ),
-                        TextButton.icon(
-                          key: const Key('add_kipi_row_button'),
-                          onPressed: onAddKipiRow,
-                          icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Add Adverse Event'),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          child: FButton(
+                            key: const Key('add_kipi_row_button'),
+                            variant: .ghost,
+                            size: .sm,
+                            prefix: const Icon(FLucideIcons.plus, size: 16),
+                            onPress: onAddKipiRow,
+                            child: const Text('Add Adverse Event'),
+                          ),
                         ),
                       ],
                     ),
@@ -144,7 +141,7 @@ class KipiReportingSection extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
                           'Click "Add Adverse Event" to link a reaction to a prior dose.',
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
                         ),
@@ -154,8 +151,10 @@ class KipiReportingSection extends StatelessWidget {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: kipiRows.length,
-                        separatorBuilder: (_, _) =>
-                            Divider(height: 24, color: tokens.divider),
+                        separatorBuilder: (_, _) => const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: FDivider(),
+                        ),
                         itemBuilder: (context, index) {
                           final row = kipiRows[index];
 
@@ -164,101 +163,91 @@ class KipiReportingSection extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Expanded(
                                     flex: 3,
-                                    child: DropdownButtonFormField<String>(
+                                    child: FSelect<String>(
                                       key: Key(
                                         'kipi_prior_dose_dropdown_$index',
                                       ),
-                                      decoration: const InputDecoration(
-                                        labelText: 'Prior Dose *',
-                                        contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 14,
-                                        ),
+                                      label: const Text('Prior Dose *'),
+                                      hint: 'Select prior dose',
+                                      control: FSelectControl.lifted(
+                                        value: row.immunizationRecordId,
+                                        onChange: (val) =>
+                                            onPriorDoseChanged(index, val),
                                       ),
-                                      initialValue: row.immunizationRecordId,
-                                      isExpanded: true,
-                                      items: priorDoses.map((rec) {
-                                        final vaccineName =
-                                            rec.vaccineNameSnapshot;
-                                        final label =
-                                            '$vaccineName #${rec.doseNumber} (${rec.createdAt.toIso8601String().substring(0, 10)})';
-                                        return DropdownMenuItem<String>(
-                                          value: rec.id,
-                                          child: Text(
-                                            label,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        );
-                                      }).toList(),
+                                      items: {
+                                        for (final rec in priorDoses)
+                                          '${rec.vaccineNameSnapshot} #${rec.doseNumber} (${rec.createdAt.toIso8601String().substring(0, 10)})':
+                                              rec.id,
+                                      },
                                       validator: (val) {
                                         if (!enabled) return null;
                                         return val == null || val.isEmpty
                                             ? 'Select prior dose'
                                             : null;
                                       },
-                                      onChanged: (val) =>
-                                          onPriorDoseChanged(index, val),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  IconButton(
-                                    key: Key('remove_kipi_button_$index'),
-                                    icon: Icon(
-                                      Icons.delete_outline,
-                                      color: tokens.crimson,
+                                  FTooltip(
+                                    tipBuilder: (_, _) =>
+                                        const Text('Remove Event'),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        minWidth: 48,
+                                        minHeight: 48,
+                                      ),
+                                      child: FButton.icon(
+                                        key: Key('remove_kipi_button_$index'),
+                                        variant: .ghost,
+                                        onPress: () => onRemoveKipiRow(index),
+                                        child: Icon(
+                                          FLucideIcons.trash2,
+                                          size: 18,
+                                          color: tokens.crimson,
+                                        ),
+                                      ),
                                     ),
-                                    tooltip: 'Remove Event',
-                                    onPressed: () => onRemoveKipiRow(index),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              DropdownButtonFormField<String>(
+                              FSelect<String>(
                                 key: Key('kipi_reaction_type_dropdown_$index'),
-                                decoration: const InputDecoration(
-                                  labelText: 'Reaction Type *',
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 14,
-                                  ),
+                                label: const Text('Reaction Type *'),
+                                hint: 'Select reaction type',
+                                control: FSelectControl.lifted(
+                                  value: row.reactionTypeId,
+                                  onChange: (val) =>
+                                      onReactionTypeChanged(index, val),
                                 ),
-                                initialValue: row.reactionTypeId,
-                                isExpanded: true,
-                                items: reactionTypes.map((rt) {
-                                  return DropdownMenuItem<String>(
-                                    value: rt.id,
-                                    child: Text(
-                                      rt.description != null &&
-                                              rt.description!.isNotEmpty
-                                          ? '${rt.name} - ${rt.description}'
-                                          : rt.name,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  );
-                                }).toList(),
+                                items: {
+                                  for (final rt in reactionTypes)
+                                    rt.description != null &&
+                                                rt.description!.isNotEmpty
+                                            ? '${rt.name} - ${rt.description}'
+                                            : rt.name:
+                                        rt.id,
+                                },
                                 validator: (val) {
                                   if (!enabled) return null;
                                   return val == null || val.isEmpty
                                       ? 'Select reaction type'
                                       : null;
                                 },
-                                onChanged: (val) =>
-                                    onReactionTypeChanged(index, val),
                               ),
                               const SizedBox(height: 12),
-                              TextFormField(
+                              FTextFormField(
                                 key: Key('kipi_notes_field_$index'),
-                                controller: row.notesController,
-                                maxLines: 2,
-                                decoration: const InputDecoration(
-                                  labelText: 'Clinical Notes (Optional)',
-                                  hintText: 'Describe onset, symptoms, or interventions taken...',
-                                  contentPadding: EdgeInsets.all(12),
+                                control: FTextFieldControl.managed(
+                                  controller: row.notesController,
                                 ),
+                                maxLines: 2,
+                                label: const Text('Clinical Notes (Optional)'),
+                                hint: 'Describe onset, symptoms, or interventions taken...',
                               ),
                             ],
                           );

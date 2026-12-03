@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/facility.dart';
@@ -42,42 +43,31 @@ class FacilitySelectorSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.local_hospital_outlined,
-                size: 20,
-                color: tokens.primary,
-              ),
+              Icon(FLucideIcons.hospital, size: 20, color: tokens.primary),
               const SizedBox(width: 8),
-              Text(
-                'Encounter Facility',
-                style: AppTheme.displayTextStyle(context, fontSize: 16),
+              Expanded(
+                child: Text(
+                  'Encounter Facility',
+                  style: context.theme.typography.display.xs,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
+          FSelect<String>(
             key: const Key('facility_dropdown'),
-            decoration: const InputDecoration(
-              labelText: 'Health Facility *',
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 14,
-              ),
+            label: const Text('Health Facility *'),
+            hint: 'Select a facility',
+            control: FSelectControl.lifted(
+              value: selectedFacilityId,
+              onChange: onFacilityChanged,
             ),
-            initialValue: selectedFacilityId,
-            isExpanded: true,
-            items: facilities.map((f) {
-              return DropdownMenuItem<String>(
-                value: f.id,
-                child: Text(
-                  '${f.name} (${f.type.name.toUpperCase()})',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              );
-            }).toList(),
+            items: {
+              for (final f in facilities)
+                '${f.name} (${f.type.name.toUpperCase()})': f.id,
+            },
             validator: (val) =>
                 val == null || val.isEmpty ? 'Please select a facility' : null,
-            onChanged: onFacilityChanged,
           ),
         ],
       ),

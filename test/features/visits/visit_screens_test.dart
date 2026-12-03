@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/features/visits/presentation/providers/visits_providers.dart';
@@ -23,6 +23,7 @@ import '../../helpers/fake_children_repository.dart';
 import '../../helpers/fake_facility_repository.dart';
 import '../../helpers/fake_immunization_status_repository.dart';
 import '../../helpers/fake_visits_repository.dart';
+import '../../helpers/forui_test_wrapper.dart';
 
 class TestSessionNotifier extends SessionNotifier {
   TestSessionNotifier(this.initialState);
@@ -178,7 +179,7 @@ void main() {
           ],
         );
 
-    return ProviderScope(
+    return ForuiTestWrapper(
       overrides: [
         sessionProvider.overrideWith(
           () => TestSessionNotifier(SessionAuthenticated(effectiveUser)),
@@ -203,7 +204,7 @@ void main() {
           fakeCatalogsRepo ?? FakeCatalogsRepository(catalogs: testCatalogs),
         ),
       ],
-      child: MaterialApp(home: child),
+      child: child,
     );
   }
 
@@ -272,10 +273,10 @@ void main() {
         );
 
         // Buttons should be disabled
-        final commitBtn = tester.widget<FilledButton>(
+        final commitBtn = tester.widget<FButton>(
           find.byKey(const Key('save_and_commit_button')),
         );
-        expect(commitBtn.onPressed, isNull);
+        expect(commitBtn.onPress, isNull);
       },
     );
 
@@ -1106,6 +1107,79 @@ void main() {
                 as UpdateVisitRequest;
         // Orphan KIPI referencing removed draft dose must be pruned to avoid 400
         expect(req.kipiReports, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'renders without overflow across 400, 700, 1000, and 1400 logical px',
+      (tester) async {
+        addTearDown(() => tester.view.resetPhysicalSize());
+        for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
+          tester.view.physicalSize = Size(width, 900);
+          tester.view.devicePixelRatio = 1.0;
+
+          final fakeVisitsRepo = FakeVisitsRepository(
+            initialVisits: [
+              Visit(
+                id: 'vis_draft_resp',
+                childId: 'ch_test_1',
+                facilityId: 'fac_kabobona',
+                facility: const VisitFacility(
+                  id: 'fac_kabobona',
+                  name: 'Posyandu Kabobona',
+                ),
+                recordedById: 'usr_kader',
+                recordedBy: const VisitUser(
+                  id: 'usr_kader',
+                  name: 'Kader Satu',
+                ),
+                visitDate: DateTime.utc(2026, 2, 1),
+                recordedAt: DateTime.utc(2026, 2, 1),
+                status: VisitStatus.uncommitted,
+                active: true,
+                createdAt: DateTime.utc(2026, 2, 1),
+                updatedAt: DateTime.utc(2026, 2, 1),
+              ),
+            ],
+          );
+          await tester.pumpWidget(
+            createSubject(
+              child: const EditVisitDraftScreen(
+                childId: 'ch_test_1',
+                visitId: 'vis_draft_resp',
+              ),
+              fakeVisitsRepo: fakeVisitsRepo,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Edit Draft Visit'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+  });
+
+  group('NewVisitScreen responsive', () {
+    testWidgets(
+      'renders without overflow across 400, 700, 1000, and 1400 logical px',
+      (tester) async {
+        addTearDown(() => tester.view.resetPhysicalSize());
+        for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
+          tester.view.physicalSize = Size(width, 900);
+          tester.view.devicePixelRatio = 1.0;
+
+          await tester.pumpWidget(
+            createSubject(
+              child: const NewVisitScreen(childId: 'ch_test_1'),
+              fakeVisitsRepo: FakeVisitsRepository(),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Record Clinical Visit'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
       },
     );
   });

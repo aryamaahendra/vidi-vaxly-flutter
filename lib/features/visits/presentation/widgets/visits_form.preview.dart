@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
+import '../../../../app/forui_wrapper.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/models/facility.dart';
@@ -17,10 +18,9 @@ import '../widgets/recommended_doses_section.dart';
 import '../widgets/visit_date_and_vitals_section.dart';
 
 Widget _previewWrapper(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.lightTheme,
-    home: Scaffold(
-      body: SingleChildScrollView(
+  return ForuiWrapper(
+    child: FScaffold(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Center(
           child: ConstrainedBox(

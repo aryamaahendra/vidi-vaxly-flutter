@@ -1,9 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/widgets/app_filter_chip.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
 /// Interactive quick-select wrap chips displaying recommended and overdue doses
@@ -22,7 +24,7 @@ class RecommendedDosesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return AppSurfaceCard(
@@ -32,30 +34,26 @@ class RecommendedDosesSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome_rounded, size: 20, color: tokens.primary),
+              Icon(FLucideIcons.sparkles, size: 20, color: tokens.primary),
               const SizedBox(width: 8),
-              Text(
-                'Recommended Doses (as of visit date)',
-                style: AppTheme.displayTextStyle(context, fontSize: 15),
+              Expanded(
+                child: Text(
+                  'Recommended Doses (as of visit date)',
+                  style: context.theme.typography.display.xs,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
             'Tap a recommended or overdue dose chip below to add or remove it from administered records.',
-            style: theme.textTheme.bodySmall?.copyWith(color: tokens.inkMuted),
+            style: typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
           const SizedBox(height: 12),
           statusAsync.when(
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
-              child: Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
+              child: Center(child: FCircularProgress(size: .sm)),
             ),
             error: (err, _) => const AppAlertBanner(
               tone: AppAlertTone.danger,
@@ -88,7 +86,7 @@ class RecommendedDosesSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.check_circle_outline,
+                        FLucideIcons.circleCheck,
                         size: 20,
                         color: tokens.primary,
                       ),
@@ -96,7 +94,7 @@ class RecommendedDosesSection extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'No scheduled doses are due or overdue as of this visit date.',
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
                         ),
@@ -115,25 +113,13 @@ class RecommendedDosesSection extends StatelessWidget {
                         s.vaccineId == dose.vaccineId &&
                         s.doseNumber == dose.doseNumber,
                   );
-                  final isOverdue = dose.status == DoseStatus.overdue;
 
-                  return FilterChip(
+                  return AppFilterChip(
                     key: Key(
                       'recommended_chip_${dose.vaccineId}_${dose.doseNumber}',
                     ),
-                    label: Text('${dose.vaccineName} #${dose.doseNumber}'),
+                    label: '${dose.vaccineName} #${dose.doseNumber}',
                     selected: isSelected,
-                    avatar: isSelected
-                        ? const Icon(Icons.check, size: 18)
-                        : (isOverdue
-                              ? Icon(
-                                  Icons.warning_amber_rounded,
-                                  size: 18,
-                                  color: tokens.crimson,
-                                )
-                              : null),
-                    backgroundColor: isOverdue ? tokens.coralSoft : null,
-                    selectedColor: tokens.primarySoft,
                     onSelected: (_) => onDoseToggled(dose),
                   );
                 }).toList(),

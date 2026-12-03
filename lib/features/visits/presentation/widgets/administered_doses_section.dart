@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/catalogs.dart';
@@ -29,7 +30,7 @@ class AdministeredDosesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     return AppSurfaceCard(
@@ -38,23 +39,25 @@ class AdministeredDosesSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.vaccines_rounded, size: 20, color: tokens.primary),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Administered Immunizations',
-                    style: AppTheme.displayTextStyle(context, fontSize: 16),
-                  ),
-                ],
+              Icon(FLucideIcons.syringe, size: 20, color: tokens.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Administered Immunizations',
+                  style: context.theme.typography.display.xs,
+                ),
               ),
-              TextButton.icon(
-                key: const Key('add_dose_row_button'),
-                onPressed: onAddDose,
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add Dose'),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                child: FButton(
+                  key: const Key('add_dose_row_button'),
+                  variant: .ghost,
+                  size: .sm,
+                  prefix: const Icon(FLucideIcons.plus, size: 16),
+                  onPress: onAddDose,
+                  child: const Text('Add Dose'),
+                ),
               ),
             ],
           ),
@@ -73,9 +76,7 @@ class AdministeredDosesSection extends StatelessWidget {
               child: Center(
                 child: Text(
                   'No immunizations added for this visit yet.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: tokens.inkMuted,
-                  ),
+                  style: typography.body.sm.copyWith(color: tokens.inkMuted),
                 ),
               ),
             )
@@ -84,8 +85,10 @@ class AdministeredDosesSection extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: doses.length,
-              separatorBuilder: (_, _) =>
-                  Divider(height: 24, color: tokens.divider),
+              separatorBuilder: (_, _) => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: FDivider(),
+              ),
               itemBuilder: (context, index) {
                 final row = doses[index];
                 final selectedVaccine = vaccines
@@ -106,88 +109,76 @@ class AdministeredDosesSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Expanded(
                           flex: 3,
-                          child: DropdownButtonFormField<String>(
+                          child: FSelect<String>(
                             key: Key('vaccine_dropdown_$index'),
-                            decoration: const InputDecoration(
-                              labelText: 'Vaccine *',
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 14,
-                              ),
+                            label: const Text('Vaccine *'),
+                            hint: 'Select vaccine',
+                            control: FSelectControl.lifted(
+                              value: row.vaccineId,
+                              onChange: (val) => onVaccineChanged(index, val),
                             ),
-                            initialValue: row.vaccineId,
-                            isExpanded: true,
-                            items: vaccines.map((v) {
-                              return DropdownMenuItem<String>(
-                                value: v.id,
-                                child: Text(
-                                  v.name,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              );
-                            }).toList(),
+                            items: {for (final v in vaccines) v.name: v.id},
                             validator: (val) => val == null || val.isEmpty
                                 ? 'Select a vaccine'
                                 : null,
-                            onChanged: (val) => onVaccineChanged(index, val),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           flex: 2,
-                          child: DropdownButtonFormField<int>(
+                          child: FSelect<int>(
                             key: Key('dose_number_dropdown_$index'),
-                            decoration: const InputDecoration(
-                              labelText: 'Dose # *',
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 14,
-                              ),
+                            label: const Text('Dose # *'),
+                            control: FSelectControl.lifted(
+                              value: doseOptions.contains(row.doseNumber)
+                                  ? row.doseNumber
+                                  : doseOptions.first,
+                              onChange: (val) {
+                                if (val != null) {
+                                  onDoseNumberChanged(index, val);
+                                }
+                              },
                             ),
-                            initialValue: doseOptions.contains(row.doseNumber)
-                                ? row.doseNumber
-                                : doseOptions.first,
-                            items: doseOptions.map((doseNum) {
-                              return DropdownMenuItem<int>(
-                                value: doseNum,
-                                child: Text('Dose $doseNum'),
-                              );
-                            }).toList(),
-                            onChanged: (val) {
-                              if (val != null) {
-                                onDoseNumberChanged(index, val);
-                              }
+                            items: {
+                              for (final doseNum in doseOptions)
+                                'Dose $doseNum': doseNum,
                             },
                           ),
                         ),
                         const SizedBox(width: 8),
-                        IconButton(
-                          key: Key('remove_dose_button_$index'),
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: tokens.crimson,
+                        FTooltip(
+                          tipBuilder: (_, _) => const Text('Remove Dose'),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            child: FButton.icon(
+                              key: Key('remove_dose_button_$index'),
+                              variant: .ghost,
+                              onPress: () => onRemoveDose(index),
+                              child: Icon(
+                                FLucideIcons.trash2,
+                                size: 18,
+                                color: tokens.crimson,
+                              ),
+                            ),
                           ),
-                          tooltip: 'Remove Dose',
-                          onPressed: () => onRemoveDose(index),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    TextFormField(
+                    FTextFormField(
                       key: Key('lot_batch_field_$index'),
-                      controller: row.lotBatchController,
-                      decoration: const InputDecoration(
-                        labelText: 'Lot / Batch Number (Optional)',
-                        hintText: 'e.g., LOT-2024-X1',
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 14,
-                        ),
+                      control: FTextFieldControl.managed(
+                        controller: row.lotBatchController,
                       ),
+                      label: const Text('Lot / Batch Number (Optional)'),
+                      hint: 'e.g., LOT-2024-X1',
                     ),
                   ],
                 );

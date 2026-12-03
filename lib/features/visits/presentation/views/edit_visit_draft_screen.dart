@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
@@ -288,28 +289,50 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
     }
 
     if (commitAfterSave) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showFDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Commit Clinical Visit?'),
-          content: const Text(
-            'Are you sure you want to commit this clinical visit? Committed visits cannot be edited.',
+        builder: (ctx, style, animation) => FDialog(
+          style: style,
+          animation: animation,
+          builder: (ctx, dialogStyle) => Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Commit Clinical Visit?',
+                  style: dialogStyle.titleTextStyle,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Are you sure you want to commit this clinical visit? Committed visits cannot be edited.',
+                  style: dialogStyle.bodyTextStyle,
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    FButton(
+                      variant: .outline,
+                      onPress: () => Navigator.of(ctx).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                    const SizedBox(width: 8),
+                    FButton(
+                      key: const Key('confirm_commit_draft_dialog_button'),
+                      onPress: () => Navigator.of(ctx).pop(true),
+                      child: const Text('Commit Visit'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              key: const Key('confirm_commit_draft_dialog_button'),
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Commit Visit'),
-            ),
-          ],
         ),
       );
 
-      if (confirmed != true) return;
+      if (confirmed != true || !mounted) return;
     }
 
     final tempVal = _temperatureController.text.trim();
@@ -395,22 +418,22 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
         childId: widget.childId,
       );
       if (committed != null && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Clinical visit committed successfully.'),
-            backgroundColor: context.visualTokens.primary,
-          ),
+        showFToast(
+          context: context,
+          title: const Text('Clinical visit committed successfully.'),
+          icon: const Icon(FLucideIcons.circleCheck),
+          duration: const Duration(seconds: 4),
         );
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         }
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Draft changes saved.'),
-          backgroundColor: context.visualTokens.primary,
-        ),
+      showFToast(
+        context: context,
+        title: const Text('Draft changes saved.'),
+        icon: const Icon(FLucideIcons.circleCheck),
+        duration: const Duration(seconds: 4),
       );
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
@@ -420,7 +443,6 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final tokens = context.visualTokens;
 
     final visitDetailAsync = ref.watch(visitDetailProvider(widget.visitId));
@@ -431,28 +453,26 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
     );
     final submissionState = ref.watch(visitSubmissionProvider);
 
-    return Scaffold(
-      appBar: AppBar(
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
         title: const Text('Edit Draft Visit'),
-        actions: [
+        prefixes: [
+          FHeaderAction.back(onPress: () => Navigator.of(context).maybePop()),
+        ],
+        suffixes: [
           if (submissionState.isLoading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: FCircularProgress(size: .sm),
             ),
         ],
       ),
-      body: SafeArea(
+      child: SafeArea(
         child: visitDetailAsync.when(
           loading: () => const Center(
             key: Key('edit_visit_loading_indicator'),
-            child: CircularProgressIndicator(),
+            child: FCircularProgress(),
           ),
           error: (error, _) => Center(
             child: Padding(
@@ -460,7 +480,11 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline, size: 48, color: tokens.crimson),
+                  Icon(
+                    FLucideIcons.circleAlert,
+                    size: 48,
+                    color: tokens.crimson,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'Failed to load visit details',
@@ -470,14 +494,16 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                   Text(
                     '$error',
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: context.theme.typography.body.xs.copyWith(
                       color: tokens.inkMuted,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  FilledButton.tonal(
+                  FButton(
                     key: const Key('edit_visit_retry_load_button'),
-                    onPressed: () =>
+                    variant: .secondary,
+                    size: .lg,
+                    onPress: () =>
                         ref.invalidate(visitDetailProvider(widget.visitId)),
                     child: const Text('Retry'),
                   ),
@@ -495,7 +521,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.lock_rounded, size: 56, color: tokens.crimson),
+                      Icon(FLucideIcons.lock, size: 56, color: tokens.crimson),
                       const SizedBox(height: 16),
                       Text(
                         'Committed Visit Locked',
@@ -505,14 +531,15 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                       Text(
                         'Committed visits are permanently locked and cannot be edited.',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: context.theme.typography.body.sm.copyWith(
                           color: tokens.inkMuted,
                         ),
                       ),
                       const SizedBox(height: 24),
-                      FilledButton(
+                      FButton(
                         key: const Key('return_to_child_detail_button'),
-                        onPressed: () => context.pop(),
+                        size: .lg,
+                        onPress: () => context.pop(),
                         child: const Text('Return to Child Details'),
                       ),
                     ],
@@ -596,9 +623,11 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                           tone: AppAlertTone.danger,
                           title: 'Update Failed',
                           message: '${submissionState.error}',
-                          action: FilledButton.tonal(
+                          action: FButton(
                             key: const Key('retry_draft_update_button'),
-                            onPressed: submissionState.isLoading
+                            variant: .secondary,
+                            size: .lg,
+                            onPress: submissionState.isLoading
                                 ? null
                                 : () => _submitChanges(commitAfterSave: false),
                             child: const Text('Retry'),
@@ -612,10 +641,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                         padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.local_hospital_outlined,
-                              color: tokens.primary,
-                            ),
+                            Icon(FLucideIcons.hospital, color: tokens.primary),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -623,8 +649,8 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                                 children: [
                                   Text(
                                     'Facility',
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(color: tokens.inkMuted),
+                                    style: context.theme.typography.body.xs
+                                        .copyWith(color: tokens.inkMuted),
                                   ),
                                   Text(
                                     visit.facility.name,
@@ -738,58 +764,50 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                         compact: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            FilledButton.icon(
+                            FButton(
                               key: const Key('save_changes_button'),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(48),
-                              ),
-                              onPressed: submissionState.isLoading
+                              size: .lg,
+                              onPress: submissionState.isLoading
                                   ? null
                                   : () =>
                                         _submitChanges(commitAfterSave: false),
-                              icon: const Icon(Icons.save_outlined),
-                              label: const Text('Save Changes'),
+                              prefix: const Icon(FLucideIcons.save),
+                              child: const Text('Save Changes'),
                             ),
                             const SizedBox(height: 12),
-                            FilledButton.tonalIcon(
+                            FButton(
                               key: const Key('save_and_commit_draft_button'),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(48),
-                              ),
-                              onPressed: submissionState.isLoading
+                              variant: .secondary,
+                              size: .lg,
+                              onPress: submissionState.isLoading
                                   ? null
                                   : () => _submitChanges(commitAfterSave: true),
-                              icon: const Icon(Icons.check_circle_outline),
-                              label: const Text('Save & Commit Visit'),
+                              prefix: const Icon(FLucideIcons.circleCheck),
+                              child: const Text('Save & Commit Visit'),
                             ),
                           ],
                         ),
                         medium: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            FilledButton.icon(
+                            FButton(
                               key: const Key('save_changes_button'),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(160, 48),
-                              ),
-                              onPressed: submissionState.isLoading
+                              onPress: submissionState.isLoading
                                   ? null
                                   : () =>
                                         _submitChanges(commitAfterSave: false),
-                              icon: const Icon(Icons.save_outlined),
-                              label: const Text('Save Changes'),
+                              prefix: const Icon(FLucideIcons.save),
+                              child: const Text('Save Changes'),
                             ),
                             const SizedBox(width: 16),
-                            FilledButton.tonalIcon(
+                            FButton(
                               key: const Key('save_and_commit_draft_button'),
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(180, 48),
-                              ),
-                              onPressed: submissionState.isLoading
+                              variant: .secondary,
+                              onPress: submissionState.isLoading
                                   ? null
                                   : () => _submitChanges(commitAfterSave: true),
-                              icon: const Icon(Icons.check_circle_outline),
-                              label: const Text('Save & Commit Visit'),
+                              prefix: const Icon(FLucideIcons.circleCheck),
+                              child: const Text('Save & Commit Visit'),
                             ),
                           ],
                         ),

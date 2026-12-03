@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/catalogs.dart';
@@ -232,28 +232,50 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     }
 
     if (commit && !isRetry) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showFDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Commit Clinical Visit?'),
-          content: const Text(
-            'Are you sure you want to commit this clinical visit? Committed visits cannot be edited.',
+        builder: (ctx, style, animation) => FDialog(
+          style: style,
+          animation: animation,
+          builder: (ctx, dialogStyle) => Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Commit Clinical Visit?',
+                  style: dialogStyle.titleTextStyle,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Are you sure you want to commit this clinical visit? Committed visits cannot be edited.',
+                  style: dialogStyle.bodyTextStyle,
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    FButton(
+                      variant: .outline,
+                      onPress: () => Navigator.of(ctx).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                    const SizedBox(width: 8),
+                    FButton(
+                      key: const Key('confirm_commit_dialog_button'),
+                      onPress: () => Navigator.of(ctx).pop(true),
+                      child: const Text('Commit Visit'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              key: const Key('confirm_commit_dialog_button'),
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Commit Visit'),
-            ),
-          ],
         ),
       );
 
-      if (confirmed != true) return;
+      if (confirmed != true || !mounted) return;
     }
 
     _lastAttemptedCommit = commit;
@@ -322,15 +344,15 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     final result = await notifier.submitVisit(request);
 
     if (mounted && result != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            commit
-                ? 'Clinical visit committed successfully.'
-                : 'Visit draft saved.',
-          ),
-          backgroundColor: context.visualTokens.primary,
+      showFToast(
+        context: context,
+        title: Text(
+          commit
+              ? 'Clinical visit committed successfully.'
+              : 'Visit draft saved.',
         ),
+        icon: const Icon(FLucideIcons.circleCheck),
+        duration: const Duration(seconds: 4),
       );
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
@@ -384,24 +406,22 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     final reactionTypesList = reactionTypesAsync.value ?? const [];
     final priorDosesList = priorImmunizationsAsync.value ?? const [];
 
-    return Scaffold(
-      appBar: AppBar(
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
         title: const Text('Record Clinical Visit'),
-        actions: [
+        prefixes: [
+          FHeaderAction.back(onPress: () => Navigator.of(context).maybePop()),
+        ],
+        suffixes: [
           if (submissionState.isLoading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: FCircularProgress(size: .sm),
             ),
         ],
       ),
-      body: SafeArea(
+      child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(vertical: 24),
           child: ContentConstraint(
@@ -417,9 +437,11 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                       tone: AppAlertTone.danger,
                       title: 'Submission Failed',
                       message: '${submissionState.error}',
-                      action: FilledButton.tonal(
+                      action: FButton(
                         key: const Key('retry_submission_button'),
-                        onPressed: submissionState.isLoading
+                        variant: .secondary,
+                        size: .lg,
+                        onPress: submissionState.isLoading
                             ? null
                             : () => _submit(
                                 commit: _lastAttemptedCommit ?? false,
@@ -539,60 +561,52 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                     compact: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        FilledButton.icon(
+                        FButton(
                           key: const Key('save_and_commit_button'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(48),
-                          ),
-                          onPressed:
+                          size: .lg,
+                          onPress:
                               (hasNoFacilities || submissionState.isLoading)
                               ? null
                               : () => _submit(commit: true),
-                          icon: const Icon(Icons.check_circle_outline),
-                          label: const Text('Save & Commit Visit'),
+                          prefix: const Icon(FLucideIcons.circleCheck),
+                          child: const Text('Save & Commit Visit'),
                         ),
                         const SizedBox(height: 12),
-                        OutlinedButton.icon(
+                        FButton(
                           key: const Key('save_draft_button'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(48),
-                          ),
-                          onPressed:
+                          variant: .outline,
+                          size: .lg,
+                          onPress:
                               (hasNoFacilities || submissionState.isLoading)
                               ? null
                               : () => _submit(commit: false),
-                          icon: const Icon(Icons.drafts_outlined),
-                          label: const Text('Save as Draft'),
+                          prefix: const Icon(FLucideIcons.fileText),
+                          child: const Text('Save as Draft'),
                         ),
                       ],
                     ),
                     medium: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        OutlinedButton.icon(
+                        FButton(
                           key: const Key('save_draft_button'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(160, 48),
-                          ),
-                          onPressed:
+                          variant: .outline,
+                          onPress:
                               (hasNoFacilities || submissionState.isLoading)
                               ? null
                               : () => _submit(commit: false),
-                          icon: const Icon(Icons.drafts_outlined),
-                          label: const Text('Save as Draft'),
+                          prefix: const Icon(FLucideIcons.fileText),
+                          child: const Text('Save as Draft'),
                         ),
                         const SizedBox(width: 16),
-                        FilledButton.icon(
+                        FButton(
                           key: const Key('save_and_commit_button'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(180, 48),
-                          ),
-                          onPressed:
+                          onPress:
                               (hasNoFacilities || submissionState.isLoading)
                               ? null
                               : () => _submit(commit: true),
-                          icon: const Icon(Icons.check_circle_outline),
-                          label: const Text('Save & Commit Visit'),
+                          prefix: const Icon(FLucideIcons.circleCheck),
+                          child: const Text('Save & Commit Visit'),
                         ),
                       ],
                     ),
