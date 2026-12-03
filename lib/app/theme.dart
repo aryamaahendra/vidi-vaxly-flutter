@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme/app_appearance.dart';
@@ -328,9 +328,7 @@ class AppTheme {
       extensions: [tokens, statusColors, raisedNavColors],
     );
 
-    final bodyTextTheme = GoogleFonts.plusJakartaSansTextTheme(
-      baseTheme.textTheme,
-    ).apply(bodyColor: tokens.ink, displayColor: tokens.ink);
+    final jakarta = GoogleFonts.plusJakartaSansTextTheme();
 
     TextStyle displayStyle(TextStyle? base, FontWeight weight) {
       final merged = base ?? const TextStyle();
@@ -340,19 +338,23 @@ class AppTheme {
       );
     }
 
-    final textTheme = bodyTextTheme.copyWith(
-      displayLarge: displayStyle(bodyTextTheme.displayLarge, FontWeight.w700),
-      displayMedium: displayStyle(bodyTextTheme.displayMedium, FontWeight.w700),
-      displaySmall: displayStyle(bodyTextTheme.displaySmall, FontWeight.w700),
-      headlineLarge: displayStyle(bodyTextTheme.headlineLarge, FontWeight.w700),
-      headlineMedium: displayStyle(
-        bodyTextTheme.headlineMedium,
-        FontWeight.w700,
-      ),
-      headlineSmall: displayStyle(bodyTextTheme.headlineSmall, FontWeight.w700),
-      titleLarge: displayStyle(bodyTextTheme.titleLarge, FontWeight.w700),
-      titleMedium: displayStyle(bodyTextTheme.titleMedium, FontWeight.w600),
-    );
+    final textTheme = TextTheme(
+      displayLarge: displayStyle(jakarta.displayLarge, FontWeight.w700),
+      displayMedium: displayStyle(jakarta.displayMedium, FontWeight.w700),
+      displaySmall: displayStyle(jakarta.displaySmall, FontWeight.w700),
+      headlineLarge: displayStyle(jakarta.headlineLarge, FontWeight.w700),
+      headlineMedium: displayStyle(jakarta.headlineMedium, FontWeight.w700),
+      headlineSmall: displayStyle(jakarta.headlineSmall, FontWeight.w700),
+      titleLarge: displayStyle(jakarta.titleLarge, FontWeight.w700),
+      titleMedium: displayStyle(jakarta.titleMedium, FontWeight.w600),
+      titleSmall: jakarta.titleSmall,
+      bodyLarge: jakarta.bodyLarge,
+      bodyMedium: jakarta.bodyMedium,
+      bodySmall: jakarta.bodySmall,
+      labelLarge: jakarta.labelLarge,
+      labelMedium: jakarta.labelMedium,
+      labelSmall: jakarta.labelSmall,
+    ).apply(bodyColor: tokens.ink, displayColor: tokens.ink);
 
     return baseTheme.copyWith(
       textTheme: textTheme,

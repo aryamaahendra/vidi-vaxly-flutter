@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Theme extension for the Raised Dock + Clean Fill bottom navigation bar.
 @immutable

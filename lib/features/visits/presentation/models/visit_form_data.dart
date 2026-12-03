@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Form state for a single administered dose row in the clinical visit encounter.
 class AdministeredDoseRowData {

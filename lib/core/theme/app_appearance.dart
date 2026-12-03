@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Curated clinical color palettes (Sage Botanical for light, Obsidian Violet for dark).
 enum ColorThemeId { sage, obsidian }
