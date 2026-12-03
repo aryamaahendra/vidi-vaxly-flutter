@@ -1,3 +1,4 @@
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,8 @@ import 'package:my_app/shared/models/clinical_triage.dart';
 import 'package:my_app/shared/models/immunization_status.dart';
 import 'package:my_app/shared/repositories/children_repository.dart';
 import 'package:my_app/shared/repositories/wilayah_repository.dart';
+import 'package:my_app/shared/widgets/app_date_picker_field.dart';
+import 'package:my_app/shared/widgets/app_segmented_control.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_children_repository.dart';
@@ -96,8 +99,8 @@ void main() {
         ),
         GoRoute(
           path: '/children/:id',
-          builder: (context, state) => Scaffold(
-            body: Text('Child Detail Page: ${state.pathParameters['id']}'),
+          builder: (context, state) => FScaffold(
+            child: Text('Child Detail Page: ${state.pathParameters['id']}'),
           ),
         ),
       ],
@@ -110,7 +113,15 @@ void main() {
         childrenRepositoryProvider.overrideWithValue(fakeRepo),
         wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: FLocalizations.localizationsDelegates,
+        supportedLocales: FLocalizations.supportedLocales,
+        builder: (context, child) => FTheme(
+          data: FTheme.neutral.light.touch,
+          child: FToaster(child: child!),
+        ),
+      ),
     );
   }
 
@@ -135,7 +146,7 @@ void main() {
     expect(find.text('Bogor'), findsOneWidget);
     expect(find.text('None'), findsOneWidget);
     expect(find.text('Mild peanut allergy'), findsOneWidget);
-    expect(find.text('2023-06-15'), findsOneWidget);
+    expect(find.text('Jun 15, 2023'), findsOneWidget);
 
     // Check Domicile transfer warning text
     expect(
@@ -444,6 +455,38 @@ void main() {
       // Form fields intact
       expect(find.text('Modified Name'), findsOneWidget);
       expect(find.text('3201019999990001'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'EditChildScreen uses Forui components and renders without overflow across widths',
+    (tester) async {
+      final fakeRepo = FakeChildrenRepository(childDetail: testChildDetail);
+      final fakeWilayahRepo = FakeWilayahRepository();
+
+      for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1.0;
+
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            fakeRepo: fakeRepo,
+            fakeWilayahRepo: fakeWilayahRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(FScaffold), findsOneWidget);
+        expect(find.text('Edit Child Details'), findsOneWidget);
+        expect(find.byType(AppDatePickerField), findsOneWidget);
+        expect(find.byType(AppSegmentedControl<ChildSex>), findsOneWidget);
+        expect(find.byType(FButton), findsWidgets);
+        expect(find.byType(TextFormField), findsNothing);
+        expect(find.byType(SegmentedButton<ChildSex>), findsNothing);
+        expect(tester.takeException(), isNull);
+      }
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
     },
   );
 }

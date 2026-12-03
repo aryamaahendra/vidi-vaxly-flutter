@@ -1,15 +1,20 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/update_child_request.dart';
-import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/models/wilayah.dart';
+import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/widgets/app_date_picker_field.dart';
+import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../../../../shared/widgets/content_constraint.dart';
@@ -68,6 +73,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _childWilayahId = child.wilayah.id;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final childWilayah = child.wilayah;
       final targetLevel =
           childWilayah.level != null && childWilayah.level!.isNotEmpty
@@ -87,21 +93,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             level: targetLevel,
           );
     });
-  }
-
-  Future<void> _pickDateOfBirth() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _dateOfBirth ?? now,
-      firstDate: DateTime(now.year - 18),
-      lastDate: now,
-    );
-    if (picked != null) {
-      setState(() {
-        _dateOfBirth = picked;
-      });
-    }
   }
 
   Future<void> _submit() async {
@@ -162,8 +153,10 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Child ${updated.name} updated successfully.')),
+      showFToast(
+        context: context,
+        title: Text('Child ${updated.name} updated successfully.'),
+        icon: const Icon(FLucideIcons.check),
       );
 
       if (context.canPop()) {
@@ -176,7 +169,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       if (e is AppException && e.code == AppErrorCode.conflict) {
         final medicalRecordId = e.conflictingMedicalRecordId;
         if (medicalRecordId != null && medicalRecordId.isNotEmpty) {
-          _showDuplicateChildNikDialog(medicalRecordId, e.message);
+          _showDuplicateChildNikDialog(medicalRecordId);
           return;
         }
       }
@@ -192,35 +185,18 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     }
   }
 
-  void _showDuplicateChildNikDialog(
-    String medicalRecordId,
-    String serverMessage,
-  ) {
-    showDialog<void>(
+  void _showDuplicateChildNikDialog(String medicalRecordId) {
+    showFDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          key: const Key('duplicate_child_nik_dialog'),
-          title: const Text('Duplicate Child NIK'),
-          content: Text(
-            'A child with this NIK already exists (Medical Record ID: $medicalRecordId).',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Close'),
-            ),
-            FilledButton(
-              key: const Key('open_existing_child_button'),
-              onPressed: () async {
-                Navigator.of(dialogContext).pop();
-                await _openExistingChildFromConflict(medicalRecordId);
-              },
-              child: Text('Open Existing Child ($medicalRecordId)'),
-            ),
-          ],
-        );
-      },
+      builder: (dialogContext, style, animation) => _DuplicateNikDialog(
+        animation: animation,
+        medicalRecordId: medicalRecordId,
+        onClose: () => Navigator.of(dialogContext).pop(),
+        onOpenExisting: () async {
+          Navigator.of(dialogContext).pop();
+          await _openExistingChildFromConflict(medicalRecordId);
+        },
+      ),
     );
   }
 
@@ -260,18 +236,26 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
+    final colors = context.theme.colors;
     final tokens = context.visualTokens;
     final detailAsync = ref.watch(childDetailProvider(widget.childId));
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Edit Child Details')),
-      body: SafeArea(
-        child: detailAsync.when(
-          loading: () => const Center(
-            key: Key('edit_child_loading'),
-            child: CircularProgressIndicator(),
+    return FScaffold(
+      header: FHeader.nested(
+        title: const Text('Edit Child Details'),
+        prefixes: [
+          FHeaderAction.back(
+            onPress: () {
+              if (context.canPop()) context.pop();
+            },
           ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: detailAsync.when(
+          loading: () => const Center(child: FCircularProgress()),
           error: (error, _) => Center(
             key: const Key('edit_child_error'),
             child: Padding(
@@ -280,30 +264,30 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.error_outline_rounded,
+                    FLucideIcons.alertCircle,
                     size: 48,
                     color: tokens.crimson,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Text(
                     'Failed to load child record',
-                    style: AppTheme.displayTextStyle(context, fontSize: 18),
+                    style: typography.display.xs,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
-                    error.toString(),
+                    error is AppException ? error.message : error.toString(),
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: tokens.inkMuted,
+                    style: typography.body.sm.copyWith(
+                      color: colors.mutedForeground,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  FilledButton.icon(
+                  FButton(
                     key: const Key('edit_child_retry_button'),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
-                    onPressed: () =>
+                    onPress: () =>
                         ref.invalidate(childDetailProvider(widget.childId)),
+                    prefix: const Icon(FLucideIcons.refreshCw),
+                    child: const Text('Retry'),
                   ),
                 ],
               ),
@@ -313,7 +297,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             _initializeWithChild(child);
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: 20),
               child: ContentConstraint(
                 maxWidth: 800,
                 child: Form(
@@ -330,361 +314,88 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                         const SizedBox(height: 16),
                       ],
 
-                      // Medical Record ID Banner
+                      // Identity Summary Card (Read-only MRN)
                       AppSurfaceCard(
-                        color: tokens.paperAlt,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
+                        padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
-                            Icon(Icons.badge_outlined, color: tokens.primary),
+                            Icon(
+                              FLucideIcons.idCard,
+                              color: tokens.primary,
+                              size: 20,
+                            ),
                             const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Medical Record ID',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: tokens.inkMuted,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Medical Record ID',
+                                    style: typography.body.xs.copyWith(
+                                      color: colors.mutedForeground,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  child.medicalRecordId,
-                                  style: AppTheme.monoTextStyle(
-                                    context,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: tokens.ink,
+                                  Text(
+                                    child.medicalRecordId,
+                                    style: typography.body.md.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 16),
 
-                      // Demographics Card
-                      AppSurfaceCard(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Child Demographics',
-                              style: AppTheme.displayTextStyle(
-                                context,
-                                fontSize: 17,
-                                color: tokens.primary,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Full Name
-                            TextFormField(
-                              key: const Key('edit_child_full_name_field'),
-                              controller: _childNameController,
-                              decoration: const InputDecoration(
-                                labelText: 'Child Full Name *',
-                                prefixIcon: Icon(Icons.person_outline),
-                                border: OutlineInputBorder(),
-                              ),
-                              validator: (val) {
-                                if (val == null || val.trim().isEmpty) {
-                                  return 'Child full name is required';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 16),
-
-                            // NIK & DOB Row
-                            LayoutBuilder(
-                              builder: (context, constraints) {
-                                final wide = constraints.maxWidth > 500;
-                                final nikField = TextFormField(
-                                  key: const Key('edit_child_nik_field'),
-                                  controller: _childNikController,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                    labelText: 'NIK (16 Digits)',
-                                    prefixIcon: Icon(Icons.badge_outlined),
-                                    border: OutlineInputBorder(),
-                                    helperText:
-                                        'Optional national identity number',
-                                  ),
-                                  validator: (val) {
-                                    if (val != null &&
-                                        val.trim().isNotEmpty &&
-                                        val.trim().length != 16) {
-                                      return 'NIK must be exactly 16 digits';
-                                    }
-                                    return null;
-                                  },
-                                );
-
-                                final dobField = InkWell(
-                                  key: const Key('edit_child_dob_picker'),
-                                  onTap: _pickDateOfBirth,
-                                  child: InputDecorator(
-                                    decoration: const InputDecoration(
-                                      labelText: 'Date of Birth *',
-                                      prefixIcon: Icon(
-                                        Icons.calendar_today_outlined,
-                                      ),
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    child: Text(
-                                      _dateOfBirth != null
-                                          ? '${_dateOfBirth!.year}-${_dateOfBirth!.month.toString().padLeft(2, '0')}-${_dateOfBirth!.day.toString().padLeft(2, '0')}'
-                                          : 'Select date of birth',
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                  ),
-                                );
-
-                                if (wide) {
-                                  return Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(child: nikField),
-                                      const SizedBox(width: 16),
-                                      Expanded(child: dobField),
-                                    ],
+                      _DemographicsSection(
+                        nameController: _childNameController,
+                        nikController: _childNikController,
+                        pobController: _placeOfBirthController,
+                        disabilitiesController: _disabilitiesController,
+                        contraindicationsController:
+                            _contraindicationsController,
+                        dateOfBirth: _dateOfBirth,
+                        sex: _sex,
+                        bloodType: _bloodType,
+                        onDateOfBirthChanged: (picked) {
+                          setState(() {
+                            // Normalize to strict UTC midnight to avoid timezone day-shifts.
+                            _dateOfBirth = picked == null
+                                ? null
+                                : DateTime.utc(
+                                    picked.year,
+                                    picked.month,
+                                    picked.day,
                                   );
-                                }
-                                return Column(
-                                  children: [
-                                    nikField,
-                                    const SizedBox(height: 16),
-                                    dobField,
-                                  ],
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Sex Segmented Selection
-                            Text('Sex *', style: theme.textTheme.labelMedium),
-                            const SizedBox(height: 6),
-                            SegmentedButton<ChildSex>(
-                              key: const Key('edit_child_sex_segmented'),
-                              segments: const [
-                                ButtonSegment(
-                                  value: ChildSex.male,
-                                  label: Text('Male'),
-                                  icon: Icon(Icons.male),
-                                ),
-                                ButtonSegment(
-                                  value: ChildSex.female,
-                                  label: Text('Female'),
-                                  icon: Icon(Icons.female),
-                                ),
-                              ],
-                              selected: {_sex},
-                              onSelectionChanged: (selected) {
-                                setState(() {
-                                  _sex = selected.first;
-                                });
-                              },
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Place of Birth & Blood Type Row
-                            LayoutBuilder(
-                              builder: (context, constraints) {
-                                final wide = constraints.maxWidth > 500;
-                                final pobField = TextFormField(
-                                  key: const Key('edit_child_pob_field'),
-                                  controller: _placeOfBirthController,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Place of Birth',
-                                    prefixIcon: Icon(
-                                      Icons.location_city_outlined,
-                                    ),
-                                    border: OutlineInputBorder(),
-                                  ),
-                                );
-
-                                final bloodTypeField =
-                                    DropdownButtonFormField<ChildBloodType?>(
-                                      key: const Key(
-                                        'edit_child_blood_type_dropdown',
-                                      ),
-                                      initialValue: _bloodType,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Blood Type',
-                                        prefixIcon: Icon(
-                                          Icons.bloodtype_outlined,
-                                        ),
-                                        border: OutlineInputBorder(),
-                                      ),
-                                      items: const [
-                                        DropdownMenuItem(
-                                          value: null,
-                                          child: Text('Unknown'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: ChildBloodType.a,
-                                          child: Text('A'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: ChildBloodType.b,
-                                          child: Text('B'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: ChildBloodType.ab,
-                                          child: Text('AB'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: ChildBloodType.o,
-                                          child: Text('O'),
-                                        ),
-                                      ],
-                                      onChanged: (val) {
-                                        setState(() {
-                                          _bloodType = val;
-                                        });
-                                      },
-                                    );
-
-                                if (wide) {
-                                  return Row(
-                                    children: [
-                                      Expanded(child: pobField),
-                                      const SizedBox(width: 16),
-                                      Expanded(child: bloodTypeField),
-                                    ],
-                                  );
-                                }
-                                return Column(
-                                  children: [
-                                    pobField,
-                                    const SizedBox(height: 16),
-                                    bloodTypeField,
-                                  ],
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Disabilities & Contraindications
-                            TextFormField(
-                              key: const Key('edit_child_disabilities_field'),
-                              controller: _disabilitiesController,
-                              decoration: const InputDecoration(
-                                labelText: 'Disabilities (Optional)',
-                                prefixIcon: Icon(Icons.accessible_outlined),
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            TextFormField(
-                              key: const Key(
-                                'edit_child_contraindications_field',
-                              ),
-                              controller: _contraindicationsController,
-                              decoration: const InputDecoration(
-                                labelText:
-                                    'Contraindications / Allergies (Optional)',
-                                prefixIcon: Icon(Icons.warning_amber_outlined),
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                          ],
-                        ),
+                          });
+                        },
+                        onSexChanged: (val) => setState(() => _sex = val),
+                        onBloodTypeChanged: (val) =>
+                            setState(() => _bloodType = val),
                       ),
                       const SizedBox(height: 24),
 
-                      // Domicile Transfer ("Pindah Wilayah") Card
-                      AppSurfaceCard(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.swap_horiz_rounded,
-                                  color: tokens.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Administrative Domicile (Pindah Wilayah)',
-                                  style: AppTheme.displayTextStyle(
-                                    context,
-                                    fontSize: 17,
-                                    color: tokens.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: tokens.paperAlt,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.info_outline,
-                                    size: 20,
-                                    color: tokens.inkMuted,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      'Updating Wilayah transfers the child\'s administrative domicile (Pindah Wilayah) across health jurisdictions.',
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(color: tokens.inkMuted),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // 4-level Wilayah Picker prefilled with child's current wilayah
-                            CascadingWilayahPicker(
-                              scope: 'edit_child_domicile',
-                              keyPrefix: 'edit_child_wilayah_picker_',
-                              labelText: 'Administrative Domicile (4 Levels, Required) *',
-                              onChanged: (leafWilayah) {
-                                setState(() {
-                                  _childWilayahId = leafWilayah?.id;
-                                });
-                              },
-                            ),
-                          ],
-                        ),
+                      _DomicileTransferSection(
+                        onWilayahChanged: (leafWilayah) {
+                          setState(() {
+                            _childWilayahId = leafWilayah?.id;
+                          });
+                        },
                       ),
                       const SizedBox(height: 24),
 
                       // Save Button
-                      FilledButton.icon(
+                      FButton(
                         key: const Key('edit_child_save_button'),
-                        icon: _isSubmitting
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(Icons.save_outlined),
-                        label: Text(
+                        onPress: _isSubmitting ? null : _submit,
+                        prefix: _isSubmitting
+                            ? const FCircularProgress()
+                            : const Icon(FLucideIcons.save),
+                        child: Text(
                           _isSubmitting ? 'Saving...' : 'Save Changes',
                         ),
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                        ),
-                        onPressed: _isSubmitting ? null : _submit,
                       ),
                     ],
                   ),
@@ -692,6 +403,346 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _FieldPrefixIcon extends StatelessWidget {
+  const _FieldPrefixIcon(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 12),
+      child: Icon(icon, size: 18, color: context.theme.colors.mutedForeground),
+    );
+  }
+}
+
+class _DemographicsSection extends StatelessWidget {
+  const _DemographicsSection({
+    required this.nameController,
+    required this.nikController,
+    required this.pobController,
+    required this.disabilitiesController,
+    required this.contraindicationsController,
+    required this.dateOfBirth,
+    required this.sex,
+    required this.bloodType,
+    required this.onDateOfBirthChanged,
+    required this.onSexChanged,
+    required this.onBloodTypeChanged,
+  });
+
+  final TextEditingController nameController;
+  final TextEditingController nikController;
+  final TextEditingController pobController;
+  final TextEditingController disabilitiesController;
+  final TextEditingController contraindicationsController;
+  final DateTime? dateOfBirth;
+  final ChildSex sex;
+  final ChildBloodType? bloodType;
+  final ValueChanged<DateTime?> onDateOfBirthChanged;
+  final ValueChanged<ChildSex> onSexChanged;
+  final ValueChanged<ChildBloodType?> onBloodTypeChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = context.theme.typography;
+    final colors = context.theme.colors;
+    final tokens = context.visualTokens;
+
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Demographic Information',
+            style: typography.display.xs.copyWith(
+              color: tokens.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          FTextFormField(
+            key: const Key('edit_child_full_name_field'),
+            control: FTextFieldControl.managed(controller: nameController),
+            label: const Text('Child Full Name *'),
+            prefixBuilder: (context, style, states) =>
+                const _FieldPrefixIcon(FLucideIcons.user),
+            textInputAction: TextInputAction.next,
+            validator: (v) => v == null || v.trim().isEmpty
+                ? 'Child full name is required'
+                : null,
+          ),
+          const SizedBox(height: 16),
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= Breakpoints.medium;
+              final nikField = FTextFormField(
+                key: const Key('edit_child_nik_field'),
+                control: FTextFieldControl.managed(controller: nikController),
+                label: const Text('Child NIK (Optional)'),
+                hint: '16-digit NIK',
+                prefixBuilder: (context, style, states) =>
+                    const _FieldPrefixIcon(FLucideIcons.idCard),
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                validator: (v) {
+                  final text = v?.trim() ?? '';
+                  if (text.isNotEmpty && !RegExp(r'^\d{16}$').hasMatch(text)) {
+                    return 'NIK must be exactly 16 digits';
+                  }
+                  return null;
+                },
+              );
+
+              final dobField = AppDatePickerField(
+                key: const Key('edit_child_dob_picker'),
+                label: 'Date of Birth *',
+                value: dateOfBirth,
+                onChanged: onDateOfBirthChanged,
+              );
+
+              if (wide) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: nikField),
+                    const SizedBox(width: 16),
+                    Expanded(child: dobField),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [nikField, const SizedBox(height: 16), dobField],
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+
+          Text(
+            'Sex *',
+            style: typography.body.sm.copyWith(
+              color: colors.foreground,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+          AppSegmentedControl<ChildSex>(
+            options: const [
+              AppSegmentOption(value: ChildSex.male, label: 'Boy (Laki-laki)'),
+              AppSegmentOption(
+                value: ChildSex.female,
+                label: 'Girl (Perempuan)',
+              ),
+            ],
+            selected: sex,
+            onChanged: onSexChanged,
+          ),
+          const SizedBox(height: 16),
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= Breakpoints.medium;
+              final pobField = FTextFormField(
+                key: const Key('edit_child_pob_field'),
+                control: FTextFieldControl.managed(controller: pobController),
+                label: const Text('Place of Birth'),
+                prefixBuilder: (context, style, states) =>
+                    const _FieldPrefixIcon(FLucideIcons.mapPin),
+                textInputAction: TextInputAction.next,
+              );
+
+              final bloodField = FSelect<ChildBloodType>(
+                key: const Key('edit_child_blood_dropdown'),
+                label: const Text('Blood Type'),
+                hint: 'Select blood type',
+                control: FSelectControl.lifted(
+                  value: bloodType,
+                  onChange: onBloodTypeChanged,
+                ),
+                items: const {
+                  'A': ChildBloodType.a,
+                  'B': ChildBloodType.b,
+                  'AB': ChildBloodType.ab,
+                  'O': ChildBloodType.o,
+                },
+              );
+
+              if (wide) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: pobField),
+                    const SizedBox(width: 16),
+                    Expanded(child: bloodField),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [pobField, const SizedBox(height: 16), bloodField],
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+
+          FTextFormField(
+            key: const Key('edit_child_disabilities_field'),
+            control: FTextFieldControl.managed(
+              controller: disabilitiesController,
+            ),
+            label: const Text('Disabilities (Optional)'),
+            prefixBuilder: (context, style, states) =>
+                const _FieldPrefixIcon(FLucideIcons.accessibility),
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 16),
+
+          FTextFormField(
+            key: const Key('edit_child_contraindications_field'),
+            control: FTextFieldControl.managed(
+              controller: contraindicationsController,
+            ),
+            label: const Text('Contraindication Notes (Optional)'),
+            prefixBuilder: (context, style, states) =>
+                const _FieldPrefixIcon(FLucideIcons.triangleAlert),
+            maxLines: 2,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DomicileTransferSection extends StatelessWidget {
+  const _DomicileTransferSection({required this.onWilayahChanged});
+
+  final ValueChanged<Wilayah?> onWilayahChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final typography = context.theme.typography;
+    final tokens = context.visualTokens;
+
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                FLucideIcons.arrowLeftRight,
+                color: tokens.primary,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Administrative Domicile (Pindah Wilayah)',
+                  style: typography.display.xs.copyWith(
+                    color: tokens.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: tokens.paperAlt,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Row(
+              children: [
+                Icon(FLucideIcons.info, size: 20, color: tokens.inkMuted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Updating Wilayah transfers the child\'s administrative domicile (Pindah Wilayah) across health jurisdictions.',
+                    style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          CascadingWilayahPicker(
+            scope: 'edit_child_domicile',
+            keyPrefix: 'edit_child_wilayah_picker_',
+            labelText: 'Administrative Domicile (4 Levels, Required) *',
+            onChanged: onWilayahChanged,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DuplicateNikDialog extends StatelessWidget {
+  const _DuplicateNikDialog({
+    required this.animation,
+    required this.medicalRecordId,
+    required this.onClose,
+    required this.onOpenExisting,
+  });
+
+  final Animation<double> animation;
+  final String medicalRecordId;
+  final VoidCallback onClose;
+  final VoidCallback onOpenExisting;
+
+  @override
+  Widget build(BuildContext context) {
+    return FDialog(
+      key: const Key('duplicate_child_nik_dialog'),
+      animation: animation,
+      builder: (context, style) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Duplicate Child NIK', style: style.titleTextStyle),
+            const SizedBox(height: 8),
+            Text(
+              'A child with this NIK already exists (Medical Record ID: $medicalRecordId).',
+              style: style.bodyTextStyle,
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FButton(
+                  variant: FButtonVariant.outline,
+                  onPress: onClose,
+                  child: const Text('Close'),
+                ),
+                FButton(
+                  key: const Key('open_existing_child_button'),
+                  onPress: onOpenExisting,
+                  child: Flexible(
+                    child: Text('Open Existing Child ($medicalRecordId)'),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
