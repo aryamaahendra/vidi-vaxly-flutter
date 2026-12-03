@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/theme.dart';
@@ -108,6 +109,45 @@ void main() {
 
         final statusColors = theme.extension<ClinicalStatusColors>();
         expect(statusColors, isNotNull);
+      });
+    }
+  });
+
+  group('AppTheme.buildForui (Sage Botanical & Obsidian Violet)', () {
+    for (final colorTheme in ColorThemeId.values) {
+      testWidgets('builds Forui touch theme for ${colorTheme.name}', (
+        tester,
+      ) async {
+        final meta = getColorThemeMeta(colorTheme);
+        final expectedTokens = AppVisualTokens.resolve(colorTheme);
+        final fTheme = AppTheme.buildForui(colorTheme);
+
+        expect(fTheme, isA<FThemeData>());
+        expect(fTheme.colors.brightness, meta.brightness);
+        expect(fTheme.colors.background, expectedTokens.paper);
+        expect(fTheme.colors.foreground, expectedTokens.ink);
+        expect(fTheme.colors.primary, expectedTokens.primary);
+        expect(fTheme.colors.card, expectedTokens.surface);
+        expect(fTheme.colors.border, expectedTokens.borderColor);
+        expect(
+          fTheme.typography.body.fontFamily,
+          isNot(FTypeface.defaultFontFamily),
+        );
+        expect(
+          fTheme.typography.display.fontFamily,
+          isNot(FTypeface.defaultFontFamily),
+        );
+
+        final tokens = fTheme.extension<AppVisualTokens>();
+        expect(tokens.colorTheme, colorTheme);
+        expect(tokens.brightness, meta.brightness);
+
+        final statusColors = fTheme.extension<ClinicalStatusColors>();
+        expect(statusColors.upToDate, expectedTokens.tealDeep);
+        expect(statusColors.overdue, expectedTokens.crimson);
+        expect(statusColors.dueSoon, expectedTokens.warnBar);
+        expect(statusColors.draft, expectedTokens.inkMuted);
+        expect(statusColors.committed, expectedTokens.skyText);
       });
     }
   });

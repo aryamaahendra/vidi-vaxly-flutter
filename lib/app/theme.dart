@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -240,6 +242,64 @@ class AppTheme {
   static ThemeData get lightTheme => build(ColorThemeId.sage);
 
   static ThemeData get darkTheme => build(ColorThemeId.obsidian);
+
+  /// Builds a touch-first Forui [FThemeData] for [colorTheme] with Google Fonts
+  /// typography and [AppVisualTokens] + [ClinicalStatusColors] extensions.
+  static FThemeData buildForui(ColorThemeId colorTheme) {
+    final tokens = AppVisualTokens.resolve(colorTheme);
+    final statusColors = ClinicalStatusColors.fromTokens(tokens);
+
+    final colors = FColors(
+      brightness: tokens.brightness,
+      systemOverlayStyle: tokens.isDark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      barrier: tokens.isDark
+          ? const Color(0x7A000000)
+          : const Color(0x33000000),
+      background: tokens.paper,
+      foreground: tokens.ink,
+      primary: tokens.primary,
+      primaryForeground: tokens.onPrimary,
+      secondary: tokens.paperAlt,
+      secondaryForeground: tokens.ink,
+      muted: tokens.paperAlt,
+      mutedForeground: tokens.inkMuted,
+      destructive: tokens.crimson,
+      destructiveForeground: tokens.onPrimary,
+      error: tokens.crimson,
+      errorForeground: tokens.onPrimary,
+      card: tokens.surface,
+      border: tokens.borderColor,
+    );
+
+    final bodyFontFamily =
+        GoogleFonts.plusJakartaSans().fontFamily ?? FTypeface.defaultFontFamily;
+    final displayFontFamily =
+        GoogleFonts.bricolageGrotesque().fontFamily ??
+        FTypeface.defaultFontFamily;
+
+    final typography = FTypography(
+      display: FTypeface.inherit(
+        colors: colors,
+        touch: true,
+        fontFamily: displayFontFamily,
+      ),
+      body: FTypeface.inherit(
+        colors: colors,
+        touch: true,
+        fontFamily: bodyFontFamily,
+      ),
+    );
+
+    return FThemeData(
+      touch: true,
+      debugLabel: 'Vidi-Vaxly ${colorTheme.name} Touch',
+      colors: colors,
+      typography: typography,
+      extensions: [tokens, statusColors],
+    );
+  }
 
   /// Monospace tabular text style (`IBM Plex Mono`) for metrics, MRNs, and codes.
   static TextStyle monoTextStyle(

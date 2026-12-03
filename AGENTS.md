@@ -1,15 +1,15 @@
 ## Project
 
 - Flutter (Dart) app, small-medium. Dev **new to Flutter**: keep code simple, readable. Add short comments explaining "why?".
-- Targets: **Android and desktop first**. iOS later.
+- Targets: **Android first, iOS second**. Linux desktop is used only as a fast local test runner during development.
 - Core: login, token storage, REST API.
-- Responsive layout (phone, tablet, desktop), shared logic.
-- UI text hardcoded English. No `intl` or `flutter_localizations` without asking.
+- Responsive layout (phone, tablet, wide test window), shared logic.
+- UI text hardcoded English. Register `FLocalizations` delegates for Forui built-in widget labels; no new `intl` or custom translation work without asking.
 
 ## Hard constraints
 
 - **No new packages without asking.** Explain need first. Includes test and mock packages.
-- Stack: `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `google_fonts`, `flutter_svg`, Material 3 (built in).
+- Stack: `forui` (touch theme + Lucide `FIcons`), `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `google_fonts`, `flutter_svg`. Material router is used strictly as an invisible platform root shell.
 - **No code generation** (`freezed`, `json_serializable`, `build_runner`, `riverpod_generator`). Write plain Dart classes with `fromJson` / `toJson`.
 - **No Clean Architecture layers** (no `domain/`, no use cases).
 - **Versions:** read `pubspec.yaml`, `pubspec.lock`. Code for those versions, not old memory. Unsure API exists? Check package docs or pub cache source.
@@ -82,14 +82,15 @@ Details in `docs/agents/networking.md`. **Read before touching `core/network/`, 
 - Breakpoints (Material 3 window size classes) defined **only** in `core/utils/breakpoints.dart`: compact < 600, medium 600-839, expanded 840-1199, large 1200-1599, extra large 1600+.
 - App-wide layout (shell, navigation type): use `MediaQuery.sizeOf(context).width` with `breakpoints.dart`. Never `MediaQuery.of(context).size`.
 - Inside page or card: use `LayoutBuilder` / `ResponsiveBuilder` constraints.
-- Nav: compact = bottom `NavigationBar`, medium = `NavigationRail`, expanded+ = extended `NavigationRail`. Define destinations in single list.
+- Nav: 2-state Forui navigation — compact (< 600) = `FBottomNavigationBar`, medium and wider (>= 600) = `FSidebar`. Define destinations in a single shared list.
 - `ResponsiveBuilder` and `ContentConstraint` are custom widgets in `shared/widgets/`, not packages. Wrap forms/content in `ContentConstraint`.
 - Rearrange same widgets per screen size. Do not clone whole pages.
 - **Design compact first**, then expand.
 
 ## UI and Flutter gotchas
 
-- Use theme values (`ColorScheme`, `TextTheme`). No hardcoded colors or font sizes.
+- Use Forui theme values (`context.theme` / `FTheme.of(context)`, `context.theme.colors`, `context.theme.typography`) and `ClinicalStatusColors` / `AppVisualTokens` extensions. Always use Forui's touch theme variant (`touch: true`). No hardcoded colors or font sizes, and no Material UI widgets inside screens or shared components.
+- Use Lucide icons from `FIcons` (`forui`).
 - No fixed width/height breaking small screens. No fixed-height text boxes (allow big system fonts). Use `Expanded`, `Flexible`, `Wrap`, constraints.
 - Pages must scroll (`ListView` / `SingleChildScrollView`) avoiding RenderFlex overflow. Respect `SafeArea` and keyboard insets.
 - Tap targets min 48x48 on compact.
@@ -101,9 +102,7 @@ Details in `docs/agents/networking.md`. **Read before touching `core/network/`, 
   |---|---|
   | `color.withOpacity(x)` | `color.withValues(alpha: x)` |
   | `WillPopScope` | `PopScope` |
-  | `MaterialStateProperty` / `MaterialState` | `WidgetStateProperty` / `WidgetState` |
   | `textScaleFactor` | `textScaler` |
-  | `ColorScheme.background` / `onBackground` | `surface` / `onSurface` |
   | `MediaQuery.of(context).size` | `MediaQuery.sizeOf(context)` |
 
 ## Code style
@@ -130,7 +129,7 @@ flutter analyze          # must report no issues
 flutter test             # run tests
 ```
 
-- Current targets: desktop and Android emulator/device. Launch emulator via `flutter emulators --launch <id>` before running Android.
+- Current targets: Android emulator/device (primary) and iOS (secondary); Linux desktop is used only as a fast local test runner. Launch emulator via `flutter emulators --launch <id>` before running Android.
 - Add platforms later: `flutter create --platforms=<name> .` (keeps code safe).
 
 ## Testing
