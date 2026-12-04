@@ -39,8 +39,8 @@ class PosyanduFacilityDropdown extends StatelessWidget {
           child: FSelect<String?>.rich(
             key: const Key('schedules_filter_facility_dropdown'),
             hint: 'All Facilities',
-            control: FSelectControl.managed(
-              initial: effectiveValue,
+            control: FSelectControl.lifted(
+              value: effectiveValue,
               onChange: onChanged,
             ),
             format: (value) {

@@ -1,4 +1,6 @@
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_app/shared/widgets/app_filter_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -82,8 +84,11 @@ void main() {
         facilityRepositoryProvider.overrideWithValue(effectiveFacilityRepo),
       ],
       child: MaterialApp.router(
-        theme: AppTheme.lightTheme,
         routerConfig: router,
+        builder: (context, child) => FTheme(
+          data: AppTheme.buildForui(ColorThemeId.sage),
+          child: FToaster(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }
@@ -511,7 +516,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final mySchedulesChip = tester.widget<FilterChip>(
+      final mySchedulesChip = tester.widget<AppFilterChip>(
         find.byKey(const Key('filter_my_schedules_chip')),
       );
       expect(mySchedulesChip.selected, isFalse);

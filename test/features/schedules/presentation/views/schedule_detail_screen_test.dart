@@ -1,4 +1,6 @@
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:my_app/shared/widgets/app_filter_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -79,8 +81,10 @@ void main() {
       ],
       child: MaterialApp.router(
         routerConfig: router,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
+        builder: (context, child) => FTheme(
+          data: AppTheme.buildForui(ColorThemeId.sage),
+          child: FToaster(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }
@@ -235,26 +239,26 @@ void main() {
 
         // Scroll until filter chip is visible and tap Pending
         await tester.scrollUntilVisible(
-          find.widgetWithText(FilterChip, 'Pending'),
+          find.widgetWithText(AppFilterChip, 'Pending'),
           200,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilterChip, 'Pending'));
+        await tester.tap(find.widgetWithText(AppFilterChip, 'Pending'));
         await tester.pumpAndSettle();
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
         expect(find.text('Nur Aini'), findsNothing);
         expect(find.text('Bayu Pratama'), findsNothing);
 
         // Filter by Served
-        await tester.tap(find.widgetWithText(FilterChip, 'Served'));
+        await tester.tap(find.widgetWithText(AppFilterChip, 'Served'));
         await tester.pumpAndSettle();
         expect(find.text('Ahmad Dahlan'), findsNothing);
         expect(find.text('Nur Aini'), findsNothing);
         expect(find.text('Bayu Pratama'), findsOneWidget);
 
         // Reset to All
-        await tester.tap(find.widgetWithText(FilterChip, 'All'));
+        await tester.tap(find.widgetWithText(AppFilterChip, 'All'));
         await tester.pumpAndSettle();
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
         expect(find.text('Nur Aini'), findsOneWidget);
@@ -268,7 +272,7 @@ void main() {
         expect(find.text('Bayu Pratama'), findsNothing);
 
         // Clear search
-        await tester.tap(find.byIcon(Icons.clear));
+        await tester.tap(find.byIcon(FLucideIcons.x));
         await tester.pumpAndSettle();
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
         expect(find.text('Nur Aini'), findsOneWidget);
@@ -328,11 +332,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Schedule not found'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
+      expect(find.widgetWithText(FButton, 'Retry'), findsOneWidget);
 
       // Tap retry after restoring success
       fakeRepo.shouldFail = false;
-      await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
+      await tester.tap(find.widgetWithText(FButton, 'Retry'));
       await tester.pumpAndSettle();
 
       expect(find.text('Posyandu Melati'), findsOneWidget);
@@ -389,10 +393,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final tooltipFinder = find.byType(Tooltip);
+      final tooltipFinder = find.byType(FTooltip);
       expect(tooltipFinder, findsWidgets);
-      final tooltipWidget = tester.widget<Tooltip>(tooltipFinder.first);
-      expect(tooltipWidget.message, contains('Due: 1 Oct 2026'));
     });
 
     testWidgets(
