@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/theme.dart';
+import '../../../../app/forui_wrapper.dart';
 import '../../../../shared/models/facility.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/providers/reference_providers.dart';
@@ -31,16 +31,13 @@ Widget _childrenPreviewWrapper(Widget child, {double maxWidth = 800}) {
         ],
       ),
     ],
-    child: MaterialApp(
-      theme: AppTheme.lightTheme,
-      home: Scaffold(
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: child,
-            ),
+    child: ForuiWrapper(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: child,
           ),
         ),
       ),

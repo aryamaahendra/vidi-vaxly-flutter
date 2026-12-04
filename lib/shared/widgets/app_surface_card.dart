@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -49,24 +48,18 @@ class AppSurfaceCard extends StatelessWidget {
         ),
         padding: .value(EdgeInsets.zero),
       ),
-      // TODO(issue-13): remove temporary Material transparency bridge once all screens migrate to Forui.
-      child: Material(
-        type: MaterialType.transparency,
+      child: ClipRRect(
         borderRadius: effectiveRadius,
-        clipBehavior: Clip.antiAlias,
         child: Padding(padding: padding, child: child),
       ),
     );
 
-    final result = onTap == null
+    return onTap == null
         ? card
         : FTappable(
             onPress: onTap,
             builder: (_, _, child) => child!,
             child: card,
           );
-
-    // TODO(issue-13): remove temporary FTheme bridge once all screens/tests wrap with ForuiWrapper.
-    return FTheme(data: context.theme, child: result);
   }
 }

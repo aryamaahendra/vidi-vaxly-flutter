@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/session_provider.dart';
@@ -31,11 +32,12 @@ class SplashScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sessionState = ref.watch(sessionProvider);
-    final theme = Theme.of(context);
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
-    return Scaffold(
-      body: SafeArea(
+    return FScaffold(
+      childPad: false,
+      child: SafeArea(
         child: switch (sessionState) {
           SessionBootError(:final message) => Center(
             child: SingleChildScrollView(
@@ -62,7 +64,7 @@ class SplashScreen extends ConsumerWidget {
                             ),
                           ),
                           child: Icon(
-                            Icons.cloud_off_rounded,
+                            FLucideIcons.cloudOff,
                             size: 26,
                             color: tokens.crimson,
                           ),
@@ -76,31 +78,28 @@ class SplashScreen extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Text(
                         message,
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: typography.body.md.copyWith(
                           color: tokens.inkMuted,
                           height: 1.45,
                         ),
                       ),
                       const SizedBox(height: 24),
-                      FilledButton.icon(
-                        onPressed: () => ref
+                      FButton(
+                        size: FButtonSizeVariant.lg,
+                        onPress: () => ref
                             .read(sessionProvider.notifier)
                             .retryStartupCheck(),
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: const Text('Retry'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                        ),
+                        prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+                        child: const Text('Retry'),
                       ),
                       const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        onPressed: () =>
+                      FButton(
+                        variant: FButtonVariant.outline,
+                        size: FButtonSizeVariant.lg,
+                        onPress: () =>
                             ref.read(sessionProvider.notifier).logout(),
-                        icon: const Icon(Icons.logout_rounded, size: 18),
-                        label: const Text('Sign Out'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                        ),
+                        prefix: const Icon(FLucideIcons.logOut, size: 18),
+                        child: const Text('Sign Out'),
                       ),
                     ],
                   ),
@@ -134,18 +133,13 @@ class SplashScreen extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Text(
                     'Verifying clinical session...',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: tokens.inkMuted,
-                    ),
+                    style: typography.body.sm.copyWith(color: tokens.inkMuted),
                   ),
                   const SizedBox(height: 24),
-                  SizedBox(
+                  const SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: tokens.ink,
-                    ),
+                    child: FCircularProgress(),
                   ),
                 ],
               ),

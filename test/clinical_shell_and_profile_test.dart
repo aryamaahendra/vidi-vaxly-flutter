@@ -192,7 +192,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        final textFields = find.byType(TextFormField);
+        final textFields = find.byType(EditableText);
         await tester.enterText(textFields.at(0), 'guardian@vidi-vaxly.local');
         await tester.enterText(textFields.at(1), 'password123');
         await tester.tap(find.text('Sign In'));

@@ -137,7 +137,7 @@ void main() {
         expect(find.text('Posyandu Melati'), findsOneWidget);
 
         // 6. Sign Out
-        final signOutButton = find.widgetWithText(FilledButton, 'Sign Out');
+        final signOutButton = find.widgetWithText(FButton, 'Sign Out');
         expect(signOutButton, findsOneWidget);
         await tester.tap(signOutButton);
         await tester.pumpAndSettle();

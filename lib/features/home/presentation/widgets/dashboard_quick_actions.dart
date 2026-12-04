@@ -20,16 +20,25 @@ class DashboardQuickActions extends StatelessWidget {
     final isCompact = context.isCompact;
     final tokens = context.visualTokens;
 
-    final scanButton = FButton(
+    final scanButton = FButton.raw(
       key: const Key('quick_action_scan'),
       size: .lg,
       onPress: () => context.go('/scan'),
-      prefix: const Icon(FLucideIcons.qrCode, size: 20),
-      child: const Flexible(
-        child: Text(
-          'Scan KMS Card',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(FLucideIcons.qrCode, size: 20),
+            SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'Scan KMS Card',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
       ),
     );

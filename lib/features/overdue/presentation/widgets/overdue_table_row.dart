@@ -281,6 +281,7 @@ class OverdueTableRow extends StatelessWidget {
                   ),
                   child: Text(
                     '${child.daysOverdue}d overdue',
+                    overflow: TextOverflow.ellipsis,
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 11,
@@ -301,9 +302,12 @@ class OverdueTableRow extends StatelessWidget {
                 size: FButtonSizeVariant.sm,
                 prefix: const Icon(FLucideIcons.filePlus2, size: 16),
                 onPress: onRecordVisit,
-                child: const Text(
-                  'Record Visit',
-                  style: TextStyle(fontSize: 12),
+                child: const Flexible(
+                  child: Text(
+                    'Record Visit',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12),
+                  ),
                 ),
               ),
             ),

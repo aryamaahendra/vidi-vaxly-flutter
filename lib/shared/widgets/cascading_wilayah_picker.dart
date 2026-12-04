@@ -50,93 +50,89 @@ class CascadingWilayahPicker extends ConsumerWidget {
     final typography = context.theme.typography;
     final prefix = keyPrefix ?? 'wilayah_picker_';
 
-    // Ensure FTheme/FAccessibilityScope is present even when hosted in legacy Material screens.
-    return FTheme(
-      data: context.theme,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (labelText != null) ...[
-            Text(
-              labelText!,
-              style: typography.body.sm.copyWith(
-                color: colors.foreground,
-                fontWeight: FontWeight.w600,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (labelText != null) ...[
+          Text(
+            labelText!,
+            style: typography.body.sm.copyWith(
+              color: colors.foreground,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(height: 8),
-          ],
-
-          // 1. Provinsi Select
-          _WilayahLevelSelect(
-            key: Key('${prefix}provinsi'),
-            label: 'Province',
-            hint: 'Select province',
-            value: state.selectedProvinsi,
-            items: state.provinsiList,
-            enabled: enabled,
-            onChanged: (val) {
-              controller.selectProvinsi(val);
-              onChanged?.call(null);
-            },
           ),
-          const SizedBox(height: 12),
-
-          // 2. Kabupaten / Kota Select
-          _WilayahLevelSelect(
-            key: Key('${prefix}kabupaten_kota'),
-            label: 'Regency / City',
-            hint: 'Select regency or city',
-            value: state.selectedKabupatenKota,
-            items: state.kabupatenKotaList,
-            enabled: enabled && state.selectedProvinsi != null,
-            onChanged: (val) {
-              controller.selectKabupatenKota(val);
-              onChanged?.call(null);
-            },
-          ),
-          const SizedBox(height: 12),
-
-          // 3. Kecamatan Select
-          _WilayahLevelSelect(
-            key: Key('${prefix}kecamatan'),
-            label: 'District',
-            hint: 'Select district',
-            value: state.selectedKecamatan,
-            items: state.kecamatanList,
-            enabled: enabled && state.selectedKabupatenKota != null,
-            onChanged: (val) {
-              controller.selectKecamatan(val);
-              onChanged?.call(null);
-            },
-          ),
-          const SizedBox(height: 12),
-
-          // 4. Desa / Kelurahan Select (Leaf Level)
-          _WilayahLevelSelect(
-            key: Key('${prefix}desa_kelurahan'),
-            label: 'Village / Ward (Required)',
-            hint: 'Select a village or ward',
-            description: 'Select a village or ward',
-            value: state.selectedDesaKelurahan,
-            items: state.desaKelurahanList,
-            enabled: enabled && state.selectedKecamatan != null,
-            onChanged: (val) {
-              controller.selectDesaKelurahan(val);
-              onChanged?.call(val);
-            },
-          ),
-
-          if (state.errorMessage != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              state.errorMessage!,
-              style: typography.body.xs.copyWith(color: colors.destructive),
-            ),
-          ],
+          const SizedBox(height: 8),
         ],
-      ),
+
+        // 1. Provinsi Select
+        _WilayahLevelSelect(
+          key: Key('${prefix}provinsi'),
+          label: 'Province',
+          hint: 'Select province',
+          value: state.selectedProvinsi,
+          items: state.provinsiList,
+          enabled: enabled,
+          onChanged: (val) {
+            controller.selectProvinsi(val);
+            onChanged?.call(null);
+          },
+        ),
+        const SizedBox(height: 12),
+
+        // 2. Kabupaten / Kota Select
+        _WilayahLevelSelect(
+          key: Key('${prefix}kabupaten_kota'),
+          label: 'Regency / City',
+          hint: 'Select regency or city',
+          value: state.selectedKabupatenKota,
+          items: state.kabupatenKotaList,
+          enabled: enabled && state.selectedProvinsi != null,
+          onChanged: (val) {
+            controller.selectKabupatenKota(val);
+            onChanged?.call(null);
+          },
+        ),
+        const SizedBox(height: 12),
+
+        // 3. Kecamatan Select
+        _WilayahLevelSelect(
+          key: Key('${prefix}kecamatan'),
+          label: 'District',
+          hint: 'Select district',
+          value: state.selectedKecamatan,
+          items: state.kecamatanList,
+          enabled: enabled && state.selectedKabupatenKota != null,
+          onChanged: (val) {
+            controller.selectKecamatan(val);
+            onChanged?.call(null);
+          },
+        ),
+        const SizedBox(height: 12),
+
+        // 4. Desa / Kelurahan Select (Leaf Level)
+        _WilayahLevelSelect(
+          key: Key('${prefix}desa_kelurahan'),
+          label: 'Village / Ward (Required)',
+          hint: 'Select a village or ward',
+          description: 'Select a village or ward',
+          value: state.selectedDesaKelurahan,
+          items: state.desaKelurahanList,
+          enabled: enabled && state.selectedKecamatan != null,
+          onChanged: (val) {
+            controller.selectDesaKelurahan(val);
+            onChanged?.call(val);
+          },
+        ),
+
+        if (state.errorMessage != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            state.errorMessage!,
+            style: typography.body.xs.copyWith(color: colors.destructive),
+          ),
+        ],
+      ],
     );
   }
 }

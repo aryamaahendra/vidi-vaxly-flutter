@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -58,11 +57,7 @@ class AppShell extends ConsumerWidget {
     final overdueCount = ref.watch(overdueBadgeCountProvider).value ?? 0;
     final currentIndex = navigationShell.currentIndex;
 
-    // TODO(issue-13): remove temporary Material transparency bridge once all screens migrate to Forui.
-    final shellChild = Material(
-      type: MaterialType.transparency,
-      child: navigationShell,
-    );
+    final shellChild = navigationShell;
 
     if (width < Breakpoints.medium) {
       return FScaffold(
