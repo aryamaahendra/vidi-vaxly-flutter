@@ -73,7 +73,10 @@ class HomePage extends ConsumerWidget {
                 ),
                 data: (summary) => SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(top: 6, bottom: 16),
+                  padding: EdgeInsets.only(
+                    top: 6,
+                    bottom: context.floatingDockBottomPadding,
+                  ),
                   child: ContentConstraint(
                     maxWidth: 1200,
                     child: _DashboardContent(summary: summary, user: user),

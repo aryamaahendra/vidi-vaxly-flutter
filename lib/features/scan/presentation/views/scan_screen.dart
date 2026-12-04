@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/providers/triage_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
@@ -91,7 +92,10 @@ class ScanScreen extends ConsumerWidget {
     TriageLookupState triageState,
   ) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: EdgeInsets.only(
+        top: 16,
+        bottom: context.floatingDockBottomPadding,
+      ),
       child: ContentConstraint(
         maxWidth: 600,
         child: Column(

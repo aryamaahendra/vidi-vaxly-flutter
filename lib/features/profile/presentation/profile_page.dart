@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import '../../../app/theme.dart';
 import '../../../core/auth/session_provider.dart';
 import '../../../core/theme/appearance_provider.dart';
+import '../../../core/utils/breakpoints.dart';
 import '../../../shared/models/user.dart';
 import '../../../shared/widgets/app_alert_banner.dart';
 import '../../../shared/widgets/app_surface_card.dart';
@@ -131,7 +132,10 @@ class ProfilePage extends ConsumerWidget {
       childPad: false,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: EdgeInsets.only(
+            top: 16,
+            bottom: context.floatingDockBottomPadding,
+          ),
           child: Center(
             child: ContentConstraint(maxWidth: 640, child: content),
           ),

@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/content_constraint.dart';
@@ -238,6 +239,9 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
           child: ResponsiveBuilder(
             compact: ListView.builder(
               key: const Key('overdue_compact_list'),
+              padding: EdgeInsets.only(
+                bottom: context.floatingDockBottomPadding,
+              ),
               itemCount: response.items.length,
               itemBuilder: (context, index) {
                 final child = response.items[index];

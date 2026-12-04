@@ -233,6 +233,7 @@ class _ChildrenRosterList extends StatelessWidget {
     final rosterContent = ResponsiveBuilder(
       compact: ListView.builder(
         key: const Key('children_compact_list'),
+        padding: EdgeInsets.only(bottom: context.floatingDockBottomPadding),
         itemCount: paginated.items.length,
         itemBuilder: (context, index) {
           final child = paginated.items[index];

@@ -57,6 +57,9 @@ extension WindowSizeExtension on BuildContext {
   /// True if the screen width is compact (< 600).
   bool get isCompact => windowSize == WindowSize.compact;
 
+  /// Bottom scroll padding to clear the floating dock on compact screens.
+  double get floatingDockBottomPadding => isCompact ? 88.0 : 16.0;
+
   /// True if the screen width is medium or wider (>= 600).
   bool get isMediumUp =>
       windowSize == WindowSize.medium ||
