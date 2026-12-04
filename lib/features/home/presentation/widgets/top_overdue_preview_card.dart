@@ -67,15 +67,27 @@ class TopOverduePreviewCard extends StatelessWidget {
                   ),
                 ],
               ),
-              FButton(
-                key: const Key('view_all_overdue_button'),
-                variant: .ghost,
-                onPress: () => context.go('/overdue'),
-                child: Text(
-                  'View All Overdue',
-                  style: totalOverdueCount > 0
-                      ? TextStyle(color: tokens.crimson)
-                      : null,
+              LayoutBuilder(
+                builder: (context, constraints) => FButton(
+                  key: const Key('view_all_overdue_button'),
+                  variant: .ghost,
+                  onPress: () => context.go('/overdue'),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: (constraints.maxWidth - 24).clamp(
+                        0,
+                        double.infinity,
+                      ),
+                    ),
+                    child: Text(
+                      'View All Overdue',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: totalOverdueCount > 0
+                          ? TextStyle(color: tokens.crimson)
+                          : null,
+                    ),
+                  ),
                 ),
               ),
             ],

@@ -52,15 +52,19 @@ class OverduePaginationControls extends StatelessWidget {
                   child: const Icon(FLucideIcons.chevronLeft),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Page $currentPage of ${totalPages < 1 ? 1 : totalPages}',
-                  style: AppTheme.monoTextStyle(
-                    context,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.ink,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    'Page $currentPage of ${totalPages < 1 ? 1 : totalPages}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                    ),
                   ),
                 ),
               ),

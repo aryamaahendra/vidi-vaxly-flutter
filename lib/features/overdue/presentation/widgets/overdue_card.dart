@@ -249,40 +249,49 @@ class OverdueCard extends StatelessWidget {
                   if (primaryGuardian.phone != null &&
                       primaryGuardian.phone!.trim().isNotEmpty) ...[
                     const SizedBox(width: 8),
-                    GestureDetector(
-                      key: Key('copy_phone_${child.id}'),
-                      onTap: () =>
-                          _copyPhoneNumber(context, primaryGuardian.phone!),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 4,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              FLucideIcons.phone,
-                              size: 14,
-                              color: tokens.primarySoftText,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              primaryGuardian.phone!,
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: GestureDetector(
+                        key: Key('copy_phone_${child.id}'),
+                        onTap: () =>
+                            _copyPhoneNumber(context, primaryGuardian.phone!),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                FLucideIcons.phone,
+                                size: 14,
                                 color: tokens.primarySoftText,
-                              ).copyWith(decoration: TextDecoration.underline),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              FLucideIcons.copy,
-                              size: 12,
-                              color: tokens.primarySoftText,
-                            ),
-                          ],
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  primaryGuardian.phone!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                      AppTheme.monoTextStyle(
+                                        context,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: tokens.primarySoftText,
+                                      ).copyWith(
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                FLucideIcons.copy,
+                                size: 12,
+                                color: tokens.primarySoftText,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -295,12 +304,26 @@ class OverdueCard extends StatelessWidget {
             // Action button row: Record Visit
             Align(
               alignment: Alignment.centerRight,
-              child: FButton(
-                key: Key('record_visit_${child.id}'),
-                variant: FButtonVariant.secondary,
-                prefix: const Icon(FLucideIcons.filePlus2, size: 18),
-                onPress: onRecordVisit,
-                child: const Text('Record Visit'),
+              child: LayoutBuilder(
+                builder: (context, constraints) => FButton(
+                  key: Key('record_visit_${child.id}'),
+                  variant: FButtonVariant.secondary,
+                  prefix: const Icon(FLucideIcons.filePlus2, size: 18),
+                  onPress: onRecordVisit,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: (constraints.maxWidth - 48).clamp(
+                        0,
+                        double.infinity,
+                      ),
+                    ),
+                    child: const Text(
+                      'Record Visit',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

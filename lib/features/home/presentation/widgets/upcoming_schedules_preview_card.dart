@@ -59,11 +59,25 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
                   ),
                 ],
               ),
-              FButton(
-                key: const Key('view_all_schedules_button'),
-                variant: .ghost,
-                onPress: onViewAll ?? () => context.push('/schedules'),
-                child: const Text('View All Schedules'),
+              LayoutBuilder(
+                builder: (context, constraints) => FButton(
+                  key: const Key('view_all_schedules_button'),
+                  variant: .ghost,
+                  onPress: onViewAll ?? () => context.push('/schedules'),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: (constraints.maxWidth - 24).clamp(
+                        0,
+                        double.infinity,
+                      ),
+                    ),
+                    child: const Text(
+                      'View All Schedules',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

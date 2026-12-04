@@ -54,11 +54,25 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                   ),
                 ],
               ),
-              FButton(
-                key: const Key('view_all_children_button'),
-                variant: .ghost,
-                onPress: () => context.go('/children'),
-                child: const Text('View All Children'),
+              LayoutBuilder(
+                builder: (context, constraints) => FButton(
+                  key: const Key('view_all_children_button'),
+                  variant: .ghost,
+                  onPress: () => context.go('/children'),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: (constraints.maxWidth - 24).clamp(
+                        0,
+                        double.infinity,
+                      ),
+                    ),
+                    child: const Text(
+                      'View All Children',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
