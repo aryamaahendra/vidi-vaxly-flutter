@@ -47,17 +47,18 @@ Widget _buildShellApp({required double width, int overdueCount = 0}) {
 void main() {
   group('AppShell 2-state adaptive navigation', () {
     testWidgets(
-      '400px renders FBottomNavigationBar with overdue badge and switches branches',
+      '400px renders icon-only floating dock with overdue badge and switches branches',
       (tester) async {
         await tester.pumpWidget(_buildShellApp(width: 400, overdueCount: 7));
         await tester.pumpAndSettle();
 
-        expect(find.byType(FBottomNavigationBar), findsOneWidget);
+        expect(find.byType(FBottomNavigationBar), findsNothing);
         expect(find.byType(FSidebar), findsNothing);
         expect(find.text('7'), findsOneWidget);
         expect(find.text('Page: Dashboard'), findsOneWidget);
+        expect(find.text('Children'), findsNothing);
 
-        await tester.tap(find.text('Children'));
+        await tester.tap(find.byIcon(FLucideIcons.users));
         await tester.pumpAndSettle();
         expect(find.text('Page: Children'), findsOneWidget);
       },

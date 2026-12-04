@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_visual_tokens.dart';
 import '../../core/utils/breakpoints.dart';
 import '../../shared/providers/overdue_badge_provider.dart';
 import '../../shared/widgets/brand_mark.dart';
@@ -37,7 +38,7 @@ const List<AppDestination> appDestinations = [
   AppDestination(label: 'Profile', icon: FLucideIcons.user, route: '/profile'),
 ];
 
-/// 2-state adaptive application shell switching between [FBottomNavigationBar]
+/// 2-state adaptive application shell switching between a floating icon dock
 /// (< 600 logical px) and [FSidebar] (>= 600 logical px).
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -62,23 +63,22 @@ class AppShell extends ConsumerWidget {
     if (width < Breakpoints.medium) {
       return FScaffold(
         childPad: false,
-        footer: FBottomNavigationBar(
-          index: currentIndex,
-          onChange: _onDestinationSelected,
+        child: Stack(
           children: [
-            for (var i = 0; i < appDestinations.length; i++)
-              FBottomNavigationBarItem(
-                icon: _DestinationIcon(
-                  icon: appDestinations[i].icon,
-                  badgeCount: appDestinations[i].route == '/overdue'
-                      ? overdueCount
-                      : 0,
-                ),
-                label: Text(appDestinations[i].label),
+            shellChild,
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _FloatingDock(
+                destinations: appDestinations,
+                currentIndex: currentIndex,
+                overdueCount: overdueCount,
+                onSelect: _onDestinationSelected,
               ),
+            ),
           ],
         ),
-        child: shellChild,
       );
     }
 
@@ -113,22 +113,129 @@ class AppShell extends ConsumerWidget {
   }
 }
 
+class _FloatingDock extends StatelessWidget {
+  const _FloatingDock({
+    required this.destinations,
+    required this.currentIndex,
+    required this.overdueCount,
+    required this.onSelect,
+  });
+
+  final List<AppDestination> destinations;
+  final int currentIndex;
+  final int overdueCount;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.theme.colors;
+    final tokens = context.visualTokens;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
+            decoration: BoxDecoration(
+              color: colors.background,
+              borderRadius: BorderRadius.circular(tokens.cardRadius),
+              border: Border.all(
+                color: colors.border,
+                width: tokens.borderWidth,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                for (var i = 0; i < destinations.length; i++)
+                  _FloatingDockItem(
+                    destination: destinations[i],
+                    selected: currentIndex == i,
+                    badgeCount: destinations[i].route == '/overdue'
+                        ? overdueCount
+                        : 0,
+                    onPress: () => onSelect(i),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FloatingDockItem extends StatelessWidget {
+  const _FloatingDockItem({
+    required this.destination,
+    required this.selected,
+    required this.badgeCount,
+    required this.onPress,
+  });
+
+  final AppDestination destination;
+  final bool selected;
+  final int badgeCount;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.theme.colors;
+    final tokens = context.visualTokens;
+
+    return Semantics(
+      label: destination.label,
+      button: true,
+      selected: selected,
+      child: FTappable(
+        onPress: onPress,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: selected ? colors.foreground : null,
+                borderRadius: BorderRadius.circular(17),
+              ),
+              child: _DestinationIcon(
+                icon: destination.icon,
+                color: selected ? colors.background : colors.mutedForeground,
+                badgeCount: badgeCount,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DestinationIcon extends StatelessWidget {
-  const _DestinationIcon({required this.icon, required this.badgeCount});
+  const _DestinationIcon({
+    required this.icon,
+    required this.badgeCount,
+    this.color,
+  });
 
   final IconData icon;
   final int badgeCount;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     if (badgeCount <= 0) {
-      return Icon(icon);
+      return Icon(icon, color: color);
     }
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Icon(icon),
+        Icon(icon, color: color),
         Positioned(
           right: -10,
           top: -6,
