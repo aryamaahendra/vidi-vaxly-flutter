@@ -26,10 +26,10 @@ void main() {
     testWidgets('lightTheme has ClinicalStatusColors extension registered', (
       tester,
     ) async {
-      final theme = AppTheme.lightTheme;
+      final theme = AppTheme.buildForui(ColorThemeId.sage);
       final statusColors = theme.extension<ClinicalStatusColors>();
       expect(statusColors, isNotNull);
-      expect(statusColors!.upToDate, isNotNull);
+      expect(statusColors.upToDate, isNotNull);
       expect(statusColors.overdue, isNotNull);
       expect(statusColors.dueSoon, isNotNull);
       expect(statusColors.draft, isNotNull);
@@ -39,11 +39,11 @@ void main() {
     testWidgets('darkTheme has ClinicalStatusColors extension registered', (
       tester,
     ) async {
-      final theme = AppTheme.darkTheme;
-      expect(theme.brightness, Brightness.dark);
+      final theme = AppTheme.buildForui(ColorThemeId.obsidian);
+      expect(theme.colors.brightness, Brightness.dark);
       final statusColors = theme.extension<ClinicalStatusColors>();
       expect(statusColors, isNotNull);
-      expect(statusColors!.upToDate, isNotNull);
+      expect(statusColors.upToDate, isNotNull);
       expect(statusColors.overdue, isNotNull);
       expect(statusColors.dueSoon, isNotNull);
       expect(statusColors.draft, isNotNull);
@@ -52,9 +52,12 @@ void main() {
     testWidgets('StatusBadge renders correctly with semantic colors', (
       tester,
     ) async {
+      final foruiTheme = AppTheme.buildForui(ColorThemeId.sage);
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.lightTheme,
+          theme: foruiTheme.toApproximateMaterialTheme(),
+          builder: (context, child) =>
+              FTheme(data: foruiTheme, child: child ?? const SizedBox.shrink()),
           home: Scaffold(
             body: Column(
               children: [

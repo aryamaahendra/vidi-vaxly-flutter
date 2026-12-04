@@ -187,7 +187,9 @@ void main() {
         );
         expect(
           overdueKpiCard.valueColor,
-          AppTheme.lightTheme.extension<ClinicalStatusColors>()!.overdue,
+          AppTheme.buildForui(ColorThemeId.sage)
+              .extension<ClinicalStatusColors>()
+              .overdue,
         );
       },
     );

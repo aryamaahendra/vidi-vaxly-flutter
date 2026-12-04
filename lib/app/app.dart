@@ -22,9 +22,7 @@ class MyApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       localizationsDelegates: FLocalizations.localizationsDelegates,
       supportedLocales: FLocalizations.supportedLocales,
-      // Keep the existing Material theme during incremental migration so
-      // unmigrated Material screens retain their visual tokens and extensions.
-      theme: AppTheme.build(appearance.colorTheme),
+      theme: foruiTheme.toApproximateMaterialTheme(),
       themeAnimationDuration: const Duration(milliseconds: 180),
       builder: (context, child) => FTheme(
         data: foruiTheme,

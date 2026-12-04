@@ -180,7 +180,8 @@ void main() {
         routerConfig: router,
         localizationsDelegates: FLocalizations.localizationsDelegates,
         supportedLocales: FLocalizations.supportedLocales,
-        theme: AppTheme.build(ColorThemeId.sage),
+        theme: AppTheme.buildForui(ColorThemeId.sage)
+            .toApproximateMaterialTheme(),
         builder: (context, child) => FTheme(
           data: AppTheme.buildForui(ColorThemeId.sage),
           child: FToaster(child: child ?? const SizedBox.shrink()),

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:flutter/widget_previews.dart';
 
+import '../../../../app/forui_wrapper.dart';
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_list_item.dart';
@@ -19,20 +20,15 @@ import 'recent_children_preview_card.dart';
 import 'top_overdue_preview_card.dart';
 
 Widget _dashboardPreviewWrapper(Widget child) {
-  return Localizations(
-    locale: const Locale('en'),
-    delegates: FLocalizations.localizationsDelegates,
-    child: FTheme(
-      data: AppTheme.buildForui(ColorThemeId.values.first),
-      child: FScaffold(
-        childPad: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 800),
-              child: child,
-            ),
+  return ForuiWrapper(
+    child: FScaffold(
+      childPad: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: child,
           ),
         ),
       ),

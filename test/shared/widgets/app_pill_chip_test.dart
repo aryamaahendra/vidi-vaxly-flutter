@@ -1,0 +1,39 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
+import 'package:my_app/app/forui_wrapper.dart';
+import 'package:my_app/shared/widgets/app_pill_chip.dart';
+
+void main() {
+  testWidgets('AppPillChip renders label, leading widget, and handles tap', (
+    tester,
+  ) async {
+    var tapped = false;
+
+    await tester.pumpWidget(
+      ForuiWrapper(
+        child: FScaffold(
+          child: Center(
+            child: AppPillChip(
+              label: 'All',
+              selected: true,
+              backgroundColor: const Color(0xFFDFF5EE),
+              foregroundColor: const Color(0xFF09685A),
+              borderColor: const Color(0xFF09685A),
+              leading: const Icon(FLucideIcons.check),
+              onPress: () => tapped = true,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('All'), findsOneWidget);
+    expect(find.byIcon(FLucideIcons.check), findsOneWidget);
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+
+    expect(tapped, isTrue);
+  });
+}

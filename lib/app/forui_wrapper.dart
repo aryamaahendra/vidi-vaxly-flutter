@@ -30,7 +30,7 @@ class ForuiWrapper extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         localizationsDelegates: FLocalizations.localizationsDelegates,
         supportedLocales: FLocalizations.supportedLocales,
-        theme: AppTheme.build(colorTheme),
+        theme: foruiTheme.toApproximateMaterialTheme(),
         builder: (context, innerChild) => FTheme(
           data: foruiTheme,
           child: FToaster(child: innerChild ?? const SizedBox.shrink()),

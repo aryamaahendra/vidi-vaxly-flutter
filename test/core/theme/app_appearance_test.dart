@@ -91,19 +91,19 @@ void main() {
     });
   });
 
-  group('AppTheme.build (Sage Botanical & Obsidian Violet)', () {
+  group('AppTheme.buildForui (Sage Botanical & Obsidian Violet)', () {
     for (final colorTheme in ColorThemeId.values) {
       testWidgets('builds Classic + Plush for ${colorTheme.name}', (
         tester,
       ) async {
         final meta = getColorThemeMeta(colorTheme);
-        final theme = AppTheme.build(colorTheme);
+        final theme = AppTheme.buildForui(colorTheme);
 
-        expect(theme.brightness, meta.brightness);
+        expect(theme.colors.brightness, meta.brightness);
 
         final tokens = theme.extension<AppVisualTokens>();
         expect(tokens, isNotNull);
-        expect(tokens!.colorTheme, colorTheme);
+        expect(tokens.colorTheme, colorTheme);
         expect(tokens.brightness, meta.brightness);
         expect(tokens.cardRadius, 20.0);
 

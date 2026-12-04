@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_appearance.dart';
@@ -486,8 +487,5 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
 
 /// Convenient [BuildContext] getter for [AppVisualTokens].
 extension AppVisualTokensExtension on BuildContext {
-  AppVisualTokens get visualTokens {
-    return Theme.of(this).extension<AppVisualTokens>() ??
-        AppVisualTokens.resolve(ColorThemeId.sage);
-  }
+  AppVisualTokens get visualTokens => theme.extension<AppVisualTokens>();
 }
