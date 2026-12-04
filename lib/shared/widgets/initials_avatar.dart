@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
-import '../../core/theme/app_appearance.dart';
-import '../../core/theme/app_visual_tokens.dart';
+import '../../app/theme.dart';
 
-/// Deterministic initials avatar tinted from [AppVisualTokens.avatarTones] using Forui [FAvatar].
+/// Deterministic initials avatar tinted from [AppVisualTokens.avatarTones].
+///
+/// Renders as a Forui [FAvatar] circle by default, or as a rounded-square
+/// Classic + Plush box when [borderRadius] is provided.
 class InitialsAvatar extends StatelessWidget {
   const InitialsAvatar({
     super.key,
@@ -25,6 +27,32 @@ class InitialsAvatar extends StatelessWidget {
     final initials = getInitials(name);
     final toneIndex = getAvatarToneIndex(seed ?? name);
     final tone = tokens.avatarTones[toneIndex % tokens.avatarTones.length];
+
+    if (borderRadius != null) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: tone.background,
+          borderRadius: BorderRadius.circular(borderRadius!),
+          border: Border.all(
+            color: tokens.borderColor,
+            width: tokens.borderWidth,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          initials,
+          style: AppTheme.displayTextStyle(
+            context,
+            fontSize: size * 0.36,
+            fontWeight: FontWeight.w700,
+            color: tone.foreground,
+            letterSpacing: 0.2,
+          ),
+        ),
+      );
+    }
 
     return FAvatar.raw(
       size: size,

@@ -10,17 +10,17 @@ import '../../../shared/widgets/app_alert_banner.dart';
 import '../../../shared/widgets/app_surface_card.dart';
 import '../../../shared/widgets/content_constraint.dart';
 import '../../../shared/widgets/initials_avatar.dart';
-import '../../../shared/widgets/status_badge.dart';
 import 'widgets/facility_card.dart';
 
-/// Clinical Profile screen displaying user identity, role, account status,
-/// appearance settings, assigned facilities, and a sign-out action.
+/// Clinical Profile screen displaying user identity dossier, theme toggle,
+/// assigned facilities, and a sign-out action.
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.visualTokens;
+    final typography = context.theme.typography;
     final user = ref.watch(currentUserProvider);
 
     if (user == null) {
@@ -50,7 +50,7 @@ class ProfilePage extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              '${user.facilities.length} total',
+              '${user.facilities.length} units',
               style: AppTheme.monoTextStyle(
                 context,
                 fontSize: 12,
@@ -68,27 +68,62 @@ class ProfilePage extends ConsumerWidget {
             message: 'No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.',
           )
         else
-          ...user.facilities.map(
-            (facility) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+          ...List.generate(user.facilities.length, (index) {
+            final facility = user.facilities[index];
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: index == user.facilities.length - 1 ? 0 : 10,
+              ),
               child: FacilityCard(facility: facility),
+            );
+          }),
+
+        const SizedBox(height: 28),
+
+        // Sign Out Button
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: FButton(
+            size: .lg,
+            style: .delta(
+              decoration: .delta([
+                .all(
+                  .value(
+                    BoxDecoration(
+                      color: tokens.coralSoft,
+                      borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                      border: Border.all(
+                        color: tokens.borderColor,
+                        width: tokens.borderWidth,
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
+              contentStyle: .delta(
+                padding: .value(
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                ),
+                textStyle: .delta([
+                  .all(
+                    .value(
+                      typography.body.sm.copyWith(
+                        color: tokens.crimson,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ]),
+                iconStyle: .delta([
+                  .all(.value(IconThemeData(color: tokens.crimson, size: 16))),
+                ]),
+              ),
             ),
+            prefix: const Icon(FLucideIcons.logOut, size: 16),
+            onPress: () => ref.read(sessionProvider.notifier).logout(),
+            child: const Text('Sign Out'),
           ),
-
-        const SizedBox(height: 12),
-
-        // Danger Sign Out Button
-        FButton(
-          variant: .destructive,
-          size: .lg,
-          prefix: const Icon(FLucideIcons.logOut, size: 18),
-          onPress: () => ref.read(sessionProvider.notifier).logout(),
-          child: const Text('Sign Out'),
         ),
-        const SizedBox(height: 24),
-
-        // Simple Dark / Light theme toggle
-        const _ThemeToggleCard(),
       ],
     );
 
@@ -96,7 +131,7 @@ class ProfilePage extends ConsumerWidget {
       childPad: false,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           child: Center(
             child: ContentConstraint(maxWidth: 640, child: content),
           ),
@@ -114,43 +149,136 @@ class _ProfileIdentityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final typography = context.theme.typography;
+    final activeCount = user.facilities.where((f) => f.active).length;
+    final roleName = user.role.name;
+    final formattedRole = roleName.isEmpty
+        ? roleName
+        : '${roleName[0].toUpperCase()}${roleName.substring(1)}';
+
     return AppSurfaceCard(
-      padding: const EdgeInsets.all(18),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InitialsAvatar(name: user.name, seed: user.id, size: 56),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  user.name,
-                  style: AppTheme.displayTextStyle(
-                    context,
-                    fontSize: 20,
-                    color: tokens.ink,
+                InitialsAvatar(
+                  name: user.name,
+                  seed: user.id,
+                  size: 56,
+                  borderRadius: tokens.inputRadius,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        user.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.displayTextStyle(
+                          context,
+                          fontSize: 18,
+                          color: tokens.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        user.email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.monoTextStyle(
+                          context,
+                          fontSize: 12,
+                          color: tokens.inkMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  user.email,
-                  style: AppTheme.monoTextStyle(
-                    context,
-                    fontSize: 12,
-                    color: tokens.inkMuted,
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(height: 1, color: tokens.divider),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Facilities',
+                          style: typography.body.xs3.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.inkMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '$activeCount/${user.facilities.length}',
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.ink,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    StatusBadge.fromStatus(user.role.name),
-                    StatusBadge.fromStatus(user.status.name),
-                  ],
+                Container(width: 1, color: tokens.divider),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Role',
+                          style: typography.body.xs3.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.inkMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          formattedRole,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: typography.body.xs.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+                Container(width: 1, color: tokens.divider),
+                const Expanded(child: _ThemeGridCell()),
               ],
             ),
           ),
@@ -160,50 +288,106 @@ class _ProfileIdentityCard extends StatelessWidget {
   }
 }
 
-class _ThemeToggleCard extends ConsumerWidget {
-  const _ThemeToggleCard();
+class _ThemeGridCell extends ConsumerWidget {
+  const _ThemeGridCell();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(appearanceProvider);
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final isDark = appearance.isDark;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final semanticLabel = isDark
+        ? 'Switch to Sage Botanical light theme'
+        : 'Switch to Obsidian Violet dark theme';
 
-    return AppSurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Icon(
-            appearance.isDark ? FLucideIcons.moon : FLucideIcons.sun,
-            color: tokens.ink,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
+    return Semantics(
+      button: true,
+      toggled: isDark,
+      label: semanticLabel,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: FTappable(
+          key: const Key('profile_theme_switch'),
+          onPress: () => ref.read(appearanceProvider.notifier).toggleTheme(),
+          builder: (_, states, child) {
+            final isPressed = states.contains(FTappableVariant.pressed);
+            return ColoredBox(
+              color: isPressed ? tokens.paperAlt : const Color(0x00000000),
+              child: child,
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Dark Mode',
-                  style: AppTheme.displayTextStyle(context, fontSize: 15),
+                  'Theme',
+                  style: typography.body.xs3.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.inkMuted,
+                  ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  appearance.isDark
-                      ? 'Dark theme enabled'
-                      : 'Light theme enabled',
-                  style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        appearance.themeMeta.shortName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: typography.body.xs.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    ExcludeSemantics(
+                      child: Container(
+                        width: 28,
+                        height: 16,
+                        padding: const EdgeInsets.all(1),
+                        decoration: BoxDecoration(
+                          color: isDark ? tokens.tealDeep : tokens.paperAlt,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: isDark
+                                ? tokens.tealDeep
+                                : tokens.borderColor,
+                            width: 1,
+                          ),
+                        ),
+                        child: AnimatedAlign(
+                          duration: disableAnimations
+                              ? Duration.zero
+                              : const Duration(milliseconds: 150),
+                          alignment: isDark
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft,
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: isDark ? tokens.onPrimary : tokens.surface,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          FSwitch(
-            key: const Key('profile_theme_switch'),
-            value: appearance.isDark,
-            onChange: (_) =>
-                ref.read(appearanceProvider.notifier).toggleTheme(),
-          ),
-        ],
+        ),
       ),
     );
   }

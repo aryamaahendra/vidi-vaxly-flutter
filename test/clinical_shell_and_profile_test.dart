@@ -214,7 +214,7 @@ void main() {
 
   group('Profile Screen & Facility Cards', () {
     testWidgets(
-      'Renders staff details, badges, facility cards, and handles sign out',
+      'Renders staff dossier, 3-column strip, facility cards, and handles sign out',
       (tester) async {
         final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
         const testUser = CurrentUser(
@@ -260,18 +260,25 @@ void main() {
         await tester.tap(find.byIcon(FLucideIcons.user));
         await tester.pumpAndSettle();
 
-        // Verify user information
+        // Verify user information and 3-column summary strip
         expect(find.text('Siti Aminah'), findsOneWidget);
         expect(find.text('siti.aminah@puskesmas.go.id'), findsOneWidget);
-        expect(find.text('STAFF'), findsOneWidget);
-        expect(find.text('Active'), findsOneWidget);
+        expect(find.text('Facilities'), findsOneWidget);
+        expect(find.text('1/1'), findsOneWidget);
+        expect(find.text('Role'), findsOneWidget);
+        expect(find.text('Staff'), findsOneWidget);
+        expect(find.text('Theme'), findsOneWidget);
+        expect(find.text('Sage'), findsOneWidget);
 
-        // Verify facility details
+        // Verify facility section header & dossier card
+        expect(find.text('Assigned Facilities'), findsOneWidget);
+        expect(find.text('1 units'), findsOneWidget);
+        expect(find.text('POS-001'), findsOneWidget);
+        expect(find.text('Active'), findsOneWidget);
         expect(find.text('Posyandu Mawar 1'), findsOneWidget);
-        expect(find.text('Code: POS-001'), findsOneWidget);
-        expect(find.text('Jl. Merdeka No. 12'), findsOneWidget);
+        expect(find.text('Posyandu'), findsOneWidget);
         expect(
-          find.text('Wilayah: Kelurahan Sukajaya (32.01.01.2001)'),
+          find.text('Kelurahan Sukajaya · Jl. Merdeka No. 12'),
           findsOneWidget,
         );
 
@@ -322,7 +329,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(FScaffold), findsWidgets);
-        expect(find.byType(FSwitch), findsOneWidget);
+        expect(find.byKey(const Key('profile_theme_switch')), findsOneWidget);
         expect(find.byType(FButton), findsOneWidget);
         expect(find.byType(Scaffold), findsNothing);
         expect(find.byType(Switch), findsNothing);
@@ -361,6 +368,8 @@ void main() {
 
         await tester.tap(find.byIcon(FLucideIcons.user));
         await tester.pumpAndSettle();
+        expect(find.text('0/0'), findsOneWidget);
+        expect(find.text('0 units'), findsOneWidget);
         expect(
           find.text(
             'No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.',
@@ -370,9 +379,7 @@ void main() {
       },
     );
 
-    testWidgets('Renders wilayah without code cleanly when code is empty', (
-      tester,
-    ) async {
+    testWidgets('Renders wilayah cleanly when address is null', (tester) async {
       final tokenStorage = FakeTokenStorage(accessToken: 'valid_token');
       const testUser = CurrentUser(
         id: 'usr_staff_wilayah_no_code',
@@ -385,6 +392,7 @@ void main() {
             id: 'fac_1',
             name: 'Puskesmas Cilandak',
             type: FacilityType.puskesmas,
+            active: false,
             wilayah: FacilityWilayahSummary(
               id: 'wil_1',
               name: 'Kecamatan Cilandak',
@@ -413,7 +421,10 @@ void main() {
       await tester.tap(find.byIcon(FLucideIcons.user));
       await tester.pumpAndSettle();
 
-      expect(find.text('Wilayah: Kecamatan Cilandak'), findsOneWidget);
+      expect(find.text('0/1'), findsOneWidget);
+      expect(find.text('Inactive'), findsOneWidget);
+      expect(find.text('Puskesmas'), findsOneWidget);
+      expect(find.text('Kecamatan Cilandak'), findsOneWidget);
       expect(find.textContaining('(null)'), findsNothing);
     });
 
@@ -439,8 +450,8 @@ void main() {
 
       final switchFinder = find.byKey(const Key('profile_theme_switch'));
       expect(switchFinder, findsOneWidget);
-      expect(find.text('Dark Mode'), findsOneWidget);
-      expect(find.text('Light theme enabled'), findsOneWidget);
+      expect(find.text('Theme'), findsOneWidget);
+      expect(find.text('Sage'), findsOneWidget);
 
       final container = ProviderScope.containerOf(tester.element(switchFinder));
       expect(container.read(appearanceProvider).colorTheme, ColorThemeId.sage);
@@ -455,14 +466,14 @@ void main() {
         ColorThemeId.obsidian,
       );
       expect(container.read(appearanceProvider).isDark, isTrue);
-      expect(find.text('Dark theme enabled'), findsOneWidget);
+      expect(find.text('Obsidian'), findsOneWidget);
 
       await tester.tap(switchFinder);
       await tester.pumpAndSettle();
 
       expect(container.read(appearanceProvider).colorTheme, ColorThemeId.sage);
       expect(container.read(appearanceProvider).isDark, isFalse);
-      expect(find.text('Light theme enabled'), findsOneWidget);
+      expect(find.text('Sage'), findsOneWidget);
     });
   });
 
