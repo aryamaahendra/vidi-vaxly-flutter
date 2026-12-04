@@ -64,7 +64,7 @@ class ClinicalStatusColors extends ThemeExtension<ClinicalStatusColors> {
   factory ClinicalStatusColors.fromTokens(AppVisualTokens tokens) {
     return ClinicalStatusColors(
       upToDate: tokens.tealDeep,
-      onUpToDate: tokens.onPrimary,
+      onUpToDate: tokens.isDark ? tokens.onPrimary : tokens.onInk,
       upToDateContainer: tokens.primarySoft,
       onUpToDateContainer: tokens.primarySoftText,
       overdue: tokens.crimson,
@@ -80,7 +80,7 @@ class ClinicalStatusColors extends ThemeExtension<ClinicalStatusColors> {
       draftContainer: tokens.paperAlt,
       onDraftContainer: tokens.ink,
       committed: tokens.skyText,
-      onCommitted: tokens.onPrimary,
+      onCommitted: tokens.isDark ? tokens.onPrimary : tokens.onInk,
       committedContainer: tokens.skySoft,
       onCommittedContainer: tokens.skyText,
     );
@@ -260,9 +260,9 @@ class AppTheme {
       muted: tokens.paperAlt,
       mutedForeground: tokens.inkMuted,
       destructive: tokens.crimson,
-      destructiveForeground: tokens.onPrimary,
+      destructiveForeground: tokens.isDark ? tokens.onCoral : tokens.onInk,
       error: tokens.crimson,
-      errorForeground: tokens.onPrimary,
+      errorForeground: tokens.isDark ? tokens.onCoral : tokens.onInk,
       card: tokens.surface,
       border: tokens.borderColor,
     );
@@ -286,11 +286,42 @@ class AppTheme {
       ),
     );
 
+    // Classic + Plush geometry: 1.5px borders, zero drop shadows, plush radii,
+    // and teal-deep focus rings.
+    final style = FStyle(
+      formFieldStyle: .inherit(
+        colors: colors,
+        typography: typography,
+        touch: true,
+      ),
+      focusedOutlineStyle: FFocusedOutlineStyle(
+        color: tokens.tealDeep,
+        borderRadius: BorderRadius.circular(tokens.inputRadius),
+      ),
+      iconStyle: IconThemeData(
+        color: colors.foreground,
+        size: typography.body.lg.fontSize,
+      ),
+      sizes: FSizes.inherit(touch: true),
+      tappableStyle: FTappableStyle(),
+      borderRadius: FBorderRadius(
+        sm: BorderRadius.all(Radius.circular(tokens.badgeRadius)),
+        md: BorderRadius.all(Radius.circular(tokens.innerRadius)),
+        lg: BorderRadius.all(Radius.circular(tokens.inputRadius)),
+        xl: BorderRadius.all(Radius.circular(tokens.buttonRadius)),
+        xl2: BorderRadius.all(Radius.circular(tokens.cardRadius)),
+        xl3: BorderRadius.all(Radius.circular(tokens.modalRadius)),
+      ),
+      borderWidth: tokens.borderWidth,
+      shadow: const [],
+    );
+
     return FThemeData(
       touch: true,
       debugLabel: 'Vidi-Vaxly ${colorTheme.name} Touch',
       colors: colors,
       typography: typography,
+      style: style,
       extensions: [tokens, statusColors],
     );
   }

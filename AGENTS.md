@@ -89,6 +89,8 @@ Details in `docs/agents/networking.md`. **Read before touching `core/network/`, 
 
 ## UI and Flutter gotchas
 
+Look and feel (tokens, color meaning, typography roles, components): `docs/agents/ui-design.md`. **Read before creating or restyling any screen or shared widget.**
+
 - Use Forui theme values (`context.theme` / `FTheme.of(context)`, `context.theme.colors`, `context.theme.typography`) and `ClinicalStatusColors` / `AppVisualTokens` extensions. Always use Forui's touch theme variant (`touch: true`). No hardcoded colors or font sizes, and no Material UI widgets inside screens or shared components.
 - Use Lucide icons from `FLucideIcons` (`forui`).
 - No fixed width/height breaking small screens. No fixed-height text boxes (allow big system fonts). Use `Expanded`, `Flexible`, `Wrap`, constraints.
@@ -173,4 +175,5 @@ Before done, pass `dart format .`, `flutter analyze`, and `flutter test`.
 - Issue tracker (markdown in `.scratch/`): `docs/agents/issue-tracker.md`
 - Domain docs (`GLOSSARY.md` + `docs/adr/`): `docs/agents/domain.md`
 - Flutter & Dart skills guide: `docs/agents/skills-hub.md`
+- UI design system: `docs/agents/ui-design.md`
 - Android setup and signing: `docs/agents/android.md`

@@ -26,11 +26,11 @@ void main() {
       expect(tokens.cardRadius, 20.0);
       expect(tokens.buttonRadius, 16.0);
       expect(tokens.inputRadius, 15.0);
-      expect(tokens.badgeRadius, 12.0);
+      expect(tokens.badgeRadius, 10.0);
       expect(tokens.heroRadius, 20.0);
       expect(tokens.modalRadius, 22.0);
-      expect(tokens.innerRadius, 14.0);
-      expect(tokens.brandMarkRadius, 10.0);
+      expect(tokens.innerRadius, 12.0);
+      expect(tokens.brandMarkRadius, 12.0);
     });
 
     test('setColorTheme and toggleTheme switch between Sage and Obsidian', () {
@@ -127,8 +127,12 @@ void main() {
         expect(fTheme.colors.background, expectedTokens.paper);
         expect(fTheme.colors.foreground, expectedTokens.ink);
         expect(fTheme.colors.primary, expectedTokens.primary);
+        expect(fTheme.colors.primaryForeground, expectedTokens.onPrimary);
         expect(fTheme.colors.card, expectedTokens.surface);
         expect(fTheme.colors.border, expectedTokens.borderColor);
+        expect(fTheme.style.borderWidth, 1.5);
+        expect(fTheme.style.shadow, isEmpty);
+        expect(fTheme.style.focusedOutlineStyle.color, expectedTokens.tealDeep);
         expect(
           fTheme.typography.body.fontFamily,
           isNot(FTypeface.defaultFontFamily),
