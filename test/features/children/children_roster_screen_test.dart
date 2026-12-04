@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/children/data/models/child_guardian.dart';
 import 'package:my_app/features/children/data/models/child_list_item.dart';
@@ -112,6 +113,7 @@ void main() {
     required FakeChildrenRepository fakeRepo,
     required FakeFacilityRepository fakeFacilityRepo,
     Size surfaceSize = const Size(400, 800),
+    ColorThemeId colorTheme = ColorThemeId.sage,
   }) {
     final fakeTokenStorage = FakeTokenStorage();
     fakeTokenStorage.saveToken('test-token');
@@ -121,6 +123,7 @@ void main() {
     );
 
     return ForuiTestWrapper(
+      colorTheme: colorTheme,
       overrides: [
         tokenStorageProvider.overrideWithValue(fakeTokenStorage),
         authRepositoryProvider.overrideWithValue(fakeAuthRepo),
@@ -222,7 +225,7 @@ void main() {
     },
   );
 
-  testWidgets('Search and filter interactions update query and filter chips', (
+  testWidgets('Search and filter interactions update query and clear filters', (
     tester,
   ) async {
     final fakeRepo = FakeChildrenRepository(
@@ -252,12 +255,8 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    // Open Bottom-Sheet filter studio and select female
-    await tester.tap(find.byKey(const Key('bottom_sheet_filter_button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('filter_chip_sex_female')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    // Select Overdue status tab
+    await tester.tap(find.byKey(const Key('status_tab_overdue')));
     await tester.pumpAndSettle();
 
     // Clear filters button should appear
@@ -291,18 +290,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Page 1 of 2'), findsOneWidget);
-    expect(find.text('1–15 of 25'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('/ 2'), findsOneWidget);
+    expect(find.text('Showing 1 of 25 children'), findsOneWidget);
 
-    // Verify equal heights on search input + filter button (48px) and stepper controls (40px)
-    final searchHeight = tester
-        .getSize(find.byKey(const Key('children_search_input')))
-        .height;
+    // Verify 48px touch targets on filter toggle and pagination controls
     final filterButtonHeight = tester
-        .getSize(find.byKey(const Key('bottom_sheet_filter_button')))
+        .getSize(find.byKey(const Key('children_filter_toggle_button')))
         .height;
-    expect(searchHeight, 48.0);
-    expect(filterButtonHeight, 48.0);
+    expect(filterButtonHeight, greaterThanOrEqualTo(48.0));
 
     final prevHeight = tester
         .getSize(find.byKey(const Key('children_pagination_prev_button')))
@@ -319,6 +315,16 @@ void main() {
 
     // Tap Next
     await tester.tap(find.byKey(const Key('children_pagination_next_button')));
+    await tester.pumpAndSettle();
+
+    // Enter page 2 directly in the inline numeric page input and submit
+    final pageInputFinder = find.byKey(
+      const Key('children_pagination_page_input'),
+    );
+    expect(pageInputFinder, findsOneWidget);
+    await tester.tap(pageInputFinder);
+    await tester.enterText(pageInputFinder, '2');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
   });
 
@@ -351,12 +357,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Page 1 of 3'), findsOneWidget);
-      expect(find.text('1–15 of 42'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('/ 3'), findsOneWidget);
+      expect(find.text('Showing 2 of 42 children'), findsOneWidget);
+
+      final pageSizeRect = tester.getRect(
+        find.byKey(const Key('children_pagination_page_size_button')),
+      );
+      final nextRect = tester.getRect(
+        find.byKey(const Key('children_pagination_next_button')),
+      );
+      expect(pageSizeRect.width, lessThan(200));
+      expect((pageSizeRect.center.dy - nextRect.center.dy).abs(), lessThan(4));
     }
   });
 
-  testWidgets('BottomSheetStudio filter bar opens modal sheet', (tester) async {
+  testWidgets('Inline filter toggle reveals Sex, Facility & Wilayah panel', (
+    tester,
+  ) async {
     final fakeRepo = FakeChildrenRepository(
       childrenList: PaginatedChildren(
         items: [sampleChild1],
@@ -376,25 +394,25 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Pagination stepper remains visible even on a single-page roster
-    expect(find.text('Page 1 of 1'), findsOneWidget);
-    expect(find.text('1–1 of 1'), findsOneWidget);
+    expect(
+      find.byKey(const Key('children_advanced_filters_panel')),
+      findsNothing,
+    );
 
-    await tester.tap(find.byKey(const Key('bottom_sheet_filter_button')));
+    await tester.tap(find.byKey(const Key('children_filter_toggle_button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Filter Children'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('filter_chip_sex_male')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Sex: Male'), findsOneWidget);
+    expect(
+      find.byKey(const Key('children_advanced_filters_panel')),
+      findsOneWidget,
+    );
+    expect(find.text('Sex'), findsOneWidget);
+    expect(find.text('Facility'), findsOneWidget);
+    expect(find.text('Wilayah'), findsOneWidget);
   });
 
   testWidgets(
-    'Empty state is displayed when no children match criteria with clear filters action',
+    'Empty state is displayed when no children match criteria with clear filters action when filtered',
     (tester) async {
       final fakeRepo = FakeChildrenRepository(
         childrenList: const PaginatedChildren(
@@ -416,13 +434,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('children_roster_empty')), findsOneWidget);
-      expect(find.text('No children found matching criteria'), findsOneWidget);
-      expect(
-        find.byKey(const Key('empty_state_clear_filters_button')),
-        findsOneWidget,
-      );
+      expect(find.text('No children found'), findsOneWidget);
       expect(
         find.byKey(const Key('empty_state_register_child_button')),
+        findsOneWidget,
+      );
+
+      // Apply a filter so Clear Filters appears in empty state
+      await tester.tap(find.byKey(const Key('status_tab_overdue')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('empty_state_clear_filters_button')),
         findsOneWidget,
       );
     },
@@ -493,6 +516,38 @@ void main() {
 
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
+    },
+  );
+
+  testWidgets(
+    'Roster renders cleanly in both Sage (light) and Obsidian (dark) themes',
+    (tester) async {
+      final fakeRepo = FakeChildrenRepository(
+        childrenList: PaginatedChildren(
+          items: [sampleChild1, sampleChild2],
+          total: 2,
+          page: 1,
+          pageSize: 15,
+          totalPages: 1,
+        ),
+      );
+      final fakeFacilityRepo = FakeFacilityRepository();
+
+      for (final theme in [ColorThemeId.sage, ColorThemeId.obsidian]) {
+        await tester.pumpWidget(
+          createWidgetUnderTest(
+            fakeRepo: fakeRepo,
+            fakeFacilityRepo: fakeFacilityRepo,
+            colorTheme: theme,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('children_compact_list')), findsOneWidget);
+        expect(find.text('Ahmad Dahlan'), findsOneWidget);
+        expect(find.text('Siti Aminah'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
     },
   );
 }

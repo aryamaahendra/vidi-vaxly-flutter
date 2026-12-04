@@ -1,15 +1,16 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../core/utils/breakpoints.dart';
 
 const double _kStepperControlHeight = 48;
 
-/// Footer split pagination stepper for the Children roster.
+/// Minimal pagination controls for the Children roster.
 ///
-/// Displays the visible item range and optional page-size selector on the left,
-/// paired with first/previous/jump/next/last controls on the right.
+/// Mirrors `PaginationControls.tsx` (`minimal` variant): a 1px top hairline,
+/// a per-page selector on the left, and a `< [pageInput] / totalPages >` pill
+/// stepper on the right.
 class ChildrenPaginationControls extends StatelessWidget {
   const ChildrenPaginationControls({
     super.key,
@@ -36,44 +37,43 @@ class ChildrenPaginationControls extends StatelessWidget {
 
     final tokens = context.visualTokens;
     final safeTotalPages = totalPages < 1 ? 1 : totalPages;
-    final onPrevious = currentPage > 1
-        ? () => onPageSelected(currentPage - 1)
-        : null;
-    final onNext = currentPage < safeTotalPages
-        ? () => onPageSelected(currentPage + 1)
+    final safePage = currentPage.clamp(1, safeTotalPages);
+    final onPrevious = safePage > 1 ? () => onPageSelected(safePage - 1) : null;
+    final onNext = safePage < safeTotalPages
+        ? () => onPageSelected(safePage + 1)
         : null;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runAlignment: WrapAlignment.center,
-        spacing: 12,
-        runSpacing: 8,
+    return Container(
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: tokens.divider, width: 1)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                _formatRangeSummary(currentPage, pageSize, totalItems),
+          if (onPageSizeChanged != null)
+            Flexible(
+              child: _PageSizeDropdownButton(
+                pageSize: pageSize,
+                onPageSizeChanged: onPageSizeChanged!,
+              ),
+            )
+          else
+            Flexible(
+              child: Text(
+                '$totalItems total',
+                overflow: TextOverflow.ellipsis,
                 style: AppTheme.monoTextStyle(
                   context,
                   fontSize: 12,
                   color: tokens.inkMuted,
                 ),
               ),
-              if (onPageSizeChanged != null)
-                _PageSizeDropdownButton(
-                  pageSize: pageSize,
-                  onPageSizeChanged: onPageSizeChanged!,
-                ),
-            ],
-          ),
-          _StepperControlsRow(
-            currentPage: currentPage,
+            ),
+          const SizedBox(width: 8),
+          _MinimalPillStepper(
+            currentPage: safePage,
             totalPages: safeTotalPages,
             onPageSelected: onPageSelected,
             onPrevious: onPrevious,
@@ -85,15 +85,8 @@ class ChildrenPaginationControls extends StatelessWidget {
   }
 }
 
-String _formatRangeSummary(int currentPage, int pageSize, int totalItems) {
-  if (totalItems == 0) return '0 of 0';
-  final start = ((currentPage - 1) * pageSize) + 1;
-  final end = (currentPage * pageSize).clamp(start, totalItems);
-  return '$start–$end of $totalItems';
-}
-
-class _StepperControlsRow extends StatelessWidget {
-  const _StepperControlsRow({
+class _MinimalPillStepper extends StatefulWidget {
+  const _MinimalPillStepper({
     required this.currentPage,
     required this.totalPages,
     required this.onPageSelected,
@@ -107,84 +100,161 @@ class _StepperControlsRow extends StatelessWidget {
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
-  static const _pageSizesDialogLimit = 60;
+  @override
+  State<_MinimalPillStepper> createState() => _MinimalPillStepperState();
+}
 
-  void _showQuickJumpDialog(BuildContext context) {
-    final pageCount = totalPages.clamp(1, _pageSizesDialogLimit);
-    showFDialog<void>(
-      context: context,
-      builder: (dialogContext, style, animation) => FDialog(
-        animation: animation,
-        builder: (context, dialogStyle) => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
+class _MinimalPillStepperState extends State<_MinimalPillStepper> {
+  late final TextEditingController _pageController;
+  late final FocusNode _pageFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = TextEditingController(text: '${widget.currentPage}');
+    _pageFocusNode = FocusNode()..addListener(_handleFocusChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant _MinimalPillStepper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.currentPage != oldWidget.currentPage &&
+        !_pageFocusNode.hasFocus) {
+      _pageController.text = '${widget.currentPage}';
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageFocusNode.removeListener(_handleFocusChange);
+    _pageFocusNode.dispose();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (_pageFocusNode.hasFocus) {
+      _pageController.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _pageController.text.length,
+      );
+      return;
+    }
+    _commitPageInput();
+  }
+
+  void _commitPageInput() {
+    final trimmed = _pageController.text.trim();
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null) {
+      _pageController.text = '${widget.currentPage}';
+      return;
+    }
+    final target = parsed.clamp(1, widget.totalPages);
+    _pageController.text = '$target';
+    if (target != widget.currentPage) {
+      widget.onPageSelected(target);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final radius = BorderRadius.circular(tokens.buttonRadius);
+    final isEditable = widget.totalPages > 1;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: radius,
+        border: Border.all(
+          color: tokens.borderColor,
+          width: tokens.borderWidth,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: IntrinsicHeight(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Jump to Page', style: dialogStyle.titleTextStyle),
-              const SizedBox(height: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 360,
-                  maxHeight: 280,
-                ),
-                child: SingleChildScrollView(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: List<Widget>.generate(pageCount, (index) {
-                      final page = index + 1;
-                      final isActive = page == currentPage;
-                      final tokens = dialogContext.visualTokens;
-                      return FTappable(
-                        onPress: () {
-                          Navigator.of(dialogContext).pop();
-                          onPageSelected(page);
-                        },
-                        child: Container(
-                          constraints: const BoxConstraints(
-                            minWidth: _kStepperControlHeight,
-                            minHeight: _kStepperControlHeight,
+              _PillStepperIconButton(
+                key: const Key('children_pagination_prev_button'),
+                icon: FLucideIcons.chevronLeft,
+                tooltip: 'Previous page',
+                onPressed: widget.onPrevious,
+              ),
+              Container(width: 1, color: tokens.divider),
+              GestureDetector(
+                key: const Key('children_pagination_jump_button'),
+                behavior: HitTestBehavior.opaque,
+                onTap: isEditable ? _pageFocusNode.requestFocus : null,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minHeight: _kStepperControlHeight,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 28,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: tokens.paper,
+                          borderRadius: BorderRadius.circular(
+                            tokens.badgeRadius,
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: isActive ? tokens.accent : tokens.surface,
-                            borderRadius: BorderRadius.circular(
-                              tokens.badgeRadius,
-                            ),
-                            border: Border.all(
-                              color: isActive
-                                  ? tokens.borderStrong
-                                  : tokens.borderColor,
-                              width: tokens.borderWidth,
-                            ),
-                          ),
-                          child: Text(
-                            '$page',
-                            style: AppTheme.monoTextStyle(
-                              dialogContext,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: isActive ? tokens.onAccent : tokens.ink,
-                            ),
-                          ),
+                          border: Border.all(color: tokens.divider, width: 1),
                         ),
-                      );
-                    }),
+                        child: EditableText(
+                          key: const Key('children_pagination_page_input'),
+                          controller: _pageController,
+                          focusNode: _pageFocusNode,
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isEditable
+                                ? tokens.ink
+                                : tokens.ink.withValues(alpha: 0.6),
+                          ),
+                          cursorColor: tokens.primary,
+                          backgroundCursorColor: tokens.paper,
+                          textAlign: TextAlign.center,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.done,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          readOnly: !isEditable,
+                          onSubmitted: (_) => _commitPageInput(),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '/ ${widget.totalPages}',
+                        style: AppTheme.monoTextStyle(
+                          context,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: tokens.inkMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  FButton(
-                    variant: .outline,
-                    onPress: () => Navigator.of(dialogContext).pop(),
-                    child: const Text('Close'),
-                  ),
-                ],
+              Container(width: 1, color: tokens.divider),
+              _PillStepperIconButton(
+                key: const Key('children_pagination_next_button'),
+                icon: FLucideIcons.chevronRight,
+                tooltip: 'Next page',
+                onPressed: widget.onNext,
               ),
             ],
           ),
@@ -192,91 +262,10 @@ class _StepperControlsRow extends StatelessWidget {
       ),
     );
   }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.visualTokens;
-    final isCompact = context.isCompact;
-
-    return IntrinsicHeight(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!isCompact) ...[
-            _PlushNavIconButton(
-              icon: FLucideIcons.chevronsLeft,
-              tooltip: 'First page',
-              onPressed: currentPage > 1 ? () => onPageSelected(1) : null,
-            ),
-            const SizedBox(width: 6),
-          ],
-          _PlushNavIconButton(
-            key: const Key('children_pagination_prev_button'),
-            icon: FLucideIcons.chevronLeft,
-            tooltip: 'Previous page',
-            onPressed: onPrevious,
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: FTappable(
-              key: const Key('children_pagination_jump_button'),
-              onPress: totalPages > 1
-                  ? () => _showQuickJumpDialog(context)
-                  : null,
-              child: Container(
-                constraints: const BoxConstraints(
-                  minHeight: _kStepperControlHeight,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: tokens.primarySoft,
-                  borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                  border: Border.all(
-                    color: tokens.borderColor,
-                    width: tokens.borderWidth,
-                  ),
-                ),
-                child: Text(
-                  'Page $currentPage of $totalPages',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTheme.monoTextStyle(
-                    context,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: tokens.primarySoftText,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          _PlushNavIconButton(
-            key: const Key('children_pagination_next_button'),
-            icon: FLucideIcons.chevronRight,
-            tooltip: 'Next page',
-            onPressed: onNext,
-          ),
-          if (!isCompact) ...[
-            const SizedBox(width: 6),
-            _PlushNavIconButton(
-              icon: FLucideIcons.chevronsRight,
-              tooltip: 'Last page',
-              onPressed: currentPage < totalPages
-                  ? () => onPageSelected(totalPages)
-                  : null,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }
 
-class _PlushNavIconButton extends StatelessWidget {
-  const _PlushNavIconButton({
+class _PillStepperIconButton extends StatelessWidget {
+  const _PillStepperIconButton({
     super.key,
     required this.icon,
     required this.tooltip,
@@ -302,22 +291,12 @@ class _PlushNavIconButton extends StatelessWidget {
             minHeight: _kStepperControlHeight,
           ),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: enabled ? tokens.surface : tokens.paperAlt,
-            borderRadius: BorderRadius.circular(tokens.badgeRadius),
-            border: Border.all(
-              color: enabled
-                  ? tokens.borderColor
-                  : tokens.borderColor.withValues(alpha: 0.35),
-              width: tokens.borderWidth,
-            ),
-          ),
           child: Icon(
             icon,
-            size: 18,
+            size: 16,
             color: enabled
                 ? tokens.ink
-                : tokens.inkMuted.withValues(alpha: 0.45),
+                : tokens.inkMuted.withValues(alpha: 0.4),
           ),
         ),
       ),
@@ -334,7 +313,15 @@ class _PageSizeDropdownButton extends StatelessWidget {
   final int pageSize;
   final ValueChanged<int> onPageSizeChanged;
 
-  static const _pageSizes = [10, 15, 25, 50];
+  static const _defaultPageSizes = [4, 8, 15, 25];
+
+  List<int> get _resolvedPageSizes {
+    final sizes = <int>{..._defaultPageSizes};
+    if (pageSize > 0) {
+      sizes.add(pageSize);
+    }
+    return sizes.toList()..sort();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -344,7 +331,7 @@ class _PageSizeDropdownButton extends StatelessWidget {
       key: const Key('children_pagination_page_size_button'),
       menu: [
         FTileGroup(
-          children: _pageSizes
+          children: _resolvedPageSizes
               .map(
                 (size) => FTile(
                   title: Text('$size / page'),
@@ -359,30 +346,36 @@ class _PageSizeDropdownButton extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: _kStepperControlHeight),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: tokens.surface,
-          borderRadius: BorderRadius.circular(tokens.badgeRadius),
+          borderRadius: BorderRadius.circular(tokens.inputRadius),
           border: Border.all(
             color: tokens.borderColor,
             width: tokens.borderWidth,
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '$pageSize / pg',
-              style: AppTheme.monoTextStyle(
-                context,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: tokens.ink,
+        child: Align(
+          widthFactor: 1.0,
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  '$pageSize / page',
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: tokens.ink,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Icon(FLucideIcons.chevronDown, size: 16, color: tokens.inkMuted),
-          ],
+              const SizedBox(width: 6),
+              Icon(FLucideIcons.chevronDown, size: 14, color: tokens.inkMuted),
+            ],
+          ),
         ),
       ),
     );

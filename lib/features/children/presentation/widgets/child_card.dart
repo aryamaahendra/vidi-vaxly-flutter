@@ -4,11 +4,10 @@ import 'package:forui/forui.dart';
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_list_item.dart';
+import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/initials_avatar.dart';
-import '../../../../shared/widgets/status_badge.dart';
 
-/// Card view for a single child in compact and medium window widths.
+/// Clinical Dossier card view for a single child in compact and medium widths.
 class ChildCard extends StatelessWidget {
   const ChildCard({super.key, required this.child, required this.onTap});
 
@@ -37,114 +36,177 @@ class ChildCard extends StatelessWidget {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 
+  ChildOverallStatus? _parsedStatus() {
+    final raw = child.immunizationStatus?.childOverallStatus;
+    if (raw == null) return null;
+    try {
+      return ChildOverallStatus.fromString(raw);
+    } on FormatException {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final clinicalColors = context.theme.extension<ClinicalStatusColors>();
     final primaryGuardian = child.guardians.firstOrNull;
+    final status = _parsedStatus();
+
+    final statusLabel = switch (status) {
+      ChildOverallStatus.overdue => 'Overdue',
+      ChildOverallStatus.completeForAge => 'Complete',
+      ChildOverallStatus.upToDate => 'Up to Date',
+      null => null,
+    };
+
+    final statusColor = switch (status) {
+      ChildOverallStatus.overdue => clinicalColors.overdue,
+      ChildOverallStatus.completeForAge => tokens.tealDeep,
+      ChildOverallStatus.upToDate => tokens.inkMuted,
+      null => tokens.inkMuted,
+    };
+
+    final series = child.immunizationStatus?.seriesCompletion;
+    final dosesText = series != null
+        ? '${series.completedSeries}/${series.totalSeries}'
+        : '—';
+
+    final weightText = child.latestGrowthMeasurement != null
+        ? '${child.latestGrowthMeasurement!.weightKg} kg'
+        : '—';
+
+    final sexShort = child.sex == ChildSex.female ? 'F' : 'M';
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.only(bottom: 12),
       child: AppSurfaceCard(
         key: Key('child_card_${child.id}'),
         onTap: onTap,
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Top row: MRN in mono + status label
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                InitialsAvatar(
-                  name: child.name,
-                  seed: child.medicalRecordId,
-                  size: 40,
+                Flexible(
+                  child: Text(
+                    child.medicalRecordId,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: tokens.inkMuted,
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 12),
+                if (statusLabel != null) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    statusLabel,
+                    style: typography.body.xs3.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: statusColor,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 4),
+
+            // Child name in display type + chevron
+            Row(
+              children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        child.name,
-                        style: AppTheme.displayTextStyle(context, fontSize: 16),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        child.medicalRecordId,
-                        style: AppTheme.monoTextStyle(
-                          context,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: tokens.inkMuted,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    child.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.displayTextStyle(context, fontSize: 16),
                   ),
                 ),
-                if (child.immunizationStatus != null)
-                  StatusBadge.fromStatus(
-                    child.immunizationStatus!.childOverallStatus,
-                    compact: true,
-                  ),
+                const SizedBox(width: 8),
+                Icon(
+                  FLucideIcons.chevronRight,
+                  size: 16,
+                  color: tokens.inkMuted,
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 16,
-              runSpacing: 6,
+
+            // 3-column metric strip between hairline dividers
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                border: Border.symmetric(
+                  horizontal: BorderSide(color: tokens.divider, width: 1),
+                ),
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _MetricCell(
+                        label: 'Age & Sex',
+                        value: '${_formatAge(child.dateOfBirth)} · $sexShort',
+                      ),
+                    ),
+                    _MetricDivider(color: tokens.divider),
+                    Expanded(
+                      child: _MetricCell(
+                        label: 'Doses',
+                        value: dosesText,
+                        mono: true,
+                      ),
+                    ),
+                    _MetricDivider(color: tokens.divider),
+                    Expanded(
+                      child: _MetricCell(
+                        label: 'Weight',
+                        value: weightText,
+                        mono: true,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+
+            // Metadata row: Wilayah · Guardian on left, Last visit on right
+            Row(
               children: [
-                _ChildInfoItem(
-                  icon: FLucideIcons.cake,
-                  text:
-                      '${_formatDate(child.dateOfBirth)} (${_formatAge(child.dateOfBirth)})',
-                ),
-                _ChildInfoItem(
-                  icon: FLucideIcons.user,
-                  text: child.sex == ChildSex.male ? 'Male' : 'Female',
-                ),
-                _ChildInfoItem(
-                  icon: FLucideIcons.mapPin,
-                  text: child.wilayah.name,
-                ),
-                if (primaryGuardian != null)
-                  _ChildInfoItem(
-                    icon: FLucideIcons.users,
-                    text:
-                        '${primaryGuardian.name} (${primaryGuardian.relationshipType.toWire().toLowerCase()})',
+                Expanded(
+                  child: Text(
+                    '${child.wilayah.name} · ${primaryGuardian?.name ?? 'No guardian'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: typography.body.xs3.copyWith(
+                      fontSize: 11,
+                      color: tokens.inkMuted,
+                    ),
                   ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  child.lastVisitDate != null
+                      ? _formatDate(child.lastVisitDate!)
+                      : 'No visits',
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 11,
+                    color: tokens.inkMuted,
+                  ),
+                ),
               ],
             ),
-            if (child.latestGrowthMeasurement != null ||
-                child.lastVisitDate != null) ...[
-              const SizedBox(height: 10),
-              const FDivider(),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 12,
-                runSpacing: 4,
-                alignment: WrapAlignment.spaceBetween,
-                children: [
-                  if (child.latestGrowthMeasurement != null)
-                    Text(
-                      'Growth: ${child.latestGrowthMeasurement!.weightKg.toStringAsFixed(1)} kg, ${child.latestGrowthMeasurement!.heightCm.toStringAsFixed(1)} cm',
-                      style: AppTheme.monoTextStyle(
-                        context,
-                        fontSize: 11,
-                        color: tokens.inkMuted,
-                      ),
-                    ),
-                  if (child.lastVisitDate != null)
-                    Text(
-                      'Last visit: ${_formatDate(child.lastVisitDate!)}',
-                      style: AppTheme.monoTextStyle(
-                        context,
-                        fontSize: 11,
-                        color: tokens.inkMuted,
-                      ),
-                    ),
-                ],
-              ),
-            ],
           ],
         ),
       ),
@@ -152,28 +214,68 @@ class ChildCard extends StatelessWidget {
   }
 }
 
-class _ChildInfoItem extends StatelessWidget {
-  const _ChildInfoItem({required this.icon, required this.text});
+class _MetricDivider extends StatelessWidget {
+  const _MetricDivider({required this.color});
 
-  final IconData icon;
-  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      margin: const EdgeInsets.symmetric(horizontal: 10),
+      color: color,
+    );
+  }
+}
+
+class _MetricCell extends StatelessWidget {
+  const _MetricCell({
+    required this.label,
+    required this.value,
+    this.mono = false,
+  });
+
+  final String label;
+  final String value;
+  final bool mono;
 
   @override
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: tokens.inkMuted),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            text,
-            overflow: TextOverflow.ellipsis,
-            style: typography.body.xs2.copyWith(color: tokens.inkMuted),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: typography.body.xs3.copyWith(
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            color: tokens.inkMuted,
           ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: mono
+              ? AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.ink,
+                )
+              : typography.body.xs2.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.ink,
+                ),
         ),
       ],
     );
