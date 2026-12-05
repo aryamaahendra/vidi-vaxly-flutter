@@ -20,7 +20,9 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Vidi-Vaxly Clinical',
       debugShowCheckedModeBanner: false,
-      scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        scrollbars: false,
+      ),
       localizationsDelegates: FLocalizations.localizationsDelegates,
       supportedLocales: FLocalizations.supportedLocales,
       theme: foruiTheme.toApproximateMaterialTheme(),

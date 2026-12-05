@@ -31,12 +31,14 @@ class ChildrenFilterBar extends ConsumerStatefulWidget {
     this.shownCount,
     this.totalCount,
     this.wilayahScope = kChildrenWilayahScope,
+    this.onRegisterChild,
   });
 
   final TextEditingController searchController;
   final int? shownCount;
   final int? totalCount;
   final String wilayahScope;
+  final VoidCallback? onRegisterChild;
 
   @override
   ConsumerState<ChildrenFilterBar> createState() => _ChildrenFilterBarState();
@@ -75,7 +77,14 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Search by Name, NIK, or MRID + Filter toggle button
+        // 1. Immunization Status Filter segmented tablist
+        _StatusSegmentedTabs(
+          selectedStatus: filter.immunizationStatus,
+          onChanged: filterNotifier.setImmunizationStatus,
+        ),
+        const SizedBox(height: 16),
+
+        // 2. Search by Name, NIK, or MRID + Filter toggle + Register button
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,15 +112,15 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
                   () => _showAdvancedFilters = !_showAdvancedFilters,
                 ),
               ),
+              if (widget.onRegisterChild != null) ...[
+                const SizedBox(width: 8),
+                _RegisterChildButton(
+                  key: const Key('register_child_button'),
+                  onTap: widget.onRegisterChild!,
+                ),
+              ],
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-
-        // 2. Immunization Status Filter segmented tablist
-        _StatusSegmentedTabs(
-          selectedStatus: filter.immunizationStatus,
-          onChanged: filterNotifier.setImmunizationStatus,
         ),
 
         // 3. Expandable Sex, Facility & Wilayah Filters
@@ -239,11 +248,13 @@ class _ChildrenSearchField extends StatelessWidget {
       valueListenable: controller,
       builder: (context, value, _) {
         final hasText = value.text.isNotEmpty;
-        return FTextField(
-          key: const Key('children_search_input'),
-          control: FTextFieldControl.managed(controller: controller),
-          hint: hintText,
-          textInputAction: TextInputAction.search,
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _kFilterControlHeight),
+          child: FTextField(
+            key: const Key('children_search_input'),
+            control: FTextFieldControl.managed(controller: controller),
+            hint: hintText,
+            textInputAction: TextInputAction.search,
           prefixBuilder: (context, style, variants) => Padding(
             padding: const EdgeInsets.only(left: 12, right: 6),
             child: Icon(FLucideIcons.search, color: tokens.inkMuted, size: 16),
@@ -251,25 +262,20 @@ class _ChildrenSearchField extends StatelessWidget {
           suffixBuilder: hasText
               ? (context, style, variants) => FTooltip(
                   tipBuilder: (context, _) => const Text('Clear search'),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    child: FButton.icon(
-                      key: const Key('children_search_clear_button'),
-                      variant: .ghost,
-                      onPress: onCleared,
-                      child: Icon(
-                        FLucideIcons.x,
-                        color: tokens.inkMuted,
-                        size: 16,
-                      ),
+                  child: FButton.icon(
+                    key: const Key('children_search_clear_button'),
+                    variant: .ghost,
+                    onPress: onCleared,
+                    child: Icon(
+                      FLucideIcons.x,
+                      color: tokens.inkMuted,
+                      size: 16,
                     ),
                   ),
                 )
               : null,
           onSubmit: onSubmitted,
+          ),
         );
       },
     );
@@ -317,7 +323,50 @@ class _FilterToggleButton extends StatelessWidget {
                 width: tokens.borderWidth,
               ),
             ),
-            child: Icon(FLucideIcons.filter, size: 16, color: fg),
+            child: Icon(FLucideIcons.filter, size: 18, color: fg),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RegisterChildButton extends StatelessWidget {
+  const _RegisterChildButton({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+
+    return FTooltip(
+      tipBuilder: (context, _) => const Text('Register Child'),
+      child: Semantics(
+        button: true,
+        label: 'Register Child',
+        child: FTappable(
+          onPress: onTap,
+          child: Container(
+            constraints: const BoxConstraints(
+              minWidth: _kFilterControlHeight,
+              minHeight: _kFilterControlHeight,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: tokens.primary,
+              borderRadius: BorderRadius.circular(tokens.buttonRadius),
+              border: Border.all(
+                color: tokens.borderStrong,
+                width: tokens.borderWidth,
+              ),
+            ),
+            child: Icon(
+              FLucideIcons.userPlus,
+              size: 18,
+              color: tokens.onPrimary,
+            ),
           ),
         ),
       ),
@@ -409,14 +458,14 @@ class _StatusTabButton extends StatelessWidget {
       child: FTappable(
         onPress: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected
                 ? tokens.surface
                 : tokens.surface.withValues(alpha: 0),
-            borderRadius: BorderRadius.circular(tokens.innerRadius),
+            borderRadius: BorderRadius.circular(16),
             border: selected
                 ? Border.all(color: tokens.borderColor, width: 1)
                 : null,

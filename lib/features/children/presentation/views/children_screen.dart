@@ -101,6 +101,8 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                             searchController: _searchController,
                             shownCount: paginated?.items.length,
                             totalCount: paginated?.total,
+                            onRegisterChild: () =>
+                                context.push('/children/new'),
                           ),
                           const SizedBox(height: 16),
                           rosterAsync.when(
@@ -156,62 +158,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                     ),
             ),
           ),
-          Positioned(
-            right: 16,
-            bottom: floatingBottom,
-            child: _FloatingRegisterButton(
-              key: const Key('register_child_button'),
-              onTap: () => context.push('/children/new'),
-            ),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _FloatingRegisterButton extends StatelessWidget {
-  const _FloatingRegisterButton({super.key, required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final typography = context.theme.typography;
-    final tokens = context.visualTokens;
-
-    return Semantics(
-      button: true,
-      label: 'Register Child',
-      child: FTappable(
-        onPress: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: tokens.primary,
-            borderRadius: BorderRadius.circular(tokens.buttonRadius),
-            border: Border.all(
-              color: tokens.borderStrong,
-              width: tokens.borderWidth,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(FLucideIcons.userPlus, size: 16, color: tokens.onPrimary),
-              const SizedBox(width: 8),
-              Text(
-                'Register Child',
-                style: typography.body.xs2.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.onPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -254,6 +201,7 @@ class _ExpandedRosterLayout extends StatelessWidget {
             searchController: searchController,
             shownCount: paginated?.items.length,
             totalCount: paginated?.total,
+            onRegisterChild: () => context.push('/children/new'),
           ),
           const SizedBox(height: 16),
           Expanded(
