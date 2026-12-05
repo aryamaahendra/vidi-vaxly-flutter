@@ -75,7 +75,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 24),
             child: ContentConstraint(
               maxWidth: 420,
               child: Column(

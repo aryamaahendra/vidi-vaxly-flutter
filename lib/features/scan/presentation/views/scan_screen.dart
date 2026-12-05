@@ -50,6 +50,7 @@ class ScanScreen extends ConsumerWidget {
     final triageState = ref.watch(triageLookupProvider);
 
     return FScaffold(
+      childPad: false,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

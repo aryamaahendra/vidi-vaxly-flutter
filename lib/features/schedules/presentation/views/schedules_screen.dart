@@ -95,7 +95,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
             children: [
               // Filter / Search Bar
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.only(top: 12, bottom: 8),
                 child: FTextField(
                   key: const Key('schedules_search_input'),
                   control: FTextFieldControl.managed(

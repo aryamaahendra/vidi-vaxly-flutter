@@ -90,11 +90,9 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                     )
                   : SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                        16,
-                        16,
-                        16,
-                        scrollBottomPadding,
+                      padding: EdgeInsets.only(
+                        top: 16,
+                        bottom: scrollBottomPadding,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
