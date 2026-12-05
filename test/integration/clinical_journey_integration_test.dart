@@ -336,7 +336,7 @@ void main() {
     await tester.tap(find.text('Scanner'));
     await tester.pumpAndSettle();
 
-    expect(find.text('KMS Barcode & QR Scanner'), findsOneWidget);
+    expect(find.text('Barcode / QR Lookup'), findsOneWidget);
 
     // Look up child by MRID in manual input
     final manualInput = find.byKey(const Key('scanner_manual_input_field'));

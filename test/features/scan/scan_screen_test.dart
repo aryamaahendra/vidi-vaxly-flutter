@@ -300,34 +300,29 @@ void main() {
         // Demographics
         expect(find.text('Aisyah Putri'), findsOneWidget);
         expect(find.text('IMN-2024-00042'), findsOneWidget);
-        expect(find.text('Blood: B'), findsOneWidget);
-        expect(find.textContaining('FEMALE'), findsOneWidget);
+        expect(find.text('Blood B'), findsOneWidget);
+        expect(find.text('Female'), findsOneWidget);
 
         // Warnings: Contraindications & Disability
-        expect(find.text('Clinical Attention Required'), findsOneWidget);
+        expect(find.text('Clinical Contraindications'), findsOneWidget);
+        expect(find.text('Disability / Special Care'), findsOneWidget);
         expect(find.textContaining('Severe egg allergy'), findsOneWidget);
         expect(find.textContaining('Cerebral Palsy'), findsOneWidget);
 
-        // Immunization status & badges
+        // Immunization status & summary
         expect(find.text('Overdue'), findsOneWidget);
-        expect(find.textContaining('5 doses completed'), findsOneWidget);
+        expect(find.text('Immunization Series'), findsOneWidget);
+        expect(find.text('5/10 (50%)'), findsOneWidget);
         expect(find.textContaining('Polio 3 #3'), findsOneWidget);
         expect(find.textContaining('DPT-HB-Hib 3 #3'), findsOneWidget);
-        expect(
-          find.textContaining('Series Completion: 5/10 completed'),
-          findsOneWidget,
-        );
 
         // Latest growth
         expect(find.text('8.5 kg'), findsOneWidget);
         expect(find.text('72.0 cm'), findsOneWidget);
-        expect(find.text('44.0 cm'), findsOneWidget);
+        expect(find.text('HC 44.0 cm'), findsOneWidget);
 
         // Wilayah & Guardians
-        expect(
-          find.textContaining('Desa Sukamaju (32.01.01.2001)'),
-          findsOneWidget,
-        );
+        expect(find.text('Desa Sukamaju'), findsOneWidget);
         expect(find.textContaining('Siti Aminah (Mother)'), findsOneWidget);
         expect(find.text('081234567890'), findsOneWidget);
 
@@ -393,9 +388,7 @@ void main() {
   });
 
   group('TriageNotFoundCard', () {
-    testWidgets('renders 404 details with Scan Again and Register buttons', (
-      tester,
-    ) async {
+    testWidgets('renders 404 details with New Scan button', (tester) async {
       bool scanAgainTriggered = false;
 
       await tester.pumpWidget(
@@ -408,7 +401,10 @@ void main() {
       );
 
       expect(find.text('Child Record Not Found'), findsOneWidget);
-      expect(find.text('IMN-MISSING-99'), findsOneWidget);
+      expect(
+        find.text('No child matched Medical Record ID IMN-MISSING-99.'),
+        findsOneWidget,
+      );
 
       final scanAgainBtn = find.byKey(
         const Key('triage_not_found_scan_again_button'),
@@ -417,11 +413,6 @@ void main() {
       await tester.tap(scanAgainBtn);
       await tester.pumpAndSettle();
       expect(scanAgainTriggered, isTrue);
-
-      final registerBtn = find.byKey(
-        const Key('triage_not_found_register_button'),
-      );
-      expect(registerBtn, findsOneWidget);
     });
   });
 
@@ -446,7 +437,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Recent Children Quick-Pick'), findsOneWidget);
+      expect(find.text('Recent Children'), findsOneWidget);
       expect(find.text('Aisyah Putri'), findsOneWidget);
 
       final childItemFinder = find.byKey(
@@ -491,7 +482,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Starts in idle state
-      expect(find.text('Ready to Triage'), findsOneWidget);
+      expect(find.text('Ready for Triage'), findsOneWidget);
 
       // Enter ID in manual field
       final inputFinder = find.byKey(const Key('scanner_manual_input_field'));
@@ -504,7 +495,6 @@ void main() {
       await tester.pumpAndSettle();
 
       // Displays triage summary
-      expect(find.text('Clinical Triage Resolved'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(TriageSummaryCard),
@@ -512,7 +502,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Blood: B'), findsOneWidget);
+      expect(find.text('Blood B'), findsOneWidget);
     });
 
     testWidgets(
@@ -555,11 +545,13 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(TriageNotFoundCard),
-            matching: find.text('IMN-UNKNOWN-00'),
+            matching: find.text(
+              'No child matched Medical Record ID IMN-UNKNOWN-00.',
+            ),
           ),
           findsOneWidget,
         );
-        // Scroll and tap Scan Again
+        // Scroll and tap New Scan
         final scanAgainFinder = find.byKey(
           const Key('triage_not_found_scan_again_button'),
         );
@@ -568,7 +560,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Resets back to idle
-        expect(find.text('Ready to Triage'), findsOneWidget);
+        expect(find.text('Ready for Triage'), findsOneWidget);
       },
     );
 
@@ -601,7 +593,7 @@ void main() {
 
         await tester.pumpAndSettle();
         expect(find.byType(FHeader), findsNothing);
-        expect(find.text('KMS Barcode & QR Scanner'), findsOneWidget);
+        expect(find.text('Barcode / QR Lookup'), findsOneWidget);
 
         // 2. Expanded / Desktop (1000px)
         await tester.pumpWidget(
@@ -624,7 +616,7 @@ void main() {
 
         await tester.pumpAndSettle();
         expect(find.byType(FHeader), findsNothing);
-        expect(find.text('Ready to Triage'), findsOneWidget);
+        expect(find.text('Ready for Triage'), findsOneWidget);
       },
     );
   });

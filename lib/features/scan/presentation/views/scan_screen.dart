@@ -15,13 +15,9 @@ import '../widgets/triage_summary_card.dart';
 
 /// Clinical Barcode/QR Scanner & Triage Screen (`/scan`).
 ///
-/// Implements responsive layout:
-/// - Compact (< 600px): stacked single-column scrollable view.
-/// - Medium (600 - 839px): stacked or constrained view.
-/// - Expanded / Desktop (>= 840px): two-column side-by-side view:
-///   - Left: Scanner input boundary & manual lookup form + Recent Children quick-pick.
-///   - Right: Resolved clinical triage summary or idle/scanning placeholder.
-class ScanScreen extends ConsumerWidget {
+/// Matches `ScannerPage.tsx` 1-to-1 on compact screens while preserving the
+/// two-column side-by-side workspace on expanded/desktop viewports.
+class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({
     super.key,
     this.customCameraBuilder,
@@ -35,61 +31,111 @@ class ScanScreen extends ConsumerWidget {
   /// Whether camera scanning is enabled on supported platforms.
   final bool enableCameraOnSupportedPlatforms;
 
-  void _onBarcodeScanned(WidgetRef ref, String rawBarcode) {
-    // If the barcode contains a full URL, extract the last path segment as the ID
-    final uri = Uri.tryParse(rawBarcode);
-    final idToLookup = (uri != null && uri.pathSegments.isNotEmpty)
+  @override
+  ConsumerState<ScanScreen> createState() => _ScanScreenState();
+}
+
+class _ScanScreenState extends ConsumerState<ScanScreen> {
+  final _manualController = TextEditingController();
+
+  @override
+  void dispose() {
+    _manualController.dispose();
+    super.dispose();
+  }
+
+  void _onBarcodeScanned(String rawBarcode) {
+    final trimmed = rawBarcode.trim();
+    if (trimmed.isEmpty) return;
+
+    // If the barcode contains a full URL, extract the last path segment as the ID.
+    final uri = Uri.tryParse(trimmed);
+    final idToLookup =
+        (uri != null && uri.hasScheme && uri.pathSegments.isNotEmpty)
         ? uri.pathSegments.last
-        : rawBarcode;
+        : trimmed;
 
     ref.read(triageLookupProvider.notifier).lookup(idToLookup);
   }
 
+  void _resetScan() {
+    _manualController.clear();
+    ref.read(triageLookupProvider.notifier).reset();
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final triageState = ref.watch(triageLookupProvider);
 
     return FScaffold(
       childPad: false,
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (triageState is! TriageLookupIdle)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FTooltip(
-                    tipBuilder: (context, _) => const Text('Reset lookup'),
-                    child: FButton.icon(
-                      key: const Key('scan_screen_reset_appbar_button'),
-                      variant: .ghost,
-                      size: .lg,
-                      onPress: () {
-                        ref.read(triageLookupProvider.notifier).reset();
-                      },
-                      child: const Icon(FLucideIcons.refreshCw),
-                    ),
-                  ),
-                ),
-              ),
-            Expanded(
-              child: ResponsiveBuilder(
-                compact: _buildCompactLayout(context, ref, triageState),
-                expanded: _buildExpandedLayout(context, ref, triageState),
-              ),
-            ),
-          ],
+        child: ResponsiveBuilder(
+          compact: _buildCompactLayout(context, triageState),
+          expanded: _buildExpandedLayout(context, triageState),
         ),
       ),
     );
   }
 
-  /// Compact layout (<840px): Single-column stacked view with natural scroll.
+  Widget _buildHeader(BuildContext context, TriageLookupState triageState) {
+    final tokens = context.visualTokens;
+    final typography = context.theme.typography;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            'Clinical Triage & Scan',
+            style: AppTheme.displayTextStyle(
+              context,
+              fontSize: 20,
+              letterSpacing: -0.3,
+            ),
+          ),
+        ),
+        if (triageState is! TriageLookupIdle) ...[
+          const SizedBox(width: 12),
+          FTappable(
+            key: const Key('scan_screen_reset_appbar_button'),
+            onPress: _resetScan,
+            builder: (_, _, child) => child!,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: tokens.surface,
+                borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                border: Border.all(
+                  color: tokens.borderColor,
+                  width: tokens.borderWidth,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(FLucideIcons.refreshCw, size: 14, color: tokens.ink),
+                  const SizedBox(width: 4),
+                  Text(
+                    'New Scan',
+                    style: typography.body.xs.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Compact/medium layout (<840px): single-column stack matching `ScannerPage.tsx`.
   Widget _buildCompactLayout(
     BuildContext context,
-    WidgetRef ref,
     TriageLookupState triageState,
   ) {
     return SingleChildScrollView(
@@ -102,83 +148,88 @@ class ScanScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Scanner & manual input
+            _buildHeader(context, triageState),
+            const SizedBox(height: 20),
             BarcodeScannerView(
-              onBarcodeScanned: (code) => _onBarcodeScanned(ref, code),
-              customCameraBuilder: customCameraBuilder,
+              controller: _manualController,
+              onBarcodeScanned: _onBarcodeScanned,
+              customCameraBuilder: widget.customCameraBuilder,
               enableCameraOnSupportedPlatforms:
-                  enableCameraOnSupportedPlatforms,
+                  widget.enableCameraOnSupportedPlatforms,
             ),
-            const SizedBox(height: 16),
-
-            // Triage state resolution
-            _buildTriageStateContent(context, ref, triageState),
-            const SizedBox(height: 16),
-
-            // Recent children quick-pick
+            const SizedBox(height: 20),
             RecentChildrenQuickPick(
               onSelectChild: (child) {
+                _manualController.text = child.medicalRecordId;
                 ref
                     .read(triageLookupProvider.notifier)
                     .lookup(child.medicalRecordId);
               },
             ),
+            const SizedBox(height: 20),
+            _buildTriageStateContent(context, triageState),
           ],
         ),
       ),
     );
   }
 
-  /// Expanded/Desktop layout (>=840px): Two-column side-by-side view.
+  /// Expanded/Desktop layout (>=840px): header + two-column side-by-side view.
   Widget _buildExpandedLayout(
     BuildContext context,
-    WidgetRef ref,
     TriageLookupState triageState,
   ) {
     return ContentConstraint(
       maxWidth: 1400,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Left Column: Scanner + Manual Input + Recent Quick-Pick
+            _buildHeader(context, triageState),
+            const SizedBox(height: 20),
             Expanded(
-              flex: 5,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    BarcodeScannerView(
-                      onBarcodeScanned: (code) => _onBarcodeScanned(ref, code),
-                      customCameraBuilder: customCameraBuilder,
-                      enableCameraOnSupportedPlatforms:
-                          enableCameraOnSupportedPlatforms,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          BarcodeScannerView(
+                            controller: _manualController,
+                            onBarcodeScanned: _onBarcodeScanned,
+                            customCameraBuilder: widget.customCameraBuilder,
+                            enableCameraOnSupportedPlatforms:
+                                widget.enableCameraOnSupportedPlatforms,
+                          ),
+                          const SizedBox(height: 20),
+                          RecentChildrenQuickPick(
+                            onSelectChild: (child) {
+                              _manualController.text = child.medicalRecordId;
+                              ref
+                                  .read(triageLookupProvider.notifier)
+                                  .lookup(child.medicalRecordId);
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    RecentChildrenQuickPick(
-                      onSelectChild: (child) {
-                        ref
-                            .read(triageLookupProvider.notifier)
-                            .lookup(child.medicalRecordId);
-                      },
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 6,
+                    child: SingleChildScrollView(
+                      child: _buildTriageStateContent(
+                        context,
+                        triageState,
+                        isExpanded: true,
+                      ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 24),
-
-            // Right Column: Triage Result or Idle/Scanning State
-            Expanded(
-              flex: 6,
-              child: SingleChildScrollView(
-                child: _buildTriageStateContent(
-                  context,
-                  ref,
-                  triageState,
-                  isExpanded: true,
-                ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -189,7 +240,6 @@ class ScanScreen extends ConsumerWidget {
 
   Widget _buildTriageStateContent(
     BuildContext context,
-    WidgetRef ref,
     TriageLookupState triageState, {
     bool isExpanded = false,
   }) {
@@ -198,106 +248,70 @@ class ScanScreen extends ConsumerWidget {
 
     return switch (triageState) {
       TriageLookupIdle() => _IdleTriagePrompt(isExpanded: isExpanded),
-      TriageLookupLoading(:final medicalRecordId) => AppSurfaceCard(
-        padding: const EdgeInsets.all(32),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const FCircularProgress(),
-              const SizedBox(height: 16),
-              Text(
-                'Looking up Medical Record ID:',
-                style: theme.typography.body.sm.copyWith(
-                  color: tokens.inkMuted,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                medicalRecordId,
-                style: AppTheme.monoTextStyle(
-                  context,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      TriageLookupFound(:final triage) => TriageSummaryCard(
-        triage: triage,
-        onReset: () => ref.read(triageLookupProvider.notifier).reset(),
-      ),
-      TriageLookupNotFound(:final medicalRecordId) => TriageNotFoundCard(
-        medicalRecordId: medicalRecordId,
-        onScanAgain: () => ref.read(triageLookupProvider.notifier).reset(),
-      ),
-      TriageLookupError(:final message, :final medicalRecordId) =>
-        AppSurfaceCard(
+      TriageLookupLoading(:final medicalRecordId) => Semantics(
+        liveRegion: true,
+        child: AppSurfaceCard(
           padding: const EdgeInsets.all(24),
-          borderColor: tokens.borderColor,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    FLucideIcons.circleAlert,
-                    color: tokens.crimson,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Triage Lookup Failed',
-                      style: AppTheme.displayTextStyle(
-                        context,
-                        fontSize: 16,
-                        color: tokens.crimson,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                message,
-                style: theme.typography.body.sm.copyWith(color: tokens.ink),
-              ),
-              if (medicalRecordId != null) ...[
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const FCircularProgress(),
                 const SizedBox(height: 8),
                 Text(
-                  'Attempted ID: $medicalRecordId',
+                  'Looking up $medicalRecordId...',
                   style: AppTheme.monoTextStyle(
                     context,
                     fontSize: 12,
                     color: tokens.inkMuted,
                   ),
+                  textAlign: TextAlign.center,
                 ),
               ],
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FButton(
-                  variant: .secondary,
-                  prefix: const Icon(FLucideIcons.refreshCw),
-                  onPress: () {
-                    if (medicalRecordId != null) {
-                      ref
-                          .read(triageLookupProvider.notifier)
-                          .lookup(medicalRecordId);
-                    } else {
-                      ref.read(triageLookupProvider.notifier).reset();
-                    }
-                  },
-                  child: const Text('Retry Lookup'),
+            ),
+          ),
+        ),
+      ),
+      TriageLookupFound(:final triage) => TriageSummaryCard(
+        triage: triage,
+        onReset: _resetScan,
+      ),
+      TriageLookupNotFound(:final medicalRecordId) => TriageNotFoundCard(
+        medicalRecordId: medicalRecordId,
+        onScanAgain: _resetScan,
+      ),
+      TriageLookupError(:final message) => Semantics(
+        liveRegion: true,
+        child: AppSurfaceCard(
+          padding: const EdgeInsets.all(16),
+          color: tokens.coralSoft,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                message,
+                style: theme.typography.body.xs.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: tokens.crimson,
+                ),
+              ),
+              const SizedBox(height: 8),
+              FButton(
+                variant: .outline,
+                onPress: _resetScan,
+                child: Text(
+                  'Reset',
+                  style: theme.typography.body.xs.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: tokens.ink,
+                  ),
                 ),
               ),
             ],
           ),
         ),
+      ),
     };
   }
 }
@@ -312,28 +326,21 @@ class _IdleTriagePrompt extends StatelessWidget {
     final theme = context.theme;
     final tokens = context.visualTokens;
     return AppSurfaceCard(
-      padding: EdgeInsets.all(isExpanded ? 48 : 24),
+      padding: EdgeInsets.all(isExpanded ? 40 : 20),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              FLucideIcons.scanLine,
-              size: isExpanded ? 56 : 40,
-              color: tokens.inkMuted.withValues(alpha: 0.65),
-            ),
-            const SizedBox(height: 16),
             Text(
-              'Ready to Triage',
-              style: AppTheme.displayTextStyle(
-                context,
-                fontSize: 16,
-                color: tokens.inkMuted,
+              'Ready for Triage',
+              style: theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w600,
+                color: tokens.ink,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
-              'Scan a KMS Card barcode/QR, enter a Medical Record ID, or pick a child from the recent list to view immunization and triage summary.',
+              'Scan a KMS QR/barcode, enter an MRID above, or select a recent child.',
               style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
               textAlign: TextAlign.center,
             ),

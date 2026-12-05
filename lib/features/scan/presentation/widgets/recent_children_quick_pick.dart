@@ -7,12 +7,10 @@ import '../../../../shared/models/child_list_item.dart';
 import '../../../../shared/providers/triage_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/initials_avatar.dart';
 
-/// Quick-pick list displaying recently registered/visited children.
+/// Quick-pick list displaying up to 5 recent children for instant triage lookup.
 ///
-/// Staff can tap any child to immediately trigger a [triageLookupProvider] lookup
-/// without typing or camera scanning.
+/// Matches the `Recent Children` section in `ScannerPage.tsx`.
 class RecentChildrenQuickPick extends ConsumerWidget {
   const RecentChildrenQuickPick({super.key, required this.onSelectChild});
 
@@ -20,105 +18,132 @@ class RecentChildrenQuickPick extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = context.theme;
     final tokens = context.visualTokens;
     final recentChildrenAsync = ref.watch(recentChildrenProvider);
 
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    return recentChildrenAsync.when(
+      loading: () => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Icon(FLucideIcons.history, size: 20, color: tokens.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Recent Children Quick-Pick',
-                  style: AppTheme.displayTextStyle(context, fontSize: 15),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
           Text(
-            'Tap to triage recently accessed patient records without scanning',
-            style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
+            'Recent Children',
+            style: AppTheme.displayTextStyle(context, fontSize: 14),
           ),
-          const SizedBox(height: 12),
-          recentChildrenAsync.when(
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: FCircularProgress(),
-              ),
-            ),
-            error: (error, _) => AppAlertBanner(
-              tone: AppAlertTone.danger,
-              message: 'Unable to load recent children: $error',
-            ),
-            data: (paginated) {
-              if (paginated.items.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Center(
-                    child: Text(
-                      'No children registered yet.',
-                      style: theme.typography.body.xs.copyWith(
-                        color: tokens.inkMuted,
-                      ),
-                    ),
-                  ),
-                );
-              }
-
-              return Column(
-                children: paginated.items.map((child) {
-                  return FTile(
-                    key: Key('quick_pick_child_${child.id}'),
-                    prefix: InitialsAvatar(
-                      name: child.name,
-                      seed: child.medicalRecordId,
-                      size: 36,
-                    ),
-                    title: Text(
-                      child.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: child.medicalRecordId,
-                            style: AppTheme.monoTextStyle(
-                              context,
-                              fontSize: 11,
-                              color: tokens.inkMuted,
-                            ),
-                          ),
-                          TextSpan(
-                            text: ' • ${child.wilayah.name}',
-                            style: theme.typography.body.xs2.copyWith(
-                              color: tokens.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    suffix: Icon(
-                      FLucideIcons.chevronRight,
-                      size: 16,
-                      color: tokens.inkMuted,
-                    ),
-                    onPress: () => onSelectChild(child),
-                  );
-                }).toList(),
-              );
-            },
+          const SizedBox(height: 10),
+          const AppSurfaceCard(
+            padding: EdgeInsets.all(16),
+            child: Center(child: FCircularProgress()),
           ),
         ],
+      ),
+      error: (error, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Recent Children',
+            style: AppTheme.displayTextStyle(context, fontSize: 14),
+          ),
+          const SizedBox(height: 10),
+          AppAlertBanner(
+            tone: AppAlertTone.danger,
+            message: 'Unable to load recent children: $error',
+          ),
+        ],
+      ),
+      data: (paginated) {
+        if (paginated.items.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final items = paginated.items.take(5).toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Recent Children',
+              style: AppTheme.displayTextStyle(context, fontSize: 14),
+            ),
+            const SizedBox(height: 10),
+            AppSurfaceCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0) Container(height: 1, color: tokens.divider),
+                    _RecentChildRow(
+                      key: Key('quick_pick_child_${items[i].id}'),
+                      child: items[i],
+                      onTap: () => onSelectChild(items[i]),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _RecentChildRow extends StatelessWidget {
+  const _RecentChildRow({super.key, required this.child, required this.onTap});
+
+  final ChildListItem child;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final tokens = context.visualTokens;
+
+    return FTappable(
+      onPress: onTap,
+      builder: (_, _, row) => row!,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      child.name,
+                      style: theme.typography.body.xs.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: tokens.ink,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${child.medicalRecordId} · ${child.wilayah.name}',
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 11,
+                        color: tokens.inkMuted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Icon(FLucideIcons.chevronRight, size: 16, color: tokens.inkMuted),
+            ],
+          ),
+        ),
       ),
     );
   }

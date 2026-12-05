@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 
 /// Callback signature when a barcode or QR code is detected or entered.
 typedef BarcodeScannedCallback = void Function(String barcode);
@@ -33,29 +34,32 @@ abstract class ScannerInputBoundary {
 
 /// Injectable barcode scanner view with manual Medical Record ID fallback.
 ///
-/// Supports:
-/// - Live camera scanning on mobile platforms with torch and camera switch toggles.
-/// - Desktop and permission-denied graceful fallback without camera invocation.
-/// - Auto-focused text field for manual ID entry (`IMN-YYYY-NNNN`) and USB/Bluetooth
-///   barcode keyboard wedges (capturing Enter key submission).
-/// - Injectable [onBarcodeScanned] and optional [customCameraBuilder] for unit/widget tests.
+/// Matches the `Barcode / QR Lookup` card in `ScannerPage.tsx`:
+/// - Header row with `Barcode / QR Lookup` and `Use Camera` / `Stop Camera` button.
+/// - Collapsible camera viewfinder with dashed accent frame.
+/// - Graceful camera-unavailable / permission-denied inline message.
+/// - Manual `Medical Record ID or KMS URL` input (`IMN-2026-0401`) and search button.
 class BarcodeScannerView extends StatefulWidget {
   const BarcodeScannerView({
     super.key,
     required this.onBarcodeScanned,
+    this.controller,
     this.initialManualId = '',
     this.enableCameraOnSupportedPlatforms = true,
     this.customCameraBuilder,
-    this.autofocusInput = true,
+    this.autofocusInput = false,
   });
 
   /// Called when a code is scanned by camera or submitted via manual input.
   final BarcodeScannedCallback onBarcodeScanned;
 
+  /// Optional external controller so parent screens can sync or clear the input.
+  final TextEditingController? controller;
+
   /// Optional initial value for manual input field.
   final String initialManualId;
 
-  /// Whether camera scanning should be active by default if platform supports it.
+  /// Whether camera scanning is enabled on supported platforms.
   final bool enableCameraOnSupportedPlatforms;
 
   /// Test injection builder to override camera view in widget tests.
@@ -71,25 +75,24 @@ class BarcodeScannerView extends StatefulWidget {
 
 class _BarcodeScannerViewState extends State<BarcodeScannerView> {
   late final TextEditingController _textController;
+  late final bool _ownsController;
   late final FocusNode _focusNode;
   MobileScannerController? _cameraController;
   late bool _cameraActive;
-  bool _cameraPermissionDenied = false;
+  String? _cameraError;
 
   @override
   void initState() {
     super.initState();
-    _textController = TextEditingController(text: widget.initialManualId);
+    _ownsController = widget.controller == null;
+    _textController =
+        widget.controller ??
+        TextEditingController(text: widget.initialManualId);
     _focusNode = FocusNode();
 
-    final canUseCamera =
-        ScannerInputBoundary.isCameraSupportedOnPlatform &&
-        widget.enableCameraOnSupportedPlatforms;
-    _cameraActive = canUseCamera;
-
-    if (canUseCamera && widget.customCameraBuilder == null) {
-      _initCameraController();
-    }
+    // Start camera active only when a custom test camera builder is injected;
+    // otherwise wait for the clinician to tap "Use Camera" (matching ScannerPage).
+    _cameraActive = widget.customCameraBuilder != null;
   }
 
   void _initCameraController() {
@@ -103,16 +106,15 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
   @override
   void dispose() {
     _cameraController?.dispose();
-    _textController.dispose();
+    if (_ownsController) {
+      _textController.dispose();
+    }
     _focusNode.dispose();
     super.dispose();
   }
 
   void _submitManual() {
-    final value = _textController.text.trim();
-    if (value.isNotEmpty) {
-      widget.onBarcodeScanned(value);
-    }
+    widget.onBarcodeScanned(_textController.text.trim());
   }
 
   void _onDetect(BarcodeCapture capture) {
@@ -126,18 +128,36 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
   }
 
   void _toggleCamera() {
-    if (!ScannerInputBoundary.isCameraSupportedOnPlatform) return;
+    if (_cameraActive) {
+      _cameraController?.dispose();
+      _cameraController = null;
+      setState(() {
+        _cameraActive = false;
+      });
+      return;
+    }
 
     setState(() {
-      _cameraActive = !_cameraActive;
-      if (_cameraActive &&
-          _cameraController == null &&
-          widget.customCameraBuilder == null) {
-        _initCameraController();
-      } else if (!_cameraActive) {
-        _cameraController?.dispose();
-        _cameraController = null;
-      }
+      _cameraError = null;
+    });
+
+    final canUseCamera =
+        (ScannerInputBoundary.isCameraSupportedOnPlatform &&
+            widget.enableCameraOnSupportedPlatforms) ||
+        widget.customCameraBuilder != null;
+
+    if (!canUseCamera) {
+      setState(() {
+        _cameraError = 'Camera unavailable on this device. Use manual MRID entry or barcode wedge.';
+      });
+      return;
+    }
+
+    if (widget.customCameraBuilder == null) {
+      _initCameraController();
+    }
+    setState(() {
+      _cameraActive = true;
     });
   }
 
@@ -145,256 +165,251 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final tokens = context.visualTokens;
-    final isPlatformCameraSupported =
-        ScannerInputBoundary.isCameraSupportedOnPlatform;
 
-    return FCard(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header: Title & Use Camera / Stop Camera toggle
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  'Barcode / QR Lookup',
+                  style: AppTheme.displayTextStyle(context, fontSize: 14),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              _ScannerCameraButton(
+                key: const Key('scanner_camera_toggle_button'),
+                cameraActive: _cameraActive,
+                onPress: _toggleCamera,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Camera Preview (when active)
+          if (_cameraActive) ...[
+            Container(
+              height: 176,
+              decoration: BoxDecoration(
+                color: const Color(0xFF14171A),
+                borderRadius: BorderRadius.circular(tokens.cardRadius),
+                border: Border.all(
+                  color: tokens.borderColor,
+                  width: tokens.borderWidth,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (widget.customCameraBuilder != null)
+                    widget.customCameraBuilder!(
+                      context,
+                      widget.onBarcodeScanned,
+                    )
+                  else if (_cameraController != null)
+                    MobileScanner(
+                      controller: _cameraController,
+                      onDetect: _onDetect,
+                      errorBuilder: (context, error) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted && _cameraActive) {
+                            _cameraController?.dispose();
+                            _cameraController = null;
+                            setState(() {
+                              _cameraActive = false;
+                              _cameraError = 'Camera permission denied. Enter the Medical Record ID manually below.';
+                            });
+                          }
+                        });
+                        return const SizedBox.shrink();
+                      },
+                    ),
+                  // Dashed viewfinder frame
+                  IgnorePointer(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: CustomPaint(
+                        painter: _DashedRectPainter(
+                          color: tokens.primary,
+                          radius: tokens.innerRadius,
+                          strokeWidth: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+
+          if (_cameraError != null) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                _cameraError!,
+                style: theme.typography.body.xs.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: tokens.inkMuted,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+
+          // Manual Medical Record ID or KMS URL Input + Search Button
+          Text(
+            'Medical Record ID or KMS URL',
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: FontWeight.w600,
+              color: tokens.ink,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: FTextField(
+                  key: const Key('scanner_manual_input_field'),
+                  control: FTextFieldControl.managed(
+                    controller: _textController,
+                    onChange: (_) => setState(() {}),
+                  ),
+                  focusNode: _focusNode,
+                  autofocus: widget.autofocusInput,
+                  textInputAction: TextInputAction.search,
+                  textCapitalization: TextCapitalization.characters,
+                  hint: 'IMN-2026-0401',
+                  onSubmit: (_) => _submitManual(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 48,
+                height: 48,
+                child: FButton.icon(
+                  key: const Key('scanner_manual_submit_button'),
+                  onPress: _submitManual,
+                  child: Semantics(
+                    label: 'Lookup Medical Record ID',
+                    child: Icon(
+                      FLucideIcons.search,
+                      size: 16,
+                      color: tokens.onPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScannerCameraButton extends StatelessWidget {
+  const _ScannerCameraButton({
+    super.key,
+    required this.cameraActive,
+    required this.onPress,
+  });
+
+  final bool cameraActive;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final typography = context.theme.typography;
+
+    return FTappable(
+      onPress: onPress,
+      builder: (_, _, child) => child!,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 36),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: tokens.paper,
+          borderRadius: BorderRadius.circular(tokens.buttonRadius),
+          border: Border.all(
+            color: tokens.borderColor,
+            width: tokens.borderWidth,
+          ),
+        ),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Header: Title & Camera Toggle
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: theme.colors.secondary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    FLucideIcons.scanLine,
-                    color: theme.colors.secondaryForeground,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'KMS Barcode & QR Scanner',
-                        style: theme.typography.body.md.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        isPlatformCameraSupported
-                            ? 'Scan KMS card barcode/QR or enter Medical Record ID'
-                            : 'Manual lookup & handheld scanner mode (Desktop)',
-                        style: theme.typography.body.xs.copyWith(
-                          color: theme.colors.mutedForeground,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (isPlatformCameraSupported)
-                  FButton.icon(
-                    key: const Key('scanner_camera_toggle_button'),
-                    variant: .ghost,
-                    size: .lg,
-                    onPress: _toggleCamera,
-                    child: Icon(
-                      _cameraActive
-                          ? FLucideIcons.video
-                          : FLucideIcons.videoOff,
-                    ),
-                  ),
-              ],
+            Icon(
+              cameraActive ? FLucideIcons.cameraOff : FLucideIcons.camera,
+              size: 14,
+              color: tokens.ink,
             ),
-            const SizedBox(height: 16),
-
-            // Camera View Section (when enabled and supported or mocked)
-            if (_cameraActive &&
-                (isPlatformCameraSupported ||
-                    widget.customCameraBuilder != null)) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  height: 220,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (widget.customCameraBuilder != null)
-                        widget.customCameraBuilder!(
-                          context,
-                          widget.onBarcodeScanned,
-                        )
-                      else if (_cameraPermissionDenied)
-                        _buildPermissionDeniedView(theme)
-                      else if (_cameraController != null)
-                        MobileScanner(
-                          controller: _cameraController,
-                          onDetect: _onDetect,
-                          errorBuilder: (context, error) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (mounted && !_cameraPermissionDenied) {
-                                setState(() {
-                                  _cameraPermissionDenied = true;
-                                });
-                              }
-                            });
-                            return _buildPermissionDeniedView(theme);
-                          },
-                        ),
-                      // Viewfinder overlay guideline
-                      IgnorePointer(
-                        child: Container(
-                          width: 200,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: theme.colors.primary.withValues(
-                                alpha: 0.8,
-                              ),
-                              width: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                      ),
-                      // Live indicator chip
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.colors.foreground.withValues(
-                              alpha: 0.75,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: tokens.primary,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'LIVE',
-                                style: theme.typography.body.xs3.copyWith(
-                                  color: theme.colors.primaryForeground,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // Manual Medical Record ID Input Field & Submit
+            const SizedBox(width: 6),
             Text(
-              'Manual Lookup / Handheld Wedge Scanner',
-              style: theme.typography.body.xs.copyWith(
+              cameraActive ? 'Stop Camera' : 'Use Camera',
+              style: typography.body.xs.copyWith(
                 fontWeight: FontWeight.w600,
-                color: theme.colors.mutedForeground,
+                color: tokens.ink,
               ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: FTextField(
-                    key: const Key('scanner_manual_input_field'),
-                    control: FTextFieldControl.managed(
-                      controller: _textController,
-                      onChange: (_) => setState(() {}),
-                    ),
-                    focusNode: _focusNode,
-                    autofocus: widget.autofocusInput,
-                    textInputAction: TextInputAction.search,
-                    textCapitalization: TextCapitalization.characters,
-                    hint: 'IMN-YYYY-NNNN',
-                    prefixBuilder: (context, style, states) => const Padding(
-                      padding: EdgeInsets.only(left: 12),
-                      child: Icon(FLucideIcons.idCard, size: 18),
-                    ),
-                    suffixBuilder: _textController.text.isNotEmpty
-                        ? (context, style, states) => FButton.icon(
-                            variant: .ghost,
-                            onPress: () {
-                              _textController.clear();
-                              setState(() {});
-                            },
-                            child: const Icon(FLucideIcons.x, size: 16),
-                          )
-                        : null,
-                    onSubmit: (_) => _submitManual(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  height: 48,
-                  child: FButton(
-                    key: const Key('scanner_manual_submit_button'),
-                    onPress: _textController.text.trim().isEmpty
-                        ? null
-                        : _submitManual,
-                    prefix: const Icon(FLucideIcons.search),
-                    child: const Text('Lookup'),
-                  ),
-                ),
-              ],
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildPermissionDeniedView(FThemeData theme) {
-    return Container(
-      color: theme.colors.muted,
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              FLucideIcons.videoOff,
-              size: 36,
-              color: theme.colors.destructive,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Camera unavailable or permission denied',
-              style: theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Use the manual Medical Record ID lookup below.',
-              style: theme.typography.body.xs.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+class _DashedRectPainter extends CustomPainter {
+  const _DashedRectPainter({
+    required this.color,
+    required this.radius,
+    required this.strokeWidth,
+  });
+
+  final Color color;
+  final double radius;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
     );
+    final path = Path()..addRRect(rrect);
+
+    const dashLength = 8.0;
+    const dashGap = 6.0;
+
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = (distance + dashLength).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance = next + dashGap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRectPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.radius != radius ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }
