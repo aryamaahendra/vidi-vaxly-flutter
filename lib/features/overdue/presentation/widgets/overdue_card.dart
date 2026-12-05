@@ -6,9 +6,8 @@ import '../../../../app/theme.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/initials_avatar.dart';
 
-/// Outreach card for an overdue child, optimized for compact mobile viewports.
+/// Outreach card for an overdue child, matching `OverduePage.tsx`.
 class OverdueCard extends StatelessWidget {
   const OverdueCard({
     super.key,
@@ -39,15 +38,11 @@ class OverdueCard extends StatelessWidget {
     }
   }
 
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  }
-
   void _copyPhoneNumber(BuildContext context, String phone) {
     Clipboard.setData(ClipboardData(text: phone));
     showFToast(
       context: context,
-      title: Text('Copied $phone to clipboard'),
+      title: Text('Copied $phone'),
       icon: const Icon(FLucideIcons.check),
       duration: const Duration(seconds: 2),
     );
@@ -57,300 +52,341 @@ class OverdueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final tokens = context.visualTokens;
-    final clinicalColors = theme.extension<ClinicalStatusColors>();
 
-    final primaryGuardian = child.guardians.firstOrNull;
+    final hasFacility =
+        child.facilityName != null && child.facilityName!.trim().isNotEmpty;
+    final locationLine = hasFacility
+        ? '${child.facilityName} · ${child.wilayahName}'
+        : child.wilayahName;
+
+    final dosesText = child.overdueDoses
+        .map((d) {
+          final daysSuffix = d.daysOverdue != null
+              ? ' (${d.daysOverdue}d)'
+              : '';
+          return '${d.vaccineName} ${d.doseNumber}$daysSuffix';
+        })
+        .join(', ');
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.only(bottom: 12),
       child: AppSurfaceCard(
         key: Key('overdue_card_${child.id}'),
-        onTap: onTap,
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header: Avatar, Child Name, MRID, and Days Overdue Badge
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                InitialsAvatar(
-                  name: child.name,
-                  seed: child.medicalRecordId,
-                  size: 40,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        child.name,
-                        style: AppTheme.displayTextStyle(context, fontSize: 16),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        child.medicalRecordId,
-                        style: AppTheme.monoTextStyle(
-                          context,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: tokens.inkMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // Prominent days overdue badge
-                Container(
-                  key: Key('overdue_badge_${child.id}'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: clinicalColors.overdueContainer,
-                    borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                    border: Border.all(
-                      color: tokens.borderColor,
-                      width: tokens.borderWidth,
-                    ),
-                  ),
-                  child: Text(
-                    '${child.daysOverdue}d overdue',
-                    style: AppTheme.monoTextStyle(
-                      context,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: clinicalColors.onOverdueContainer,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Demographic info pills
-            Wrap(
-              spacing: 16,
-              runSpacing: 6,
-              children: [
-                _infoItem(
-                  theme,
-                  tokens,
-                  FLucideIcons.cake,
-                  '${_formatDate(child.dateOfBirth)} (${_formatAge(child.dateOfBirth)})',
-                ),
-                _infoItem(
-                  theme,
-                  tokens,
-                  FLucideIcons.user,
-                  child.sex == ChildSex.male ? 'Male' : 'Female',
-                ),
-                _infoItem(
-                  theme,
-                  tokens,
-                  FLucideIcons.mapPin,
-                  child.wilayahName,
-                ),
-                if (child.facilityName != null &&
-                    child.facilityName!.trim().isNotEmpty)
-                  _infoItem(
-                    theme,
-                    tokens,
-                    FLucideIcons.building2,
-                    child.facilityName!,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Overdue Vaccine Doses section
-            if (child.overdueDoses.isNotEmpty) ...[
-              Text(
-                'Overdue Doses:',
-                style: theme.typography.body.xs.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: tokens.ink,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: child.overdueDoses.map((dose) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: clinicalColors.overdueContainer.withValues(
-                        alpha: 0.5,
-                      ),
-                      border: Border.all(
-                        color: tokens.borderColor,
-                        width: 1.25,
-                      ),
-                    ),
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 4,
-                      runSpacing: 2,
+            // Header: Child name + metadata on left, days overdue on right
+            FTappable(
+              onPress: onTap,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          FLucideIcons.syringe,
-                          size: 14,
-                          color: clinicalColors.overdue,
-                        ),
                         Text(
-                          '${dose.vaccineName} ${dose.doseNumber}',
-                          style: AppTheme.monoTextStyle(
+                          child.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.displayTextStyle(
                             context,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: clinicalColors.onOverdueContainer,
+                            fontSize: 16,
                           ),
                         ),
+                        const SizedBox(height: 2),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              child.medicalRecordId,
+                              style: AppTheme.monoTextStyle(
+                                context,
+                                fontSize: 12,
+                                color: tokens.inkMuted,
+                              ),
+                            ),
+                            Text(
+                              '·',
+                              style: theme.typography.body.xs.copyWith(
+                                color: tokens.inkMuted,
+                              ),
+                            ),
+                            Text(
+                              _formatAge(child.dateOfBirth),
+                              style: theme.typography.body.xs.copyWith(
+                                color: tokens.inkMuted,
+                              ),
+                            ),
+                            Text(
+                              '·',
+                              style: theme.typography.body.xs.copyWith(
+                                color: tokens.inkMuted,
+                              ),
+                            ),
+                            Text(
+                              child.sex == ChildSex.male ? 'Male' : 'Female',
+                              style: theme.typography.body.xs.copyWith(
+                                color: tokens.inkMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
                         Text(
-                          '(Due: ${_formatDate(dose.dueDate)})',
-                          style: AppTheme.monoTextStyle(
-                            context,
+                          locationLine,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.xs3.copyWith(
                             fontSize: 11,
                             color: tokens.inkMuted,
                           ),
                         ),
                       ],
                     ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 12),
-            ],
-
-            // Guardian Contact Section
-            if (primaryGuardian != null) ...[
-              const FDivider(),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(FLucideIcons.user, size: 16, color: tokens.inkMuted),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      '${primaryGuardian.name}${primaryGuardian.relationship != null ? ' (${primaryGuardian.relationship})' : ''}',
-                      style: theme.typography.body.xs.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    '${child.daysOverdue}d overdue',
+                    key: Key('overdue_badge_${child.id}'),
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.crimson,
                     ),
                   ),
-                  if (primaryGuardian.phone != null &&
-                      primaryGuardian.phone!.trim().isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: GestureDetector(
-                        key: Key('copy_phone_${child.id}'),
-                        onTap: () =>
-                            _copyPhoneNumber(context, primaryGuardian.phone!),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 4,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                FLucideIcons.phone,
-                                size: 14,
-                                color: tokens.primarySoftText,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  primaryGuardian.phone!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style:
-                                      AppTheme.monoTextStyle(
-                                        context,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: tokens.primarySoftText,
-                                      ).copyWith(
-                                        decoration: TextDecoration.underline,
-                                      ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                FLucideIcons.copy,
-                                size: 12,
-                                color: tokens.primarySoftText,
-                              ),
-                            ],
-                          ),
+                ],
+              ),
+            ),
+
+            // Overdue doses highlight box
+            if (child.overdueDoses.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: tokens.coralSoft,
+                  borderRadius: BorderRadius.circular(tokens.inputRadius),
+                  border: Border.all(color: tokens.borderColor, width: 1),
+                ),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Overdue doses: ',
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
                         ),
                       ),
+                      TextSpan(
+                        text: dosesText,
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: tokens.crimson,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+
+            // Guardians list with copyable phone numbers
+            if (child.guardians.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < child.guardians.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 4),
+                    _GuardianRow(
+                      guardian: child.guardians[i],
+                      copyButtonKey: i == 0
+                          ? Key('copy_phone_${child.id}')
+                          : Key(
+                              'copy_phone_${child.id}_${child.guardians[i].id}',
+                            ),
+                      onCopyPhone: (phone) => _copyPhoneNumber(context, phone),
                     ),
                   ],
                 ],
               ),
-              const SizedBox(height: 8),
             ],
 
-            // Action button row: Record Visit
-            Align(
-              alignment: Alignment.centerRight,
-              child: LayoutBuilder(
-                builder: (context, constraints) => FButton(
-                  key: Key('record_visit_${child.id}'),
-                  variant: FButtonVariant.secondary,
-                  prefix: const Icon(FLucideIcons.filePlus2, size: 18),
-                  onPress: onRecordVisit,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: (constraints.maxWidth - 48).clamp(
-                        0,
-                        double.infinity,
-                      ),
-                    ),
-                    child: const Text(
-                      'Record Visit',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+            // Action buttons row: Record Visit + Child Detail
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _CardActionButton(
+                    key: Key('record_visit_${child.id}'),
+                    label: 'Record Visit',
+                    leadingIcon: FLucideIcons.stethoscope,
+                    isPrimary: true,
+                    onTap: onRecordVisit,
                   ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _CardActionButton(
+                    key: Key('child_detail_${child.id}'),
+                    label: 'Child Detail',
+                    trailingIcon: FLucideIcons.chevronRight,
+                    isPrimary: false,
+                    onTap: onTap,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _infoItem(
-    FThemeData theme,
-    AppVisualTokens tokens,
-    IconData icon,
-    String text,
-  ) {
+class _GuardianRow extends StatelessWidget {
+  const _GuardianRow({
+    required this.guardian,
+    required this.copyButtonKey,
+    required this.onCopyPhone,
+  });
+
+  final OverdueGuardian guardian;
+  final Key copyButtonKey;
+  final ValueChanged<String> onCopyPhone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final tokens = context.visualTokens;
+    final hasRelationship =
+        guardian.relationship != null &&
+        guardian.relationship!.trim().isNotEmpty;
+    final label = hasRelationship
+        ? '${guardian.name} (${guardian.relationship})'
+        : guardian.name;
+    final phone = guardian.phone?.trim();
+    final hasPhone = phone != null && phone.isNotEmpty;
+
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: tokens.inkMuted),
-        const SizedBox(width: 4),
-        Flexible(
+        Expanded(
           child: Text(
-            text,
+            label,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
         ),
+        if (hasPhone) ...[
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: 'Copy $phone',
+            child: FTappable(
+              key: copyButtonKey,
+              onPress: () => onCopyPhone(phone),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 28),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        phone,
+                        style: AppTheme.monoTextStyle(
+                          context,
+                          fontSize: 11,
+                          color: tokens.ink,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(FLucideIcons.copy, size: 12, color: tokens.ink),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+class _CardActionButton extends StatelessWidget {
+  const _CardActionButton({
+    super.key,
+    required this.label,
+    required this.isPrimary,
+    required this.onTap,
+    this.leadingIcon,
+    this.trailingIcon,
+  });
+
+  final String label;
+  final bool isPrimary;
+  final VoidCallback onTap;
+  final IconData? leadingIcon;
+  final IconData? trailingIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final tokens = context.visualTokens;
+    final bg = isPrimary ? tokens.primary : tokens.surface;
+    final fg = isPrimary ? tokens.onPrimary : tokens.ink;
+    final border = isPrimary ? tokens.borderStrong : tokens.borderColor;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: FTappable(
+        onPress: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(tokens.buttonRadius),
+            border: Border.all(color: border, width: tokens.borderWidth),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (leadingIcon != null) ...[
+                Icon(leadingIcon, size: 16, color: fg),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.xs.copyWith(
+                    fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+              ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 4),
+                Icon(trailingIcon, size: 16, color: fg),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

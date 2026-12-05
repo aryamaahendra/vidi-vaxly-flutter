@@ -215,6 +215,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        // 0. Header row
+        expect(find.text('Overdue Outreach'), findsOneWidget);
+        expect(find.text('2 Overdue'), findsOneWidget);
+
         // 1. Overdue cards in compact list
         expect(find.byKey(const Key('overdue_compact_list')), findsOneWidget);
         expect(find.byKey(const Key('overdue_card_child_1')), findsOneWidget);
@@ -224,12 +228,13 @@ void main() {
         expect(find.text('Muhammad Rizky'), findsOneWidget);
         expect(find.text('IMN-2024-00042'), findsOneWidget);
         expect(find.text('25d overdue'), findsOneWidget);
-        expect(find.text('Polio (bOPV) 2'), findsOneWidget);
+        expect(find.textContaining('Polio (bOPV) 2 (25d)'), findsOneWidget);
         expect(find.text('Siti Rahma (Mother)'), findsOneWidget);
         expect(find.text('+6281234567890'), findsOneWidget);
 
-        // 4. Record Visit button visible
+        // 4. Record Visit & Child Detail buttons visible
         expect(find.byKey(const Key('record_visit_child_1')), findsOneWidget);
+        expect(find.byKey(const Key('child_detail_child_1')), findsOneWidget);
       },
     );
 
@@ -295,7 +300,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
 
       // Verify SnackBar
-      expect(find.text('Copied +6281234567890 to clipboard'), findsOneWidget);
+      expect(find.text('Copied +6281234567890'), findsOneWidget);
     });
 
     testWidgets('tapping overdue card navigates to /children/:id', (
@@ -334,7 +339,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('overdue_card_child_1')));
+      await tester.tap(find.text('Muhammad Rizky'));
       await tester.pumpAndSettle();
 
       expect(navigatedChildId, 'child_1');
@@ -418,8 +423,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 150));
 
         expect(
+          find.byKey(const Key('overdue_no_facilities_banner')),
+          findsOneWidget,
+        );
+        expect(
           find.text(
-            'Cannot record visit: You have no assigned health facilities.',
+            'Cannot record visit: staff account has 0 assigned facilities.',
           ),
           findsOneWidget,
         );
@@ -529,8 +538,8 @@ void main() {
       );
     });
 
-    testWidgets('sex FilterChips update query parameters', (tester) async {
-      tester.view.physicalSize = const Size(900, 900);
+    testWidgets('sex dropdown updates query parameters', (tester) async {
+      tester.view.physicalSize = const Size(900, 1100);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
@@ -551,15 +560,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('filter_chip_sex_female')));
+      await tester.tap(find.byKey(const Key('overdue_filter_toggle_button')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('overdue_filter_sex_dropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Female').last);
       await tester.pumpAndSettle();
 
       expect(fakeOverdueRepo.recordedQueries.last['sex'], ChildSex.female);
-
-      await tester.tap(find.byKey(const Key('filter_chip_sex_male')));
-      await tester.pumpAndSettle();
-
-      expect(fakeOverdueRepo.recordedQueries.last['sex'], ChildSex.male);
     });
 
     testWidgets('vaccine and facility dropdowns update query parameters', (
@@ -584,6 +593,9 @@ void main() {
       await tester.pumpWidget(
         createTestApp(overdueRepository: fakeOverdueRepo),
       );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('overdue_filter_toggle_button')));
       await tester.pumpAndSettle();
 
       // Select Vaccine
@@ -634,14 +646,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Toggle Wilayah panel open
-        await tester.tap(
-          find.byKey(const Key('overdue_filter_wilayah_toggle_button')),
-        );
+        // Toggle filters panel open
+        await tester.tap(find.byKey(const Key('overdue_filter_toggle_button')));
         await tester.pumpAndSettle();
 
         expect(
-          find.text('Filter by Wilayah (Administrative Area)'),
+          find.byKey(const Key('overdue_advanced_filters_panel')),
           findsOneWidget,
         );
         expect(
@@ -684,8 +694,8 @@ void main() {
           'wil_desa_kabobona',
         );
 
-        // Clear Wilayah Filter button
-        await tester.tap(find.byKey(const Key('overdue_clear_wilayah_button')));
+        // Clear Filters button resets Wilayah
+        await tester.tap(find.byKey(const Key('overdue_filter_clear_all')));
         await tester.pumpAndSettle();
 
         expect(fakeOverdueRepo.recordedQueries.last['wilayahId'], isNull);
@@ -858,14 +868,25 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Page 1 of 2'), findsOneWidget);
-      expect(find.text('Total: 30 overdue children'), findsOneWidget);
+      expect(find.text('/ 2'), findsOneWidget);
+      expect(find.text('15 / page'), findsOneWidget);
 
       // Next page
       await tester.tap(find.byKey(const Key('overdue_pagination_next_button')));
       await tester.pumpAndSettle();
 
       expect(fakeOverdueRepo.recordedQueries.last['page'], 2);
+
+      // Change page size
+      await tester.tap(
+        find.byKey(const Key('overdue_pagination_page_size_button')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('25 / page').last);
+      await tester.pumpAndSettle();
+
+      expect(fakeOverdueRepo.recordedQueries.last['pageSize'], 25);
+      expect(fakeOverdueRepo.recordedQueries.last['page'], 1);
     });
     testWidgets('renders Forui FScaffold and FCircularProgress while loading', (
       tester,

@@ -1,84 +1,382 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 
-/// Pagination controls for the Overdue Outreach Roster.
+const double _kStepperControlHeight = 48;
+
+/// Minimal pagination controls for the Overdue Outreach roster.
+///
+/// Mirrors `PaginationControls.tsx` (`minimal` variant): a 1px top hairline,
+/// a per-page selector (`[5, 10, 15, 25]`) on the left, and a
+/// `< [pageInput] / totalPages >` pill stepper on the right.
 class OverduePaginationControls extends StatelessWidget {
   const OverduePaginationControls({
     super.key,
     required this.currentPage,
     required this.totalPages,
     required this.totalItems,
+    required this.pageSize,
+    required this.onPageSelected,
+    this.onPageSizeChanged,
+  });
+
+  final int currentPage;
+  final int totalPages;
+  final int totalItems;
+  final int pageSize;
+  final ValueChanged<int> onPageSelected;
+  final ValueChanged<int>? onPageSizeChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    if (totalItems == 0) {
+      return const SizedBox.shrink();
+    }
+
+    final tokens = context.visualTokens;
+    final safeTotalPages = totalPages < 1 ? 1 : totalPages;
+    final safePage = currentPage.clamp(1, safeTotalPages);
+    final onPrevious = safePage > 1 ? () => onPageSelected(safePage - 1) : null;
+    final onNext = safePage < safeTotalPages
+        ? () => onPageSelected(safePage + 1)
+        : null;
+
+    return Container(
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: tokens.divider, width: 1)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (onPageSizeChanged != null)
+            Flexible(
+              child: _PageSizeDropdownButton(
+                pageSize: pageSize,
+                onPageSizeChanged: onPageSizeChanged!,
+              ),
+            )
+          else
+            Flexible(
+              child: Text(
+                '$totalItems total',
+                overflow: TextOverflow.ellipsis,
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 12,
+                  color: tokens.inkMuted,
+                ),
+              ),
+            ),
+          const SizedBox(width: 8),
+          _MinimalPillStepper(
+            currentPage: safePage,
+            totalPages: safeTotalPages,
+            onPageSelected: onPageSelected,
+            onPrevious: onPrevious,
+            onNext: onNext,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MinimalPillStepper extends StatefulWidget {
+  const _MinimalPillStepper({
+    required this.currentPage,
+    required this.totalPages,
+    required this.onPageSelected,
     required this.onPrevious,
     required this.onNext,
   });
 
   final int currentPage;
   final int totalPages;
-  final int totalItems;
+  final ValueChanged<int> onPageSelected;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+
+  @override
+  State<_MinimalPillStepper> createState() => _MinimalPillStepperState();
+}
+
+class _MinimalPillStepperState extends State<_MinimalPillStepper> {
+  late final TextEditingController _pageController;
+  late final FocusNode _pageFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = TextEditingController(text: '${widget.currentPage}');
+    _pageFocusNode = FocusNode()..addListener(_handleFocusChange);
+  }
+
+  @override
+  void didUpdateWidget(covariant _MinimalPillStepper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.currentPage != oldWidget.currentPage &&
+        !_pageFocusNode.hasFocus) {
+      _pageController.text = '${widget.currentPage}';
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageFocusNode.removeListener(_handleFocusChange);
+    _pageFocusNode.dispose();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (_pageFocusNode.hasFocus) {
+      _pageController.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _pageController.text.length,
+      );
+      return;
+    }
+    _commitPageInput();
+  }
+
+  void _commitPageInput() {
+    final trimmed = _pageController.text.trim();
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null) {
+      _pageController.text = '${widget.currentPage}';
+      return;
+    }
+    final target = parsed.clamp(1, widget.totalPages);
+    _pageController.text = '$target';
+    if (target != widget.currentPage) {
+      widget.onPageSelected(target);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final radius = BorderRadius.circular(tokens.buttonRadius);
+    final isEditable = widget.totalPages > 1;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: radius,
+        border: Border.all(
+          color: tokens.borderColor,
+          width: tokens.borderWidth,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: IntrinsicHeight(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _PillStepperIconButton(
+                key: const Key('overdue_pagination_prev_button'),
+                icon: FLucideIcons.chevronLeft,
+                tooltip: 'Previous page',
+                onPressed: widget.onPrevious,
+              ),
+              Container(width: 1, color: tokens.divider),
+              GestureDetector(
+                key: const Key('overdue_pagination_jump_button'),
+                behavior: HitTestBehavior.opaque,
+                onTap: isEditable ? _pageFocusNode.requestFocus : null,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minHeight: _kStepperControlHeight,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 28,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: tokens.paper,
+                          borderRadius: BorderRadius.circular(
+                            tokens.badgeRadius,
+                          ),
+                          border: Border.all(color: tokens.divider, width: 1),
+                        ),
+                        child: EditableText(
+                          key: const Key('overdue_pagination_page_input'),
+                          controller: _pageController,
+                          focusNode: _pageFocusNode,
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isEditable
+                                ? tokens.ink
+                                : tokens.ink.withValues(alpha: 0.6),
+                          ),
+                          cursorColor: tokens.primary,
+                          backgroundCursorColor: tokens.paper,
+                          textAlign: TextAlign.center,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.done,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          readOnly: !isEditable,
+                          onSubmitted: (_) => _commitPageInput(),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '/ ${widget.totalPages}',
+                        style: AppTheme.monoTextStyle(
+                          context,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: tokens.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Container(width: 1, color: tokens.divider),
+              _PillStepperIconButton(
+                key: const Key('overdue_pagination_next_button'),
+                icon: FLucideIcons.chevronRight,
+                tooltip: 'Next page',
+                onPressed: widget.onNext,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PillStepperIconButton extends StatelessWidget {
+  const _PillStepperIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final enabled = onPressed != null;
+
+    return FTooltip(
+      tipBuilder: (context, _) => Text(tooltip),
+      child: FTappable(
+        onPress: onPressed,
+        child: Container(
+          constraints: const BoxConstraints(
+            minWidth: _kStepperControlHeight,
+            minHeight: _kStepperControlHeight,
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            size: 16,
+            color: enabled
+                ? tokens.ink
+                : tokens.inkMuted.withValues(alpha: 0.4),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PageSizeDropdownButton extends StatelessWidget {
+  const _PageSizeDropdownButton({
+    required this.pageSize,
+    required this.onPageSizeChanged,
+  });
+
+  final int pageSize;
+  final ValueChanged<int> onPageSizeChanged;
+
+  static const _defaultPageSizes = [5, 10, 15, 25];
+
+  List<int> get _resolvedPageSizes {
+    final sizes = <int>{..._defaultPageSizes};
+    if (pageSize > 0) {
+      sizes.add(pageSize);
+    }
+    return sizes.toList()..sort();
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        runAlignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        runSpacing: 8,
-        children: [
-          Text(
-            'Total: $totalItems overdue children',
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: 12,
-              color: tokens.inkMuted,
-            ),
+    return FPopoverMenu.tiles(
+      key: const Key('overdue_pagination_page_size_button'),
+      menu: [
+        FTileGroup(
+          children: _resolvedPageSizes
+              .map(
+                (size) => FTile(
+                  title: Text('$size / page'),
+                  onPress: () => onPageSizeChanged(size),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+      builder: (context, controller, child) =>
+          FTappable(onPress: controller.toggle, child: child!),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: _kStepperControlHeight),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: tokens.surface,
+          borderRadius: BorderRadius.circular(tokens.inputRadius),
+          border: Border.all(
+            color: tokens.borderColor,
+            width: tokens.borderWidth,
           ),
-          Row(
+        ),
+        child: Align(
+          widthFactor: 1.0,
+          alignment: Alignment.center,
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              FTooltip(
-                tipBuilder: (context, _) => const Text('Previous page'),
-                child: FButton.icon(
-                  key: const Key('overdue_pagination_prev_button'),
-                  onPress: onPrevious,
-                  child: const Icon(FLucideIcons.chevronLeft),
-                ),
-              ),
               Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    'Page $currentPage of ${totalPages < 1 ? 1 : totalPages}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTheme.monoTextStyle(
-                      context,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: tokens.ink,
-                    ),
+                child: Text(
+                  '$pageSize / page',
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: tokens.ink,
                   ),
                 ),
               ),
-              FTooltip(
-                tipBuilder: (context, _) => const Text('Next page'),
-                child: FButton.icon(
-                  key: const Key('overdue_pagination_next_button'),
-                  onPress: onNext,
-                  child: const Icon(FLucideIcons.chevronRight),
-                ),
-              ),
+              const SizedBox(width: 6),
+              Icon(FLucideIcons.chevronDown, size: 14, color: tokens.inkMuted),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

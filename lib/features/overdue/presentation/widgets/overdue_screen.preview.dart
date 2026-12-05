@@ -85,8 +85,9 @@ Widget overduePaginationPreview() => _overduePreviewWrapper(
     currentPage: 2,
     totalPages: 5,
     totalItems: 68,
-    onPrevious: () {},
-    onNext: () {},
+    pageSize: 15,
+    onPageSelected: (_) {},
+    onPageSizeChanged: (_) {},
   ),
   maxWidth: 600,
 );
