@@ -347,31 +347,24 @@ void main() {
           findsOneWidget,
         );
 
-        // Initially no administered rows
-        expect(
-          find.text('No immunizations added for this visit yet.'),
-          findsOneWidget,
-        );
+        // Initially no doses selected (lot field is hidden, footer shows 0 doses)
+        expect(find.text('Lot / Batch # (Optional)'), findsNothing);
+        expect(find.text('0 doses · Growth off · 0 KIPI'), findsOneWidget);
 
         // Tap BCG #1 chip
         await tester.tap(find.byKey(const Key('recommended_chip_vac_bcg_1')));
         await tester.pumpAndSettle();
 
-        // Row should now exist with BCG and Dose 1
-        expect(
-          find.byKey(const Key('administered_dose_row_0')),
-          findsOneWidget,
-        );
-        expect(
-          find.text('No immunizations added for this visit yet.'),
-          findsNothing,
-        );
+        // BCG #1 should now be selected with its always-expanded lot input
+        expect(find.text('Lot / Batch # (Optional)'), findsOneWidget);
+        expect(find.text('1 dose · Growth off · 0 KIPI'), findsOneWidget);
 
         // Tap chip again to toggle/remove it
         await tester.tap(find.byKey(const Key('recommended_chip_vac_bcg_1')));
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('administered_dose_row_0')), findsNothing);
+        expect(find.text('Lot / Batch # (Optional)'), findsNothing);
+        expect(find.text('0 doses · Growth off · 0 KIPI'), findsOneWidget);
       },
     );
 
@@ -430,10 +423,15 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Add 2 dose rows
+        // Add 2 custom dose rows via the inline composer
         await tester.tap(find.byKey(const Key('add_dose_row_button')));
         await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm_custom_dose_button')));
+        await tester.pumpAndSettle();
+
         await tester.tap(find.byKey(const Key('add_dose_row_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('confirm_custom_dose_button')));
         await tester.pumpAndSettle();
 
         // Both rows default to first vaccine (BCG) and Dose 1 -> Duplicate!

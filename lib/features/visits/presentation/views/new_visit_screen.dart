@@ -14,15 +14,15 @@ import '../../../../shared/providers/child_providers.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/content_constraint.dart';
-import '../../../../shared/widgets/responsive_builder.dart';
 import '../models/visit_form_data.dart';
 import '../providers/visits_providers.dart';
-import '../widgets/administered_doses_section.dart';
 import '../widgets/facility_selector_section.dart';
 import '../widgets/growth_measurement_section.dart';
 import '../widgets/kipi_reporting_section.dart';
-import '../widgets/recommended_doses_section.dart';
 import '../widgets/visit_date_and_vitals_section.dart';
+import '../widgets/visit_immunizations_checklist_card.dart';
+import '../widgets/visit_patient_context_strip.dart';
+import '../widgets/visit_summary_footer.dart';
 
 /// Screen for recording a new clinical visit encounter (`/children/:id/visits/new`).
 class NewVisitScreen extends ConsumerStatefulWidget {
@@ -135,16 +135,27 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     });
   }
 
-  void _addDoseRow(List<Vaccine> allVaccines) {
+  void _addCustomDose({
+    required String vaccineId,
+    required int doseNumber,
+    String? lotBatch,
+    required List<Vaccine> allVaccines,
+  }) {
+    final matchingVaccine = allVaccines
+        .where((v) => v.id == vaccineId)
+        .firstOrNull;
+    final matchingSchedule = matchingVaccine?.doses
+        .where((s) => s.doseNumber == doseNumber)
+        .firstOrNull;
+
     setState(() {
-      final defaultVaccine = allVaccines.firstOrNull;
-      final scheduleId = defaultVaccine?.doses.firstOrNull?.id;
       _administeredDoses.add(
         AdministeredDoseRowData(
           id: 'row_${_counter++}',
-          vaccineId: defaultVaccine?.id,
-          doseNumber: 1,
-          vaccineDoseScheduleId: scheduleId,
+          vaccineId: vaccineId,
+          doseNumber: doseNumber,
+          vaccineDoseScheduleId: matchingSchedule?.id,
+          lotBatch: lotBatch ?? '',
         ),
       );
       _validateDuplicates();
@@ -155,32 +166,6 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     setState(() {
       final removed = _administeredDoses.removeAt(index);
       removed.dispose();
-      _validateDuplicates();
-    });
-  }
-
-  void _onVaccineChanged(int index, String? vaccineId, List<Vaccine> vaccines) {
-    setState(() {
-      _administeredDoses[index].vaccineId = vaccineId;
-      final matchingVaccine = vaccines
-          .where((v) => v.id == vaccineId)
-          .firstOrNull;
-      final schedule = matchingVaccine?.doses.firstOrNull;
-      _administeredDoses[index].vaccineDoseScheduleId = schedule?.id;
-      _validateDuplicates();
-    });
-  }
-
-  void _onDoseNumberChanged(int index, int doseNumber, List<Vaccine> vaccines) {
-    setState(() {
-      _administeredDoses[index].doseNumber = doseNumber;
-      final matchingVaccine = vaccines
-          .where((v) => v.id == _administeredDoses[index].vaccineId)
-          .firstOrNull;
-      final schedule = matchingVaccine?.doses
-          .where((s) => s.doseNumber == doseNumber)
-          .firstOrNull;
-      _administeredDoses[index].vaccineDoseScheduleId = schedule?.id;
       _validateDuplicates();
     });
   }
@@ -456,7 +441,12 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                         ),
                     ],
                   ),
+                  const SizedBox(height: 12),
+
+                  // Patient context strip
+                  VisitPatientContextStrip(childAsync: childAsync),
                   const SizedBox(height: 16),
+
                   if (submissionState.hasError) ...[
                     AppAlertBanner(
                       key: const Key('submission_error_banner'),
@@ -510,34 +500,23 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // 3. Recommended Doses Quick-Select Chips
-                  RecommendedDosesSection(
+                  // 3. Unified Immunizations Checklist (Due + Off-Schedule)
+                  VisitImmunizationsChecklistCard(
                     statusAsync: recommendedDosesAsync,
-                    selectedDoses: _administeredDoses
-                        .where((d) => d.vaccineId != null)
-                        .map(
-                          (d) => (
-                            vaccineId: d.vaccineId!,
-                            doseNumber: d.doseNumber,
-                          ),
-                        )
-                        .toList(),
-                    onDoseToggled: (dose) =>
-                        _onRecommendedDoseToggled(dose, vaccinesList),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // 4. Administered Immunization Records
-                  AdministeredDosesSection(
-                    doses: _administeredDoses,
                     vaccines: vaccinesList,
+                    selectedDoses: _administeredDoses,
                     duplicateError: _duplicateDoseError,
-                    onAddDose: () => _addDoseRow(vaccinesList),
-                    onRemoveDose: _removeDoseRow,
-                    onVaccineChanged: (index, val) =>
-                        _onVaccineChanged(index, val, vaccinesList),
-                    onDoseNumberChanged: (index, val) =>
-                        _onDoseNumberChanged(index, val, vaccinesList),
+                    onToggleRecommended: (dose) =>
+                        _onRecommendedDoseToggled(dose, vaccinesList),
+                    onAddCustomDose:
+                        ({required vaccineId, required doseNumber, lotBatch}) =>
+                            _addCustomDose(
+                              vaccineId: vaccineId,
+                              doseNumber: doseNumber,
+                              lotBatch: lotBatch,
+                              allVaccines: vaccinesList,
+                            ),
+                    onRemoveDoseAt: _removeDoseRow,
                   ),
                   const SizedBox(height: 16),
 
@@ -582,96 +561,14 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // 7. Action Buttons (Draft vs Commit)
-                  ResponsiveBuilder(
-                    compact: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        FButton(
-                          key: const Key('save_and_commit_button'),
-                          size: .lg,
-                          style: .delta(
-                            decoration: .delta([
-                              .all(
-                                .value(
-                                  BoxDecoration(
-                                    color: context.theme.colors.primary,
-                                    borderRadius: BorderRadius.circular(
-                                      context.visualTokens.buttonRadius,
-                                    ),
-                                    border: Border.all(
-                                      color: context.visualTokens.borderColor,
-                                      width: context.visualTokens.borderWidth,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ]),
-                          ),
-                          onPress:
-                              (hasNoFacilities || submissionState.isLoading)
-                              ? null
-                              : () => _submit(commit: true),
-                          prefix: const Icon(FLucideIcons.circleCheck),
-                          child: const Text('Save & Commit Visit'),
-                        ),
-                        const SizedBox(height: 12),
-                        FButton(
-                          key: const Key('save_draft_button'),
-                          variant: .outline,
-                          size: .lg,
-                          onPress:
-                              (hasNoFacilities || submissionState.isLoading)
-                              ? null
-                              : () => _submit(commit: false),
-                          prefix: const Icon(FLucideIcons.fileText),
-                          child: const Text('Save as Draft'),
-                        ),
-                      ],
-                    ),
-                    medium: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        FButton(
-                          key: const Key('save_draft_button'),
-                          variant: .outline,
-                          onPress:
-                              (hasNoFacilities || submissionState.isLoading)
-                              ? null
-                              : () => _submit(commit: false),
-                          prefix: const Icon(FLucideIcons.fileText),
-                          child: const Text('Save as Draft'),
-                        ),
-                        const SizedBox(width: 16),
-                        FButton(
-                          key: const Key('save_and_commit_button'),
-                          style: .delta(
-                            decoration: .delta([
-                              .all(
-                                .value(
-                                  BoxDecoration(
-                                    color: context.theme.colors.primary,
-                                    borderRadius: BorderRadius.circular(
-                                      context.visualTokens.buttonRadius,
-                                    ),
-                                    border: Border.all(
-                                      color: context.visualTokens.borderColor,
-                                      width: context.visualTokens.borderWidth,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ]),
-                          ),
-                          onPress:
-                              (hasNoFacilities || submissionState.isLoading)
-                              ? null
-                              : () => _submit(commit: true),
-                          prefix: const Icon(FLucideIcons.circleCheck),
-                          child: const Text('Save & Commit Visit'),
-                        ),
-                      ],
-                    ),
+                  // 7. Visit Summary & Actions (Draft vs Commit)
+                  VisitSummaryFooter(
+                    doseCount: _administeredDoses.length,
+                    growthEnabled: _growthEnabled,
+                    kipiCount: _kipiEnabled ? _kipiRows.length : 0,
+                    disabled: hasNoFacilities || submissionState.isLoading,
+                    onCommit: () => _submit(commit: true),
+                    onSaveDraft: () => _submit(commit: false),
                   ),
                 ],
               ),
