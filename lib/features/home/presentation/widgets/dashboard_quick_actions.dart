@@ -23,6 +23,22 @@ class DashboardQuickActions extends StatelessWidget {
     final scanButton = FButton.raw(
       key: const Key('quick_action_scan'),
       size: .lg,
+      style: .delta(
+        decoration: .delta([
+          .all(
+            .value(
+              BoxDecoration(
+                color: context.theme.colors.primary,
+                borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                border: Border.all(
+                  color: tokens.borderColor,
+                  width: tokens.borderWidth,
+                ),
+              ),
+            ),
+          ),
+        ]),
+      ),
       onPress: () => context.go('/scan'),
       child: const Padding(
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),

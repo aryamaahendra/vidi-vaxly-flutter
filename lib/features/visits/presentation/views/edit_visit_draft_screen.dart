@@ -784,6 +784,26 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                               key: const Key('save_and_commit_draft_button'),
                               variant: .secondary,
                               size: .lg,
+                              style: .delta(
+                                decoration: .delta([
+                                  .all(
+                                    .value(
+                                      BoxDecoration(
+                                        color: context.theme.colors.secondary,
+                                        borderRadius: BorderRadius.circular(
+                                          context.visualTokens.buttonRadius,
+                                        ),
+                                        border: Border.all(
+                                          color:
+                                              context.visualTokens.borderColor,
+                                          width:
+                                              context.visualTokens.borderWidth,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ]),
+                              ),
                               onPress: submissionState.isLoading
                                   ? null
                                   : () => _submitChanges(commitAfterSave: true),
@@ -808,6 +828,26 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                             FButton(
                               key: const Key('save_and_commit_draft_button'),
                               variant: .secondary,
+                              style: .delta(
+                                decoration: .delta([
+                                  .all(
+                                    .value(
+                                      BoxDecoration(
+                                        color: context.theme.colors.secondary,
+                                        borderRadius: BorderRadius.circular(
+                                          context.visualTokens.buttonRadius,
+                                        ),
+                                        border: Border.all(
+                                          color:
+                                              context.visualTokens.borderColor,
+                                          width:
+                                              context.visualTokens.borderWidth,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ]),
+                              ),
                               onPress: submissionState.isLoading
                                   ? null
                                   : () => _submitChanges(commitAfterSave: true),

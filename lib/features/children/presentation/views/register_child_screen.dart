@@ -880,6 +880,24 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                   FButton(
                     key: const Key('register_child_submit_button'),
                     size: FButtonSizeVariant.lg,
+                    style: .delta(
+                      decoration: .delta([
+                        .all(
+                          .value(
+                            BoxDecoration(
+                              color: context.theme.colors.primary,
+                              borderRadius: BorderRadius.circular(
+                                context.visualTokens.buttonRadius,
+                              ),
+                              border: Border.all(
+                                color: context.visualTokens.borderColor,
+                                width: context.visualTokens.borderWidth,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ]),
+                    ),
                     onPress: _isSubmitting ? null : () => _submit(),
                     prefix: _isSubmitting
                         ? const FCircularProgress()

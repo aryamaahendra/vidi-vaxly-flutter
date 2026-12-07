@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../core/utils/date_utils.dart';
@@ -568,6 +569,24 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                         FButton(
                           key: const Key('save_and_commit_button'),
                           size: .lg,
+                          style: .delta(
+                            decoration: .delta([
+                              .all(
+                                .value(
+                                  BoxDecoration(
+                                    color: context.theme.colors.primary,
+                                    borderRadius: BorderRadius.circular(
+                                      context.visualTokens.buttonRadius,
+                                    ),
+                                    border: Border.all(
+                                      color: context.visualTokens.borderColor,
+                                      width: context.visualTokens.borderWidth,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ]),
+                          ),
                           onPress:
                               (hasNoFacilities || submissionState.isLoading)
                               ? null
@@ -605,6 +624,24 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                         const SizedBox(width: 16),
                         FButton(
                           key: const Key('save_and_commit_button'),
+                          style: .delta(
+                            decoration: .delta([
+                              .all(
+                                .value(
+                                  BoxDecoration(
+                                    color: context.theme.colors.primary,
+                                    borderRadius: BorderRadius.circular(
+                                      context.visualTokens.buttonRadius,
+                                    ),
+                                    border: Border.all(
+                                      color: context.visualTokens.borderColor,
+                                      width: context.visualTokens.borderWidth,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ]),
+                          ),
                           onPress:
                               (hasNoFacilities || submissionState.isLoading)
                               ? null

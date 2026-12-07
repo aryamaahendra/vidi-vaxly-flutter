@@ -647,6 +647,24 @@ class TriageSummaryCard extends ConsumerWidget {
                 constraints: const BoxConstraints(minHeight: 46),
                 child: FButton(
                   key: const Key('triage_record_visit_button'),
+                  style: .delta(
+                    decoration: .delta([
+                      .all(
+                        .value(
+                          BoxDecoration(
+                            color: theme.colors.primary,
+                            borderRadius: BorderRadius.circular(
+                              tokens.buttonRadius,
+                            ),
+                            border: Border.all(
+                              color: tokens.borderColor,
+                              width: tokens.borderWidth,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ]),
+                  ),
                   onPress: canRecordVisit
                       ? () => context.push('/children/${triage.id}/visits/new')
                       : null,
