@@ -110,9 +110,18 @@ Look and feel (tokens, color meaning, typography roles, components): `docs/agent
 ## Code style
 
 - Style rules in `analysis_options.yaml` (`flutter_lints`, `avoid_print`, `prefer_const_constructors`, `use_build_context_synchronously`). Never ignore lint without comment reason.
-- Files `snake_case.dart`, one main class per file matching name.
+- Files `snake_case.dart`, one main class per file matching name. Prefer separate files with clean imports over `part` / `part of`.
 - Clear names over comments. Comment anything beginner finds hard.
 - No `print`. `debugPrint` only for temp debugging, delete after.
+
+### File size & splitting
+
+- Keep production files under **~350 lines**; split proactively when a file passes ~400 lines or mixes multiple responsibilities.
+- **Screens & forms (`views/`):** Keep screens focused on layout, controller lifecycle, and submission wiring. Extract sections, cards, dialogs, and empty/error states into dedicated widget classes in `presentation/widgets/`.
+- **Shared vs. feature widgets:** Keep extracted widgets inside their feature; move to `shared/widgets/` once a second feature needs them.
+- **Providers (`providers/`):** One domain/concern per file; give complex `Notifier` controllers (>150 lines) their own file.
+- **Repositories (`repositories/`):** Keep real Dio repositories and `Mock*Repository` classes in separate files (`mocks/mock_<name>_repository.dart`).
+- **Tests (`test/`):** Split test files by screen or behavior group when they pass ~500 lines; share fakes/fixtures in `test/helpers/`.
 
 ## Android notes
 
