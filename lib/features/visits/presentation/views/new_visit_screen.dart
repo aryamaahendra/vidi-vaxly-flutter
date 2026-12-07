@@ -410,23 +410,10 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
 
     return FScaffold(
       childPad: false,
-      header: FHeader.nested(
-        title: const Text('Record Clinical Visit'),
-        prefixes: [
-          FHeaderAction.back(onPress: () => Navigator.of(context).maybePop()),
-        ],
-        suffixes: [
-          if (submissionState.isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: FCircularProgress(size: .sm),
-            ),
-        ],
-      ),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.only(
-            top: 24,
+            top: 8,
             bottom: context.floatingDockBottomPadding,
           ),
           child: ContentConstraint(
@@ -436,6 +423,22 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  FHeader.nested(
+                    title: const Text('Record Clinical Visit'),
+                    prefixes: [
+                      FHeaderAction.back(
+                        onPress: () => Navigator.of(context).maybePop(),
+                      ),
+                    ],
+                    suffixes: [
+                      if (submissionState.isLoading)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: FCircularProgress(size: .sm),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   if (submissionState.hasError) ...[
                     AppAlertBanner(
                       key: const Key('submission_error_banner'),

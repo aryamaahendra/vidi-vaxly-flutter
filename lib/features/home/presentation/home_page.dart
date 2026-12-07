@@ -45,46 +45,33 @@ class HomePage extends ConsumerWidget {
     return FScaffold(
       childPad: false,
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
-              child: ContentConstraint(
-                maxWidth: 1200,
-                child: HomeUserHeader(
-                  user: user,
-                  onRefresh: () {
-                    ref.read(dashboardProvider.notifier).refresh();
-                    ref
-                        .read(dashboardUpcomingSchedulesProvider.notifier)
-                        .refresh();
-                  },
-                  onProfileTap: () => context.go('/profile'),
-                ),
+        child: dashboardAsync.when(
+          loading: () => const Center(child: FCircularProgress()),
+          error: (error, _) => _DashboardErrorView(
+            error: error,
+            onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
+          ),
+          data: (summary) => SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.only(
+              top: 6,
+              bottom: context.floatingDockBottomPadding,
+            ),
+            child: ContentConstraint(
+              maxWidth: 1200,
+              child: _DashboardContent(
+                summary: summary,
+                user: user,
+                onRefresh: () {
+                  ref.read(dashboardProvider.notifier).refresh();
+                  ref
+                      .read(dashboardUpcomingSchedulesProvider.notifier)
+                      .refresh();
+                },
+                onProfileTap: () => context.go('/profile'),
               ),
             ),
-            Expanded(
-              child: dashboardAsync.when(
-                loading: () => const Center(child: FCircularProgress()),
-                error: (error, _) => _DashboardErrorView(
-                  error: error,
-                  onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
-                ),
-                data: (summary) => SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.only(
-                    top: 6,
-                    bottom: context.floatingDockBottomPadding,
-                  ),
-                  child: ContentConstraint(
-                    maxWidth: 1200,
-                    child: _DashboardContent(summary: summary, user: user),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -93,10 +80,17 @@ class HomePage extends ConsumerWidget {
 
 /// Content layout when dashboard summary has loaded.
 class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({required this.summary, required this.user});
+  const _DashboardContent({
+    required this.summary,
+    required this.user,
+    required this.onRefresh,
+    required this.onProfileTap,
+  });
 
   final DashboardSummary summary;
   final CurrentUser? user;
+  final VoidCallback onRefresh;
+  final VoidCallback onProfileTap;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +104,14 @@ class _DashboardContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 10, 0, 14),
+          child: HomeUserHeader(
+            user: user,
+            onRefresh: onRefresh,
+            onProfileTap: onProfileTap,
+          ),
+        ),
         // 0-facility warning callout
         if (isStaffWithoutFacilities) ...[
           const NoFacilitiesWarningBanner(),

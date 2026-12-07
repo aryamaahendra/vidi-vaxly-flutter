@@ -457,19 +457,6 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
 
     return FScaffold(
       childPad: false,
-      header: FHeader.nested(
-        title: const Text('Edit Draft Visit'),
-        prefixes: [
-          FHeaderAction.back(onPress: () => Navigator.of(context).maybePop()),
-        ],
-        suffixes: [
-          if (submissionState.isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
-              child: FCircularProgress(size: .sm),
-            ),
-        ],
-      ),
       child: SafeArea(
         child: visitDetailAsync.when(
           loading: () => const Center(
@@ -612,7 +599,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
 
             return SingleChildScrollView(
               padding: EdgeInsets.only(
-                top: 24,
+                top: 8,
                 bottom: context.floatingDockBottomPadding,
               ),
               child: ContentConstraint(
@@ -622,6 +609,22 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      FHeader.nested(
+                        title: const Text('Edit Draft Visit'),
+                        prefixes: [
+                          FHeaderAction.back(
+                            onPress: () => Navigator.of(context).maybePop(),
+                          ),
+                        ],
+                        suffixes: [
+                          if (submissionState.isLoading)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12),
+                              child: FCircularProgress(size: .sm),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       if (submissionState.hasError) ...[
                         AppAlertBanner(
                           key: const Key('draft_submission_error_banner'),
