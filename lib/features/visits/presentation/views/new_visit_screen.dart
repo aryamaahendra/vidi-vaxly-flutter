@@ -266,6 +266,24 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                     const SizedBox(width: 8),
                     FButton(
                       key: const Key('confirm_commit_dialog_button'),
+                      style: .delta(
+                        decoration: .delta([
+                          .all(
+                            .value(
+                              BoxDecoration(
+                                color: context.theme.colors.primary,
+                                borderRadius: BorderRadius.circular(
+                                  context.visualTokens.buttonRadius,
+                                ),
+                                border: Border.all(
+                                  color: context.visualTokens.borderColor,
+                                  width: context.visualTokens.borderWidth,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ]),
+                      ),
                       onPress: () => Navigator.of(ctx).pop(true),
                       child: const Text('Commit Visit'),
                     ),

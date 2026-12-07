@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../../app/theme.dart';
 import 'app_pill_chip.dart';
 
 /// Toggleable multi-select filter chip built on Forui primitives.
@@ -31,7 +32,7 @@ class AppFilterChip extends StatelessWidget {
       selected: selected,
       backgroundColor: selected ? colors.primary : colors.secondary,
       foregroundColor: foregroundColor,
-      borderColor: selected ? colors.primary : colors.border,
+      borderColor: selected ? context.visualTokens.borderColor : colors.border,
       onPress: isInteractive ? () => onSelected!(!selected) : null,
       leading: selected
           ? IconTheme(

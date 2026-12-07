@@ -323,6 +323,24 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                     const SizedBox(width: 8),
                     FButton(
                       key: const Key('confirm_commit_draft_dialog_button'),
+                      style: .delta(
+                        decoration: .delta([
+                          .all(
+                            .value(
+                              BoxDecoration(
+                                color: context.theme.colors.primary,
+                                borderRadius: BorderRadius.circular(
+                                  context.visualTokens.buttonRadius,
+                                ),
+                                border: Border.all(
+                                  color: context.visualTokens.borderColor,
+                                  width: context.visualTokens.borderWidth,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ]),
+                      ),
                       onPress: () => Navigator.of(ctx).pop(true),
                       child: const Text('Commit Visit'),
                     ),
@@ -775,6 +793,26 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                             FButton(
                               key: const Key('save_changes_button'),
                               size: .lg,
+                              style: .delta(
+                                decoration: .delta([
+                                  .all(
+                                    .value(
+                                      BoxDecoration(
+                                        color: context.theme.colors.primary,
+                                        borderRadius: BorderRadius.circular(
+                                          context.visualTokens.buttonRadius,
+                                        ),
+                                        border: Border.all(
+                                          color:
+                                              context.visualTokens.borderColor,
+                                          width:
+                                              context.visualTokens.borderWidth,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ]),
+                              ),
                               onPress: submissionState.isLoading
                                   ? null
                                   : () =>
@@ -820,6 +858,26 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                           children: [
                             FButton(
                               key: const Key('save_changes_button'),
+                              style: .delta(
+                                decoration: .delta([
+                                  .all(
+                                    .value(
+                                      BoxDecoration(
+                                        color: context.theme.colors.primary,
+                                        borderRadius: BorderRadius.circular(
+                                          context.visualTokens.buttonRadius,
+                                        ),
+                                        border: Border.all(
+                                          color:
+                                              context.visualTokens.borderColor,
+                                          width:
+                                              context.visualTokens.borderWidth,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ]),
+                              ),
                               onPress: submissionState.isLoading
                                   ? null
                                   : () =>
