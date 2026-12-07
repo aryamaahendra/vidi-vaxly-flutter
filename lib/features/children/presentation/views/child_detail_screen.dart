@@ -7,30 +7,30 @@ import '../../../../app/theme.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../providers/children_providers.dart';
+import '../widgets/child_demographics_card.dart';
 import '../widgets/growth_measurement_card.dart';
 import '../widgets/guardian_card.dart';
 import '../widgets/immunization_status_card.dart';
 import '../widgets/kms_card.dart';
 import '../widgets/visit_timeline_card.dart';
 
-/// Responsive Clinical Child Detail profile (`/children/:id`).
-///
-/// Features:
-/// - Responsive layout switching between stacked single column (< 840px)
-///   and 1/3 (left) + 2/3 (right) split (>= 840px) using `ResponsiveBuilder`
-///   and `ContentConstraint(maxWidth: 1200)`.
-/// - Reuses the exact same extracted section widget classes between both layouts.
-/// - Top app bar with back navigation, Child Name & MRID, and actions:
-///   - Edit Child (`/children/:id/edit`)
-///   - Record Visit (`/children/:id/visits/new`) with Staff 0-facility guard.
-/// - Prominent warning banners for contraindications and disabilities.
+/// Responsive Clinical Child Detail profile (`/children/:id`) matching ChildDetailPage.tsx.
 class ChildDetailScreen extends ConsumerWidget {
   const ChildDetailScreen({super.key, required this.childId});
 
   final String childId;
+
+  void _onBack(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/children');
+    }
+  }
 
   void _onRecordVisit(BuildContext context, WidgetRef ref) {
     final myFacilities = ref.read(myFacilitiesProvider).value ?? const [];
@@ -38,7 +38,7 @@ class ChildDetailScreen extends ConsumerWidget {
       showFToast(
         context: context,
         title: const Text(
-          'Cannot record visit: You have no assigned health facilities.',
+          'Cannot record visit: your staff account has 0 assigned facilities.',
         ),
         variant: .destructive,
       );
@@ -55,80 +55,83 @@ class ChildDetailScreen extends ConsumerWidget {
 
     return FScaffold(
       childPad: false,
-      header: FHeader.nested(
-        prefixes: [
-          FHeaderAction.back(
-            key: const Key('child_detail_back_button'),
-            onPress: () {
-              if (context.canPop()) {
-                context.pop();
-              } else {
-                context.go('/children');
-              }
-            },
-          ),
-        ],
-        title: childDetailAsync.maybeWhen(
-          data: (child) => Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                child.name,
-                style: AppTheme.displayTextStyle(context, fontSize: 16),
-              ),
-              Text(
-                child.medicalRecordId,
-                style: AppTheme.monoTextStyle(
-                  context,
-                  fontSize: 11,
-                  color: tokens.inkMuted,
-                ),
-              ),
-            ],
-          ),
-          orElse: () => const Text('Child Clinical Profile'),
-        ),
-        suffixes: [
-          FHeaderAction(
-            key: const Key('child_detail_edit_button'),
-            icon: const Icon(FLucideIcons.pencil),
-            onPress: () => context.push('/children/$childId/edit'),
-          ),
-          FHeaderAction(
-            key: const Key('child_detail_record_visit_button'),
-            icon: const Icon(FLucideIcons.filePlus),
-            onPress: () => _onRecordVisit(context, ref),
-          ),
-        ],
-      ),
       child: SafeArea(
         child: childDetailAsync.when(
-          data: (child) => _ChildDetailContent(
-            child: child,
-            onRecordVisit: () => _onRecordVisit(context, ref),
+          data: (child) => SingleChildScrollView(
+            child: ContentConstraint(
+              maxWidth: 1200,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _DetailHeaderRow(
+                    childName: child.name,
+                    onBack: () => _onBack(context),
+                    onEdit: () => context.push('/children/$childId/edit'),
+                    onVisit: () => _onRecordVisit(context, ref),
+                  ),
+                  const SizedBox(height: 20),
+                  _ChildDetailContent(child: child),
+                ],
+              ),
+            ),
           ),
           loading: () => const Center(child: FCircularProgress()),
-          error: (err, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
+          error: (err, _) => SingleChildScrollView(
+            child: ContentConstraint(
+              maxWidth: 1200,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    FLucideIcons.alertCircle,
-                    size: 48,
-                    color: tokens.crimson,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Failed to load child clinical profile',
-                    style: typography.body.md.copyWith(color: tokens.crimson),
+                  Row(
+                    children: [
+                      _BackIconButton(onPress: () => _onBack(context)),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Child Not Found',
+                        style: AppTheme.displayTextStyle(context, fontSize: 18),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
-                  FButton(
-                    onPress: () => ref.invalidate(childDetailProvider(childId)),
-                    child: const Text('Retry'),
+                  AppSurfaceCard(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        Icon(
+                          FLucideIcons.alertCircle,
+                          size: 36,
+                          color: tokens.crimson,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Failed to load child clinical profile',
+                          style: typography.body.sm.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: tokens.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            FButton(
+                              variant: .outline,
+                              onPress: () => _onBack(context),
+                              child: const Text('Back to Roster'),
+                            ),
+                            FButton(
+                              onPress: () =>
+                                  ref.invalidate(childDetailProvider(childId)),
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -140,55 +143,223 @@ class ChildDetailScreen extends ConsumerWidget {
   }
 }
 
-class _ChildDetailContent extends StatelessWidget {
-  const _ChildDetailContent({required this.child, required this.onRecordVisit});
+class _BackIconButton extends StatelessWidget {
+  const _BackIconButton({required this.onPress});
 
-  final ChildDetail child;
-  final VoidCallback onRecordVisit;
+  final VoidCallback onPress;
 
   @override
   Widget build(BuildContext context) {
-    // Reusable extracted section instances
+    final tokens = context.visualTokens;
+    return Semantics(
+      button: true,
+      label: 'Back',
+      child: FTappable(
+        key: const Key('child_detail_back_button'),
+        onPress: onPress,
+        builder: (_, _, child) => child!,
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(tokens.inputRadius),
+          ),
+          child: Icon(FLucideIcons.arrowLeft, size: 20, color: tokens.ink),
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailHeaderRow extends StatelessWidget {
+  const _DetailHeaderRow({
+    required this.childName,
+    required this.onBack,
+    required this.onEdit,
+    required this.onVisit,
+  });
+
+  final String childName;
+  final VoidCallback onBack;
+  final VoidCallback onEdit;
+  final VoidCallback onVisit;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final typography = context.theme.typography;
+
+    return Row(
+      children: [
+        _BackIconButton(onPress: onBack),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            'Child Clinical Detail',
+            overflow: TextOverflow.ellipsis,
+            style: AppTheme.displayTextStyle(
+              context,
+              fontSize: 18,
+              color: tokens.ink,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Semantics(
+          button: true,
+          label: 'Edit $childName',
+          child: FTappable(
+            key: const Key('child_detail_edit_button'),
+            onPress: onEdit,
+            builder: (_, _, child) => child!,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 38),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: tokens.surface,
+                borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                border: Border.all(
+                  color: tokens.borderColor,
+                  width: tokens.borderWidth,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(FLucideIcons.edit3, size: 14, color: tokens.ink),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Edit',
+                    style: typography.body.xs.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Semantics(
+          button: true,
+          label: 'Record visit for $childName',
+          child: FTappable(
+            key: const Key('child_detail_record_visit_button'),
+            onPress: onVisit,
+            builder: (_, _, child) => child!,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 38),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: tokens.primary,
+                borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                border: Border.all(
+                  color: tokens.borderColor,
+                  width: tokens.borderWidth,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    FLucideIcons.stethoscope,
+                    size: 14,
+                    color: tokens.onPrimary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Visit',
+                    style: typography.body.xs.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: tokens.onPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChildDetailContent extends StatelessWidget {
+  const _ChildDetailContent({required this.child});
+
+  final ChildDetail child;
+
+  @override
+  Widget build(BuildContext context) {
+    final demographicsCard = ChildDemographicsCard(child: child);
     final kmsCard = KmsCard(child: child);
     final guardianCard = GuardianCard(child: child);
     final immunizationCard = ImmunizationStatusCard(childId: child.id);
     final growthCard = GrowthMeasurementCard(child: child);
     final timelineCard = VisitTimelineCard(child: child);
 
-    return SingleChildScrollView(
-      child: ContentConstraint(
-        maxWidth: 1200,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Prominent Warning Banners for Contraindications and Disabilities
-            _buildAlertBanners(context),
-
-            // Responsive Layout: 1/3 + 2/3 split on Expanded+ (>=840px), stacked on Compact/Medium (<840px)
-            ResponsiveBuilder(
-              compact: _buildStackedLayout(
-                kmsCard: kmsCard,
-                guardianCard: guardianCard,
-                immunizationCard: immunizationCard,
-                growthCard: growthCard,
-                timelineCard: timelineCard,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildAlertBanners(),
+        ResponsiveBuilder(
+          compact: Column(
+            key: const Key('child_detail_stacked_layout'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              demographicsCard,
+              const SizedBox(height: 20),
+              kmsCard,
+              const SizedBox(height: 20),
+              guardianCard,
+              const SizedBox(height: 20),
+              immunizationCard,
+              const SizedBox(height: 20),
+              growthCard,
+              const SizedBox(height: 20),
+              timelineCard,
+            ],
+          ),
+          expanded: Row(
+            key: const Key('child_detail_split_layout'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    demographicsCard,
+                    const SizedBox(height: 20),
+                    kmsCard,
+                    const SizedBox(height: 20),
+                    guardianCard,
+                  ],
+                ),
               ),
-              expanded: _buildSplitLayout(
-                kmsCard: kmsCard,
-                guardianCard: guardianCard,
-                immunizationCard: immunizationCard,
-                growthCard: growthCard,
-                timelineCard: timelineCard,
+              const SizedBox(width: 20),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    immunizationCard,
+                    const SizedBox(height: 20),
+                    growthCard,
+                    const SizedBox(height: 20),
+                    timelineCard,
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
-  Widget _buildAlertBanners(BuildContext context) {
+  Widget _buildAlertBanners() {
     final hasContraindications =
         child.contraindicationNotes != null &&
         child.contraindicationNotes!.trim().isNotEmpty;
@@ -200,95 +371,28 @@ class _ChildDetailContent extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         children: [
           if (hasContraindications)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: AppAlertBanner(
-                key: const Key('contraindication_alert_banner'),
-                tone: AppAlertTone.danger,
-                title: 'CLINICAL CONTRAINDICATION ALERT',
-                message: child.contraindicationNotes!,
-              ),
+            AppAlertBanner(
+              key: const Key('contraindication_alert_banner'),
+              tone: AppAlertTone.danger,
+              icon: FLucideIcons.alertTriangle,
+              title: 'Clinical Contraindications',
+              message: child.contraindicationNotes!,
             ),
+          if (hasContraindications && hasDisability) const SizedBox(height: 12),
           if (hasDisability)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: AppAlertBanner(
-                key: const Key('disability_alert_banner'),
-                tone: AppAlertTone.warning,
-                title: 'RECORDED DISABILITY / SPECIAL CARE',
-                message: child.disability!,
-              ),
+            AppAlertBanner(
+              key: const Key('disability_alert_banner'),
+              tone: AppAlertTone.warning,
+              icon: FLucideIcons.alertCircle,
+              title: 'Special Care / Disability',
+              message: child.disability!,
             ),
         ],
       ),
-    );
-  }
-
-  /// Compact & Medium Viewport (< 840px): Stacked single column
-  Widget _buildStackedLayout({
-    required Widget kmsCard,
-    required Widget guardianCard,
-    required Widget immunizationCard,
-    required Widget growthCard,
-    required Widget timelineCard,
-  }) {
-    return Column(
-      key: const Key('child_detail_stacked_layout'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        kmsCard,
-        const SizedBox(height: 16),
-        guardianCard,
-        const SizedBox(height: 16),
-        immunizationCard,
-        const SizedBox(height: 16),
-        growthCard,
-        const SizedBox(height: 16),
-        timelineCard,
-      ],
-    );
-  }
-
-  /// Expanded Viewport (>= 840px): 1/3 (Left) + 2/3 (Right) two-column split
-  Widget _buildSplitLayout({
-    required Widget kmsCard,
-    required Widget guardianCard,
-    required Widget immunizationCard,
-    required Widget growthCard,
-    required Widget timelineCard,
-  }) {
-    return Row(
-      key: const Key('child_detail_split_layout'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Left Column (1/3 flex: 1): KMS Card, Guardians
-        Expanded(
-          flex: 1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [kmsCard, const SizedBox(height: 16), guardianCard],
-          ),
-        ),
-        const SizedBox(width: 20),
-        // Right Column (2/3 flex: 2): Immunization Matrix, Growth Trend Chart, Visit Timeline
-        Expanded(
-          flex: 2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              immunizationCard,
-              const SizedBox(height: 16),
-              growthCard,
-              const SizedBox(height: 16),
-              timelineCard,
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

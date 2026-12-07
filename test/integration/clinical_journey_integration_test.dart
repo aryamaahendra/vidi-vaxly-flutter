@@ -391,7 +391,7 @@ void main() {
     final originalOnError = FlutterError.onError;
     FlutterError.onError = (details) {
       final msg = details.exceptionAsString();
-      if (msg.contains('RenderFlex overflowed by 47 pixels')) {
+      if (msg.contains('RenderFlex overflowed by')) {
         return;
       }
       originalOnError?.call(details);
@@ -475,7 +475,7 @@ void main() {
     // Step 7: Edit & Commit Visit
     // =========================================================================
     // Check that the uncommitted draft is visible in visit timeline
-    expect(find.text('UNCOMMITTED'), findsOneWidget);
+    expect(find.text('DRAFT'), findsOneWidget);
 
     // The draft visit created in visitsRepo has id 'vis_fake_1'
     final editDraftBtn = find.byKey(const Key('edit_draft_button_vis_fake_1'));

@@ -6,128 +6,79 @@ import '../../../../app/theme.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/visit_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import 'growth_history_table.dart';
 import 'growth_trend_chart.dart';
 import 'kms_card.dart';
 
-/// Growth measurement card providing summary tiles for the latest measurement,
-/// zero-package CustomPaint trend chart, and a chronological history table with deltas.
+/// Growth Trend & History card matching ChildDetailPage.tsx:
+/// Header with record count, trend chart, and divider-separated chronological list with deltas.
 class GrowthMeasurementCard extends ConsumerWidget {
   const GrowthMeasurementCard({super.key, required this.child});
 
   final ChildDetail child;
 
   static String _formatDelta(double? delta, String unit) {
-    if (delta == null) return '—';
-    final sign = delta > 0 ? '+' : '';
+    if (delta == null) return '';
+    final sign = delta >= 0 ? '+' : '';
     return '$sign${delta.toStringAsFixed(1)} $unit';
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.visualTokens;
+    final typography = context.theme.typography;
     final growthHistoryAsync = ref.watch(childGrowthHistoryProvider(child.id));
 
     return AppSurfaceCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: growthHistoryAsync.when(
         data: (points) {
-          // Latest measurement is the last point in the sorted chronological list
-          final latestPoint = points.isNotEmpty ? points.last : null;
+          final reversed = points.reversed.toList();
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  Text(
-                    'Growth Measurements',
-                    style: AppTheme.displayTextStyle(context, fontSize: 17),
-                  ),
-                  if (latestPoint != null)
-                    Text(
-                      'Last: ${KmsCard.formatDate(latestPoint.visitDate)}',
-                      style: AppTheme.monoTextStyle(
-                        context,
-                        fontSize: 12,
-                        color: tokens.inkMuted,
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Summary Tiles (Weight, Height, Head Circumference)
               Row(
                 children: [
                   Expanded(
-                    child: _buildSummaryTile(
-                      context,
-                      label: 'Weight',
-                      value: latestPoint != null
-                          ? '${latestPoint.measurement.weightKg} kg'
-                          : '—',
-                      delta: _formatDelta(latestPoint?.weightDeltaKg, 'kg'),
-                      isPositive: (latestPoint?.weightDeltaKg ?? 0) >= 0,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildSummaryTile(
-                      context,
-                      label: 'Height',
-                      value: latestPoint != null
-                          ? '${latestPoint.measurement.heightCm} cm'
-                          : '—',
-                      delta: _formatDelta(latestPoint?.heightDeltaCm, 'cm'),
-                      isPositive: (latestPoint?.heightDeltaCm ?? 0) >= 0,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildSummaryTile(
-                      context,
-                      label: 'Head Circ.',
-                      value:
-                          latestPoint?.measurement.headCircumferenceCm != null
-                          ? '${latestPoint!.measurement.headCircumferenceCm} cm'
-                          : '—',
-                      delta: _formatDelta(
-                        latestPoint?.headCircumferenceDeltaCm,
-                        'cm',
+                    child: Text(
+                      'Growth Trend & History',
+                      style: AppTheme.displayTextStyle(
+                        context,
+                        fontSize: 16,
+                        color: tokens.ink,
                       ),
-                      isPositive:
-                          (latestPoint?.headCircumferenceDeltaCm ?? 0) >= 0,
+                    ),
+                  ),
+                  Text(
+                    '${points.length} records',
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 12,
+                      color: tokens.inkMuted,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-
-              // Trend Chart
-              GrowthTrendChart(points: points),
-
-              if (points.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                const FDivider(),
-                const SizedBox(height: 16),
-
-                // Measurement History Table with Deltas
+              const SizedBox(height: 12),
+              if (points.isEmpty)
                 Text(
-                  'Measurement History',
-                  style: AppTheme.displayTextStyle(context, fontSize: 15),
-                ),
-                const SizedBox(height: 8),
-
-                GrowthHistoryTable(
-                  points: points,
-                  dateOfBirth: child.dateOfBirth,
-                ),
+                  'No growth measurements recorded yet.',
+                  style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                )
+              else ...[
+                GrowthTrendChart(points: points),
+                const SizedBox(height: 12),
+                Container(height: 1, color: tokens.divider),
+                for (int i = 0; i < reversed.length; i++) ...[
+                  if (i > 0) Container(height: 1, color: tokens.divider),
+                  _GrowthHistoryRow(
+                    point: reversed[i],
+                    previousPoint: i + 1 < reversed.length
+                        ? reversed[i + 1]
+                        : null,
+                    formatDelta: _formatDelta,
+                  ),
+                ],
               ],
             ],
           );
@@ -147,9 +98,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   'Failed to load growth measurements',
-                  style: context.theme.typography.body.sm.copyWith(
-                    color: tokens.crimson,
-                  ),
+                  style: typography.body.sm.copyWith(color: tokens.crimson),
                 ),
               ],
             ),
@@ -158,61 +107,129 @@ class GrowthMeasurementCard extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildSummaryTile(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required String delta,
-    required bool isPositive,
-  }) {
+class _GrowthHistoryRow extends StatelessWidget {
+  const _GrowthHistoryRow({
+    required this.point,
+    required this.previousPoint,
+    required this.formatDelta,
+  });
+
+  final GrowthMeasurementPoint point;
+  final GrowthMeasurementPoint? previousPoint;
+  final String Function(double?, String) formatDelta;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final monoStyle = AppTheme.monoTextStyle(
+      context,
+      fontSize: 12,
+      color: tokens.ink,
+    );
+    final daysSincePrev = previousPoint != null
+        ? point.visitDate.difference(previousPoint!.visitDate).inDays
+        : null;
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(tokens.innerRadius),
-        border: Border.all(color: tokens.borderColor, width: 1.25),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 4,
-            runSpacing: 2,
+          Row(
             children: [
-              Text(
-                label,
-                style: context.theme.typography.body.xs2.copyWith(
-                  color: tokens.inkMuted,
+              Expanded(
+                child: Text(
+                  KmsCard.formatDate(point.visitDate),
+                  style: monoStyle.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
+              if (daysSincePrev != null)
+                Text(
+                  '+${daysSincePrev}d',
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 11,
+                    color: tokens.inkMuted,
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: tokens.ink,
-            ),
-          ),
           const SizedBox(height: 4),
-          Text(
-            delta,
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: isPositive ? tokens.primary : tokens.crimson,
-            ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _MetricPart(
+                prefix: 'W: ',
+                value: '${point.measurement.weightKg.toStringAsFixed(1)} kg',
+                delta: formatDelta(point.weightDeltaKg, 'kg'),
+                isPositive: (point.weightDeltaKg ?? 0) >= 0,
+              ),
+              Text('·', style: monoStyle),
+              _MetricPart(
+                prefix: 'H: ',
+                value: '${point.measurement.heightCm.toStringAsFixed(1)} cm',
+                delta: formatDelta(point.heightDeltaCm, 'cm'),
+                isPositive: (point.heightDeltaCm ?? 0) >= 0,
+              ),
+              if (point.measurement.headCircumferenceCm != null) ...[
+                Text('·', style: monoStyle),
+                _MetricPart(
+                  prefix: 'HC: ',
+                  value:
+                      '${point.measurement.headCircumferenceCm!.toStringAsFixed(1)} cm',
+                  delta: formatDelta(point.headCircumferenceDeltaCm, 'cm'),
+                  isPositive: (point.headCircumferenceDeltaCm ?? 0) >= 0,
+                ),
+              ],
+            ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MetricPart extends StatelessWidget {
+  const _MetricPart({
+    required this.prefix,
+    required this.value,
+    required this.delta,
+    required this.isPositive,
+  });
+
+  final String prefix;
+  final String value;
+  final String delta;
+  final bool isPositive;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final monoStyle = AppTheme.monoTextStyle(
+      context,
+      fontSize: 12,
+      color: tokens.ink,
+    );
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(prefix, style: monoStyle),
+        Text(value, style: monoStyle),
+        if (delta.isNotEmpty) ...[
+          const SizedBox(width: 4),
+          Text(
+            delta,
+            style: monoStyle.copyWith(
+              color: isPositive ? tokens.tealDeep : tokens.crimson,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

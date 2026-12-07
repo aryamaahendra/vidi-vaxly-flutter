@@ -9,32 +9,16 @@ import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/providers/visit_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/status_badge.dart';
 import '../providers/children_providers.dart';
 import 'kms_card.dart';
 
-/// Chronological visit timeline card displaying recorded clinical visits,
-/// administered vaccines, vitals, growth measurements, KIPI adverse events,
-/// draft editing, and commit confirmation dialog.
+/// Chronological Visit Timeline matching ChildDetailPage.tsx:
+/// External header with visit count, individual visit cards (ochreSoft for drafts),
+/// inline Edit Draft / Commit Visit footer, and commit confirmation dialog.
 class VisitTimelineCard extends ConsumerWidget {
   const VisitTimelineCard({super.key, required this.child});
 
   final ChildDetail child;
-
-  void _onRecordVisitPressed(BuildContext context, WidgetRef ref) {
-    final myFacilities = ref.read(myFacilitiesProvider).value ?? const [];
-    if (myFacilities.isEmpty) {
-      showFToast(
-        context: context,
-        title: const Text(
-          'Cannot record visit: You have no assigned health facilities.',
-        ),
-        variant: .destructive,
-      );
-      return;
-    }
-    context.push('/children/${child.id}/visits/new');
-  }
 
   Future<void> _confirmAndCommitDraft(
     BuildContext context,
@@ -52,26 +36,29 @@ class VisitTimelineCard extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Commit Visit Draft?', style: dialogStyle.titleTextStyle),
+              Text('Commit Clinical Visit?', style: dialogStyle.titleTextStyle),
               const SizedBox(height: 8),
               Text(
-                'Are you sure you want to commit this visit draft? This will finalize all administered doses and growth measurements.',
+                'Once committed, this clinical visit becomes permanent and can no longer be edited.',
                 style: dialogStyle.bodyTextStyle,
               ),
               const SizedBox(height: 20),
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  FButton(
-                    variant: .outline,
-                    onPress: () => Navigator.of(ctx).pop(false),
-                    child: const Text('Cancel'),
+                  Expanded(
+                    child: FButton(
+                      variant: .outline,
+                      onPress: () => Navigator.of(ctx).pop(false),
+                      child: const Text('Cancel'),
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  FButton(
-                    key: const Key('confirm_commit_draft_button'),
-                    onPress: () => Navigator.of(ctx).pop(true),
-                    child: const Text('Commit Draft'),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FButton(
+                      key: const Key('confirm_commit_draft_button'),
+                      onPress: () => Navigator.of(ctx).pop(true),
+                      child: const Text('Commit Visit'),
+                    ),
                   ),
                 ],
               ),
@@ -86,7 +73,6 @@ class VisitTimelineCard extends ConsumerWidget {
         final repository = ref.read(visitsRepositoryProvider);
         await repository.commitVisit(visit.id);
 
-        // Invalidate relevant providers to update all child UI sections
         ref.invalidate(childVisitsProvider(child.id));
         ref.invalidate(childGrowthHistoryProvider(child.id));
         ref.invalidate(childPriorImmunizationsProvider(child.id));
@@ -101,7 +87,9 @@ class VisitTimelineCard extends ConsumerWidget {
         if (context.mounted) {
           showFToast(
             context: context,
-            title: const Text('Visit draft successfully committed'),
+            title: const Text(
+              'Visit committed and immunization status updated.',
+            ),
           );
         }
       } catch (e) {
@@ -119,318 +107,334 @@ class VisitTimelineCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.visualTokens;
+    final typography = context.theme.typography;
     final visitsAsync = ref.watch(childVisitsProvider(child.id));
-    final myFacilities = ref.watch(myFacilitiesProvider).value ?? const [];
-    final hasAssignedFacilities = myFacilities.isNotEmpty;
+    final visitCount = visitsAsync.value?.length ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Visit Timeline',
+                style: AppTheme.displayTextStyle(
+                  context,
+                  fontSize: 16,
+                  color: tokens.ink,
+                ),
+              ),
+            ),
+            Text(
+              '$visitCount visits',
+              style: AppTheme.monoTextStyle(
+                context,
+                fontSize: 12,
+                color: tokens.inkMuted,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        visitsAsync.when(
+          data: (visits) {
+            if (visits.isEmpty) {
+              return AppSurfaceCard(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  'No visits recorded yet.',
+                  textAlign: TextAlign.center,
+                  style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                ),
+              );
+            }
+
+            final sortedVisits = List<Visit>.from(visits)
+              ..sort((a, b) => b.visitDate.compareTo(a.visitDate));
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (int i = 0; i < sortedVisits.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  _VisitCard(
+                    childId: child.id,
+                    visit: sortedVisits[i],
+                    onCommit: () =>
+                        _confirmAndCommitDraft(context, ref, sortedVisits[i]),
+                  ),
+                ],
+              ],
+            );
+          },
+          loading: () => const AppSurfaceCard(
+            padding: EdgeInsets.all(24),
+            child: Center(child: FCircularProgress()),
+          ),
+          error: (err, _) => AppSurfaceCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Icon(FLucideIcons.alertCircle, color: tokens.crimson),
+                const SizedBox(height: 8),
+                Text(
+                  'Failed to load visits',
+                  style: typography.body.sm.copyWith(color: tokens.crimson),
+                ),
+                const SizedBox(height: 8),
+                FButton(
+                  variant: .ghost,
+                  onPress: () => ref.invalidate(childVisitsProvider(child.id)),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _VisitCard extends StatelessWidget {
+  const _VisitCard({
+    required this.childId,
+    required this.visit,
+    required this.onCommit,
+  });
+
+  final String childId;
+  final Visit visit;
+  final VoidCallback onCommit;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final typography = context.theme.typography;
+    final isDraft = !visit.isCommitted;
 
     return AppSurfaceCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(14),
+      color: isDraft ? tokens.ochreSoft : tokens.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header: Section title + Record Visit button
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
+          // Header: Date + Status label
+          Row(
             children: [
-              Text(
-                'Visit Timeline',
-                style: AppTheme.displayTextStyle(context, fontSize: 17),
-              ),
-              FButton(
-                key: const Key('timeline_record_visit_button'),
-                prefix: const Icon(FLucideIcons.plus, size: 18),
-                onPress: hasAssignedFacilities
-                    ? () => _onRecordVisitPressed(context, ref)
-                    : () => _onRecordVisitPressed(
+              Icon(FLucideIcons.calendar, size: 14, color: tokens.inkMuted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Row(
+                  children: [
+                    Text(
+                      KmsCard.formatDate(visit.visitDate),
+                      style: AppTheme.monoTextStyle(
                         context,
-                        ref,
-                      ), // Trigger 0-facility guard
-                child: const Text('Record Visit'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          visitsAsync.when(
-            data: (visits) {
-              if (visits.isEmpty) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(vertical: 32),
-                  alignment: Alignment.center,
-                  child: Column(
-                    children: [
-                      context.theme.icons.chevronRight(context),
-                      const SizedBox(height: 8),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.ink,
+                      ),
+                    ),
+                    if (visit.isDateEstimated) ...[
+                      const SizedBox(width: 4),
                       Text(
-                        'No clinical visits recorded yet.',
-                        style: context.theme.typography.body.sm.copyWith(
+                        '(Est.)',
+                        style: typography.body.xs2.copyWith(
                           color: tokens.inkMuted,
                         ),
                       ),
                     ],
-                  ),
-                );
-              }
-
-              // Sort visits newest to oldest for timeline display
-              final sortedVisits = List<Visit>.from(visits)
-                ..sort((a, b) => b.visitDate.compareTo(a.visitDate));
-
-              return Column(
-                children: [
-                  for (int i = 0; i < sortedVisits.length; i++) ...[
-                    _buildVisitTile(
-                      context,
-                      ref,
-                      sortedVisits[i],
-                      isFirst: i == 0,
-                      isLast: i == sortedVisits.length - 1,
-                    ),
-                    if (i < sortedVisits.length - 1) const SizedBox(height: 16),
-                  ],
-                ],
-              );
-            },
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: FCircularProgress(),
-              ),
-            ),
-            error: (err, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    context.theme.icons.circleAlert(context),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Failed to load visits',
-                      style: context.theme.typography.body.sm.copyWith(
-                        color: tokens.crimson,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    FButton(
-                      variant: .ghost,
-                      onPress: () =>
-                          ref.invalidate(childVisitsProvider(child.id)),
-                      child: const Text('Retry'),
-                    ),
                   ],
                 ),
               ),
-            ),
+              Text(
+                isDraft ? 'DRAFT' : 'COMMITTED',
+                style: typography.body.xs.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: isDraft ? tokens.warnText : tokens.tealDeep,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
-  }
+          const SizedBox(height: 8),
 
-  Widget _buildVisitTile(
-    BuildContext context,
-    WidgetRef ref,
-    Visit visit, {
-    required bool isFirst,
-    required bool isLast,
-  }) {
-    final tokens = context.visualTokens;
-    final isCommitted = visit.isCommitted;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: isCommitted
-            ? tokens.paperAlt
-            : tokens.primarySoft.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(tokens.innerRadius),
-        border: Border.all(
-          color: isCommitted ? tokens.borderColor : tokens.primary,
-          width: isCommitted ? tokens.borderWidth : 1.5,
-        ),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Visit Header: Date, Facility, Recorder, Status Badge
+          // Facility · Recorded by · Temperature
           Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.start,
-            spacing: 8,
-            runSpacing: 8,
+            spacing: 6,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      context.theme.icons.chevronRight(context),
-                      Text(
-                        KmsCard.formatDate(visit.visitDate),
-                        style: AppTheme.monoTextStyle(
-                          context,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.ink,
-                        ),
-                      ),
-                      StatusBadge.fromStatus(
-                        isCommitted ? 'COMMITTED' : 'UNCOMMITTED',
-                        compact: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${visit.facility.name} • ${visit.recordedBy.name}',
-                    style: context.theme.typography.body.xs.copyWith(
-                      color: tokens.inkMuted,
-                    ),
-                  ),
-                ],
-              ),
-              // If draft: Edit Draft and Commit Draft buttons
-              if (!isCommitted)
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    FButton(
-                      key: Key('edit_draft_button_${visit.id}'),
-                      variant: .outline,
-                      onPress: () {
-                        context.push(
-                          '/children/${child.id}/visits/${visit.id}/edit',
-                        );
-                      },
-                      child: const Text('Edit Draft'),
-                    ),
-                    FButton(
-                      key: Key('commit_draft_button_${visit.id}'),
-                      onPress: () =>
-                          _confirmAndCommitDraft(context, ref, visit),
-                      child: const Text('Commit Draft'),
-                    ),
-                  ],
+              Text(
+                visit.facility.name,
+                style: typography.body.xs.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: tokens.ink,
                 ),
+              ),
+              Text(
+                '·',
+                style: typography.body.xs.copyWith(color: tokens.inkMuted),
+              ),
+              Text(
+                'By ${visit.recordedBy.name}',
+                style: typography.body.xs.copyWith(color: tokens.inkMuted),
+              ),
+              if (visit.temperature != null) ...[
+                Text(
+                  '·',
+                  style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                ),
+                Text(
+                  '${visit.temperature!.toStringAsFixed(1)}°C',
+                  style: AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
+                    color: tokens.inkMuted,
+                  ),
+                ),
+              ],
             ],
           ),
 
-          // Vitals (Temperature)
-          if (visit.temperature != null) ...[
+          if (visit.immunizations.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Vaccines: ${visit.immunizations.map((i) => '${i.vaccineNameSnapshot} #${i.doseNumber}${i.lotBatch != null && i.lotBatch!.isNotEmpty ? ' (${i.lotBatch})' : ''}').join(', ')}',
+              style: typography.body.xs.copyWith(
+                fontWeight: FontWeight.w600,
+                color: tokens.tealDeep,
+              ),
+            ),
+          ],
+
+          if (visit.growthMeasurement != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Growth: ${['${visit.growthMeasurement!.weightKg.toStringAsFixed(1)} kg', '${visit.growthMeasurement!.heightCm.toStringAsFixed(1)} cm', if (visit.growthMeasurement!.headCircumferenceCm != null) 'HC ${visit.growthMeasurement!.headCircumferenceCm!.toStringAsFixed(1)} cm'].join(' · ')}',
+              style: AppTheme.monoTextStyle(
+                context,
+                fontSize: 12,
+                color: tokens.ink,
+              ),
+            ),
+          ],
+
+          if (visit.kipiReports.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: tokens.coralSoft,
+                borderRadius: BorderRadius.circular(tokens.innerRadius),
+                border: Border.all(color: tokens.dangerBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'KIPI Reports (${visit.kipiReports.length})',
+                    style: typography.body.xs.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: tokens.crimson,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final k in visit.kipiReports)
+                    Text.rich(
+                      TextSpan(
+                        style: typography.body.xs.copyWith(color: tokens.ink),
+                        children: [
+                          TextSpan(
+                            text: k.reactionTypeNameSnapshot,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          if (k.notes != null && k.notes!.isNotEmpty)
+                            TextSpan(text: ' — ${k.notes}'),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+
+          if (isDraft) ...[
+            const SizedBox(height: 10),
+            Container(height: 1, color: tokens.divider),
             const SizedBox(height: 10),
             Row(
               children: [
-                context.theme.icons.chevronRight(context),
-                const SizedBox(width: 6),
-                Text(
-                  'Temperature: ${visit.temperature}°C',
-                  style: AppTheme.monoTextStyle(
-                    context,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.ink,
-                  ),
-                ),
-              ],
-            ),
-          ],
-
-          // Administered Vaccines
-          if (visit.immunizations.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const FDivider(),
-            const SizedBox(height: 8),
-            Text(
-              'Administered Vaccines (${visit.immunizations.length}):',
-              style: context.theme.typography.body.xs.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            for (final imm in visit.immunizations)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    context.theme.icons.check(context),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        '${imm.vaccineNameSnapshot} (Dose ${imm.doseNumber})'
-                        '${imm.lotBatch != null ? ' • Lot: ${imm.lotBatch}' : ''}',
-                        style: context.theme.typography.body.xs,
-                      ),
+                Expanded(
+                  child: FTappable(
+                    key: Key('edit_draft_button_${visit.id}'),
+                    onPress: () => context.push(
+                      '/children/$childId/visits/${visit.id}/edit',
                     ),
-                  ],
-                ),
-              ),
-          ],
-
-          // Growth Measurements
-          if (visit.growthMeasurement != null) ...[
-            const SizedBox(height: 10),
-            const FDivider(),
-            const SizedBox(height: 8),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 6,
-              runSpacing: 2,
-              children: [
-                context.theme.icons.chevronRight(context),
-                Text(
-                  'Growth: ${visit.growthMeasurement!.weightKg} kg, ${visit.growthMeasurement!.heightCm} cm'
-                  '${visit.growthMeasurement!.headCircumferenceCm != null ? ', ${visit.growthMeasurement!.headCircumferenceCm} cm HC' : ''}',
-                  style: AppTheme.monoTextStyle(
-                    context,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: tokens.ink,
-                  ),
-                ),
-              ],
-            ),
-          ],
-
-          // KIPI Reports
-          if (visit.kipiReports.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const FDivider(),
-            const SizedBox(height: 8),
-            Text(
-              'Reported KIPI Adverse Events (${visit.kipiReports.length}):',
-              style: context.theme.typography.body.xs.copyWith(
-                fontWeight: FontWeight.w700,
-                color: tokens.crimson,
-              ),
-            ),
-            const SizedBox(height: 4),
-            for (final kipi in visit.kipiReports)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    context.theme.icons.circleAlert(context),
-                    const SizedBox(width: 6),
-                    Expanded(
+                    builder: (_, _, child) => child!,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 40),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.surface,
+                        borderRadius: BorderRadius.circular(
+                          tokens.buttonRadius,
+                        ),
+                        border: Border.all(
+                          color: tokens.borderColor,
+                          width: tokens.borderWidth,
+                        ),
+                      ),
                       child: Text(
-                        '${kipi.reactionTypeNameSnapshot} for ${kipi.immunizationRecord.vaccineNameSnapshot} Dose ${kipi.immunizationRecord.doseNumber}'
-                        '${kipi.notes != null ? ' — "${kipi.notes}"' : ''}',
-                        style: context.theme.typography.body.xs.copyWith(
-                          color: tokens.crimson,
+                        'Edit Draft',
+                        style: typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FTappable(
+                    key: Key('commit_draft_button_${visit.id}'),
+                    onPress: onCommit,
+                    builder: (_, _, child) => child!,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 40),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.primary,
+                        borderRadius: BorderRadius.circular(
+                          tokens.buttonRadius,
+                        ),
+                        border: Border.all(
+                          color: tokens.borderColor,
+                          width: tokens.borderWidth,
+                        ),
+                      ),
+                      child: Text(
+                        'Commit Visit',
+                        style: typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: tokens.onPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ],
       ),

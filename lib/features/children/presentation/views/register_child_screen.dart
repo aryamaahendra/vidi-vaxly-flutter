@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_guardian_input.dart';
 import '../../../../shared/models/child_registration_result.dart';
@@ -23,7 +22,8 @@ import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/children_providers.dart';
 
-/// Screen for registering a new child with an accompanying guardian (`/children/new`).
+/// Screen for registering a new child with an accompanying guardian (`/children/new`),
+/// matching ChildFormPage.tsx (mode: 'create').
 class RegisterChildScreen extends ConsumerStatefulWidget {
   const RegisterChildScreen({super.key});
 
@@ -39,18 +39,16 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
   final _childNameController = TextEditingController();
   final _childNikController = TextEditingController();
   final _placeOfBirthController = TextEditingController();
-  final _addressController = TextEditingController();
   final _disabilitiesController = TextEditingController();
   final _contraindicationsController = TextEditingController();
 
   DateTime? _dateOfBirth;
-  ChildSex _sex = ChildSex.male;
+  ChildSex _sex = ChildSex.female;
   ChildBloodType? _bloodType;
   String? _childWilayahId;
 
   // Guardian Form Controllers
   ChildRelationshipType _guardianRelationship = ChildRelationshipType.mother;
-  bool _isPrimaryGuardian = true;
   final _guardianNameController = TextEditingController();
   final _guardianNikController = TextEditingController();
   final _guardianPhoneController = TextEditingController();
@@ -117,7 +115,6 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
     _childNameController.dispose();
     _childNikController.dispose();
     _placeOfBirthController.dispose();
-    _addressController.dispose();
     _disabilitiesController.dispose();
     _contraindicationsController.dispose();
 
@@ -126,6 +123,14 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
     _guardianPhoneController.dispose();
     _guardianAddressController.dispose();
     super.dispose();
+  }
+
+  void _onBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/children');
+    }
   }
 
   Future<void> _submit({String? linkExistingGuardianId}) async {
@@ -145,7 +150,6 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
         return;
       }
 
-      // Check child leaf wilayah
       final childWilayahState = ref.read(
         wilayahCascadeFamily('child_domicile'),
       );
@@ -159,7 +163,6 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
       }
       _childWilayahId = childWilayahState.leafWilayahId;
 
-      // Check guardian leaf wilayah if different
       if (!_sameWilayahAsChild) {
         final guardianWilayahState = ref.read(
           wilayahCascadeFamily('guardian_domicile'),
@@ -231,7 +234,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
         case ChildRegistrationSuccess(:final child):
           showFToast(
             context: context,
-            title: Text('Child ${child.name} registered successfully.'),
+            title: Text('Registered ${child.name} (${child.medicalRecordId}).'),
             icon: const Icon(FLucideIcons.check),
           );
           context.pushReplacement('/children/${child.id}');
@@ -272,6 +275,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext, style, animation) {
+        final tokens = dialogContext.visualTokens;
         return FDialog(
           key: const Key('guardian_conflict_dialog'),
           animation: animation,
@@ -281,24 +285,37 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Existing Guardian Found', style: style.titleTextStyle),
-                const SizedBox(height: 8),
-                Text(
-                  'A guardian with this NIK already exists. Do you want to link this child to the existing guardian?',
-                  style: style.bodyTextStyle,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      FLucideIcons.alertTriangle,
+                      size: 20,
+                      color: tokens.crimson,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Existing Guardian Found',
+                            style: style.titleTextStyle,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'A guardian with this NIK already exists. Link this child to the existing guardian profile?',
+                            style: style.bodyTextStyle,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 20),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  runSpacing: 8,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    FButton(
-                      key: const Key('guardian_conflict_cancel_button'),
-                      variant: FButtonVariant.outline,
-                      onPress: () => Navigator.of(dialogContext).pop(),
-                      child: const Text('Cancel'),
-                    ),
                     FButton(
                       key: const Key('guardian_conflict_confirm_button'),
                       onPress: () {
@@ -306,6 +323,13 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         _submit(linkExistingGuardianId: guardianProfileId);
                       },
                       child: const Text('Link to Existing Guardian'),
+                    ),
+                    const SizedBox(height: 8),
+                    FButton(
+                      key: const Key('guardian_conflict_cancel_button'),
+                      variant: FButtonVariant.outline,
+                      onPress: () => Navigator.of(dialogContext).pop(),
+                      child: const Text('Cancel'),
                     ),
                   ],
                 ),
@@ -324,6 +348,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
     showFDialog<void>(
       context: context,
       builder: (dialogContext, style, animation) {
+        final tokens = dialogContext.visualTokens;
         return FDialog(
           key: const Key('duplicate_child_nik_dialog'),
           animation: animation,
@@ -333,23 +358,37 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Duplicate Child NIK', style: style.titleTextStyle),
-                const SizedBox(height: 8),
-                Text(
-                  'A child with this NIK already exists (Medical Record ID: $medicalRecordId).',
-                  style: style.bodyTextStyle,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      FLucideIcons.alertTriangle,
+                      size: 20,
+                      color: tokens.crimson,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Duplicate Child NIK',
+                            style: style.titleTextStyle,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'This NIK is already registered ($medicalRecordId).',
+                            style: style.bodyTextStyle,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 20),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  runSpacing: 8,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    FButton(
-                      variant: FButtonVariant.outline,
-                      onPress: () => Navigator.of(dialogContext).pop(),
-                      child: const Text('Close'),
-                    ),
                     FButton(
                       key: const Key('open_existing_child_button'),
                       onPress: () async {
@@ -357,8 +396,17 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         await _openExistingChildFromConflict(medicalRecordId);
                       },
                       child: Flexible(
-                        child: Text('Open Existing Child ($medicalRecordId)'),
+                        child: Text(
+                          'Open Existing Child ($medicalRecordId)',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
+                    ),
+                    const SizedBox(height: 8),
+                    FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () => Navigator.of(dialogContext).pop(),
+                      child: const Text('Cancel'),
                     ),
                   ],
                 ),
@@ -407,189 +455,206 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
   @override
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
-    final colors = context.theme.colors;
     final tokens = context.visualTokens;
 
     return FScaffold(
-      header: FHeader.nested(
-        title: const Text('Register Child'),
-        prefixes: [
-          FHeaderAction.back(
-            onPress: () {
-              if (context.canPop()) context.pop();
-            },
-          ),
-        ],
-      ),
+      childPad: false,
       child: SafeArea(
-        top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 20),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
           child: ContentConstraint(
             maxWidth: 800,
+            padding: EdgeInsets.zero,
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Row(
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: 'Cancel and go back',
+                        child: FTappable(
+                          onPress: _onBack,
+                          builder: (_, _, child) => child!,
+                          child: Container(
+                            constraints: const BoxConstraints(
+                              minWidth: 40,
+                              minHeight: 40,
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              FLucideIcons.arrowLeft,
+                              size: 20,
+                              color: tokens.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Register Child',
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.displayTextStyle(
+                            context,
+                            fontSize: 20,
+                            color: tokens.ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
                   if (_errorMessage != null) ...[
                     AppAlertBanner(
                       key: const Key('register_child_error_banner'),
                       tone: AppAlertTone.danger,
                       message: _errorMessage!,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                   ],
 
-                  // 1. Child Demographics Card
+                  // Section 1: Child Demographics
                   AppSurfaceCard(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
                           'Child Demographics',
-                          style: typography.display.xs.copyWith(
-                            color: tokens.primary,
-                            fontWeight: FontWeight.w600,
+                          style: AppTheme.displayTextStyle(
+                            context,
+                            fontSize: 15,
+                            color: tokens.ink,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         FTextFormField(
                           key: const Key('child_full_name_field'),
                           control: FTextFieldControl.managed(
                             controller: _childNameController,
                           ),
-                          label: const Text('Child Full Name *'),
-                          hint: 'Enter full name',
-                          prefixBuilder: (context, style, states) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 12,
-                            ),
-                            child: Icon(
-                              FLucideIcons.user,
-                              size: 18,
-                              color: colors.mutedForeground,
-                            ),
-                          ),
+                          label: const Text('Full Name *'),
+                          hint: 'Child full name',
                           textInputAction: TextInputAction.next,
                           validator: (v) => v == null || v.trim().isEmpty
-                              ? 'Child full name is required'
+                              ? 'Child full name is required.'
                               : null,
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
-                        // NIK & DOB
-                        FTextFormField(
-                          key: const Key('child_nik_field'),
-                          control: FTextFieldControl.managed(
-                            controller: _childNikController,
-                          ),
-                          label: const Text('Child NIK (Optional)'),
-                          hint: '16-digit NIK',
-                          prefixBuilder: (context, style, states) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 12,
-                            ),
-                            child: Icon(
-                              FLucideIcons.idCard,
-                              size: 18,
-                              color: colors.mutedForeground,
-                            ),
-                          ),
-                          keyboardType: TextInputType.number,
-                          textInputAction: TextInputAction.next,
-                          validator: (v) {
-                            final text = v?.trim() ?? '';
-                            if (text.isNotEmpty &&
-                                !RegExp(r'^\d{16}$').hasMatch(text)) {
-                              return 'NIK must be exactly 16 digits';
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final twoCols = constraints.maxWidth >= 720;
+                            final nikField = FTextFormField(
+                              key: const Key('child_nik_field'),
+                              control: FTextFieldControl.managed(
+                                controller: _childNikController,
+                              ),
+                              label: const Text('NIK (16 digits)'),
+                              hint: 'Optional',
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.next,
+                              validator: (v) {
+                                final text = v?.trim() ?? '';
+                                if (text.isNotEmpty &&
+                                    !RegExp(r'^\d{16}$').hasMatch(text)) {
+                                  return 'NIK must be 16 digits';
+                                }
+                                return null;
+                              },
+                            );
+                            final dobField = AppDatePickerField(
+                              key: const Key('child_dob_picker'),
+                              label: 'Date of Birth *',
+                              value: _dateOfBirth,
+                              onChanged: (picked) {
+                                setState(() {
+                                  _dateOfBirth = picked == null
+                                      ? null
+                                      : DateTime.utc(
+                                          picked.year,
+                                          picked.month,
+                                          picked.day,
+                                        );
+                                });
+                              },
+                            );
+
+                            if (twoCols) {
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: nikField),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: dobField),
+                                ],
+                              );
                             }
-                            return null;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                nikField,
+                                const SizedBox(height: 14),
+                                dobField,
+                              ],
+                            );
                           },
                         ),
-                        const SizedBox(height: 16),
-                        AppDatePickerField(
-                          key: const Key('child_dob_picker'),
-                          label: 'Date of Birth *',
-                          value: _dateOfBirth,
-                          onChanged: (picked) {
-                            setState(() {
-                              // Normalize to strict UTC midnight to avoid timezone day-shifts.
-                              _dateOfBirth = picked == null
-                                  ? null
-                                  : DateTime.utc(
-                                      picked.year,
-                                      picked.month,
-                                      picked.day,
-                                    );
-                            });
-                          },
-                        ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
-                        // Sex Selection
                         Text(
                           'Sex *',
-                          style: typography.body.sm.copyWith(
-                            color: colors.foreground,
-                            fontWeight: FontWeight.w500,
+                          style: typography.body.xs.copyWith(
+                            color: tokens.ink,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         AppSegmentedControl<ChildSex>(
                           options: const [
                             AppSegmentOption(
                               value: ChildSex.male,
-                              label: 'Boy (Laki-laki)',
+                              label: 'Male',
                             ),
                             AppSegmentOption(
                               value: ChildSex.female,
-                              label: 'Girl (Perempuan)',
+                              label: 'Female',
                             ),
                           ],
                           selected: _sex,
                           onChanged: (val) => setState(() => _sex = val),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
-                        // Place of Birth & Blood Type
                         LayoutBuilder(
                           builder: (context, constraints) {
-                            final wide =
-                                constraints.maxWidth >= Breakpoints.medium;
+                            final twoCols = constraints.maxWidth >= 340;
                             final pobField = FTextFormField(
                               key: const Key('child_pob_field'),
                               control: FTextFieldControl.managed(
                                 controller: _placeOfBirthController,
                               ),
                               label: const Text('Place of Birth'),
-                              hint: 'City / Regency',
-                              prefixBuilder: (context, style, states) =>
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 12,
-                                    ),
-                                    child: Icon(
-                                      FLucideIcons.mapPin,
-                                      size: 18,
-                                      color: colors.mutedForeground,
-                                    ),
-                                  ),
+                              hint: 'Optional',
                               textInputAction: TextInputAction.next,
                             );
 
-                            final bloodField = FSelect<ChildBloodType>(
+                            final bloodField = FSelect<ChildBloodType?>(
                               key: const Key('child_blood_type_dropdown'),
                               label: const Text('Blood Type'),
-                              hint: 'Select blood type',
+                              hint: 'Unknown',
                               control: FSelectControl.lifted(
                                 value: _bloodType,
                                 onChange: (val) =>
                                     setState(() => _bloodType = val),
                               ),
                               items: const {
+                                'Unknown': null,
                                 'A': ChildBloodType.a,
                                 'B': ChildBloodType.b,
                                 'AB': ChildBloodType.ab,
@@ -597,12 +662,12 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               },
                             );
 
-                            if (wide) {
+                            if (twoCols) {
                               return Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(child: pobField),
-                                  const SizedBox(width: 16),
+                                  const SizedBox(width: 12),
                                   Expanded(child: bloodField),
                                 ],
                               );
@@ -611,219 +676,122 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 pobField,
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 14),
                                 bloodField,
                               ],
                             );
                           },
                         ),
-                        const SizedBox(height: 16),
-
-                        // Child Domicile Wilayah
-                        CascadingWilayahPicker(
-                          scope: 'child_domicile',
-                          keyPrefix: 'child_wilayah_picker_',
-                          labelText: 'Child Domicile (Wilayah) *',
-                          onChanged: (wilayah) {
-                            _childWilayahId = wilayah?.id;
-                          },
-                        ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         FTextFormField(
                           key: const Key('child_disabilities_field'),
                           control: FTextFieldControl.managed(
                             controller: _disabilitiesController,
                           ),
-                          label: const Text('Disabilities (Optional)'),
-                          hint: 'Specify if any',
-                          prefixBuilder: (context, style, states) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 12,
-                            ),
-                            child: Icon(
-                              FLucideIcons.accessibility,
-                              size: 18,
-                              color: colors.mutedForeground,
-                            ),
-                          ),
+                          label: const Text('Disability / Special Care Notes'),
+                          hint: 'Optional special care or disability notes',
+                          maxLines: 2,
                           textInputAction: TextInputAction.next,
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         FTextFormField(
                           key: const Key('child_contraindications_field'),
                           control: FTextFieldControl.managed(
                             controller: _contraindicationsController,
                           ),
-                          label: const Text(
-                            'Contraindication Notes (Optional)',
-                          ),
-                          hint: 'Allergies or medical contraindications',
-                          prefixBuilder: (context, style, states) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 12,
-                            ),
-                            child: Icon(
-                              FLucideIcons.triangleAlert,
-                              size: 18,
-                              color: colors.mutedForeground,
-                            ),
-                          ),
+                          label: const Text('Contraindication Notes'),
+                          hint: 'Optional clinical contraindications',
                           maxLines: 2,
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
+                        Container(height: 1, color: tokens.divider),
+                        const SizedBox(height: 14),
 
-                        FTextFormField(
-                          key: const Key('child_address_field'),
-                          control: FTextFieldControl.managed(
-                            controller: _addressController,
-                          ),
-                          label: const Text('Street Address (Optional)'),
-                          hint: 'Street, RT/RW, house number',
-                          prefixBuilder: (context, style, states) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 12,
-                            ),
-                            child: Icon(
-                              FLucideIcons.house,
-                              size: 18,
-                              color: colors.mutedForeground,
-                            ),
-                          ),
-                          maxLines: 2,
+                        CascadingWilayahPicker(
+                          scope: 'child_domicile',
+                          keyPrefix: 'child_wilayah_picker_',
+                          labelText: 'Child Domicile Wilayah *',
+                          onChanged: (wilayah) {
+                            _childWilayahId = wilayah?.id;
+                          },
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
-                  // 2. Guardian Details Card
+                  // Section 2: Primary Guardian
                   AppSurfaceCard(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Guardian Details',
-                          style: typography.display.xs.copyWith(
-                            color: tokens.primary,
-                            fontWeight: FontWeight.w600,
+                          'Primary Guardian',
+                          style: AppTheme.displayTextStyle(
+                            context,
+                            fontSize: 15,
+                            color: tokens.ink,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final wide =
-                                constraints.maxWidth >= Breakpoints.medium;
-                            final relField = FSelect<ChildRelationshipType>(
-                              key: const Key('guardian_relationship_dropdown'),
-                              label: const Text('Relationship to Child *'),
-                              control: FSelectControl.lifted(
-                                value: _guardianRelationship,
-                                onChange: (val) {
-                                  if (val != null) {
-                                    setState(() => _guardianRelationship = val);
-                                  }
-                                },
-                              ),
-                              items: const {
-                                'Mother': ChildRelationshipType.mother,
-                                'Father': ChildRelationshipType.father,
-                                'Guardian': ChildRelationshipType.guardian,
-                                'Grandmother':
-                                    ChildRelationshipType.grandmother,
-                                'Grandfather':
-                                    ChildRelationshipType.grandfather,
-                              },
-                            );
-
-                            final primarySwitch = FSwitch(
-                              key: const Key('guardian_is_primary_switch'),
-                              label: const Text('Primary Guardian'),
-                              value: _isPrimaryGuardian,
-                              onChange: (val) =>
-                                  setState(() => _isPrimaryGuardian = val),
-                            );
-
-                            if (wide) {
-                              return Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Expanded(flex: 3, child: relField),
-                                  const SizedBox(width: 16),
-                                  Expanded(flex: 2, child: primarySwitch),
-                                ],
-                              );
-                            }
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                relField,
-                                const SizedBox(height: 12),
-                                primarySwitch,
-                              ],
-                            );
+                        FSelect<ChildRelationshipType>(
+                          key: const Key('guardian_relationship_dropdown'),
+                          label: const Text('Relationship'),
+                          control: FSelectControl.lifted(
+                            value: _guardianRelationship,
+                            onChange: (val) {
+                              if (val != null) {
+                                setState(() => _guardianRelationship = val);
+                              }
+                            },
+                          ),
+                          items: const {
+                            'Mother': ChildRelationshipType.mother,
+                            'Father': ChildRelationshipType.father,
+                            'Guardian': ChildRelationshipType.guardian,
+                            'Grandmother': ChildRelationshipType.grandmother,
+                            'Grandfather': ChildRelationshipType.grandfather,
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         FTextFormField(
                           key: const Key('guardian_full_name_field'),
                           control: FTextFieldControl.managed(
                             controller: _guardianNameController,
                           ),
-                          label: const Text('Guardian Full Name *'),
-                          hint: 'Enter guardian name',
-                          prefixBuilder: (context, style, states) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 12,
-                            ),
-                            child: Icon(
-                              FLucideIcons.user,
-                              size: 18,
-                              color: colors.mutedForeground,
-                            ),
-                          ),
+                          label: const Text('Guardian Full Name'),
+                          hint: 'Guardian name',
                           textInputAction: TextInputAction.next,
                           validator: (v) => v == null || v.trim().isEmpty
-                              ? 'Guardian full name is required'
+                              ? 'Guardian full name is required.'
                               : null,
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         LayoutBuilder(
                           builder: (context, constraints) {
-                            final wide =
-                                constraints.maxWidth >= Breakpoints.medium;
+                            final twoCols = constraints.maxWidth >= 720;
                             final nikField = FTextFormField(
                               key: const Key('guardian_nik_field'),
                               control: FTextFieldControl.managed(
                                 controller: _guardianNikController,
                               ),
-                              label: const Text('Guardian NIK *'),
-                              hint: '16-digit NIK',
-                              prefixBuilder: (context, style, states) =>
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 12,
-                                    ),
-                                    child: Icon(
-                                      FLucideIcons.idCard,
-                                      size: 18,
-                                      color: colors.mutedForeground,
-                                    ),
-                                  ),
+                              label: const Text('Guardian NIK'),
+                              hint: '16 digits',
                               keyboardType: TextInputType.number,
                               textInputAction: TextInputAction.next,
                               validator: (v) {
                                 final text = v?.trim() ?? '';
                                 if (text.isEmpty) {
-                                  return 'Guardian NIK is required';
+                                  return 'Guardian NIK is required.';
                                 }
                                 if (!RegExp(r'^\d{16}$').hasMatch(text)) {
-                                  return 'NIK must be exactly 16 digits';
+                                  return 'NIK must be 16 digits';
                                 }
                                 return null;
                               },
@@ -834,32 +802,21 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               control: FTextFieldControl.managed(
                                 controller: _guardianPhoneController,
                               ),
-                              label: const Text('Guardian Phone *'),
-                              hint: '+628xxxxxxxxxx',
-                              prefixBuilder: (context, style, states) =>
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 12,
-                                    ),
-                                    child: Icon(
-                                      FLucideIcons.phone,
-                                      size: 18,
-                                      color: colors.mutedForeground,
-                                    ),
-                                  ),
+                              label: const Text('Phone Number'),
+                              hint: '0812-xxxx-xxxx',
                               keyboardType: TextInputType.phone,
                               textInputAction: TextInputAction.next,
                               validator: (v) => v == null || v.trim().isEmpty
-                                  ? 'Guardian phone is required'
+                                  ? 'Phone number is required.'
                                   : null,
                             );
 
-                            if (wide) {
+                            if (twoCols) {
                               return Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(child: nikField),
-                                  const SizedBox(width: 16),
+                                  const SizedBox(width: 12),
                                   Expanded(child: phoneField),
                                 ],
                               );
@@ -868,50 +825,41 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 nikField,
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 14),
                                 phoneField,
                               ],
                             );
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         FTextFormField(
                           key: const Key('guardian_address_field'),
                           control: FTextFieldControl.managed(
                             controller: _guardianAddressController,
                           ),
-                          label: const Text('Guardian Address (Optional)'),
-                          hint: 'Street, RT/RW, house number',
-                          prefixBuilder: (context, style, states) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 12,
-                            ),
-                            child: Icon(
-                              FLucideIcons.house,
-                              size: 18,
-                              color: colors.mutedForeground,
-                            ),
-                          ),
+                          label: const Text('Street Address'),
+                          hint: 'Optional street address',
                           maxLines: 2,
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         FCheckbox(
                           key: const Key('same_wilayah_checkbox'),
-                          label: const Text('Same Wilayah as Child'),
+                          label: const Text('Guardian Wilayah same as child'),
                           value: _sameWilayahAsChild,
                           onChange: (val) =>
                               setState(() => _sameWilayahAsChild = val),
                         ),
 
                         if (!_sameWilayahAsChild) ...[
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 14),
+                          Container(height: 1, color: tokens.divider),
+                          const SizedBox(height: 14),
                           CascadingWilayahPicker(
                             scope: 'guardian_domicile',
                             keyPrefix: 'guardian_wilayah_picker_',
-                            labelText:
-                                'Guardian Domicile (4 Levels, Required) *',
+                            labelText: 'Guardian Domicile Wilayah',
                             onChanged: (wilayah) {
                               _guardianWilayahId = wilayah?.id;
                             },
@@ -920,20 +868,19 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
-                  // Submit Button
                   FButton(
                     key: const Key('register_child_submit_button'),
+                    size: FButtonSizeVariant.lg,
                     onPress: _isSubmitting ? null : () => _submit(),
                     prefix: _isSubmitting
                         ? const FCircularProgress()
-                        : const Icon(FLucideIcons.check),
+                        : const Icon(FLucideIcons.check, size: 16),
                     child: Text(
                       _isSubmitting ? 'Registering...' : 'Register Child',
                     ),
                   ),
-                  const SizedBox(height: 40),
                 ],
               ),
             ),

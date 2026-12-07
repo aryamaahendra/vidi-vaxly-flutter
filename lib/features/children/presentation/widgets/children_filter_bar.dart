@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart' show OutlineInputBorder;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,7 @@ import '../providers/children_providers.dart';
 /// Scope identifier for the Children roster Wilayah cascading picker state.
 const String kChildrenWilayahScope = 'children_roster_wilayah';
 
-const double _kFilterControlHeight = 48;
+const double _kFilterControlHeight = 44;
 
 /// Search & filter bar for the Children roster, matching `ChildrenPage.tsx`.
 ///
@@ -248,13 +249,24 @@ class _ChildrenSearchField extends StatelessWidget {
       valueListenable: controller,
       builder: (context, value, _) {
         final hasText = value.text.isNotEmpty;
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: _kFilterControlHeight),
-          child: FTextField(
-            key: const Key('children_search_input'),
-            control: FTextFieldControl.managed(controller: controller),
-            hint: hintText,
-            textInputAction: TextInputAction.search,
+        return FTextField(
+          key: const Key('children_search_input'),
+          control: FTextFieldControl.managed(controller: controller),
+          hint: hintText,
+          textInputAction: TextInputAction.search,
+          style: .delta(
+            border: .delta([
+              .all(
+                OutlineInputBorder(
+                  borderSide: BorderSide(
+                    color: tokens.borderColor,
+                    width: tokens.borderWidth,
+                  ),
+                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                ),
+              ),
+            ]),
+          ),
           prefixBuilder: (context, style, variants) => Padding(
             padding: const EdgeInsets.only(left: 12, right: 6),
             child: Icon(FLucideIcons.search, color: tokens.inkMuted, size: 16),
@@ -275,7 +287,6 @@ class _ChildrenSearchField extends StatelessWidget {
                 )
               : null,
           onSubmit: onSubmitted,
-          ),
         );
       },
     );

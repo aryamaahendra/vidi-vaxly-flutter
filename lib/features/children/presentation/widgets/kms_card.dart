@@ -1,19 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forui/forui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_detail.dart';
-import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/initials_avatar.dart';
 import '../providers/children_providers.dart';
 
-/// KMS Card displaying child identification, demographic details, Wilayah,
-/// primary guardian summary, and rendered Code 128 barcode + QR code SVGs.
+/// KMS Identification Card matching ChildDetailPage.tsx:
+/// Header with Fullscreen KMS button, QR code on left, Copy MRID + Code 128 barcode on right.
 class KmsCard extends ConsumerWidget {
   const KmsCard({super.key, required this.child, this.allowFullscreen = true});
 
@@ -56,215 +54,84 @@ class KmsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.theme.colors;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final barcodeAsync = ref.watch(childBarcodeSvgProvider(child.id));
     final qrCodeAsync = ref.watch(childQrCodeSvgProvider(child.id));
 
-    final primaryGuardian = child.guardians.isNotEmpty
-        ? child.guardians.first
-        : null;
-
     return AppSurfaceCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top row: Header + Fullscreen action button
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InitialsAvatar(
-                name: child.name,
-                seed: child.medicalRecordId,
-                size: 46,
-              ),
-              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      child.name,
-                      key: const Key('kms_child_name'),
-                      style: AppTheme.displayTextStyle(context, fontSize: 20),
-                    ),
-                    const SizedBox(height: 6),
-                    // Medical Record ID pill with copy button
-                    GestureDetector(
-                      key: const Key('copy_mrid_button'),
-                      onTap: () => _copyMedicalRecordId(context),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: tokens.paperAlt,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: tokens.borderColor),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            context.theme.icons.chevronRight(context),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                child.medicalRecordId,
-                                key: const Key('kms_child_mrid'),
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTheme.monoTextStyle(
-                                  context,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: tokens.ink,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            context.theme.icons.check(context),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'KMS Identification Card',
+                  style: AppTheme.displayTextStyle(
+                    context,
+                    fontSize: 16,
+                    color: tokens.ink,
+                  ),
                 ),
               ),
               if (allowFullscreen) ...[
                 const SizedBox(width: 8),
-                FButton.icon(
+                FTappable(
                   key: const Key('kms_fullscreen_button'),
-                  variant: .secondary,
-                  onPress: () {
-                    context.push('/children/${child.id}/kms');
-                  },
-                  child: const Icon(FLucideIcons.maximize2),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 16),
-          const FDivider(),
-          const SizedBox(height: 16),
-
-          // Demographics & Clinical Information
-          Wrap(
-            spacing: 16,
-            runSpacing: 12,
-            children: [
-              _buildInfoItem(
-                context,
-                context.theme,
-                label: 'Date of Birth',
-                value: formatDate(child.dateOfBirth),
-              ),
-              _buildInfoItem(
-                context,
-                context.theme,
-                label: 'Age',
-                value: formatAge(child.dateOfBirth),
-              ),
-              _buildInfoItem(
-                context,
-                context.theme,
-                label: 'Sex',
-                value: child.sex == ChildSex.male ? 'Male' : 'Female',
-              ),
-              if (child.bloodType != null)
-                _buildInfoItem(
-                  context,
-                  context.theme,
-                  label: 'Blood Type',
-                  value: child.bloodType!.toWire(),
-                ),
-              _buildInfoItem(
-                context,
-                context.theme,
-                label: 'Wilayah',
-                value: child.wilayah.name,
-              ),
-              if (primaryGuardian != null)
-                _buildInfoItem(
-                  context,
-                  context.theme,
-                  label: 'Guardian',
-                  value:
-                      '${primaryGuardian.name} (${primaryGuardian.relationshipType.name})',
-                ),
-            ],
-          ),
-
-          const SizedBox(height: 20),
-          const FDivider(),
-          const SizedBox(height: 16),
-
-          // Barcode & QR Code Section with explicit safe bounds
-          Row(
-            children: [
-              // Barcode Container (Flexible)
-              Expanded(
-                flex: 3,
-                child: Container(
-                  height: 84,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    // Why: high-contrast white surface required for reliable barcode scanning.
-                    // Why: high-contrast white surface required for reliable QR scanning.
-                    color: const Color(0xFFFFFFFF),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: colors.border),
-                  ),
-                  alignment: Alignment.center,
-                  child: barcodeAsync.when(
-                    data: (svgString) => SvgPicture.string(
-                      svgString,
-                      key: const Key('kms_barcode_svg'),
-                      fit: BoxFit.contain,
-                      height: 64,
+                  onPress: () => context.push('/children/${child.id}/kms'),
+                  builder: (_, _, child) => child!,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 38),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
                     ),
-                    loading: () => const Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: FCircularProgress(),
+                    decoration: BoxDecoration(
+                      color: tokens.ochreSoft,
+                      borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                      border: Border.all(
+                        color: tokens.borderColor,
+                        width: tokens.borderWidth,
                       ),
                     ),
-                    error: (_, _) => Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          FLucideIcons.qrCode,
-                          size: 48,
-                          color: tokens.inkMuted,
+                          FLucideIcons.maximize2,
+                          size: 14,
+                          color: tokens.warnText,
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Barcode unavailable',
+                          'Fullscreen KMS',
                           style: typography.body.xs.copyWith(
-                            color: tokens.crimson,
+                            fontWeight: FontWeight.w700,
+                            color: tokens.warnText,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              // QR Code Container (Square)
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // QR Code Box (high-contrast white background for reliable scanning)
               Container(
-                width: 84,
-                height: 84,
+                width: 108,
+                height: 108,
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  // Why: high-contrast white surface required for reliable QR scanning.
                   color: const Color(0xFFFFFFFF),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colors.border),
+                  borderRadius: BorderRadius.circular(tokens.inputRadius),
+                  border: Border.all(color: tokens.borderColor),
                 ),
                 alignment: Alignment.center,
                 child: qrCodeAsync.when(
@@ -272,60 +139,123 @@ class KmsCard extends ConsumerWidget {
                     svgString,
                     key: const Key('kms_qr_svg'),
                     fit: BoxFit.contain,
-                    width: 72,
-                    height: 72,
+                    width: 96,
+                    height: 96,
                   ),
-                  loading: () => const Center(
-                    child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: FCircularProgress(),
+                  loading: () => const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: FCircularProgress(),
+                  ),
+                  error: (_, _) => Icon(
+                    FLucideIcons.alertCircle,
+                    size: 24,
+                    color: tokens.crimson,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FTappable(
+                      key: const Key('copy_mrid_button'),
+                      onPress: () => _copyMedicalRecordId(context),
+                      builder: (_, _, child) => child!,
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 36),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.paper,
+                          borderRadius: BorderRadius.circular(
+                            tokens.buttonRadius,
+                          ),
+                          border: Border.all(
+                            color: tokens.borderColor,
+                            width: tokens.borderWidth,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                child.medicalRecordId,
+                                key: const Key('kms_child_mrid'),
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTheme.monoTextStyle(
+                                  context,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              FLucideIcons.copy,
+                              size: 14,
+                              color: tokens.ink,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                  error: (_, _) => context.theme.icons.circleAlert(context),
+                    const SizedBox(height: 8),
+                    // Code 128 Barcode Box (high-contrast white background for reliable scanning)
+                    Container(
+                      height: 56,
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFFFF),
+                        borderRadius: BorderRadius.circular(tokens.innerRadius),
+                        border: Border.all(color: tokens.borderColor),
+                      ),
+                      alignment: Alignment.center,
+                      child: barcodeAsync.when(
+                        data: (svgString) => SvgPicture.string(
+                          svgString,
+                          key: const Key('kms_barcode_svg'),
+                          fit: BoxFit.contain,
+                          height: 44,
+                        ),
+                        loading: () => const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: FCircularProgress(),
+                        ),
+                        error: (_, _) => Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              FLucideIcons.qrCode,
+                              size: 20,
+                              color: tokens.inkMuted,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Barcode unavailable',
+                                overflow: TextOverflow.ellipsis,
+                                style: typography.body.xs.copyWith(
+                                  color: tokens.crimson,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildInfoItem(
-    BuildContext context,
-    FThemeData theme, {
-    required String label,
-    required String value,
-  }) {
-    final tokens = context.visualTokens;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        const SizedBox(width: 6),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: theme.typography.body.xs2.copyWith(
-                  color: tokens.inkMuted,
-                ),
-              ),
-              Text(
-                value,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

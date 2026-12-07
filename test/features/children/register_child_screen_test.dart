@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/features/children/data/models/child_registration_result.dart';
 import 'package:my_app/features/children/presentation/views/register_child_screen.dart';
@@ -89,7 +90,7 @@ void main() {
         localizationsDelegates: FLocalizations.localizationsDelegates,
         supportedLocales: FLocalizations.supportedLocales,
         builder: (context, child) => FTheme(
-          data: FTheme.neutral.light.touch,
+          data: AppTheme.buildForui(ColorThemeId.sage),
           child: FToaster(child: child!),
         ),
       ),
@@ -117,7 +118,7 @@ void main() {
       await tester.tap(find.byKey(const Key('register_child_submit_button')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Child full name is required'), findsOneWidget);
+      expect(find.text('Child full name is required.'), findsOneWidget);
       expect(fakeRepo.createChildCallCount, 0);
     },
   );
@@ -137,10 +138,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Default: same wilayah is checked -> no second picker
-      expect(
-        find.text('Guardian Domicile (4 Levels, Required) *'),
-        findsNothing,
-      );
+      expect(find.text('Guardian Domicile Wilayah'), findsNothing);
 
       // Uncheck "Same Wilayah as Child"
       await tester.ensureVisible(
@@ -150,10 +148,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Second picker appears
-      expect(
-        find.text('Guardian Domicile (4 Levels, Required) *'),
-        findsOneWidget,
-      );
+      expect(find.text('Guardian Domicile Wilayah'), findsOneWidget);
       expect(
         find.byKey(const Key('guardian_wilayah_picker_provinsi')),
         findsOneWidget,
@@ -163,10 +158,7 @@ void main() {
       await tester.tap(find.byKey(const Key('same_wilayah_checkbox')));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Guardian Domicile (4 Levels, Required) *'),
-        findsNothing,
-      );
+      expect(find.text('Guardian Domicile Wilayah'), findsNothing);
     },
   );
 
@@ -245,7 +237,7 @@ void main() {
       expect(find.byKey(const Key('guardian_conflict_dialog')), findsOneWidget);
       expect(
         find.text(
-          'A guardian with this NIK already exists. Do you want to link this child to the existing guardian?',
+          'A guardian with this NIK already exists. Link this child to the existing guardian profile?',
         ),
         findsOneWidget,
       );
@@ -358,9 +350,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text(
-          'A child with this NIK already exists (Medical Record ID: IMN-2024-99999).',
-        ),
+        find.text('This NIK is already registered (IMN-2024-99999).'),
         findsOneWidget,
       );
       expect(

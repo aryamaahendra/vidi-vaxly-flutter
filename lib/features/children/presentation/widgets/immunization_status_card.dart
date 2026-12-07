@@ -6,10 +6,10 @@ import '../../../../app/theme.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/status_badge.dart';
 
-/// Card displaying overall immunization status, progress toward complete series,
-/// overdue and next-due vaccine callouts, and the full schedule dose matrix.
+/// Immunization Schedule card matching ChildDetailPage.tsx:
+/// Header with completion ratio, progress bar, overdue & next-due callouts,
+/// and 2-column vaccine dose matrix.
 class ImmunizationStatusCard extends ConsumerWidget {
   const ImmunizationStatusCard({super.key, required this.childId});
 
@@ -31,233 +31,145 @@ class ImmunizationStatusCard extends ConsumerWidget {
     );
 
     return AppSurfaceCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: statusAsync.when(
         data: (status) {
           final series = status.seriesCompletion;
           final totalSeries = series?.totalSeries ?? 0;
           final completedSeries = series?.completedSeries ?? 0;
           final progress = totalSeries > 0
-              ? (completedSeries / totalSeries)
+              ? (completedSeries / totalSeries).clamp(0.0, 1.0)
               : 0.0;
+          final percent = (progress * 100).round();
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header with Section Title and Overall Status Badge
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
+              Row(
                 children: [
-                  Text(
-                    'Immunization Status',
-                    style: AppTheme.displayTextStyle(context, fontSize: 17),
+                  Expanded(
+                    child: Text(
+                      'Immunization Schedule',
+                      style: AppTheme.displayTextStyle(
+                        context,
+                        fontSize: 16,
+                        color: tokens.ink,
+                      ),
+                    ),
                   ),
-                  StatusBadge.fromStatus(status.childOverallStatus.toWire()),
+                  Text(
+                    '$completedSeries/$totalSeries ($percent%)',
+                    key: const Key('series_completion_text'),
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.tealDeep,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
-              // Series Completion Progress Bar
-              if (series != null && totalSeries > 0) ...[
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 4,
+              // Progress bar
+              Container(
+                key: const Key('series_progress_indicator'),
+                height: 10,
+                decoration: BoxDecoration(
+                  color: tokens.paperAlt,
+                  borderRadius: BorderRadius.circular(tokens.badgeRadius),
+                  border: Border.all(color: tokens.borderColor),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: progress,
+                  child: Container(color: tokens.primary),
+                ),
+              ),
+
+              if (status.overdueDoses.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  key: const Key('overdue_callout_banner'),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: tokens.coralSoft,
+                    borderRadius: BorderRadius.circular(tokens.inputRadius),
+                    border: Border.all(color: tokens.borderColor),
+                  ),
+                  child: Text.rich(
+                    TextSpan(
+                      style: typography.body.xs,
                       children: [
-                        Text(
-                          'Series Completion',
-                          style: typography.body.xs2.copyWith(
-                            color: tokens.inkMuted,
+                        TextSpan(
+                          text: 'Overdue: ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: tokens.crimson,
                           ),
                         ),
-                        Text(
-                          '$completedSeries of $totalSeries series completed',
-                          key: const Key('series_completion_text'),
-                          style: AppTheme.monoTextStyle(
-                            context,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                        TextSpan(
+                          text: status.overdueDoses
+                              .map(
+                                (d) =>
+                                    '${d.vaccineName} #${d.doseNumber} (${_formatDate(d.dueDate)})',
+                              )
+                              .join(', '),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
                             color: tokens.ink,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    FDeterminateProgress(
-                      key: const Key('series_progress_indicator'),
-                      value: progress,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-              ],
-
-              // Overdue Doses Callout (if any)
-              if (status.overdueDoses.isNotEmpty) ...[
-                Container(
-                  key: const Key('overdue_callout_banner'),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: tokens.coralSoft,
-                    borderRadius: BorderRadius.circular(tokens.innerRadius),
-                    border: Border.all(
-                      color: tokens.borderColor,
-                      width: tokens.borderWidth,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(FLucideIcons.alertCircle, color: tokens.crimson),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Overdue Vaccines (${status.overdueDoses.length})',
-                            style: typography.body.xs.copyWith(
-                              color: tokens.crimson,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      for (final dose in status.overdueDoses)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text(
-                            '• ${dose.vaccineName} Dose ${dose.doseNumber} (Due ${_formatDate(dose.dueDate)})',
-                            style: AppTheme.monoTextStyle(
-                              context,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.crimson,
-                            ),
-                          ),
-                        ),
-                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
               ],
 
-              // Next Due Doses Callout (if any)
               if (status.nextDueDoses.isNotEmpty) ...[
-                Container(
+                const SizedBox(height: 14),
+                Text.rich(
                   key: const Key('next_due_callout_banner'),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: tokens.ochreSoft,
-                    borderRadius: BorderRadius.circular(tokens.innerRadius),
-                    border: Border.all(
-                      color: tokens.borderColor,
-                      width: tokens.borderWidth,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  TextSpan(
+                    style: typography.body.xs,
                     children: [
-                      Row(
-                        children: [
-                          Icon(
-                            FLucideIcons.clock,
-                            color: context.theme.colors.primary,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Next Due Vaccines',
-                            style: typography.body.xs.copyWith(
-                              color: tokens.warnText,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      for (final dose in status.nextDueDoses)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text(
-                            '• ${dose.vaccineName} Dose ${dose.doseNumber} (Due ${_formatDate(dose.dueDate)})',
-                            style: AppTheme.monoTextStyle(
-                              context,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.warnText,
-                            ),
-                          ),
+                      TextSpan(
+                        text: 'Next due: ',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
                         ),
+                      ),
+                      TextSpan(
+                        text: status.nextDueDoses
+                            .map(
+                              (d) =>
+                                  '${d.vaccineName} #${d.doseNumber} (${_formatDate(d.dueDate)})',
+                            )
+                            .join(' · '),
+                        style: TextStyle(color: tokens.inkMuted),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
               ],
 
-              const FDivider(),
-              const SizedBox(height: 12),
-
-              // Vaccine Schedule Matrix / List
-              Text(
-                'Dose Schedule',
-                style: AppTheme.displayTextStyle(context, fontSize: 15),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              Container(height: 1, color: tokens.divider),
 
               if (status.vaccines.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     'No vaccine schedules registered for child.',
-                    style: typography.body.sm.copyWith(color: tokens.inkMuted),
+                    style: typography.body.xs.copyWith(color: tokens.inkMuted),
                   ),
                 )
               else
-                for (final vaccine in status.vaccines) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              vaccine.vaccineName,
-                              style: typography.body.sm.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              '${vaccine.administeredDoses}/${vaccine.totalDoses} doses',
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 11,
-                                color: tokens.inkMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            for (final dose in vaccine.doses)
-                              _buildDoseChip(context, dose),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const FDivider(),
+                for (int i = 0; i < status.vaccines.length; i++) ...[
+                  if (i > 0) Container(height: 1, color: tokens.divider),
+                  _VaccineDoseGroup(vaccine: status.vaccines[i]),
                 ],
             ],
           );
@@ -296,29 +208,100 @@ class ImmunizationStatusCard extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildDoseChip(BuildContext context, DoseStatusResult dose) {
+class _VaccineDoseGroup extends StatelessWidget {
+  const _VaccineDoseGroup({required this.vaccine});
+
+  final VaccineStatusResult vaccine;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.visualTokens;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(tokens.badgeRadius),
-        border: Border.all(color: tokens.borderColor),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    final typography = context.theme.typography;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Dose ${dose.doseNumber}: ',
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            vaccine.vaccineName,
+            style: typography.body.xs.copyWith(
+              fontWeight: FontWeight.w700,
               color: tokens.ink,
             ),
           ),
-          StatusBadge.fromStatus(dose.status.toWire(), compact: true),
+          const SizedBox(height: 8),
+          for (int i = 0; i < vaccine.doses.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: _DosePill(dose: vaccine.doses[i])),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: i + 1 < vaccine.doses.length
+                      ? _DosePill(dose: vaccine.doses[i + 1])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DosePill extends StatelessWidget {
+  const _DosePill({required this.dose});
+
+  final DoseStatusResult dose;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final typography = context.theme.typography;
+
+    final (Color bg, Color fg, IconData icon) = switch (dose.status) {
+      DoseStatus.administered || DoseStatus.administeredOffSchedule => (
+        tokens.primarySoft,
+        tokens.tealDeep,
+        FLucideIcons.checkCircle2,
+      ),
+      DoseStatus.overdue => (
+        tokens.coralSoft,
+        tokens.crimson,
+        FLucideIcons.alertCircle,
+      ),
+      DoseStatus.notYetDue => (
+        tokens.paper,
+        tokens.inkMuted,
+        FLucideIcons.clock,
+      ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(tokens.innerRadius),
+        border: Border.all(color: tokens.divider),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Dose ${dose.doseNumber}',
+              overflow: TextOverflow.ellipsis,
+              style: typography.body.xs2.copyWith(
+                fontWeight: FontWeight.w600,
+                color: fg,
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Icon(icon, size: 14, color: fg),
         ],
       ),
     );

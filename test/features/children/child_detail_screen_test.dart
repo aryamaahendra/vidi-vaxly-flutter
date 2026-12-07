@@ -413,6 +413,7 @@ void main() {
         find.text('Copied Medical Record ID to clipboard'),
         findsOneWidget,
       );
+      await tester.pumpAndSettle(const Duration(seconds: 3));
     });
   });
 
@@ -435,7 +436,7 @@ void main() {
 
       expect(find.byKey(const Key('overdue_callout_banner')), findsOneWidget);
       expect(find.byKey(const Key('next_due_callout_banner')), findsOneWidget);
-      expect(find.text('2 of 5 series completed'), findsOneWidget);
+      expect(find.text('2/5 (40%)'), findsOneWidget);
       expect(find.text('Polio (bOPV)'), findsWidgets);
     });
   });
@@ -489,7 +490,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('No growth measurements recorded yet'), findsOneWidget);
+      expect(find.text('No growth measurements recorded yet.'), findsOneWidget);
     });
   });
 
@@ -513,11 +514,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('COMMITTED'), findsWidgets);
-        expect(find.text('UNCOMMITTED'), findsWidgets);
+        expect(find.text('DRAFT'), findsWidgets);
         expect(
-          find.text(
-            'Mild fever for Polio (bOPV) Dose 1 — "Temperature rose to 37.8C overnight"',
-          ),
+          find.textContaining('Temperature rose to 37.8C overnight'),
           findsOneWidget,
         );
 
@@ -529,10 +528,10 @@ void main() {
         await tester.tap(commitButton);
         await tester.pumpAndSettle();
 
-        expect(find.text('Commit Visit Draft?'), findsOneWidget);
+        expect(find.text('Commit Clinical Visit?'), findsOneWidget);
         expect(
           find.text(
-            'Are you sure you want to commit this visit draft? This will finalize all administered doses and growth measurements.',
+            'Once committed, this clinical visit becomes permanent and can no longer be edited.',
           ),
           findsOneWidget,
         );
@@ -541,7 +540,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(fakeVisitsRepo.capturedCommitIds, contains('vis_draft_2'));
-        expect(find.text('Visit draft successfully committed'), findsOneWidget);
+        expect(
+          find.text('Visit committed and immunization status updated.'),
+          findsOneWidget,
+        );
       },
     );
 
@@ -575,12 +577,14 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byKey(const Key('timeline_record_visit_button')));
+        await tester.tap(
+          find.byKey(const Key('child_detail_record_visit_button')),
+        );
         await tester.pump(const Duration(milliseconds: 200));
 
         expect(
           find.text(
-            'Cannot record visit: You have no assigned health facilities.',
+            'Cannot record visit: your staff account has 0 assigned facilities.',
           ),
           findsOneWidget,
         );
@@ -629,7 +633,7 @@ void main() {
           const Key('child_detail_edit_button'),
         );
         expect(editButtonFinder, findsOneWidget);
-        final iconButton = tester.widget<FHeaderAction>(editButtonFinder);
+        final iconButton = tester.widget<FTappable>(editButtonFinder);
         expect(iconButton.onPress, isNotNull);
       },
     );
@@ -666,7 +670,7 @@ void main() {
         const Key('child_detail_edit_button'),
       );
       expect(editButtonFinder, findsOneWidget);
-      final iconButton = tester.widget<FHeaderAction>(editButtonFinder);
+      final iconButton = tester.widget<FTappable>(editButtonFinder);
       expect(iconButton.onPress, isNotNull);
     });
   });

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/features/children/data/models/child_detail.dart';
@@ -118,7 +119,7 @@ void main() {
         localizationsDelegates: FLocalizations.localizationsDelegates,
         supportedLocales: FLocalizations.supportedLocales,
         builder: (context, child) => FTheme(
-          data: FTheme.neutral.light.touch,
+          data: AppTheme.buildForui(ColorThemeId.sage),
           child: FToaster(child: child!),
         ),
       ),
@@ -148,13 +149,7 @@ void main() {
     expect(find.text('Mild peanut allergy'), findsOneWidget);
     expect(find.text('Jun 15, 2023'), findsOneWidget);
 
-    // Check Domicile transfer warning text
-    expect(
-      find.text(
-        'Updating Wilayah transfers the child\'s administrative domicile (Pindah Wilayah) across health jurisdictions.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Child Domicile Wilayah *'), findsOneWidget);
   });
 
   testWidgets('Saves demographic edits and invokes updateChild', (
@@ -368,9 +363,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text(
-          'A child with this NIK already exists (Medical Record ID: IMN-2024-99999).',
-        ),
+        find.text('This NIK is already registered (IMN-2024-99999).'),
         findsOneWidget,
       );
       expect(
