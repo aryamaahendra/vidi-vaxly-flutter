@@ -561,11 +561,8 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // 7. Visit Summary & Actions (Draft vs Commit)
+                  // 7. Actions (Draft vs Commit)
                   VisitSummaryFooter(
-                    doseCount: _administeredDoses.length,
-                    growthEnabled: _growthEnabled,
-                    kipiCount: _kipiEnabled ? _kipiRows.length : 0,
                     disabled: hasNoFacilities || submissionState.isLoading,
                     onCommit: () => _submit(commit: true),
                     onSaveDraft: () => _submit(commit: false),

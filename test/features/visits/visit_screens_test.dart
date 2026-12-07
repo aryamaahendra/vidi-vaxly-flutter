@@ -347,9 +347,8 @@ void main() {
           findsOneWidget,
         );
 
-        // Initially no doses selected (lot field is hidden, footer shows 0 doses)
+        // Initially no doses selected (lot field is hidden)
         expect(find.text('Lot / Batch # (Optional)'), findsNothing);
-        expect(find.text('0 doses · Growth off · 0 KIPI'), findsOneWidget);
 
         // Tap BCG #1 chip
         await tester.tap(find.byKey(const Key('recommended_chip_vac_bcg_1')));
@@ -357,14 +356,12 @@ void main() {
 
         // BCG #1 should now be selected with its always-expanded lot input
         expect(find.text('Lot / Batch # (Optional)'), findsOneWidget);
-        expect(find.text('1 dose · Growth off · 0 KIPI'), findsOneWidget);
 
         // Tap chip again to toggle/remove it
         await tester.tap(find.byKey(const Key('recommended_chip_vac_bcg_1')));
         await tester.pumpAndSettle();
 
         expect(find.text('Lot / Batch # (Optional)'), findsNothing);
-        expect(find.text('0 doses · Growth off · 0 KIPI'), findsOneWidget);
       },
     );
 

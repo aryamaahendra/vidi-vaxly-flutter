@@ -6,7 +6,6 @@ import '../../../../app/theme.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
-import '../../../../shared/widgets/app_choice_chip.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../models/visit_form_data.dart';
@@ -601,17 +600,19 @@ class _InlineCustomDoseComposer extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final v in vaccines)
-                AppChoiceChip(
-                  label: v.name,
-                  selected: v.id == selectedVaccine.id,
-                  onSelected: () => onVaccineChanged(v.id),
-                ),
-            ],
+          FSelect<String>(
+            key: const Key('other_vaccine_select'),
+            label: const Text('Vaccine'),
+            hint: 'Select vaccine',
+            control: FSelectControl.lifted(
+              value: selectedVaccine.id,
+              onChange: (val) {
+                if (val != null) {
+                  onVaccineChanged(val);
+                }
+              },
+            ),
+            items: {for (final v in vaccines) v.name: v.id},
           ),
           const SizedBox(height: 12),
           Text(

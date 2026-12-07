@@ -2,24 +2,17 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 
-/// Visit summary card and responsive Commit / Save Draft action bar.
+/// Responsive Commit / Save Draft action bar for the visit form.
 class VisitSummaryFooter extends StatelessWidget {
   const VisitSummaryFooter({
     super.key,
-    required this.doseCount,
-    required this.growthEnabled,
-    required this.kipiCount,
     required this.disabled,
     required this.onCommit,
     required this.onSaveDraft,
   });
 
-  final int doseCount;
-  final bool growthEnabled;
-  final int kipiCount;
   final bool disabled;
   final VoidCallback onCommit;
   final VoidCallback onSaveDraft;
@@ -27,7 +20,6 @@ class VisitSummaryFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
-    final typography = context.theme.typography;
 
     final commitButton = FButton(
       key: const Key('save_and_commit_button'),
@@ -74,48 +66,17 @@ class VisitSummaryFooter extends StatelessWidget {
       ),
     );
 
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(16),
-      color: tokens.paperAlt,
-      child: Column(
+    return ResponsiveBuilder(
+      compact: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [commitButton, const SizedBox(height: 10), draftButton],
+      ),
+      medium: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text(
-            'VISIT SUMMARY',
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: typography.body.xs3.fontSize,
-              fontWeight: FontWeight.w700,
-              color: tokens.inkMuted,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '$doseCount dose${doseCount == 1 ? '' : 's'} · '
-            'Growth ${growthEnabled ? 'included' : 'off'} · '
-            '$kipiCount KIPI',
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: typography.body.sm.fontSize,
-              fontWeight: FontWeight.w600,
-              color: tokens.ink,
-            ),
-          ),
-          const SizedBox(height: 14),
-          ResponsiveBuilder(
-            compact: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [commitButton, const SizedBox(height: 10), draftButton],
-            ),
-            medium: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(child: draftButton),
-                const SizedBox(width: 12),
-                Flexible(child: commitButton),
-              ],
-            ),
-          ),
+          Flexible(child: draftButton),
+          const SizedBox(width: 12),
+          Flexible(child: commitButton),
         ],
       ),
     );
