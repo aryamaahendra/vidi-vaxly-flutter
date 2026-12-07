@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/breakpoints.dart';
+
 import '../../../../app/theme.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/reference_providers.dart';
@@ -60,7 +62,12 @@ class ChildDetailScreen extends ConsumerWidget {
           data: (child) => SingleChildScrollView(
             child: ContentConstraint(
               maxWidth: 1200,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                context.floatingDockBottomPadding,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -80,7 +87,12 @@ class ChildDetailScreen extends ConsumerWidget {
           error: (err, _) => SingleChildScrollView(
             child: ContentConstraint(
               maxWidth: 1200,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                context.floatingDockBottomPadding,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../core/auth/session_provider.dart';
+import '../../../../core/utils/breakpoints.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/facility.dart';
@@ -423,7 +424,10 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
       ),
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 24),
+          padding: EdgeInsets.only(
+            top: 24,
+            bottom: context.floatingDockBottomPadding,
+          ),
           child: ContentConstraint(
             maxWidth: 800,
             child: Form(

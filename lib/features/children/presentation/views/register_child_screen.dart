@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/breakpoints.dart';
+
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -461,7 +463,12 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
       childPad: false,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            context.floatingDockBottomPadding,
+          ),
           child: ContentConstraint(
             maxWidth: 800,
             padding: EdgeInsets.zero,

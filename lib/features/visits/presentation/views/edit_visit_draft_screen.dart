@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/breakpoints.dart';
+
 import '../../../../app/theme.dart';
 import '../../../../core/utils/date_utils.dart';
 
@@ -609,7 +611,10 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                 effectivePriorImmunizationsAsync.value ?? const [];
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: EdgeInsets.only(
+                top: 24,
+                bottom: context.floatingDockBottomPadding,
+              ),
               child: ContentConstraint(
                 maxWidth: 800,
                 child: Form(

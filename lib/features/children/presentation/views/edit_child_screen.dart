@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/breakpoints.dart';
+
 import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/models/child_detail.dart';
@@ -252,7 +254,12 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           loading: () => const Center(child: FCircularProgress()),
           error: (error, _) => SingleChildScrollView(
             key: const Key('edit_child_error'),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              context.floatingDockBottomPadding,
+            ),
             child: ContentConstraint(
               maxWidth: 800,
               padding: EdgeInsets.zero,
@@ -308,7 +315,12 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             _initializeWithChild(child);
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                context.floatingDockBottomPadding,
+              ),
               child: ContentConstraint(
                 maxWidth: 800,
                 padding: EdgeInsets.zero,
