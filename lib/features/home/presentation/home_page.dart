@@ -7,12 +7,12 @@ import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/user.dart';
-import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../data/models/dashboard_summary.dart';
 import 'providers/dashboard_providers.dart';
+import 'widgets/dashboard_error_view.dart';
 import 'widgets/dashboard_kpi_card.dart';
 import 'widgets/dashboard_quick_actions.dart';
 import 'widgets/home_user_header.dart';
@@ -47,7 +47,7 @@ class HomePage extends ConsumerWidget {
       child: SafeArea(
         child: dashboardAsync.when(
           loading: () => const Center(child: FCircularProgress()),
-          error: (error, _) => _DashboardErrorView(
+          error: (error, _) => DashboardErrorView(
             error: error,
             onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
           ),
@@ -253,37 +253,6 @@ class _UpcomingSchedulesSection extends ConsumerWidget {
       schedulesAsync: schedulesAsync,
       onRetry: () =>
           ref.read(dashboardUpcomingSchedulesProvider.notifier).refresh(),
-    );
-  }
-}
-
-/// Immediate Error UI with Retry button when dashboard aggregation fails.
-class _DashboardErrorView extends StatelessWidget {
-  const _DashboardErrorView({required this.error, required this.onRetry});
-
-  final Object error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ContentConstraint(
-          maxWidth: 460,
-          child: AppAlertBanner(
-            tone: AppAlertTone.danger,
-            title: 'Failed to load field dashboard',
-            message: 'Could not retrieve recent children and overdue metrics. Please check your connection and try again.',
-            action: FButton(
-              key: const Key('dashboard_retry_button'),
-              prefix: const Icon(FLucideIcons.refreshCw, size: 18),
-              onPress: onRetry,
-              child: const Text('Retry'),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
