@@ -5,7 +5,7 @@ import 'package:forui/forui.dart';
 import '../../../../app/forui_wrapper.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/overdue.dart';
-import 'overdue_card.dart';
+import '../../../../shared/widgets/overdue_card.dart';
 import 'overdue_pagination_controls.dart';
 import 'overdue_table_row.dart';
 

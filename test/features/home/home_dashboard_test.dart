@@ -27,6 +27,8 @@ import 'package:my_app/shared/models/immunization_status.dart';
 import 'package:my_app/shared/models/overdue.dart';
 import 'package:my_app/shared/models/paginated_children.dart';
 import 'package:my_app/shared/models/user.dart';
+import 'package:my_app/shared/widgets/child_card.dart';
+import 'package:my_app/shared/widgets/overdue_card.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 import 'package:my_app/shared/repositories/children_repository.dart';
 import 'package:my_app/shared/repositories/overdue_repository.dart';
@@ -273,21 +275,23 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Top Overdue preview card
+        // Top Overdue preview card reuses OverdueCard
         expect(find.byType(TopOverduePreviewCard), findsOneWidget);
+        expect(find.byType(OverdueCard), findsOneWidget);
         expect(find.text('Budi Santoso'), findsOneWidget);
         expect(find.text('IMN-2024-00042'), findsOneWidget);
         expect(find.text('25d overdue'), findsOneWidget);
-        expect(find.text('Polio 2'), findsOneWidget);
+        expect(find.textContaining('Polio 2'), findsOneWidget);
         expect(
           find.byKey(const Key('view_all_overdue_button')),
           findsOneWidget,
         );
 
-        // Recent Children preview card
+        // Recent Children preview card reuses ChildCard
         expect(find.byType(RecentChildrenPreviewCard), findsOneWidget);
+        expect(find.byType(ChildCard), findsOneWidget);
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
-        expect(find.text('Desa Kabobona'), findsOneWidget);
+        expect(find.text('Desa Kabobona · No guardian'), findsOneWidget);
         expect(find.text('Up to Date'), findsOneWidget);
         expect(
           find.byKey(const Key('view_all_children_button')),

@@ -9,7 +9,7 @@ import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/overdue_providers.dart';
-import '../widgets/overdue_card.dart';
+import '../../../../shared/widgets/overdue_card.dart';
 import '../widgets/overdue_filter_bar.dart';
 import '../widgets/overdue_pagination_controls.dart';
 import '../widgets/overdue_roster_sections.dart';

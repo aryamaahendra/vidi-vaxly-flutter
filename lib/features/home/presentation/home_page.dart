@@ -132,9 +132,9 @@ class _DashboardContent extends StatelessWidget {
 
         // Responsive Previews: Side-by-side on expanded+ (>=840px), stacked on compact/medium
         ResponsiveBuilder(
-          compact: _buildStackedPreviews(),
-          medium: _buildStackedPreviews(),
-          expanded: _buildSideBySidePreviews(),
+          compact: _buildStackedPreviews(context),
+          medium: _buildStackedPreviews(context),
+          expanded: _buildSideBySidePreviews(context),
         ),
       ],
     );
@@ -208,13 +208,29 @@ class _DashboardContent extends StatelessWidget {
     );
   }
 
-  Widget _buildStackedPreviews() {
+  void _onRecordVisit(BuildContext context, String childId) {
+    if (summary.assignedFacilityCount == 0) {
+      showFToast(
+        context: context,
+        title: const Text(
+          'Cannot record visit: staff account has 0 assigned facilities.',
+        ),
+        icon: const Icon(FLucideIcons.alertCircle),
+        variant: FToastVariant.destructive,
+      );
+      return;
+    }
+    context.push('/children/$childId/visits/new');
+  }
+
+  Widget _buildStackedPreviews(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TopOverduePreviewCard(
           overdueChildren: summary.topOverdueChildren,
           totalOverdueCount: summary.overdueCount,
+          onRecordVisit: (childId) => _onRecordVisit(context, childId),
         ),
         const SizedBox(height: 24),
         RecentChildrenPreviewCard(children: summary.recentChildren),
@@ -222,7 +238,7 @@ class _DashboardContent extends StatelessWidget {
     );
   }
 
-  Widget _buildSideBySidePreviews() {
+  Widget _buildSideBySidePreviews(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -230,6 +246,7 @@ class _DashboardContent extends StatelessWidget {
           child: TopOverduePreviewCard(
             overdueChildren: summary.topOverdueChildren,
             totalOverdueCount: summary.overdueCount,
+            onRecordVisit: (childId) => _onRecordVisit(context, childId),
           ),
         ),
         const SizedBox(width: 24),

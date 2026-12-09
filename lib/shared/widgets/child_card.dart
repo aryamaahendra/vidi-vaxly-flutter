@@ -1,11 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
-import '../../../../shared/models/child_guardian.dart';
-import '../../../../shared/models/child_list_item.dart';
-import '../../../../shared/models/immunization_status.dart';
-import '../../../../shared/widgets/app_surface_card.dart';
+import '../../app/theme.dart';
+import '../models/child_guardian.dart';
+import '../models/child_list_item.dart';
+import '../models/immunization_status.dart';
+import 'app_surface_card.dart';
 
 /// Clinical Dossier card view for a single child in compact and medium widths.
 class ChildCard extends StatelessWidget {

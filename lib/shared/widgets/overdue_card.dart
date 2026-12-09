@@ -2,10 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
-import '../../../../app/theme.dart';
-import '../../../../shared/models/child_guardian.dart';
-import '../../../../shared/models/overdue.dart';
-import '../../../../shared/widgets/app_surface_card.dart';
+import '../../app/theme.dart';
+import '../models/child_guardian.dart';
+import '../models/overdue.dart';
+import 'app_surface_card.dart';
 
 /// Outreach card for an overdue child, matching `OverduePage.tsx`.
 class OverdueCard extends StatelessWidget {

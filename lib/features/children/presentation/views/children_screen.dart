@@ -10,7 +10,7 @@ import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/children_providers.dart';
-import '../widgets/child_card.dart';
+import '../../../../shared/widgets/child_card.dart';
 import '../widgets/child_table_row.dart';
 import '../widgets/children_filter_bar.dart';
 import '../widgets/children_pagination_controls.dart';
