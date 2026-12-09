@@ -32,7 +32,7 @@ const List<AppDestination> appDestinations = [
   ),
   AppDestination(
     label: 'Overdue',
-    icon: FLucideIcons.alertCircle,
+    icon: FLucideIcons.triangleAlert,
     route: '/overdue',
   ),
   AppDestination(label: 'Profile', icon: FLucideIcons.user, route: '/profile'),
@@ -184,7 +184,6 @@ class _FloatingDockItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    final tokens = context.visualTokens;
 
     return Semantics(
       label: destination.label,
@@ -232,21 +231,35 @@ class _DestinationIcon extends StatelessWidget {
       return Icon(icon, color: color);
     }
 
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
+    final badgeLabel = badgeCount > 99 ? '99' : '$badgeCount';
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Icon(icon, color: color),
         Positioned(
-          right: -10,
-          top: -6,
+          right: -8,
+          bottom: -5,
           child: FBadge(
             variant: .destructive,
             style: .delta(
-              padding: .value(
-                const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: .value(
+                BoxDecoration(
+                  color: colors.destructive,
+                  shape: BoxShape.circle,
+                ),
               ),
+              labelTextStyle: .value(
+                typography.body.xs3.copyWith(
+                  color: colors.destructiveForeground,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              padding: .value(const EdgeInsets.all(4)),
             ),
-            child: Text('$badgeCount'),
+            child: Text(badgeLabel),
           ),
         ),
       ],

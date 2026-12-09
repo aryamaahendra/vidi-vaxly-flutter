@@ -54,15 +54,47 @@ void main() {
 
         expect(find.byType(FBottomNavigationBar), findsNothing);
         expect(find.byType(FSidebar), findsNothing);
+        expect(find.byIcon(FLucideIcons.triangleAlert), findsOneWidget);
+        expect(find.byIcon(FLucideIcons.alertCircle), findsNothing);
         expect(find.text('7'), findsOneWidget);
         expect(find.text('Page: Dashboard'), findsOneWidget);
         expect(find.text('Children'), findsNothing);
+
+        final badgeBox = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(FBadge),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        final decoration = badgeBox.decoration as BoxDecoration;
+        expect(decoration.shape, BoxShape.circle);
+        expect(decoration.color?.a, 1.0);
 
         await tester.tap(find.byIcon(FLucideIcons.users));
         await tester.pumpAndSettle();
         expect(find.text('Page: Children'), findsOneWidget);
       },
     );
+
+    testWidgets('caps overdue badge indicator at 99 when count exceeds 99', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildShellApp(width: 400, overdueCount: 120));
+      await tester.pumpAndSettle();
+
+      expect(find.text('99'), findsOneWidget);
+      expect(find.text('120'), findsNothing);
+    });
+
+    testWidgets('shows exact overdue badge count when count is 99', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildShellApp(width: 400, overdueCount: 99));
+      await tester.pumpAndSettle();
+
+      expect(find.text('99'), findsOneWidget);
+      expect(find.text('99+'), findsNothing);
+    });
 
     for (final width in [700.0, 1000.0, 1400.0]) {
       testWidgets(
