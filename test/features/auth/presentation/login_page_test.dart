@@ -75,7 +75,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify title and input fields are present
-      expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+      expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
       expect(find.text('Email Address'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Invalid email or password'), findsOneWidget);
-        expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+        expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
         expect(await tokenStorage.hasToken(), isFalse);
       },
     );
@@ -235,7 +235,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify redirected back to Login page
-        expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+        expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
       },
     );
 
@@ -289,7 +289,7 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+          expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
           expect(find.text('Sign In'), findsOneWidget);
           expect(tester.takeException(), isNull);
         }

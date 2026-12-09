@@ -57,19 +57,23 @@ class _AppTextFieldState extends State<AppTextField> {
             )
           : null,
       suffixBuilder: widget.obscureText
-          ? (context, style, states) => ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              child: FButton.icon(
-                variant: .ghost,
-                size: .sm,
+          ? (context, style, states) => SizedBox(
+              width: 48,
+              height: 48,
+              child: FTappable(
                 onPress: () {
                   setState(() {
                     _obscured = !_obscured;
                   });
                 },
-                child: Icon(
-                  _obscured ? FLucideIcons.eyeOff : FLucideIcons.eye,
-                  semanticLabel: _obscured ? 'Show password' : 'Hide password',
+                builder: (_, _, child) => child!,
+                child: Center(
+                  child: Icon(
+                    _obscured ? FLucideIcons.eyeOff : FLucideIcons.eye,
+                    semanticLabel: _obscured
+                        ? 'Show password'
+                        : 'Hide password',
+                  ),
                 ),
               ),
             )
