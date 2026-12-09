@@ -137,10 +137,10 @@ class _FloatingDock extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: Center(
           child: Container(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             decoration: BoxDecoration(
               color: colors.background,
-              borderRadius: BorderRadius.circular(tokens.cardRadius),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: colors.border,
                 width: tokens.borderWidth,
@@ -196,7 +196,7 @@ class _FloatingDockItem extends StatelessWidget {
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: selected ? colors.foreground : null,
                 borderRadius: BorderRadius.circular(17),
