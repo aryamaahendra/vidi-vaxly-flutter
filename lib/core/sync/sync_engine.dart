@@ -299,6 +299,153 @@ class SyncEngine extends Notifier<SyncEngineState> {
         await (db.update(db.syncOutbox)
               ..where((t) => t.targetClientId.equals(clientId)))
             .write(SyncOutboxCompanion(targetServerId: Value(serverId)));
+
+        // Rewrite any queued visits referencing this childClientId.
+        await (db.update(db.cachedVisits)
+              ..where((t) => t.childClientId.equals(clientId)))
+            .write(CachedVisitsCompanion(childServerId: Value(serverId)));
+
+        final queuedOps = await db.select(db.syncOutbox).get();
+        for (final op in queuedOps) {
+          if (op.operationId == row.operationId) continue;
+          final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
+          if (payload['childClientId'] == clientId) {
+            payload.remove('childClientId');
+            payload['childId'] = serverId;
+            await (db.update(
+              db.syncOutbox,
+            )..where((t) => t.operationId.equals(op.operationId))).write(
+              SyncOutboxCompanion(payloadJson: Value(jsonEncode(payload))),
+            );
+          }
+        }
+      }
+    } else if (row.type == 'create_visit' ||
+        row.type == 'update_visit' ||
+        row.type == 'commit_visit') {
+      final clientId = row.targetClientId;
+      final immIdMap =
+          (res['immunizationIdMap'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v.toString()),
+          ) ??
+          const <String, String>{};
+
+      final existing =
+          await (db.select(db.cachedVisits)..where(
+                (t) =>
+                    (clientId != null
+                        ? t.clientId.equals(clientId)
+                        : const Constant(false)) |
+                    (row.targetServerId != null
+                        ? t.serverId.equals(row.targetServerId!)
+                        : const Constant(false)),
+              ))
+              .getSingleOrNull();
+
+      if (existing != null) {
+        final rawMap = Map<String, dynamic>.from(
+          jsonDecode(existing.rawJson) as Map<String, dynamic>,
+        );
+        if (serverRecord != null) {
+          rawMap.addAll(serverRecord);
+        }
+        if (serverId != null) rawMap['id'] = serverId;
+        if (version != null) rawMap['version'] = version;
+        if (row.type == 'commit_visit') {
+          rawMap['status'] = 'COMMITTED';
+        }
+
+        if (immIdMap.isNotEmpty) {
+          final imms = rawMap['immunizations'];
+          if (imms is List) {
+            rawMap['immunizations'] = imms.map((e) {
+              if (e is Map<String, dynamic>) {
+                final oldId = e['id'] as String?;
+                if (oldId != null && immIdMap.containsKey(oldId)) {
+                  return {...e, 'id': immIdMap[oldId]};
+                }
+              }
+              return e;
+            }).toList();
+          }
+          final kipis = rawMap['kipiReports'];
+          if (kipis is List) {
+            rawMap['kipiReports'] = kipis.map((e) {
+              if (e is Map<String, dynamic>) {
+                final oldImmId = e['immunizationRecordId'] as String?;
+                if (oldImmId != null && immIdMap.containsKey(oldImmId)) {
+                  return {...e, 'immunizationRecordId': immIdMap[oldImmId]};
+                }
+              }
+              return e;
+            }).toList();
+          }
+        }
+
+        final nextStatus =
+            (rawMap['status'] as String?) ?? existing.status ?? 'UNCOMMITTED';
+
+        await (db.update(
+          db.cachedVisits,
+        )..where((t) => t.localId.equals(existing.localId))).write(
+          CachedVisitsCompanion(
+            serverId: Value(serverId ?? existing.serverId),
+            version: Value(version ?? existing.version),
+            status: Value(nextStatus),
+            rawJson: Value(jsonEncode(rawMap)),
+          ),
+        );
+      }
+
+      if (clientId != null && serverId != null) {
+        await (db.update(db.syncOutbox)
+              ..where((t) => t.targetClientId.equals(clientId)))
+            .write(SyncOutboxCompanion(targetServerId: Value(serverId)));
+      }
+
+      // Rewrite remaining queued outbox operations referencing old clientIds.
+      if ((clientId != null && serverId != null) || immIdMap.isNotEmpty) {
+        final queuedOps = await db.select(db.syncOutbox).get();
+        for (final op in queuedOps) {
+          if (op.operationId == row.operationId) continue;
+          final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
+          var changed = false;
+
+          if (clientId != null &&
+              serverId != null &&
+              payload['visitClientId'] == clientId) {
+            payload.remove('visitClientId');
+            payload['visitId'] = serverId;
+            changed = true;
+          }
+
+          if (immIdMap.isNotEmpty && payload['kipiReports'] is List) {
+            final kipis = (payload['kipiReports'] as List).map((e) {
+              if (e is Map<String, dynamic>) {
+                final immClientId = e['immunizationClientId'] as String?;
+                if (immClientId != null && immIdMap.containsKey(immClientId)) {
+                  changed = true;
+                  final updated = Map<String, dynamic>.from(e);
+                  updated.remove('immunizationClientId');
+                  updated['immunizationRecordId'] = immIdMap[immClientId];
+                  return updated;
+                }
+              }
+              return e;
+            }).toList();
+            if (changed) {
+              payload['kipiReports'] = kipis;
+            }
+          }
+
+          if (changed) {
+            await (db.update(
+              db.syncOutbox,
+            )..where((t) => t.operationId.equals(op.operationId))).write(
+              SyncOutboxCompanion(payloadJson: Value(jsonEncode(payload))),
+            );
+          }
+        }
       }
     }
   }

@@ -7,6 +7,7 @@ class CreateImmunizationRecordInput {
     required this.doseNumber,
     this.vaccineDoseScheduleId,
     this.lotBatch,
+    this.clientId,
   });
 
   factory CreateImmunizationRecordInput.fromJson(Map<String, dynamic> json) {
@@ -20,6 +21,7 @@ class CreateImmunizationRecordInput {
           doseNumber: doseNumber,
           vaccineDoseScheduleId: json['vaccineDoseScheduleId'] as String?,
           lotBatch: json['lotBatch'] as String?,
+          clientId: json['clientId'] as String?,
         ),
       _ => throw const FormatException(
         'Failed to parse CreateImmunizationRecordInput',
@@ -31,6 +33,7 @@ class CreateImmunizationRecordInput {
   final int doseNumber;
   final String? vaccineDoseScheduleId;
   final String? lotBatch;
+  final String? clientId;
 
   Map<String, dynamic> toJson() => {
     'vaccineId': vaccineId,
@@ -38,6 +41,7 @@ class CreateImmunizationRecordInput {
     if (vaccineDoseScheduleId != null)
       'vaccineDoseScheduleId': vaccineDoseScheduleId,
     if (lotBatch != null) 'lotBatch': lotBatch,
+    if (clientId != null) 'clientId': clientId,
   };
 }
 
@@ -82,19 +86,18 @@ class CreateGrowthMeasurementRecordInput {
 class CreateKipiReportRecordInput {
   const CreateKipiReportRecordInput({
     required this.reactionTypeId,
-    required this.immunizationRecordId,
+    this.immunizationRecordId = '',
+    this.immunizationClientId,
     this.notes,
   });
 
   factory CreateKipiReportRecordInput.fromJson(Map<String, dynamic> json) {
     return switch (json) {
-      {
-        'reactionTypeId': final String reactionTypeId,
-        'immunizationRecordId': final String immunizationRecordId,
-      } =>
+      {'reactionTypeId': final String reactionTypeId} =>
         CreateKipiReportRecordInput(
           reactionTypeId: reactionTypeId,
-          immunizationRecordId: immunizationRecordId,
+          immunizationRecordId: json['immunizationRecordId'] as String? ?? '',
+          immunizationClientId: json['immunizationClientId'] as String?,
           notes: json['notes'] as String?,
         ),
       _ => throw const FormatException(
@@ -105,11 +108,15 @@ class CreateKipiReportRecordInput {
 
   final String reactionTypeId;
   final String immunizationRecordId;
+  final String? immunizationClientId;
   final String? notes;
 
   Map<String, dynamic> toJson() => {
     'reactionTypeId': reactionTypeId,
-    'immunizationRecordId': immunizationRecordId,
+    if (immunizationRecordId.isNotEmpty)
+      'immunizationRecordId': immunizationRecordId,
+    if (immunizationClientId != null)
+      'immunizationClientId': immunizationClientId,
     if (notes != null) 'notes': notes,
   };
 }
@@ -117,7 +124,8 @@ class CreateKipiReportRecordInput {
 /// Request body for `POST /api/v1/visits` (`V1CreateVisitRequest`).
 class CreateVisitRequest {
   const CreateVisitRequest({
-    required this.childId,
+    this.childId = '',
+    this.childMedicalRecordId,
     required this.facilityId,
     required this.visitDate,
     this.temperature,
@@ -175,6 +183,9 @@ class CreateVisitRequest {
   /// Target child ID.
   final String childId;
 
+  /// Optional medical record ID for offline LUAR walk-in visits.
+  final String? childMedicalRecordId;
+
   /// Clinical encounter facility ID.
   final String facilityId;
 
@@ -200,7 +211,9 @@ class CreateVisitRequest {
   final List<CreateKipiReportRecordInput> kipiReports;
 
   Map<String, dynamic> toJson() => {
-    'childId': childId,
+    if (childId.isNotEmpty) 'childId': childId,
+    if (childMedicalRecordId != null)
+      'childMedicalRecordId': childMedicalRecordId,
     'facilityId': facilityId,
     'visitDate': toUtcMidnightIsoString(visitDate),
     if (temperature != null) 'temperature': temperature,

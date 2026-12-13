@@ -371,4 +371,19 @@ class FakeVisitsRepository implements VisitsRepository {
     _visits[index] = committed;
     return committed;
   }
+
+  @override
+  Future<Visit> saveCreateVisitToOutbox(
+    CreateVisitRequest request, {
+    required String idempotencyKey,
+  }) => createVisit(request, idempotencyKey: idempotencyKey);
+
+  @override
+  Future<Visit> saveUpdateVisitToOutbox(
+    String id,
+    UpdateVisitRequest request,
+  ) => updateVisit(id, request);
+
+  @override
+  Future<Visit> saveCommitVisitToOutbox(String id) => commitVisit(id);
 }

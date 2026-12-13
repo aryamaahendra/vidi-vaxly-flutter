@@ -87,6 +87,8 @@ class Visit {
     this.immunizations = const [],
     this.growthMeasurement,
     this.kipiReports = const [],
+    this.version = 1,
+    this.clientId,
   });
 
   factory Visit.fromJson(Map<String, dynamic> json) {
@@ -148,6 +150,8 @@ class Visit {
                   ?.map((e) => KipiReport.fromJson(e as Map<String, dynamic>))
                   .toList() ??
               const [],
+          version: (json['version'] as num?)?.toInt() ?? 1,
+          clientId: json['clientId'] as String?,
         ),
       _ => throw const FormatException('Failed to parse Visit'),
     };
@@ -216,6 +220,12 @@ class Visit {
   /// KIPI adverse events reported during this visit.
   final List<KipiReport> kipiReports;
 
+  /// Optimistic concurrency version from the server.
+  final int version;
+
+  /// Client-generated UUIDv4 for offline-created visits.
+  final String? clientId;
+
   bool get isCommitted => status == VisitStatus.committed;
   bool get isDraft => status == VisitStatus.uncommitted;
 
@@ -242,5 +252,7 @@ class Visit {
     if (growthMeasurement != null)
       'growthMeasurement': growthMeasurement!.toJson(),
     'kipiReports': kipiReports.map((e) => e.toJson()).toList(),
+    'version': version,
+    if (clientId != null) 'clientId': clientId,
   };
 }
