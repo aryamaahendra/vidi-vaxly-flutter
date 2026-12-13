@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/models/user.dart';
 import '../connectivity/connectivity_provider.dart';
 import '../errors/app_exception.dart';
 import '../storage/token_storage.dart';
+import '../sync/sync_engine.dart';
 import '../../shared/repositories/auth_repository.dart';
 
 /// Sealed class representing the 4 states of the session lifecycle.
@@ -207,6 +210,9 @@ class SessionNotifier extends Notifier<SessionState> {
     ref.read(tokenStorageProvider).saveUserSnapshot(user);
     ref.read(syncPausedProvider.notifier).resume();
     state = SessionAuthenticated(user);
+    if (ref.read(connectivityProvider).isEffectivelyOnline) {
+      unawaited(ref.read(syncEngineProvider.notifier).triggerBootstrap());
+    }
   }
 
   /// Mark the session as unauthenticated when logged out or session expires.

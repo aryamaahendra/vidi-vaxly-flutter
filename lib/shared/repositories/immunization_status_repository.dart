@@ -1,17 +1,34 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/connectivity/connectivity_provider.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_executor.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/sync/offline_read_helper.dart';
 import '../../core/utils/date_utils.dart';
 import '../models/immunization_status.dart';
 
 /// Repository for calculating live immunization status.
 class ImmunizationStatusRepository {
-  ImmunizationStatusRepository({this.apiClient});
+  ImmunizationStatusRepository({
+    this.apiClient,
+    this._db,
+    this._isEffectivelyOnline,
+    this._onServingCached,
+  });
 
   final ApiClient? apiClient;
+  final AppDatabase? _db;
+  final bool Function()? _isEffectivelyOnline;
+  final void Function(bool)? _onServingCached;
+
+  bool get _online => _isEffectivelyOnline?.call() ?? true;
+  static String _cacheKey(String childId) => 'immunization_status_$childId';
 
   ApiClient get _client {
     final client = apiClient;
@@ -28,6 +45,9 @@ class ImmunizationStatusRepository {
   ///
   /// Supports optional [asOf] evaluation anchor timestamp.
   Future<ImmunizationStatus> getStatus(String childId, {DateTime? asOf}) async {
+    if (!_online && _db != null) {
+      return _getStatusFromCache(childId);
+    }
     try {
       final queryParams = <String, dynamic>{
         if (asOf != null) 'asOf': toUtcMidnightIsoString(asOf),
@@ -45,10 +65,41 @@ class ImmunizationStatusRepository {
         );
       }
 
+      _onServingCached?.call(false);
+      if (_db != null) {
+        await _db
+            .into(_db.readCache)
+            .insertOnConflictUpdate(
+              ReadCacheCompanion.insert(
+                cacheKey: _cacheKey(childId),
+                payloadJson: jsonEncode(data),
+                fetchedAt: DateTime.now(),
+              ),
+            );
+      }
       return ImmunizationStatus.fromJson(data);
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        return _getStatusFromCache(childId);
+      }
       throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
+  }
+
+  Future<ImmunizationStatus> _getStatusFromCache(String childId) async {
+    final row = await (_db!.select(
+      _db.readCache,
+    )..where((t) => t.cacheKey.equals(_cacheKey(childId)))).getSingleOrNull();
+    if (row == null) {
+      throw const AppException(
+        'Available when online',
+        code: AppErrorCode.networkError,
+      );
+    }
+    _onServingCached?.call(true);
+    return ImmunizationStatus.fromJson(
+      jsonDecode(row.payloadJson) as Map<String, dynamic>,
+    );
   }
 }
 
@@ -155,5 +206,10 @@ final immunizationStatusRepositoryProvider =
       }
       return ImmunizationStatusRepository(
         apiClient: ref.watch(apiClientProvider),
+        db: ref.watch(appDatabaseProvider),
+        isEffectivelyOnline: () =>
+            ref.read(connectivityProvider).isEffectivelyOnline,
+        onServingCached: (v) =>
+            ref.read(servingCachedDataProvider.notifier).setServingCached(v),
       );
     });

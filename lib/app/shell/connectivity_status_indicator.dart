@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../core/connectivity/connectivity_provider.dart';
+import '../../core/sync/sync_engine.dart';
+import '../../core/sync/sync_state.dart';
 
 /// Displays the current connectivity mode and lets Staff toggle "Work Offline".
 ///
@@ -16,6 +18,8 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final connectivity = ref.watch(connectivityProvider);
+    final syncState = ref.watch(syncEngineProvider);
+    final isSyncing = syncState.status == SyncStatus.syncing;
     final mode = connectivity.mode;
     final colors = context.theme.colors;
     final baseStyle = DefaultTextStyle.of(context).style;
@@ -102,6 +106,26 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
+              FTappable(
+                key: const Key('sync_now_button'),
+                onPress: isSyncing
+                    ? null
+                    : () => ref.read(syncEngineProvider.notifier).syncNow(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    isSyncing ? 'Syncing...' : 'Sync Now',
+                    style: baseStyle.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -165,6 +189,31 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
                   color: connectivity.isManualOffline
                       ? accentColor
                       : colors.foreground,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          FTappable(
+            key: const Key('sync_now_button'),
+            onPress: isSyncing
+                ? null
+                : () => ref.read(syncEngineProvider.notifier).syncNow(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: colors.background,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: colors.border),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                isSyncing ? 'Syncing...' : 'Sync Now',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: baseStyle.copyWith(
+                  color: colors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),

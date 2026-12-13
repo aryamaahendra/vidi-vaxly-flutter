@@ -1,9 +1,15 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/connectivity/connectivity_provider.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_executor.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/sync/offline_read_helper.dart';
 import '../../core/utils/date_utils.dart';
 import '../models/child_guardian.dart';
 import '../models/overdue.dart';
@@ -15,9 +21,20 @@ export 'mocks/mock_overdue_repository.dart';
 /// Per ADR 0012, if [facilityId] is omitted (or empty/null), the backend defaults
 /// to filtering across the union of all facilities assigned to the authenticated user.
 class OverdueRepository {
-  OverdueRepository({this.apiClient});
+  OverdueRepository({
+    this.apiClient,
+    this._db,
+    this._isEffectivelyOnline,
+    this._onServingCached,
+  });
 
   final ApiClient? apiClient;
+  final AppDatabase? _db;
+  final bool Function()? _isEffectivelyOnline;
+  final void Function(bool)? _onServingCached;
+
+  bool get _online => _isEffectivelyOnline?.call() ?? true;
+  static const _cacheKey = 'overdue_list_latest';
 
   ApiClient get _client {
     final client = apiClient;
@@ -62,6 +79,9 @@ class OverdueRepository {
         if (asOf != null) 'asOf': toUtcMidnightIsoString(asOf),
       };
 
+      if (!_online && _db != null) {
+        return await _getOverdueFromCache();
+      }
       final response = await _client.dio.get<Map<String, dynamic>>(
         AppConfig.overdueImmunizationsEndpoint,
         queryParameters: queryParams,
@@ -75,10 +95,41 @@ class OverdueRepository {
         );
       }
 
+      _onServingCached?.call(false);
+      if (_db != null) {
+        await _db
+            .into(_db.readCache)
+            .insertOnConflictUpdate(
+              ReadCacheCompanion.insert(
+                cacheKey: _cacheKey,
+                payloadJson: jsonEncode(data),
+                fetchedAt: DateTime.now(),
+              ),
+            );
+      }
       return OverdueListResponse.fromJson(data);
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        return _getOverdueFromCache();
+      }
       throw AppException.fromDio(e);
     }
+  }
+
+  Future<OverdueListResponse> _getOverdueFromCache() async {
+    final row = await (_db!.select(
+      _db.readCache,
+    )..where((t) => t.cacheKey.equals(_cacheKey))).getSingleOrNull();
+    if (row == null) {
+      throw const AppException(
+        'Available when online',
+        code: AppErrorCode.networkError,
+      );
+    }
+    _onServingCached?.call(true);
+    return OverdueListResponse.fromJson(
+      jsonDecode(row.payloadJson) as Map<String, dynamic>,
+    );
   }
 }
 
@@ -87,5 +138,12 @@ final overdueRepositoryProvider = Provider<OverdueRepository>((ref) {
   if (AppConfig.useMockAuth) {
     return MockOverdueRepository();
   }
-  return OverdueRepository(apiClient: ref.watch(apiClientProvider));
+  return OverdueRepository(
+    apiClient: ref.watch(apiClientProvider),
+    db: ref.watch(appDatabaseProvider),
+    isEffectivelyOnline: () =>
+        ref.read(connectivityProvider).isEffectivelyOnline,
+    onServingCached: (v) =>
+        ref.read(servingCachedDataProvider.notifier).setServingCached(v),
+  );
 });

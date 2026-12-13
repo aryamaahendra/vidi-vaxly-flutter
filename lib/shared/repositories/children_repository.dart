@@ -1,11 +1,17 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/connectivity/connectivity_provider.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_executor.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/sync/offline_read_helper.dart';
+import '../models/child_list_item.dart';
 import '../models/child_detail.dart';
 import '../models/child_guardian.dart';
 import '../models/child_registration_result.dart';
@@ -19,9 +25,19 @@ export 'mocks/mock_children_repository.dart';
 
 /// Repository handling Child registry, KMS card SVGs, and Triage lookup.
 class ChildrenRepository {
-  ChildrenRepository({this.apiClient});
+  ChildrenRepository({
+    this.apiClient,
+    this._db,
+    this._isEffectivelyOnline,
+    this._onServingCached,
+  });
 
   final ApiClient? apiClient;
+  final AppDatabase? _db;
+  final bool Function()? _isEffectivelyOnline;
+  final void Function(bool)? _onServingCached;
+
+  bool get _online => _isEffectivelyOnline?.call() ?? true;
 
   ApiClient get _client {
     final client = apiClient;
@@ -47,6 +63,15 @@ class ChildrenRepository {
     String? guardianProfileId,
     ChildOverallStatus? immunizationStatus,
   }) async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getChildrenFromDb(
+        page: page,
+        pageSize: pageSize,
+        search: search,
+        sex: sex,
+      );
+    }
     try {
       final queryParams = <String, dynamic>{
         'page': page,
@@ -76,10 +101,57 @@ class ChildrenRepository {
         );
       }
 
+      _onServingCached?.call(false);
       return PaginatedChildren.fromJson(data);
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getChildrenFromDb(
+          page: page,
+          pageSize: pageSize,
+          search: search,
+          sex: sex,
+        );
+      }
       throw AppException.fromDio(e);
     }
+  }
+
+  Future<PaginatedChildren> _getChildrenFromDb({
+    required int page,
+    required int pageSize,
+    String? search,
+    ChildSex? sex,
+  }) async {
+    final rows = await _db!.select(_db.cachedChildren).get();
+    final query = search?.trim().toLowerCase() ?? '';
+    final filtered = rows
+        .where((r) {
+          if (query.isEmpty) return true;
+          return r.fullName.toLowerCase().contains(query) ||
+              (r.nik?.toLowerCase().contains(query) ?? false) ||
+              (r.medicalRecordId?.toLowerCase().contains(query) ?? false);
+        })
+        .map(
+          (r) => ChildListItem.fromJson(
+            jsonDecode(r.rawJson) as Map<String, dynamic>,
+          ),
+        )
+        .where((c) => sex == null || c.sex == sex)
+        .toList();
+
+    final start = ((page - 1) * pageSize).clamp(0, filtered.length);
+    final end = (start + pageSize).clamp(0, filtered.length);
+    final totalPages = filtered.isEmpty
+        ? 1
+        : (filtered.length / pageSize).ceil();
+    return PaginatedChildren(
+      items: filtered.sublist(start, end),
+      total: filtered.length,
+      page: page,
+      pageSize: pageSize,
+      totalPages: totalPages,
+    );
   }
 
   /// Registers a new child with inline or linked guardian details.
@@ -136,6 +208,10 @@ class ChildrenRepository {
   ///
   /// Calls `GET /api/v1/children/{id}`.
   Future<ChildDetail> getChild(String id) async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getChildFromDb(id);
+    }
     try {
       final response = await _client.dio.get<Map<String, dynamic>>(
         AppConfig.childDetailEndpoint(id),
@@ -149,10 +225,35 @@ class ChildrenRepository {
         );
       }
 
+      _onServingCached?.call(false);
       return ChildDetail.fromJson(data);
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getChildFromDb(id);
+      }
       throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
+  }
+
+  Future<ChildDetail> _getChildFromDb(String id) async {
+    final row =
+        await (_db!.select(_db.cachedChildren)..where(
+              (t) =>
+                  t.localId.equals(id) |
+                  t.serverId.equals(id) |
+                  t.clientId.equals(id),
+            ))
+            .getSingleOrNull();
+    if (row == null) {
+      throw const AppException(
+        'Child not found in offline cache',
+        code: AppErrorCode.notFound,
+      );
+    }
+    return ChildDetail.fromJson(
+      jsonDecode(row.rawJson) as Map<String, dynamic>,
+    );
   }
 
   /// Updates child demographic and domicile details.
@@ -259,6 +360,11 @@ class ChildrenRepository {
       return null;
     }
 
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _lookupTriageFromDb(normalizedId);
+    }
+
     try {
       final response = await _client.dio.get<Map<String, dynamic>>(
         AppConfig.childLookupEndpoint(normalizedId),
@@ -272,13 +378,41 @@ class ChildrenRepository {
         );
       }
 
+      _onServingCached?.call(false);
       return ClinicalTriage.fromJson(data);
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         return null;
       }
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _lookupTriageFromDb(normalizedId);
+      }
       throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
+  }
+
+  Future<ClinicalTriage?> _lookupTriageFromDb(String normalizedId) async {
+    final row = await (_db!.select(
+      _db.cachedChildren,
+    )..where((t) => t.medicalRecordId.equals(normalizedId))).getSingleOrNull();
+    if (row == null) return null;
+    final raw = jsonDecode(row.rawJson) as Map<String, dynamic>;
+    final detail = ChildDetail.fromJson(raw);
+    return ClinicalTriage(
+      id: detail.id,
+      name: detail.name,
+      sex: detail.sex,
+      dateOfBirth: detail.dateOfBirth,
+      medicalRecordId: detail.medicalRecordId,
+      active: detail.active,
+      wilayah: detail.wilayah,
+      immunizationStatus: TriageImmunizationStatus(
+        childId: detail.id,
+        childOverallStatus: ChildOverallStatus.upToDate,
+        dosesCompleted: 0,
+      ),
+    );
   }
 
   /// Helper to decode plain-text error responses from SVG endpoints into [AppException].
@@ -310,5 +444,13 @@ final childrenRepositoryProvider = Provider<ChildrenRepository>((ref) {
     return MockChildrenRepository();
   }
   final apiClient = ref.watch(apiClientProvider);
-  return ChildrenRepository(apiClient: apiClient);
+  final db = ref.watch(appDatabaseProvider);
+  return ChildrenRepository(
+    apiClient: apiClient,
+    db: db,
+    isEffectivelyOnline: () =>
+        ref.read(connectivityProvider).isEffectivelyOnline,
+    onServingCached: (v) =>
+        ref.read(servingCachedDataProvider.notifier).setServingCached(v),
+  );
 });

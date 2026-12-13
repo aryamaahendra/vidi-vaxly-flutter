@@ -1,11 +1,16 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/connectivity/connectivity_provider.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_executor.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/sync/offline_read_helper.dart';
 import '../models/create_visit_request.dart';
 import '../models/update_visit_request.dart';
 import '../models/visit.dart';
@@ -15,9 +20,19 @@ export 'mocks/mock_visits_repository.dart';
 /// Repository for clinical visit encounters, idempotency retry, draft lifecycle,
 /// and growth measurement retrieval.
 class VisitsRepository {
-  VisitsRepository({this.apiClient});
+  VisitsRepository({
+    this.apiClient,
+    this._db,
+    this._isEffectivelyOnline,
+    this._onServingCached,
+  });
 
   final ApiClient? apiClient;
+  final AppDatabase? _db;
+  final bool Function()? _isEffectivelyOnline;
+  final void Function(bool)? _onServingCached;
+
+  bool get _online => _isEffectivelyOnline?.call() ?? true;
 
   ApiClient get _client {
     final client = apiClient;
@@ -61,6 +76,10 @@ class VisitsRepository {
 
   /// Lists clinical visit encounters for a child via `GET /api/v1/visits?childId=...`.
   Future<List<Visit>> getVisits({required String childId}) async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getVisitsFromDb(childId);
+    }
     try {
       final response = await _client.dio.get<dynamic>(
         AppConfig.visitsEndpoint,
@@ -70,6 +89,7 @@ class VisitsRepository {
       final data = response.data;
       final parsed = data is String ? jsonDecode(data) : data;
       if (parsed is List<dynamic>) {
+        _onServingCached?.call(false);
         return parsed
             .map((e) => Visit.fromJson(e as Map<String, dynamic>))
             .toList();
@@ -79,12 +99,35 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getVisitsFromDb(childId);
+      }
       throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
   }
 
+  Future<List<Visit>> _getVisitsFromDb(String childId) async {
+    final rows =
+        await (_db!.select(_db.cachedVisits)..where(
+              (t) =>
+                  t.childServerId.equals(childId) |
+                  t.childClientId.equals(childId),
+            ))
+            .get();
+    return rows
+        .map(
+          (r) => Visit.fromJson(jsonDecode(r.rawJson) as Map<String, dynamic>),
+        )
+        .toList();
+  }
+
   /// Loads a single visit encounter by ID via `GET /api/v1/visits/{id}`.
   Future<Visit> getVisit(String id) async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getVisitFromDb(id);
+    }
     try {
       final response = await _client.dio.get<dynamic>(
         AppConfig.visitDetailEndpoint(id),
@@ -93,6 +136,7 @@ class VisitsRepository {
       final data = response.data;
       final parsed = data is String ? jsonDecode(data) : data;
       if (parsed is Map<String, dynamic>) {
+        _onServingCached?.call(false);
         return Visit.fromJson(parsed);
       }
       throw const AppException(
@@ -100,8 +144,30 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getVisitFromDb(id);
+      }
       throw AppException.fromDio(e, notFoundMessage: 'Visit not found');
     }
+  }
+
+  Future<Visit> _getVisitFromDb(String id) async {
+    final row =
+        await (_db!.select(_db.cachedVisits)..where(
+              (t) =>
+                  t.localId.equals(id) |
+                  t.serverId.equals(id) |
+                  t.clientId.equals(id),
+            ))
+            .getSingleOrNull();
+    if (row == null) {
+      throw const AppException(
+        'Visit not found in offline cache',
+        code: AppErrorCode.notFound,
+      );
+    }
+    return Visit.fromJson(jsonDecode(row.rawJson) as Map<String, dynamic>);
   }
 
   /// Updates an UNCOMMITTED draft visit encounter via `PATCH /api/v1/visits/{id}`.
@@ -154,5 +220,12 @@ final visitsRepositoryProvider = Provider<VisitsRepository>((ref) {
     return MockVisitsRepository();
   }
   final apiClient = ref.watch(apiClientProvider);
-  return VisitsRepository(apiClient: apiClient);
+  return VisitsRepository(
+    apiClient: apiClient,
+    db: ref.watch(appDatabaseProvider),
+    isEffectivelyOnline: () =>
+        ref.read(connectivityProvider).isEffectivelyOnline,
+    onServingCached: (v) =>
+        ref.read(servingCachedDataProvider.notifier).setServingCached(v),
+  );
 });

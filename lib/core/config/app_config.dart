@@ -79,6 +79,10 @@ class AppConfig {
   static String posyanduScheduleDetailEndpoint(String id) =>
       '$posyanduSchedulesEndpoint/$id';
 
+  // --- Offline Sync Endpoints ---
+  static const String syncPullEndpoint = '/api/v1/sync/pull';
+  static const String syncPushEndpoint = '/api/v1/sync/push';
+
   /// Network timeouts
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 10);

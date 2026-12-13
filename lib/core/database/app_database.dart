@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import 'clinical_tables.dart';
+
 part 'app_database.g.dart';
 
 /// Stores sync checkpoint metadata for the current authenticated user.
@@ -38,7 +40,20 @@ class SyncOutbox extends Table {
 }
 
 /// Encrypted local SQLite database powered by Drift + SQLCipher.
-@DriftDatabase(tables: [SyncStates, SyncOutbox])
+@DriftDatabase(
+  tables: [
+    SyncStates,
+    SyncOutbox,
+    CachedVaccines,
+    CachedReactionTypes,
+    CachedWilayah,
+    CachedFacilities,
+    CachedPosyanduSchedules,
+    CachedChildren,
+    CachedVisits,
+    ReadCache,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -64,6 +79,55 @@ class AppDatabase extends _$AppDatabase {
     await transaction(() async {
       await delete(syncOutbox).go();
       await delete(syncStates).go();
+      await delete(cachedVaccines).go();
+      await delete(cachedReactionTypes).go();
+      await delete(cachedWilayah).go();
+      await delete(cachedFacilities).go();
+      await delete(cachedPosyanduSchedules).go();
+      await delete(cachedChildren).go();
+      await delete(cachedVisits).go();
+      await delete(readCache).go();
+    });
+  }
+
+  /// Clears synced clinical tables and checkpoint on `resetRequired: true`,
+  /// while preserving `sync_outbox` and any local records referenced by it.
+  Future<void> clearSyncedClinicalDataPreservingOutbox() async {
+    await transaction(() async {
+      final outboxRows = await select(syncOutbox).get();
+      final protectedIds = <String>{};
+      for (final row in outboxRows) {
+        if (row.targetClientId != null) protectedIds.add(row.targetClientId!);
+        if (row.targetServerId != null) protectedIds.add(row.targetServerId!);
+      }
+
+      await delete(syncStates).go();
+      await delete(cachedVaccines).go();
+      await delete(cachedReactionTypes).go();
+      await delete(cachedWilayah).go();
+      await delete(cachedFacilities).go();
+      await delete(cachedPosyanduSchedules).go();
+      await delete(readCache).go();
+
+      if (protectedIds.isEmpty) {
+        await delete(cachedChildren).go();
+        await delete(cachedVisits).go();
+      } else {
+        await (delete(cachedChildren)..where(
+              (t) =>
+                  t.localId.isNotIn(protectedIds) &
+                  (t.serverId.isNull() | t.serverId.isNotIn(protectedIds)) &
+                  (t.clientId.isNull() | t.clientId.isNotIn(protectedIds)),
+            ))
+            .go();
+        await (delete(cachedVisits)..where(
+              (t) =>
+                  t.localId.isNotIn(protectedIds) &
+                  (t.serverId.isNull() | t.serverId.isNotIn(protectedIds)) &
+                  (t.clientId.isNull() | t.clientId.isNotIn(protectedIds)),
+            ))
+            .go();
+      }
     });
   }
 }
