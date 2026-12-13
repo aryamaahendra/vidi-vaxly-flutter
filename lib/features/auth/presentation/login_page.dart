@@ -38,12 +38,67 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     FocusScope.of(context).unfocus();
 
     if (_formKey.currentState?.validate() ?? false) {
-      await ref
-          .read(authNotifierProvider.notifier)
-          .login(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          );
+      final notifier = ref.read(authNotifierProvider.notifier);
+      final success = await notifier.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted || success) return;
+
+      final pending = notifier.pendingConflict;
+      if (pending == null) return;
+
+      final count = pending.conflict.pendingCount;
+      await showFDialog<void>(
+        context: context,
+        builder: (dialogContext, style, animation) => FDialog(
+          animation: animation,
+          builder: (context, style) => Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Unsynced Records From Another Account',
+                  style: context.theme.typography.body.lg,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Another Staff account has $count unsynced '
+                  '${count == 1 ? 'record' : 'records'} in the Sync Outbox. '
+                  'Sign in as the original user to sync them, or discard them to '
+                  'continue as ${pending.user.email}.',
+                  style: context.theme.typography.body.sm,
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    FButton(
+                      variant: .outline,
+                      onPress: () async {
+                        Navigator.of(dialogContext).pop();
+                        await notifier.cancelCrossUserLogin();
+                      },
+                      child: const Text('Cancel'),
+                    ),
+                    const SizedBox(width: 8),
+                    FButton(
+                      variant: .destructive,
+                      onPress: () async {
+                        Navigator.of(dialogContext).pop();
+                        await notifier.confirmDiscardAndLogin();
+                      },
+                      child: Text('Discard $count & Continue'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
   }
 

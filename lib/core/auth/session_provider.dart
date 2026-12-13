@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/models/user.dart';
+import '../connectivity/connectivity_provider.dart';
 import '../errors/app_exception.dart';
 import '../storage/token_storage.dart';
 import '../../shared/repositories/auth_repository.dart';
@@ -34,19 +35,23 @@ final class SessionUnauthenticated extends SessionState {
   int get hashCode => runtimeType.hashCode;
 }
 
-/// User has an active, valid session verified against `/api/v1/auth/me`.
+/// User has an active, valid session verified against `/api/v1/auth/me`,
+/// or an offline session backed by a cached verified snapshot.
 final class SessionAuthenticated extends SessionState {
-  const SessionAuthenticated(this.user);
+  const SessionAuthenticated(this.user, {this.isOfflineSession = false});
 
   final CurrentUser user;
+  final bool isOfflineSession;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is SessionAuthenticated && other.user.id == user.id);
+      (other is SessionAuthenticated &&
+          other.user.id == user.id &&
+          other.isOfflineSession == isOfflineSession);
 
   @override
-  int get hashCode => Object.hash(runtimeType, user.id);
+  int get hashCode => Object.hash(runtimeType, user.id, isOfflineSession);
 }
 
 /// Transient network error during cold-start startup validation.
@@ -77,6 +82,19 @@ class SessionNotifier extends Notifier<SessionState> {
 
   @override
   SessionState build() {
+    ref.listen<ConnectivityState>(connectivityProvider, (prev, next) {
+      final becameOnline =
+          next.isEffectivelyOnline && !(prev?.isEffectivelyOnline ?? false);
+      if (!becameOnline) return;
+
+      final current = state;
+      if (current is SessionAuthenticated && current.isOfflineSession) {
+        reverifyOfflineSession();
+      } else if (current is SessionBootError) {
+        retryStartupCheck();
+      }
+    });
+
     _initFuture = _initSession();
     return const SessionUnknown();
   }
@@ -99,8 +117,22 @@ class SessionNotifier extends Notifier<SessionState> {
   Future<void> retryStartupCheck() async {
     state = const SessionUnknown();
 
+    final isOnline = ref.read(connectivityProvider).isEffectivelyOnline;
+    if (!isOnline) {
+      final cachedUser = await ref.read(tokenStorageProvider).getUserSnapshot();
+      if (!ref.mounted) return;
+      if (cachedUser != null) {
+        state = SessionAuthenticated(cachedUser, isOfflineSession: true);
+        return;
+      }
+      state = const SessionBootError('No internet connection');
+      return;
+    }
+
     try {
       final user = await ref.read(authRepositoryProvider).getCurrentUser();
+      if (!ref.mounted) return;
+      await ref.read(tokenStorageProvider).saveUserSnapshot(user);
       if (!ref.mounted) return;
       state = SessionAuthenticated(user);
     } on AppException catch (e) {
@@ -118,29 +150,75 @@ class SessionNotifier extends Notifier<SessionState> {
         if (!ref.mounted) return;
         state = const SessionUnauthenticated();
       } else {
-        // Network errors, timeouts, 5xx server errors, or unexpected failures: preserve token
-        state = SessionBootError(e.message);
+        // Network errors, timeouts, 5xx server errors: enter offline session if cached user exists
+        final cachedUser = await ref
+            .read(tokenStorageProvider)
+            .getUserSnapshot();
+        if (!ref.mounted) return;
+        if (cachedUser != null) {
+          state = SessionAuthenticated(cachedUser, isOfflineSession: true);
+        } else {
+          state = SessionBootError(e.message);
+        }
       }
     } catch (e) {
       if (!ref.mounted) return;
-      // Other unexpected client/runtime errors on startup: preserve token and treat as boot error
-      state = SessionBootError(e.toString());
+      final cachedUser = await ref.read(tokenStorageProvider).getUserSnapshot();
+      if (!ref.mounted) return;
+      if (cachedUser != null) {
+        state = SessionAuthenticated(cachedUser, isOfflineSession: true);
+      } else {
+        state = SessionBootError(e.toString());
+      }
+    }
+  }
+
+  /// Re-verifies an offline session against `/api/v1/auth/me` when online.
+  Future<void> reverifyOfflineSession() async {
+    try {
+      final user = await ref.read(authRepositoryProvider).getCurrentUser();
+      if (!ref.mounted) return;
+      await ref.read(tokenStorageProvider).saveUserSnapshot(user);
+      if (!ref.mounted) return;
+      state = SessionAuthenticated(user, isOfflineSession: false);
+    } on AppException catch (e) {
+      if (!ref.mounted) return;
+      final isAuthIneligible =
+          e.statusCode == 401 ||
+          e.statusCode == 403 ||
+          e.code == AppErrorCode.unauthorized ||
+          e.code == AppErrorCode.forbidden;
+
+      if (isAuthIneligible) {
+        // 401/403 pauses sync and prompts re-auth while preserving local DB & outbox.
+        ref.read(syncPausedProvider.notifier).pause();
+        await ref.read(tokenStorageProvider).clearToken();
+        if (!ref.mounted) return;
+        state = const SessionUnauthenticated();
+      }
+      // Network errors leave the offline session active until next reconnect.
+    } catch (_) {
+      // Transient errors leave the offline session active.
     }
   }
 
   /// Mark the session as authenticated with active user details.
   void setAuthenticated(CurrentUser user) {
+    ref.read(tokenStorageProvider).saveUserSnapshot(user);
+    ref.read(syncPausedProvider.notifier).resume();
     state = SessionAuthenticated(user);
   }
 
   /// Mark the session as unauthenticated when logged out or session expires.
   void setUnauthenticated() {
+    ref.read(syncPausedProvider.notifier).pause();
     state = const SessionUnauthenticated();
   }
 
-  /// Clears token storage, signs out best-effort, and marks session as unauthenticated.
+  /// Clears token storage, user snapshot, signs out best-effort, and marks session as unauthenticated.
   Future<void> logout() async {
     await _bestEffortSignOut();
+    await ref.read(tokenStorageProvider).clearUserSnapshot();
     if (!ref.mounted) return;
     state = const SessionUnauthenticated();
   }
@@ -158,6 +236,21 @@ class SessionNotifier extends Notifier<SessionState> {
 /// Provider exposing the current global session status.
 final sessionProvider = NotifierProvider<SessionNotifier, SessionState>(
   SessionNotifier.new,
+);
+
+/// Tracks whether syncing is paused due to an expired/unauthorized session (`401`).
+class SyncPausedNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void pause() => state = true;
+
+  void resume() => state = false;
+}
+
+/// Provider exposing whether background sync is currently paused awaiting re-auth.
+final syncPausedProvider = NotifierProvider<SyncPausedNotifier, bool>(
+  SyncPausedNotifier.new,
 );
 
 /// Convenience provider returning the currently authenticated user, or null.

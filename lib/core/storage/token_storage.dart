@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../shared/models/user.dart';
 
 /// Wraps [FlutterSecureStorage] to securely persist a single Better Auth session token.
 ///
@@ -12,6 +16,7 @@ class TokenStorage {
   final FlutterSecureStorage _storage;
 
   static const String _sessionTokenKey = 'better_auth_session_token';
+  static const String _userSnapshotKey = 'verified_current_user_snapshot';
 
   /// Saves the single Better Auth session token.
   Future<void> saveToken(String token) async {
@@ -32,6 +37,34 @@ class TokenStorage {
   Future<bool> hasToken() async {
     final token = await getToken();
     return token != null && token.isNotEmpty;
+  }
+
+  /// Saves the last verified [CurrentUser] snapshot for offline cold-start.
+  Future<void> saveUserSnapshot(CurrentUser user) async {
+    await _storage.write(
+      key: _userSnapshotKey,
+      value: jsonEncode(user.toJson()),
+    );
+  }
+
+  /// Retrieves the cached [CurrentUser] snapshot, or null if missing/corrupt.
+  Future<CurrentUser?> getUserSnapshot() async {
+    final raw = await _storage.read(key: _userSnapshotKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return CurrentUser.fromJson(decoded);
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Deletes the cached [CurrentUser] snapshot on full sign-out.
+  Future<void> clearUserSnapshot() async {
+    await _storage.delete(key: _userSnapshotKey);
   }
 }
 

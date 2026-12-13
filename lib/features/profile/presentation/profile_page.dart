@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/auth/session_provider.dart';
+import '../../../core/database/outbox_guard_service.dart';
 import '../../../core/theme/appearance_provider.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../shared/models/user.dart';
@@ -121,7 +122,7 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
             prefix: const Icon(FLucideIcons.logOut, size: 16),
-            onPress: () => ref.read(sessionProvider.notifier).logout(),
+            onPress: () => _handleSignOut(context, ref),
             child: const Text('Sign Out'),
           ),
         ),
@@ -138,6 +139,65 @@ class ProfilePage extends ConsumerWidget {
           ),
           child: Center(
             child: ContentConstraint(maxWidth: 640, child: content),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
+    final guard = ref.read(outboxGuardServiceProvider);
+    final pendingCount = await guard.getPendingOutboxCount();
+    if (!context.mounted) return;
+
+    if (pendingCount == 0) {
+      await guard.discardAndClearLocalData();
+      if (!context.mounted) return;
+      await ref.read(sessionProvider.notifier).logout();
+      return;
+    }
+
+    await showFDialog<void>(
+      context: context,
+      builder: (dialogContext, style, animation) => FDialog(
+        animation: animation,
+        builder: (context, style) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Unsynced Records', style: context.theme.typography.body.lg),
+              const SizedBox(height: 8),
+              Text(
+                'You have $pendingCount unsynced '
+                '${pendingCount == 1 ? 'record' : 'records'} in the Sync Outbox. '
+                'Sync before signing out, or discard them to sign out now.',
+                style: context.theme.typography.body.sm,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  FButton(
+                    variant: .outline,
+                    onPress: () => Navigator.of(dialogContext).pop(),
+                    child: const Text('Sync First'),
+                  ),
+                  const SizedBox(width: 8),
+                  FButton(
+                    variant: .destructive,
+                    onPress: () async {
+                      Navigator.of(dialogContext).pop();
+                      await guard.discardAndClearLocalData();
+                      if (!context.mounted) return;
+                      await ref.read(sessionProvider.notifier).logout();
+                    },
+                    child: Text('Discard $pendingCount & Sign Out'),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
