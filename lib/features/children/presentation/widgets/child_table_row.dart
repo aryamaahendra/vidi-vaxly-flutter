@@ -75,7 +75,9 @@ class ChildTableRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          child.medicalRecordId,
+                          child.isProvisional
+                              ? 'Provisional · Pending Sync'
+                              : child.medicalRecordId,
                           style: AppTheme.monoTextStyle(
                             context,
                             fontSize: 11,

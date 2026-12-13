@@ -17,6 +17,20 @@ enum AppErrorCode {
 /// Repositories catch low-level errors (such as `DioException`) and throw
 /// [AppException] with clear, user-facing text and optional structured fields
 /// parsed from `ApiV1Error` (`{ error: { code, message, details } }`).
+class AmbiguousWriteTimeoutException extends AppException {
+  const AmbiguousWriteTimeoutException([
+    super.message = 'The server took too long to respond. Retry or save to the Sync Outbox.',
+  ]) : super(code: AppErrorCode.networkError);
+}
+
+/// Returns true when a [DioException] failed before reaching the server
+/// (connection error, connect timeout, DNS/socket failure).
+bool isPreSendConnectionError(DioException e) {
+  return e.type == DioExceptionType.connectionError ||
+      e.type == DioExceptionType.connectionTimeout ||
+      e.type == DioExceptionType.unknown;
+}
+
 class AppException implements Exception {
   const AppException(
     this.message, {

@@ -135,7 +135,10 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
     }
   }
 
-  Future<void> _submit({String? linkExistingGuardianId}) async {
+  Future<void> _submit({
+    String? linkExistingGuardianId,
+    bool forceOutbox = false,
+  }) async {
     setState(() {
       _errorMessage = null;
     });
@@ -228,7 +231,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
 
       final result = await ref
           .read(childActionsControllerProvider)
-          .registerChild(childRequest);
+          .registerChild(childRequest, forceOutbox: forceOutbox);
 
       if (!mounted) return;
 
@@ -253,6 +256,9 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
         ):
           _showDuplicateChildNikDialog(medicalRecordId, message);
       }
+    } on AmbiguousWriteTimeoutException {
+      if (!mounted) return;
+      _showAmbiguousTimeoutDialog();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -267,6 +273,55 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
         });
       }
     }
+  }
+
+  void _showAmbiguousTimeoutDialog() {
+    showFDialog<void>(
+      context: context,
+      builder: (dialogContext, style, animation) => FDialog(
+        animation: animation,
+        builder: (context, style) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Connection Timed Out',
+                style: DefaultTextStyle.of(context).style
+                    .copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'The server took too long to respond. Retry now or save to the Sync Outbox to avoid creating a duplicate.',
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  FButton(
+                    variant: FButtonVariant.outline,
+                    onPress: () {
+                      Navigator.of(dialogContext).pop();
+                      _submit(forceOutbox: true);
+                    },
+                    child: const Text('Save to Sync Outbox'),
+                  ),
+                  const SizedBox(width: 8),
+                  FButton(
+                    onPress: () {
+                      Navigator.of(dialogContext).pop();
+                      _submit();
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _showGuardianConflictDialog(

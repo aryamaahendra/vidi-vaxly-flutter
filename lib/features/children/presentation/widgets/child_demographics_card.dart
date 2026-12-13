@@ -52,7 +52,9 @@ class ChildDemographicsCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      child.medicalRecordId,
+                      child.isProvisional
+                          ? 'Provisional · Pending Sync'
+                          : child.medicalRecordId,
                       style: AppTheme.monoTextStyle(
                         context,
                         fontSize: 12,

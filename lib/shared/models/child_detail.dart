@@ -19,6 +19,9 @@ class ChildDetail {
     this.createdAt,
     this.updatedAt,
     this.guardians = const [],
+    this.version = 1,
+    this.clientId,
+    this.isProvisional = false,
   });
 
   factory ChildDetail.fromJson(Map<String, dynamic> json) {
@@ -60,6 +63,9 @@ class ChildDetail {
                   )
                   .toList() ??
               const [],
+          version: (json['version'] as num?)?.toInt() ?? 1,
+          clientId: json['clientId'] as String?,
+          isProvisional: json['isProvisional'] as bool? ?? false,
         ),
       _ => throw const FormatException('Failed to parse ChildDetail'),
     };
@@ -80,6 +86,9 @@ class ChildDetail {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<ChildGuardian> guardians;
+  final int version;
+  final String? clientId;
+  final bool isProvisional;
 
   Map<String, dynamic> toJson() => {
     'id': id,

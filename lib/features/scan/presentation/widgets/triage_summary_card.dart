@@ -164,7 +164,9 @@ class TriageSummaryCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                triage.medicalRecordId,
+                triage.medicalRecordId.isEmpty
+                    ? 'Provisional · Pending Sync'
+                    : triage.medicalRecordId,
                 style: AppTheme.monoTextStyle(
                   context,
                   fontSize: 12,

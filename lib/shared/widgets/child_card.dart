@@ -94,7 +94,9 @@ class ChildCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    child.medicalRecordId,
+                    child.isProvisional
+                        ? 'Provisional · Pending Sync'
+                        : child.medicalRecordId,
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.monoTextStyle(
                       context,

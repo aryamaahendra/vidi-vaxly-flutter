@@ -151,8 +151,9 @@ class MockChildrenRepository extends ChildrenRepository {
 
   @override
   Future<ChildRegistrationResult> createChild(
-    CreateChildRequest request,
-  ) async {
+    CreateChildRequest request, {
+    bool forceOutbox = false,
+  }) async {
     // Check duplicate child NIK
     if (request.nik != null && request.nik!.isNotEmpty) {
       final existingChild = _children.cast<ChildDetail?>().firstWhere(
@@ -240,7 +241,11 @@ class MockChildrenRepository extends ChildrenRepository {
   }
 
   @override
-  Future<ChildDetail> updateChild(String id, UpdateChildRequest request) async {
+  Future<ChildDetail> updateChild(
+    String id,
+    UpdateChildRequest request, {
+    bool forceOutbox = false,
+  }) async {
     final index = _children.indexWhere((c) => c.id == id);
     if (index == -1) {
       throw const AppException(

@@ -117,8 +117,9 @@ class FakeChildrenRepository implements ChildrenRepository {
 
   @override
   Future<ChildRegistrationResult> createChild(
-    CreateChildRequest request,
-  ) async {
+    CreateChildRequest request, {
+    bool forceOutbox = false,
+  }) async {
     createChildCallCount++;
     if (shouldFail) {
       throw failureException ??
@@ -146,7 +147,11 @@ class FakeChildrenRepository implements ChildrenRepository {
   }
 
   @override
-  Future<ChildDetail> updateChild(String id, UpdateChildRequest request) async {
+  Future<ChildDetail> updateChild(
+    String id,
+    UpdateChildRequest request, {
+    bool forceOutbox = false,
+  }) async {
     updateChildCallCount++;
     if (shouldFail) {
       throw failureException ??

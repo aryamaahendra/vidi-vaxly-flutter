@@ -136,28 +136,27 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       _isSubmitting = true;
     });
 
-    try {
-      final request = UpdateChildRequest(
-        name: _childNameController.text.trim(),
-        nik: _childNikController.text.trim().isNotEmpty
-            ? _childNikController.text.trim()
-            : null,
-        placeOfBirth: _placeOfBirthController.text.trim().isNotEmpty
-            ? _placeOfBirthController.text.trim()
-            : null,
-        dateOfBirth: _dateOfBirth,
-        sex: _sex,
-        bloodType: _bloodType,
-        disability: _disabilitiesController.text.trim().isNotEmpty
-            ? _disabilitiesController.text.trim()
-            : null,
-        contraindicationNotes:
-            _contraindicationsController.text.trim().isNotEmpty
-            ? _contraindicationsController.text.trim()
-            : null,
-        wilayahId: selectedLeafId,
-      );
+    final request = UpdateChildRequest(
+      name: _childNameController.text.trim(),
+      nik: _childNikController.text.trim().isNotEmpty
+          ? _childNikController.text.trim()
+          : null,
+      placeOfBirth: _placeOfBirthController.text.trim().isNotEmpty
+          ? _placeOfBirthController.text.trim()
+          : null,
+      dateOfBirth: _dateOfBirth,
+      sex: _sex,
+      bloodType: _bloodType,
+      disability: _disabilitiesController.text.trim().isNotEmpty
+          ? _disabilitiesController.text.trim()
+          : null,
+      contraindicationNotes: _contraindicationsController.text.trim().isNotEmpty
+          ? _contraindicationsController.text.trim()
+          : null,
+      wilayahId: selectedLeafId,
+    );
 
+    try {
       final updated = await ref
           .read(childActionsControllerProvider)
           .updateChild(widget.childId, request);
@@ -171,6 +170,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       );
 
       _onBack();
+    } on AmbiguousWriteTimeoutException {
+      if (!mounted) return;
+      _showAmbiguousTimeoutDialog(request);
     } catch (e) {
       if (!mounted) return;
       if (e is AppException && e.code == AppErrorCode.conflict) {
@@ -188,6 +190,83 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         setState(() {
           _isSubmitting = false;
         });
+      }
+    }
+  }
+
+  void _showAmbiguousTimeoutDialog(UpdateChildRequest request) {
+    showFDialog<void>(
+      context: context,
+      builder: (dialogContext, style, animation) => FDialog(
+        animation: animation,
+        builder: (context, style) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Connection Timed Out',
+                style: DefaultTextStyle.of(context).style
+                    .copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'The server took too long to respond. Retry now or save to the Sync Outbox to avoid creating a duplicate.',
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  FButton(
+                    variant: FButtonVariant.outline,
+                    onPress: () {
+                      Navigator.of(dialogContext).pop();
+                      _submitWithOutbox(request);
+                    },
+                    child: const Text('Save to Sync Outbox'),
+                  ),
+                  const SizedBox(width: 8),
+                  FButton(
+                    onPress: () {
+                      Navigator.of(dialogContext).pop();
+                      _submit();
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submitWithOutbox(UpdateChildRequest request) async {
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+    try {
+      final updated = await ref
+          .read(childActionsControllerProvider)
+          .updateChild(widget.childId, request, forceOutbox: true);
+      if (!mounted) return;
+      showFToast(
+        context: context,
+        title: Text('Saved changes for ${updated.name} to Sync Outbox.'),
+        icon: const Icon(FLucideIcons.check),
+      );
+      _onBack();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e is AppException ? e.message : e.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
       }
     }
   }

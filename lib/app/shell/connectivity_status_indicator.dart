@@ -42,6 +42,15 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
         ? 'Go Online'
         : 'Work Offline';
 
+    final pendingSuffix = syncState.pendingCount > 0
+        ? ' · ${syncState.pendingCount} pending'
+        : '';
+    final syncedTime = syncState.lastSyncedAt;
+    final syncedSuffix = syncedTime != null
+        ? ' · Synced ${syncedTime.hour.toString().padLeft(2, '0')}:${syncedTime.minute.toString().padLeft(2, '0')}'
+        : '';
+    final statusText = '$label$pendingSuffix$syncedSuffix';
+
     if (compact) {
       return Container(
         key: const Key('connectivity_status_bar'),
@@ -59,7 +68,7 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  label,
+                  statusText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: baseStyle.copyWith(
@@ -151,7 +160,7 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  label,
+                  statusText,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: baseStyle.copyWith(

@@ -49,6 +49,9 @@ class ChildListItem {
     this.immunizationStatus,
     this.lastVisitDate,
     this.latestGrowthMeasurement,
+    this.version = 1,
+    this.clientId,
+    this.isProvisional = false,
   });
 
   factory ChildListItem.fromJson(Map<String, dynamic> json) {
@@ -89,6 +92,9 @@ class ChildListItem {
                   json['latestGrowthMeasurement'] as Map<String, dynamic>,
                 )
               : null,
+          version: (json['version'] as num?)?.toInt() ?? 1,
+          clientId: json['clientId'] as String?,
+          isProvisional: json['isProvisional'] as bool? ?? false,
         ),
       _ => throw const FormatException('Failed to parse ChildListItem'),
     };
@@ -104,6 +110,9 @@ class ChildListItem {
   final ChildRosterImmunizationStatus? immunizationStatus;
   final DateTime? lastVisitDate;
   final ChildGrowthMeasurement? latestGrowthMeasurement;
+  final int version;
+  final String? clientId;
+  final bool isProvisional;
 
   Map<String, dynamic> toJson() => {
     'id': id,

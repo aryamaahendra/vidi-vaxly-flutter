@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
@@ -13,13 +15,24 @@ import '../database/database_executor.dart';
 import '../network/api_client.dart';
 import 'sync_state.dart';
 
-/// Coordinates paginated bootstrap and delta pull sync via `GET /api/v1/sync/pull`.
+/// Coordinates outbox push (`POST /api/v1/sync/push`) and delta pull (`GET /api/v1/sync/pull`).
 class SyncEngine extends Notifier<SyncEngineState> {
   static const int _pageLimit = 100;
-  Future<void>? _inFlightPull;
+  static const Duration _resumeDebounce = Duration(seconds: 5);
+  Future<void>? _inFlightSync;
+  DateTime? _lastResumeTrigger;
 
   @override
   SyncEngineState build() {
+    ref.listen<ConnectivityState>(connectivityProvider, (prev, next) {
+      final wasOnline = prev?.isEffectivelyOnline ?? false;
+      if (!wasOnline && next.isEffectivelyOnline) {
+        unawaited(syncNow());
+      } else if (!next.isEffectivelyOnline &&
+          state.status != SyncStatus.pausedAuthRequired) {
+        state = state.copyWith(status: SyncStatus.offline, clearError: true);
+      }
+    });
     return const SyncEngineState();
   }
 
@@ -28,24 +41,53 @@ class SyncEngine extends Notifier<SyncEngineState> {
     await syncNow();
   }
 
-  /// Triggers a manual or automatic delta pull from `GET /api/v1/sync/pull`.
-  Future<void> syncNow() async {
-    if (_inFlightPull != null) {
-      await _inFlightPull;
+  /// Debounced trigger for app foreground resume.
+  Future<void> onAppResumed() async {
+    final now = DateTime.now();
+    if (_lastResumeTrigger != null &&
+        now.difference(_lastResumeTrigger!) < _resumeDebounce) {
       return;
     }
-    final future = _runPull();
-    _inFlightPull = future;
-    try {
-      await future;
-    } finally {
-      _inFlightPull = null;
+    _lastResumeTrigger = now;
+    if (ref.read(connectivityProvider).isEffectivelyOnline) {
+      await syncNow();
     }
   }
 
-  Future<void> _runPull() async {
+  /// Refreshes pending and conflict counts from `sync_outbox`.
+  Future<void> refreshCounts() async {
+    final db = ref.read(appDatabaseProvider);
+    final rows = await db.select(db.syncOutbox).get();
+    final pending = rows
+        .where((r) => r.status == 'pending' || r.status == 'in_flight')
+        .length;
+    final conflicts = rows
+        .where((r) => r.status == 'conflict' || r.status == 'rejected')
+        .length;
+    if (!ref.mounted) return;
+    state = state.copyWith(pendingCount: pending, conflictCount: conflicts);
+  }
+
+  /// Triggers a manual or automatic push-then-pull sync.
+  Future<void> syncNow() async {
+    if (_inFlightSync != null) {
+      await _inFlightSync;
+      return;
+    }
+    final future = _runSync();
+    _inFlightSync = future;
+    try {
+      await future;
+    } finally {
+      _inFlightSync = null;
+    }
+  }
+
+  Future<void> _runSync() async {
     final connectivity = ref.read(connectivityProvider);
     if (!connectivity.isEffectivelyOnline) {
+      await refreshCounts();
+      if (!ref.mounted) return;
       state = state.copyWith(status: SyncStatus.offline, clearError: true);
       return;
     }
@@ -64,82 +106,9 @@ class SyncEngine extends Notifier<SyncEngineState> {
     try {
       final db = ref.read(appDatabaseProvider);
       final dio = ref.read(apiClientProvider).dio;
-
-      var syncStateRow = await (db.select(
-        db.syncStates,
-      )..where((t) => t.userId.equals(userId))).getSingleOrNull();
-      var cursor = syncStateRow?.cursor;
-      var hasReset = false;
-
-      while (true) {
-        final queryParams = <String, dynamic>{'limit': _pageLimit};
-        if (cursor != null && cursor.isNotEmpty) {
-          queryParams['cursor'] = cursor;
-        }
-
-        final response = await dio.get<Map<String, dynamic>>(
-          AppConfig.syncPullEndpoint,
-          queryParameters: queryParams,
-        );
-        final data = response.data ?? const <String, dynamic>{};
-
-        final resetRequired = data['resetRequired'] as bool? ?? false;
-        if (resetRequired) {
-          if (hasReset) {
-            throw StateError('Repeated resetRequired from sync/pull');
-          }
-          hasReset = true;
-          await db.clearSyncedClinicalDataPreservingOutbox();
-          cursor = null;
-          continue;
-        }
-
-        await _persistPullPage(db, data);
-
-        final hasMore = data['hasMore'] as bool? ?? false;
-        final nextCursor = data['nextCursor'] as String?;
-
-        if (hasMore) {
-          cursor = nextCursor;
-          continue;
-        }
-
-        final now = DateTime.now();
-        final existingState = await (db.select(
-          db.syncStates,
-        )..where((t) => t.userId.equals(userId))).getSingleOrNull();
-        if (existingState == null) {
-          await db
-              .into(db.syncStates)
-              .insert(
-                SyncStatesCompanion.insert(
-                  userId: userId,
-                  cursor: Value(nextCursor),
-                  lastSyncedAt: Value(now),
-                  resetPending: const Value(false),
-                ),
-              );
-        } else {
-          await (db.update(
-            db.syncStates,
-          )..where((t) => t.userId.equals(userId))).write(
-            SyncStatesCompanion(
-              cursor: Value(nextCursor),
-              lastSyncedAt: Value(now),
-              resetPending: const Value(false),
-            ),
-          );
-        }
-
-        if (!ref.mounted) return;
-        state = state.copyWith(
-          status: SyncStatus.idle,
-          lastSyncedAt: now,
-          clearError: true,
-        );
-        ref.read(clinicalEpochProvider.notifier).notifyMutation();
-        break;
-      }
+      await _runPush(db, dio, userId);
+      await _runPull(db, dio, userId);
+      await refreshCounts();
     } on DioException catch (e) {
       if (!ref.mounted) return;
       if (e.response?.statusCode == 401) {
@@ -155,12 +124,281 @@ class SyncEngine extends Notifier<SyncEngineState> {
           errorMessage: 'Sync failed. Please try again.',
         );
       }
+      await refreshCounts();
     } catch (_) {
       if (!ref.mounted) return;
       state = state.copyWith(
         status: SyncStatus.error,
         errorMessage: 'Sync failed. Please try again.',
       );
+      await refreshCounts();
+    }
+  }
+
+  Future<void> _runPush(AppDatabase db, Dio dio, String userId) async {
+    final now = DateTime.now();
+    while (true) {
+      final allPending =
+          await (db.select(db.syncOutbox)
+                ..where(
+                  (t) => t.userId.equals(userId) & t.status.equals('pending'),
+                )
+                ..orderBy([(t) => OrderingTerm.asc(t.seq)])
+                ..limit(_pageLimit))
+              .get();
+
+      final eligible = allPending
+          .where((r) => r.nextRetryAt == null || !r.nextRetryAt!.isAfter(now))
+          .toList();
+      if (eligible.isEmpty) {
+        break;
+      }
+
+      final operations = eligible.map((row) {
+        final payload = jsonDecode(row.payloadJson) as Map<String, dynamic>;
+        return <String, dynamic>{
+          'operationId': row.operationId,
+          'type': row.type,
+          if (row.targetClientId != null) 'clientId': row.targetClientId,
+          if (row.targetServerId != null) 'targetId': row.targetServerId,
+          if (row.baseVersion != null) 'baseVersion': row.baseVersion,
+          'payload': payload,
+        };
+      }).toList();
+
+      try {
+        final response = await dio.post<Map<String, dynamic>>(
+          AppConfig.syncPushEndpoint,
+          data: {'operations': operations},
+        );
+        final results =
+            (response.data?['results'] as List<dynamic>? ?? const [])
+                .whereType<Map<String, dynamic>>()
+                .toList();
+
+        await _processPushResults(db, eligible, results);
+        ref.read(clinicalEpochProvider.notifier).notifyMutation();
+
+        if (eligible.length < _pageLimit) {
+          break;
+        }
+      } on DioException catch (e) {
+        final statusCode = e.response?.statusCode ?? 0;
+        if (_isNetworkError(e) || statusCode >= 500) {
+          await _scheduleBackoff(db, eligible);
+          rethrow;
+        }
+        rethrow;
+      }
+    }
+  }
+
+  Future<void> _processPushResults(
+    AppDatabase db,
+    List<SyncOutboxData> batch,
+    List<Map<String, dynamic>> results,
+  ) async {
+    final byOpId = {for (final r in batch) r.operationId: r};
+    await db.transaction(() async {
+      for (final res in results) {
+        final opId = res['operationId'] as String?;
+        if (opId == null) continue;
+        final row = byOpId[opId];
+        if (row == null) continue;
+
+        final status = res['status'] as String? ?? '';
+        if (status == 'applied' || status == 'duplicate') {
+          await _applyOutboxSuccess(db, row, res);
+          await (db.delete(
+            db.syncOutbox,
+          )..where((t) => t.operationId.equals(opId))).go();
+        } else if (status == 'dependency_failed') {
+          await (db.update(
+            db.syncOutbox,
+          )..where((t) => t.operationId.equals(opId))).write(
+            const SyncOutboxCompanion(status: Value('dependency_failed')),
+          );
+        } else if (status == 'conflict' || status == 'rejected') {
+          final error = res['error'] as Map<String, dynamic>?;
+          await (db.update(
+            db.syncOutbox,
+          )..where((t) => t.operationId.equals(opId))).write(
+            SyncOutboxCompanion(
+              status: Value(status),
+              errorCode: Value(error?['code'] as String?),
+              errorMessage: Value(error?['message'] as String?),
+              serverRecordJson: Value(
+                error?['serverRecord'] != null
+                    ? jsonEncode(error!['serverRecord'])
+                    : null,
+              ),
+              existingImmunizationsJson: Value(
+                error?['existingImmunizations'] != null
+                    ? jsonEncode(error!['existingImmunizations'])
+                    : null,
+              ),
+            ),
+          );
+        }
+      }
+    });
+  }
+
+  Future<void> _applyOutboxSuccess(
+    AppDatabase db,
+    SyncOutboxData row,
+    Map<String, dynamic> res,
+  ) async {
+    final serverId = res['serverId'] as String?;
+    final medicalRecordId = res['medicalRecordId'] as String?;
+    final version = res['version'] as int?;
+    final serverRecord = res['serverRecord'] as Map<String, dynamic>?;
+
+    if (row.type == 'create_child' || row.type == 'update_child') {
+      final clientId = row.targetClientId;
+      final existing =
+          await (db.select(db.cachedChildren)..where(
+                (t) =>
+                    (clientId != null
+                        ? t.clientId.equals(clientId)
+                        : const Constant(false)) |
+                    (row.targetServerId != null
+                        ? t.serverId.equals(row.targetServerId!)
+                        : const Constant(false)),
+              ))
+              .getSingleOrNull();
+
+      if (existing != null) {
+        final rawMap = Map<String, dynamic>.from(
+          jsonDecode(existing.rawJson) as Map<String, dynamic>,
+        );
+        if (serverRecord != null) {
+          rawMap.addAll(serverRecord);
+        }
+        if (serverId != null) rawMap['id'] = serverId;
+        if (medicalRecordId != null) {
+          rawMap['medicalRecordId'] = medicalRecordId;
+        }
+        if (version != null) rawMap['version'] = version;
+        rawMap['isProvisional'] = false;
+
+        await (db.update(
+          db.cachedChildren,
+        )..where((t) => t.localId.equals(existing.localId))).write(
+          CachedChildrenCompanion(
+            serverId: Value(serverId ?? existing.serverId),
+            medicalRecordId: Value(medicalRecordId ?? existing.medicalRecordId),
+            version: Value(version ?? existing.version),
+            isProvisional: const Value(false),
+            rawJson: Value(jsonEncode(rawMap)),
+          ),
+        );
+      }
+
+      if (clientId != null && serverId != null) {
+        await (db.update(db.syncOutbox)
+              ..where((t) => t.targetClientId.equals(clientId)))
+            .write(SyncOutboxCompanion(targetServerId: Value(serverId)));
+      }
+    }
+  }
+
+  Future<void> _scheduleBackoff(
+    AppDatabase db,
+    List<SyncOutboxData> batch,
+  ) async {
+    final now = DateTime.now();
+    await db.transaction(() async {
+      for (final row in batch) {
+        final nextRetryCount = row.retryCount + 1;
+        final delaySeconds = min(300, pow(2, nextRetryCount).toInt());
+        await (db.update(
+          db.syncOutbox,
+        )..where((t) => t.operationId.equals(row.operationId))).write(
+          SyncOutboxCompanion(
+            retryCount: Value(nextRetryCount),
+            nextRetryAt: Value(now.add(Duration(seconds: delaySeconds))),
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> _runPull(AppDatabase db, Dio dio, String userId) async {
+    var syncStateRow = await (db.select(
+      db.syncStates,
+    )..where((t) => t.userId.equals(userId))).getSingleOrNull();
+    var cursor = syncStateRow?.cursor;
+    var hasReset = false;
+
+    while (true) {
+      final queryParams = <String, dynamic>{'limit': _pageLimit};
+      if (cursor != null && cursor.isNotEmpty) {
+        queryParams['cursor'] = cursor;
+      }
+
+      final response = await dio.get<Map<String, dynamic>>(
+        AppConfig.syncPullEndpoint,
+        queryParameters: queryParams,
+      );
+      final data = response.data ?? const <String, dynamic>{};
+
+      final resetRequired = data['resetRequired'] as bool? ?? false;
+      if (resetRequired) {
+        if (hasReset) {
+          throw StateError('Repeated resetRequired from sync/pull');
+        }
+        hasReset = true;
+        await db.clearSyncedClinicalDataPreservingOutbox();
+        cursor = null;
+        continue;
+      }
+
+      await _persistPullPage(db, data);
+
+      final hasMore = data['hasMore'] as bool? ?? false;
+      final nextCursor = data['nextCursor'] as String?;
+
+      if (hasMore) {
+        cursor = nextCursor;
+        continue;
+      }
+
+      final now = DateTime.now();
+      final existingState = await (db.select(
+        db.syncStates,
+      )..where((t) => t.userId.equals(userId))).getSingleOrNull();
+      if (existingState == null) {
+        await db
+            .into(db.syncStates)
+            .insert(
+              SyncStatesCompanion.insert(
+                userId: userId,
+                cursor: Value(nextCursor),
+                lastSyncedAt: Value(now),
+                resetPending: const Value(false),
+              ),
+            );
+      } else {
+        await (db.update(
+          db.syncStates,
+        )..where((t) => t.userId.equals(userId))).write(
+          SyncStatesCompanion(
+            cursor: Value(nextCursor),
+            lastSyncedAt: Value(now),
+            resetPending: const Value(false),
+          ),
+        );
+      }
+
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        status: SyncStatus.idle,
+        lastSyncedAt: now,
+        clearError: true,
+      );
+      ref.read(clinicalEpochProvider.notifier).notifyMutation();
+      break;
     }
   }
 

@@ -239,10 +239,14 @@ class ChildActionsController {
 
   /// Registers a child, invalidating roster on success.
   Future<ChildRegistrationResult> registerChild(
-    CreateChildRequest request,
-  ) async {
+    CreateChildRequest request, {
+    bool forceOutbox = false,
+  }) async {
     final repository = _ref.read(childrenRepositoryProvider);
-    final result = await repository.createChild(request);
+    final result = await repository.createChild(
+      request,
+      forceOutbox: forceOutbox,
+    );
 
     if (result is ChildRegistrationSuccess) {
       _ref.invalidate(childrenRosterProvider);
@@ -252,9 +256,17 @@ class ChildActionsController {
   }
 
   /// Updates child demographics, invalidating roster & detail on success.
-  Future<ChildDetail> updateChild(String id, UpdateChildRequest request) async {
+  Future<ChildDetail> updateChild(
+    String id,
+    UpdateChildRequest request, {
+    bool forceOutbox = false,
+  }) async {
     final repository = _ref.read(childrenRepositoryProvider);
-    final updated = await repository.updateChild(id, request);
+    final updated = await repository.updateChild(
+      id,
+      request,
+      forceOutbox: forceOutbox,
+    );
 
     _ref.invalidate(childDetailProvider(id));
     _ref.invalidate(childrenRosterProvider);
