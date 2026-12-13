@@ -7,6 +7,7 @@ import '../../core/theme/app_visual_tokens.dart';
 import '../../core/utils/breakpoints.dart';
 import '../../shared/providers/overdue_badge_provider.dart';
 import '../../shared/widgets/brand_mark.dart';
+import 'connectivity_status_indicator.dart';
 
 /// Specification of a top-level navigation destination in the adaptive shell.
 class AppDestination {
@@ -65,7 +66,12 @@ class AppShell extends ConsumerWidget {
         childPad: false,
         child: Stack(
           children: [
-            shellChild,
+            Column(
+              children: [
+                const ConnectivityStatusIndicator(compact: true),
+                Expanded(child: shellChild),
+              ],
+            ),
             Positioned(
               left: 0,
               right: 0,
@@ -89,6 +95,7 @@ class AppShell extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: BrandMark(size: 32),
         ),
+        footer: const ConnectivityStatusIndicator(compact: false),
         children: [
           FSidebarGroup(
             children: [
