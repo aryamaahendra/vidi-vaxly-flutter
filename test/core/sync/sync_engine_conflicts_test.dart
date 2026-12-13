@@ -32,7 +32,8 @@ class _FakeHttpClientAdapter implements HttpClientAdapter {
 }
 
 class _FakeTokenStorage extends TokenStorage {
-  Future<String?> getAccessToken() async => 'fake-token';
+  @override
+  Future<String?> getToken() async => 'fake-token';
 }
 
 class _FakeConnectivitySource implements ConnectivitySource {

@@ -28,16 +28,12 @@ export 'mocks/mock_visits_repository.dart';
 class VisitsRepository {
   VisitsRepository({
     this.apiClient,
-    AppDatabase? db,
-    bool Function()? isEffectivelyOnline,
-    void Function(bool)? onServingCached,
-    String Function()? currentUserId,
-    void Function()? onOutboxEnqueued,
-  }) : _db = db,
-       _isEffectivelyOnline = isEffectivelyOnline,
-       _onServingCached = onServingCached,
-       _currentUserId = currentUserId,
-       _onOutboxEnqueued = onOutboxEnqueued;
+    this._db,
+    this._isEffectivelyOnline,
+    this._onServingCached,
+    this._currentUserId,
+    this._onOutboxEnqueued,
+  });
 
   final ApiClient? apiClient;
   final AppDatabase? _db;
@@ -474,8 +470,8 @@ class VisitsRepository {
     }).toList();
 
     final payload = <String, dynamic>{
-      if (childServerId != null) 'childId': childServerId,
-      if (childClientId != null) 'childClientId': childClientId,
+      'childId': ?childServerId,
+      'childClientId': ?childClientId,
       if (request.childMedicalRecordId != null)
         'childMedicalRecordId': request.childMedicalRecordId,
       'facilityId': request.facilityId,
@@ -663,7 +659,7 @@ class VisitsRepository {
     );
 
     final payload = <String, dynamic>{
-      if (targetClientId != null) 'visitClientId': targetClientId,
+      'visitClientId': ?targetClientId,
       ...request.toJson(),
     };
 
@@ -759,9 +755,7 @@ class VisitsRepository {
       version: baseVersion,
     );
 
-    final payload = <String, dynamic>{
-      if (targetClientId != null) 'visitClientId': targetClientId,
-    };
+    final payload = <String, dynamic>{'visitClientId': ?targetClientId};
 
     await db.transaction(() async {
       if (existing != null) {
