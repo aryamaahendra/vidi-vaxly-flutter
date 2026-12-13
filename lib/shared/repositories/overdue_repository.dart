@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -100,15 +98,7 @@ class OverdueRepository {
       _onServingCached?.call(false);
       _onCachedFetchedAt?.call(null);
       if (_db != null) {
-        await _db
-            .into(_db.readCache)
-            .insertOnConflictUpdate(
-              ReadCacheCompanion.insert(
-                cacheKey: _cacheKey,
-                payloadJson: jsonEncode(data),
-                fetchedAt: DateTime.now(),
-              ),
-            );
+        await upsertReadCache(_db, cacheKey: _cacheKey, payload: data);
       }
       return OverdueListResponse.fromJson(data);
     } on DioException catch (e) {
@@ -120,20 +110,16 @@ class OverdueRepository {
   }
 
   Future<OverdueListResponse> _getOverdueFromCache() async {
-    final row = await (_db!.select(
-      _db.readCache,
-    )..where((t) => t.cacheKey.equals(_cacheKey))).getSingleOrNull();
-    if (row == null) {
+    final cached = await lookupReadCache(_db!, cacheKey: _cacheKey);
+    if (cached == null) {
       throw const AppException(
         'Available when online',
         code: AppErrorCode.networkError,
       );
     }
     _onServingCached?.call(true);
-    _onCachedFetchedAt?.call(row.fetchedAt);
-    return OverdueListResponse.fromJson(
-      jsonDecode(row.payloadJson) as Map<String, dynamic>,
-    );
+    _onCachedFetchedAt?.call(cached.fetchedAt);
+    return OverdueListResponse.fromJson(cached.payload);
   }
 }
 

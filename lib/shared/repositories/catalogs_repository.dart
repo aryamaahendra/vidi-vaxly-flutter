@@ -1,16 +1,32 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/connectivity/connectivity_provider.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_executor.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/sync/offline_read_helper.dart';
 import '../models/catalogs.dart';
 
 /// Repository for fetching session-cached reference catalogs.
 class CatalogsRepository {
-  CatalogsRepository({this.apiClient});
+  CatalogsRepository({
+    this.apiClient,
+    this._db,
+    this._isEffectivelyOnline,
+    this._onServingCached,
+  });
 
   final ApiClient? apiClient;
+  final AppDatabase? _db;
+  final bool Function()? _isEffectivelyOnline;
+  final void Function(bool)? _onServingCached;
+
+  bool get _online => _isEffectivelyOnline?.call() ?? true;
 
   ApiClient get _client {
     final client = apiClient;
@@ -25,6 +41,10 @@ class CatalogsRepository {
 
   /// Fetches combined reference catalogs via `GET /api/v1/meta/catalogs`.
   Future<Catalogs> getCatalogs() async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getCatalogsFromDb();
+    }
     try {
       final response = await _client.dio.get<Map<String, dynamic>>(
         AppConfig.catalogsEndpoint,
@@ -36,8 +56,13 @@ class CatalogsRepository {
           code: AppErrorCode.internalError,
         );
       }
+      _onServingCached?.call(false);
       return Catalogs.fromJson(data);
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getCatalogsFromDb();
+      }
       throw AppException.fromDio(e);
     }
   }
@@ -50,6 +75,10 @@ class CatalogsRepository {
     String? sortBy,
     String? sortOrder,
   }) async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getVaccinesFromDb(page: page, pageSize: pageSize, search: search);
+    }
     try {
       final queryParams = <String, dynamic>{
         'page': page,
@@ -77,6 +106,7 @@ class CatalogsRepository {
               .toList() ??
           const [];
 
+      _onServingCached?.call(false);
       return PaginatedList<Vaccine>(
         items: items,
         total: (data['total'] as num?)?.toInt() ?? items.length,
@@ -85,6 +115,14 @@ class CatalogsRepository {
         totalPages: (data['totalPages'] as num?)?.toInt() ?? 1,
       );
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getVaccinesFromDb(
+          page: page,
+          pageSize: pageSize,
+          search: search,
+        );
+      }
       throw AppException.fromDio(e);
     }
   }
@@ -97,6 +135,14 @@ class CatalogsRepository {
     String? sortBy,
     String? sortOrder,
   }) async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getReactionTypesFromDb(
+        page: page,
+        pageSize: pageSize,
+        search: search,
+      );
+    }
     try {
       final queryParams = <String, dynamic>{
         'page': page,
@@ -124,6 +170,7 @@ class CatalogsRepository {
               .toList() ??
           const [];
 
+      _onServingCached?.call(false);
       return PaginatedList<ReactionType>(
         items: items,
         total: (data['total'] as num?)?.toInt() ?? items.length,
@@ -132,8 +179,107 @@ class CatalogsRepository {
         totalPages: (data['totalPages'] as num?)?.toInt() ?? 1,
       );
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getReactionTypesFromDb(
+          page: page,
+          pageSize: pageSize,
+          search: search,
+        );
+      }
       throw AppException.fromDio(e);
     }
+  }
+
+  Future<Catalogs> _getCatalogsFromDb() async {
+    final db = _db!;
+    final vaccineRows = await db.select(db.cachedVaccines).get();
+    final reactionRows = await db.select(db.cachedReactionTypes).get();
+    final vaccines = vaccineRows
+        .map(
+          (r) =>
+              Vaccine.fromJson(jsonDecode(r.rawJson) as Map<String, dynamic>),
+        )
+        .toList();
+    final reactions = reactionRows
+        .map(
+          (r) => ReactionType.fromJson(
+            jsonDecode(r.rawJson) as Map<String, dynamic>,
+          ),
+        )
+        .toList();
+    return Catalogs(vaccines: vaccines, reactionTypes: reactions);
+  }
+
+  Future<PaginatedList<Vaccine>> _getVaccinesFromDb({
+    required int page,
+    required int pageSize,
+    String? search,
+  }) async {
+    final rows = await _db!.select(_db.cachedVaccines).get();
+    var items = rows
+        .map(
+          (r) =>
+              Vaccine.fromJson(jsonDecode(r.rawJson) as Map<String, dynamic>),
+        )
+        .toList();
+    if (search != null && search.trim().isNotEmpty) {
+      final q = search.trim().toLowerCase();
+      items = items
+          .where(
+            (v) =>
+                v.name.toLowerCase().contains(q) ||
+                (v.description?.toLowerCase().contains(q) ?? false),
+          )
+          .toList();
+    }
+    final start = (page - 1) * pageSize;
+    final paged = start >= items.length
+        ? <Vaccine>[]
+        : items.skip(start).take(pageSize).toList();
+    return PaginatedList<Vaccine>(
+      items: paged,
+      total: items.length,
+      page: page,
+      pageSize: pageSize,
+      totalPages: (items.length / pageSize).ceil().clamp(1, 9999),
+    );
+  }
+
+  Future<PaginatedList<ReactionType>> _getReactionTypesFromDb({
+    required int page,
+    required int pageSize,
+    String? search,
+  }) async {
+    final rows = await _db!.select(_db.cachedReactionTypes).get();
+    var items = rows
+        .map(
+          (r) => ReactionType.fromJson(
+            jsonDecode(r.rawJson) as Map<String, dynamic>,
+          ),
+        )
+        .toList();
+    if (search != null && search.trim().isNotEmpty) {
+      final q = search.trim().toLowerCase();
+      items = items
+          .where(
+            (r) =>
+                r.name.toLowerCase().contains(q) ||
+                (r.description?.toLowerCase().contains(q) ?? false),
+          )
+          .toList();
+    }
+    final start = (page - 1) * pageSize;
+    final paged = start >= items.length
+        ? <ReactionType>[]
+        : items.skip(start).take(pageSize).toList();
+    return PaginatedList<ReactionType>(
+      items: paged,
+      total: items.length,
+      page: page,
+      pageSize: pageSize,
+      totalPages: (items.length / pageSize).ceil().clamp(1, 9999),
+    );
   }
 }
 
@@ -356,5 +502,12 @@ final catalogsRepositoryProvider = Provider<CatalogsRepository>((ref) {
   if (AppConfig.useMockAuth) {
     return MockCatalogsRepository();
   }
-  return CatalogsRepository(apiClient: ref.watch(apiClientProvider));
+  return CatalogsRepository(
+    apiClient: ref.watch(apiClientProvider),
+    db: ref.watch(appDatabaseProvider),
+    isEffectivelyOnline: () =>
+        ref.read(connectivityProvider).isEffectivelyOnline,
+    onServingCached: (serving) =>
+        ref.read(servingCachedDataProvider.notifier).setServingCached(serving),
+  );
 });

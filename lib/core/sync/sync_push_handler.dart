@@ -7,6 +7,8 @@ import 'package:drift/drift.dart';
 import '../config/app_config.dart';
 import '../database/app_database.dart';
 import 'offline_read_helper.dart';
+import 'sync_constants.dart';
+import 'sync_push_result_processor.dart';
 
 /// Result of running outbox push batches.
 class SyncPushOutcome {
@@ -19,8 +21,8 @@ class SyncPushOutcome {
   final bool autoReconciledVisit;
 }
 
-/// Handles outbox push batching (`POST /api/v1/sync/push`), clientId/serverId
-/// chaining, backoff scheduling, and `VISIT_ALREADY_COMMITTED` reconciliation.
+/// Handles outbox push batching (`POST /api/v1/sync/push`), `in_flight` state
+/// transitions, and retry backoff scheduling.
 class SyncPushHandler {
   const SyncPushHandler._();
 
@@ -29,17 +31,26 @@ class SyncPushHandler {
   /// Pushes all eligible `pending` outbox operations in ordered batches of up
   /// to [pageLimit].
   ///
-  /// Filters `nextRetryAt` in SQL so backoff rows do not truncate a batch, and
-  /// skips rows whose upstream `childClientId`/`visitClientId` is conflicted.
+  /// Recovers any stale `in_flight` rows from an interrupted push first,
+  /// marks each batch as `in_flight` before sending, and reverts rows to
+  /// `pending` (with backoff on network/5xx errors) if the request fails.
   static Future<SyncPushOutcome> runPush(
     AppDatabase db,
     Dio dio,
-    String userId,
-  ) async {
+    String userId, {
+    void Function()? onBatchInFlight,
+  }) async {
     final now = DateTime.now();
     var lastSeq = 0;
     var mutated = false;
     var autoReconciledVisit = false;
+
+    // Recover any stale in_flight rows left over by an interrupted process.
+    await (db.update(db.syncOutbox)..where(
+          (t) =>
+              t.userId.equals(userId) & t.status.equals(OutboxStatus.inFlight),
+        ))
+        .write(const SyncOutboxCompanion(status: Value(OutboxStatus.pending)));
 
     while (true) {
       final blockedClientIds = await _loadBlockedClientIds(db, userId);
@@ -52,7 +63,7 @@ class SyncPushHandler {
                   ..where(
                     (t) =>
                         t.userId.equals(userId) &
-                        t.status.equals('pending') &
+                        t.status.equals(OutboxStatus.pending) &
                         t.seq.isBiggerThanValue(lastSeq) &
                         (t.nextRetryAt.isNull() |
                             t.nextRetryAt.isSmallerOrEqualValue(now)),
@@ -96,6 +107,9 @@ class SyncPushHandler {
         };
       }).toList();
 
+      await _markBatchStatus(db, eligible, OutboxStatus.inFlight);
+      onBatchInFlight?.call();
+
       try {
         final response = await dio.post<Map<String, dynamic>>(
           AppConfig.syncPushEndpoint,
@@ -106,7 +120,11 @@ class SyncPushHandler {
                 .whereType<Map<String, dynamic>>()
                 .toList();
 
-        final reconciled = await _processPushResults(db, eligible, results);
+        final reconciled = await SyncPushResultProcessor.processResults(
+          db,
+          eligible,
+          results,
+        );
         mutated = true;
         if (reconciled) autoReconciledVisit = true;
 
@@ -117,8 +135,12 @@ class SyncPushHandler {
         final statusCode = e.response?.statusCode ?? 0;
         if (isNetworkOrTimeoutError(e) || statusCode >= 500) {
           await _scheduleBackoff(db, eligible);
-          rethrow;
+        } else {
+          await _markBatchStatus(db, eligible, OutboxStatus.pending);
         }
+        rethrow;
+      } catch (_) {
+        await _markBatchStatus(db, eligible, OutboxStatus.pending);
         rethrow;
       }
     }
@@ -129,6 +151,16 @@ class SyncPushHandler {
     );
   }
 
+  static Future<void> _markBatchStatus(
+    AppDatabase db,
+    List<SyncOutboxData> batch,
+    String status,
+  ) async {
+    final opIds = batch.map((r) => r.operationId).toList();
+    await (db.update(db.syncOutbox)..where((t) => t.operationId.isIn(opIds)))
+        .write(SyncOutboxCompanion(status: Value(status)));
+  }
+
   static Future<Set<String>> _loadBlockedClientIds(
     AppDatabase db,
     String userId,
@@ -137,7 +169,8 @@ class SyncPushHandler {
         await (db.select(db.syncOutbox)..where(
               (t) =>
                   t.userId.equals(userId) &
-                  (t.status.equals('conflict') | t.status.equals('rejected')),
+                  (t.status.equals(OutboxStatus.conflict) |
+                      t.status.equals(OutboxStatus.rejected)),
             ))
             .get();
 
@@ -171,321 +204,6 @@ class SyncPushHandler {
     return false;
   }
 
-  static Future<bool> _processPushResults(
-    AppDatabase db,
-    List<SyncOutboxData> batch,
-    List<Map<String, dynamic>> results,
-  ) async {
-    final byOpId = {for (final r in batch) r.operationId: r};
-    var autoReconciledVisit = false;
-    await db.transaction(() async {
-      for (final res in results) {
-        final opId = res['operationId'] as String?;
-        if (opId == null) continue;
-        final row = byOpId[opId];
-        if (row == null) continue;
-
-        final status = res['status'] as String? ?? '';
-        if (status == 'applied' || status == 'duplicate') {
-          await _applyOutboxSuccess(db, row, res);
-          await (db.delete(
-            db.syncOutbox,
-          )..where((t) => t.operationId.equals(opId))).go();
-        } else if (status == 'dependency_failed') {
-          final error = res['error'] as Map<String, dynamic>?;
-          await (db.update(
-            db.syncOutbox,
-          )..where((t) => t.operationId.equals(opId))).write(
-            SyncOutboxCompanion(
-              status: const Value('dependency_failed'),
-              errorCode: Value(error?['code'] as String?),
-              errorMessage: Value(error?['message'] as String?),
-            ),
-          );
-        } else if (status == 'conflict' || status == 'rejected') {
-          final error = res['error'] as Map<String, dynamic>?;
-          final errorCode = error?['code'] as String?;
-          if (row.type == 'update_visit' &&
-              errorCode == 'VISIT_ALREADY_COMMITTED') {
-            await _reconcileAlreadyCommittedVisit(
-              db,
-              row,
-              error?['serverRecord'] as Map<String, dynamic>?,
-            );
-            await (db.delete(
-              db.syncOutbox,
-            )..where((t) => t.operationId.equals(opId))).go();
-            autoReconciledVisit = true;
-            continue;
-          }
-          await (db.update(
-            db.syncOutbox,
-          )..where((t) => t.operationId.equals(opId))).write(
-            SyncOutboxCompanion(
-              status: Value(status),
-              errorCode: Value(errorCode),
-              errorMessage: Value(error?['message'] as String?),
-              serverRecordJson: Value(
-                error?['serverRecord'] != null
-                    ? jsonEncode(error!['serverRecord'])
-                    : null,
-              ),
-              existingImmunizationsJson: Value(
-                error?['existingImmunizations'] != null
-                    ? jsonEncode(error!['existingImmunizations'])
-                    : null,
-              ),
-            ),
-          );
-        }
-      }
-    });
-    return autoReconciledVisit;
-  }
-
-  static Future<void> _reconcileAlreadyCommittedVisit(
-    AppDatabase db,
-    SyncOutboxData row,
-    Map<String, dynamic>? serverRecord,
-  ) async {
-    final clientId = row.targetClientId;
-    final existing =
-        await (db.select(db.cachedVisits)..where(
-              (t) =>
-                  (clientId != null
-                      ? t.clientId.equals(clientId)
-                      : const Constant(false)) |
-                  (row.targetServerId != null
-                      ? t.serverId.equals(row.targetServerId!)
-                      : const Constant(false)),
-            ))
-            .getSingleOrNull();
-    if (existing == null) return;
-
-    final rawMap = Map<String, dynamic>.from(
-      jsonDecode(existing.rawJson) as Map<String, dynamic>,
-    );
-    if (serverRecord != null) {
-      rawMap.addAll(serverRecord);
-    }
-    rawMap['status'] = 'COMMITTED';
-
-    await (db.update(
-      db.cachedVisits,
-    )..where((t) => t.localId.equals(existing.localId))).write(
-      CachedVisitsCompanion(
-        serverId: Value((serverRecord?['id'] as String?) ?? existing.serverId),
-        version: Value((serverRecord?['version'] as int?) ?? existing.version),
-        status: const Value('COMMITTED'),
-        rawJson: Value(jsonEncode(rawMap)),
-      ),
-    );
-  }
-
-  static Future<void> _applyOutboxSuccess(
-    AppDatabase db,
-    SyncOutboxData row,
-    Map<String, dynamic> res,
-  ) async {
-    final serverId = res['serverId'] as String?;
-    final medicalRecordId = res['medicalRecordId'] as String?;
-    final version = res['version'] as int?;
-    final serverRecord = res['serverRecord'] as Map<String, dynamic>?;
-
-    if (row.type == 'create_child' || row.type == 'update_child') {
-      final clientId = row.targetClientId;
-      final existing =
-          await (db.select(db.cachedChildren)..where(
-                (t) =>
-                    (clientId != null
-                        ? t.clientId.equals(clientId)
-                        : const Constant(false)) |
-                    (row.targetServerId != null
-                        ? t.serverId.equals(row.targetServerId!)
-                        : const Constant(false)),
-              ))
-              .getSingleOrNull();
-
-      if (existing != null) {
-        final rawMap = Map<String, dynamic>.from(
-          jsonDecode(existing.rawJson) as Map<String, dynamic>,
-        );
-        if (serverRecord != null) {
-          rawMap.addAll(serverRecord);
-        }
-        if (serverId != null) rawMap['id'] = serverId;
-        if (medicalRecordId != null) {
-          rawMap['medicalRecordId'] = medicalRecordId;
-        }
-        if (version != null) rawMap['version'] = version;
-        rawMap['isProvisional'] = false;
-
-        await (db.update(
-          db.cachedChildren,
-        )..where((t) => t.localId.equals(existing.localId))).write(
-          CachedChildrenCompanion(
-            serverId: Value(serverId ?? existing.serverId),
-            medicalRecordId: Value(medicalRecordId ?? existing.medicalRecordId),
-            version: Value(version ?? existing.version),
-            isProvisional: const Value(false),
-            rawJson: Value(jsonEncode(rawMap)),
-          ),
-        );
-      }
-
-      if (clientId != null && serverId != null) {
-        await (db.update(db.syncOutbox)
-              ..where((t) => t.targetClientId.equals(clientId)))
-            .write(SyncOutboxCompanion(targetServerId: Value(serverId)));
-
-        await (db.update(db.cachedVisits)
-              ..where((t) => t.childClientId.equals(clientId)))
-            .write(CachedVisitsCompanion(childServerId: Value(serverId)));
-
-        final queuedOps = await db.select(db.syncOutbox).get();
-        for (final op in queuedOps) {
-          if (op.operationId == row.operationId) continue;
-          final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
-          if (payload['childClientId'] == clientId) {
-            payload.remove('childClientId');
-            payload['childId'] = serverId;
-            await (db.update(
-              db.syncOutbox,
-            )..where((t) => t.operationId.equals(op.operationId))).write(
-              SyncOutboxCompanion(payloadJson: Value(jsonEncode(payload))),
-            );
-          }
-        }
-      }
-    } else if (row.type == 'create_visit' ||
-        row.type == 'update_visit' ||
-        row.type == 'commit_visit') {
-      final clientId = row.targetClientId;
-      final immIdMap =
-          (res['immunizationIdMap'] as Map<String, dynamic>?)?.map(
-            (k, v) => MapEntry(k, v.toString()),
-          ) ??
-          const <String, String>{};
-
-      final existing =
-          await (db.select(db.cachedVisits)..where(
-                (t) =>
-                    (clientId != null
-                        ? t.clientId.equals(clientId)
-                        : const Constant(false)) |
-                    (row.targetServerId != null
-                        ? t.serverId.equals(row.targetServerId!)
-                        : const Constant(false)),
-              ))
-              .getSingleOrNull();
-
-      if (existing != null) {
-        final rawMap = Map<String, dynamic>.from(
-          jsonDecode(existing.rawJson) as Map<String, dynamic>,
-        );
-        if (serverRecord != null) {
-          rawMap.addAll(serverRecord);
-        }
-        if (serverId != null) rawMap['id'] = serverId;
-        if (version != null) rawMap['version'] = version;
-        if (row.type == 'commit_visit') {
-          rawMap['status'] = 'COMMITTED';
-        }
-
-        if (immIdMap.isNotEmpty) {
-          final imms = rawMap['immunizations'];
-          if (imms is List) {
-            rawMap['immunizations'] = imms.map((e) {
-              if (e is Map<String, dynamic>) {
-                final oldId = e['id'] as String?;
-                if (oldId != null && immIdMap.containsKey(oldId)) {
-                  return {...e, 'id': immIdMap[oldId]};
-                }
-              }
-              return e;
-            }).toList();
-          }
-          final kipis = rawMap['kipiReports'];
-          if (kipis is List) {
-            rawMap['kipiReports'] = kipis.map((e) {
-              if (e is Map<String, dynamic>) {
-                final oldImmId = e['immunizationRecordId'] as String?;
-                if (oldImmId != null && immIdMap.containsKey(oldImmId)) {
-                  return {...e, 'immunizationRecordId': immIdMap[oldImmId]};
-                }
-              }
-              return e;
-            }).toList();
-          }
-        }
-
-        final nextStatus =
-            (rawMap['status'] as String?) ?? existing.status ?? 'UNCOMMITTED';
-
-        await (db.update(
-          db.cachedVisits,
-        )..where((t) => t.localId.equals(existing.localId))).write(
-          CachedVisitsCompanion(
-            serverId: Value(serverId ?? existing.serverId),
-            version: Value(version ?? existing.version),
-            status: Value(nextStatus),
-            rawJson: Value(jsonEncode(rawMap)),
-          ),
-        );
-      }
-
-      if (clientId != null && serverId != null) {
-        await (db.update(db.syncOutbox)
-              ..where((t) => t.targetClientId.equals(clientId)))
-            .write(SyncOutboxCompanion(targetServerId: Value(serverId)));
-      }
-
-      if ((clientId != null && serverId != null) || immIdMap.isNotEmpty) {
-        final queuedOps = await db.select(db.syncOutbox).get();
-        for (final op in queuedOps) {
-          if (op.operationId == row.operationId) continue;
-          final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
-          var changed = false;
-
-          if (clientId != null &&
-              serverId != null &&
-              payload['visitClientId'] == clientId) {
-            payload.remove('visitClientId');
-            payload['visitId'] = serverId;
-            changed = true;
-          }
-
-          if (immIdMap.isNotEmpty && payload['kipiReports'] is List) {
-            final kipis = (payload['kipiReports'] as List).map((e) {
-              if (e is Map<String, dynamic>) {
-                final immClientId = e['immunizationClientId'] as String?;
-                if (immClientId != null && immIdMap.containsKey(immClientId)) {
-                  changed = true;
-                  final updated = Map<String, dynamic>.from(e);
-                  updated.remove('immunizationClientId');
-                  updated['immunizationRecordId'] = immIdMap[immClientId];
-                  return updated;
-                }
-              }
-              return e;
-            }).toList();
-            if (changed) {
-              payload['kipiReports'] = kipis;
-            }
-          }
-
-          if (changed) {
-            await (db.update(
-              db.syncOutbox,
-            )..where((t) => t.operationId.equals(op.operationId))).write(
-              SyncOutboxCompanion(payloadJson: Value(jsonEncode(payload))),
-            );
-          }
-        }
-      }
-    }
-  }
-
   static Future<void> _scheduleBackoff(
     AppDatabase db,
     List<SyncOutboxData> batch,
@@ -499,6 +217,7 @@ class SyncPushHandler {
           db.syncOutbox,
         )..where((t) => t.operationId.equals(row.operationId))).write(
           SyncOutboxCompanion(
+            status: const Value(OutboxStatus.pending),
             retryCount: Value(nextRetryCount),
             nextRetryAt: Value(now.add(Duration(seconds: delaySeconds))),
           ),

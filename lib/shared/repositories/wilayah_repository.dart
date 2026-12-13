@@ -1,17 +1,33 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/connectivity/connectivity_provider.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_executor.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/sync/offline_read_helper.dart';
 import '../models/catalogs.dart';
 import '../models/wilayah.dart';
 
 /// Repository for querying 4-tier Indonesian regional Wilayah records.
 class WilayahRepository {
-  WilayahRepository({this.apiClient});
+  WilayahRepository({
+    this.apiClient,
+    this._db,
+    this._isEffectivelyOnline,
+    this._onServingCached,
+  });
 
   final ApiClient? apiClient;
+  final AppDatabase? _db;
+  final bool Function()? _isEffectivelyOnline;
+  final void Function(bool)? _onServingCached;
+
+  bool get _online => _isEffectivelyOnline?.call() ?? true;
 
   ApiClient get _client {
     final client = apiClient;
@@ -32,6 +48,16 @@ class WilayahRepository {
     String? parentId,
     String? search,
   }) async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getWilayahFromDb(
+        page: page,
+        pageSize: pageSize,
+        level: level,
+        parentId: parentId,
+        search: search,
+      );
+    }
     try {
       final queryParams = <String, dynamic>{
         'page': page,
@@ -59,6 +85,7 @@ class WilayahRepository {
               .toList() ??
           const [];
 
+      _onServingCached?.call(false);
       return PaginatedList<Wilayah>(
         items: items,
         total: (data['total'] as num?)?.toInt() ?? items.length,
@@ -67,8 +94,61 @@ class WilayahRepository {
         totalPages: (data['totalPages'] as num?)?.toInt() ?? 1,
       );
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getWilayahFromDb(
+          page: page,
+          pageSize: pageSize,
+          level: level,
+          parentId: parentId,
+          search: search,
+        );
+      }
       throw AppException.fromDio(e, notFoundMessage: 'Wilayah not found');
     }
+  }
+
+  Future<PaginatedList<Wilayah>> _getWilayahFromDb({
+    required int page,
+    required int pageSize,
+    WilayahLevel? level,
+    String? parentId,
+    String? search,
+  }) async {
+    final rows = await _db!.select(_db.cachedWilayah).get();
+    var items = rows
+        .map(
+          (r) =>
+              Wilayah.fromJson(jsonDecode(r.rawJson) as Map<String, dynamic>),
+        )
+        .toList();
+    if (level != null) {
+      items = items.where((w) => w.level == level).toList();
+    }
+    if (parentId != null && parentId.isNotEmpty) {
+      items = items.where((w) => w.parentId == parentId).toList();
+    }
+    if (search != null && search.trim().isNotEmpty) {
+      final q = search.trim().toLowerCase();
+      items = items
+          .where(
+            (w) =>
+                w.name.toLowerCase().contains(q) ||
+                w.code.toLowerCase().contains(q),
+          )
+          .toList();
+    }
+    final start = (page - 1) * pageSize;
+    final paged = start >= items.length
+        ? <Wilayah>[]
+        : items.skip(start).take(pageSize).toList();
+    return PaginatedList<Wilayah>(
+      items: paged,
+      total: items.length,
+      page: page,
+      pageSize: pageSize,
+      totalPages: (items.length / pageSize).ceil().clamp(1, 9999),
+    );
   }
 }
 
@@ -225,5 +305,12 @@ final wilayahRepositoryProvider = Provider<WilayahRepository>((ref) {
   if (AppConfig.useMockAuth) {
     return MockWilayahRepository();
   }
-  return WilayahRepository(apiClient: ref.watch(apiClientProvider));
+  return WilayahRepository(
+    apiClient: ref.watch(apiClientProvider),
+    db: ref.watch(appDatabaseProvider),
+    isEffectivelyOnline: () =>
+        ref.read(connectivityProvider).isEffectivelyOnline,
+    onServingCached: (serving) =>
+        ref.read(servingCachedDataProvider.notifier).setServingCached(serving),
+  );
 });

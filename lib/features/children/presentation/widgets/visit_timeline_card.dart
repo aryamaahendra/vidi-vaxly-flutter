@@ -4,10 +4,12 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/providers/visit_providers.dart';
+import '../../../../shared/widgets/ambiguous_write_timeout_dialog.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../providers/children_providers.dart';
 import 'kms_card.dart';
@@ -69,37 +71,58 @@ class VisitTimelineCard extends ConsumerWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      try {
-        final repository = ref.read(visitsRepositoryProvider);
-        await repository.commitVisit(visit.id);
+      await _commitVisit(context, ref, visit);
+    }
+  }
 
-        ref.invalidate(childVisitsProvider(child.id));
-        ref.invalidate(childGrowthHistoryProvider(child.id));
-        ref.invalidate(childPriorImmunizationsProvider(child.id));
-        ref.invalidate(
-          immunizationStatusProvider(
-            ImmunizationStatusQuery(childId: child.id),
+  Future<void> _commitVisit(
+    BuildContext context,
+    WidgetRef ref,
+    Visit visit, {
+    bool forceOutbox = false,
+  }) async {
+    try {
+      final repository = ref.read(visitsRepositoryProvider);
+      if (forceOutbox) {
+        await repository.saveCommitVisitToOutbox(visit.id);
+      } else {
+        await repository.commitVisit(visit.id);
+      }
+
+      ref.invalidate(childVisitsProvider(child.id));
+      ref.invalidate(childGrowthHistoryProvider(child.id));
+      ref.invalidate(childPriorImmunizationsProvider(child.id));
+      ref.invalidate(
+        immunizationStatusProvider(ImmunizationStatusQuery(childId: child.id)),
+      );
+      ref.invalidate(childDetailProvider(child.id));
+      ref.read(clinicalEpochProvider.notifier).notifyMutation();
+
+      if (context.mounted) {
+        showFToast(
+          context: context,
+          title: Text(
+            forceOutbox
+                ? 'Visit commit saved to Sync Outbox.'
+                : 'Visit committed and immunization status updated.',
           ),
         );
-        ref.invalidate(childDetailProvider(child.id));
-        ref.read(clinicalEpochProvider.notifier).notifyMutation();
-
-        if (context.mounted) {
-          showFToast(
-            context: context,
-            title: const Text(
-              'Visit committed and immunization status updated.',
-            ),
-          );
-        }
-      } catch (e) {
-        if (context.mounted) {
-          showFToast(
-            context: context,
-            title: Text('Failed to commit visit draft: $e'),
-            variant: .destructive,
-          );
-        }
+      }
+    } on AmbiguousWriteTimeoutException {
+      if (!context.mounted) return;
+      await showAmbiguousWriteTimeoutDialog(
+        context,
+        onSaveToOutbox: () =>
+            _commitVisit(context, ref, visit, forceOutbox: true),
+        onRetry: () => _commitVisit(context, ref, visit),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        showFToast(
+          context: context,
+          title: Text('Failed to commit visit draft: $e'),
+          variant: .destructive,
+        );
       }
     }
   }

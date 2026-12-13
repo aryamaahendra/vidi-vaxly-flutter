@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/models/user.dart';
 import '../connectivity/connectivity_provider.dart';
+import '../database/database_executor.dart';
 import '../errors/app_exception.dart';
 import '../storage/token_storage.dart';
 import '../sync/sync_engine.dart';
@@ -138,6 +139,13 @@ class SessionNotifier extends Notifier<SessionState> {
       await ref.read(tokenStorageProvider).saveUserSnapshot(user);
       if (!ref.mounted) return;
       state = SessionAuthenticated(user);
+      // If the encrypted local DB was recreated after key loss, trigger a fresh
+      // bootstrap pull now that the session is verified online.
+      if (ref.read(databaseRecreatedProvider) &&
+          ref.read(connectivityProvider).isEffectivelyOnline) {
+        ref.read(databaseRecreatedProvider.notifier).clear();
+        unawaited(ref.read(syncEngineProvider.notifier).triggerBootstrap());
+      }
     } on AppException catch (e) {
       if (!ref.mounted) return;
       final isAuthIneligible =

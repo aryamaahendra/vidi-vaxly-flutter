@@ -19,6 +19,7 @@ QueryExecutor createEncryptedDatabaseExecutor({
   required DatabaseKeyStorage keyStorage,
   Future<Directory> Function()? directoryProvider,
   void Function()? setupSqlCipher,
+  void Function()? onDatabaseRecreated,
 }) {
   return LazyDatabase(() async {
     final setupCipher = setupSqlCipher ?? _defaultSetupSqlCipher;
@@ -36,6 +37,7 @@ QueryExecutor createEncryptedDatabaseExecutor({
       if (!isReadable) {
         await _deleteDatabaseFiles(dbFile);
         key = await keyStorage.regenerateKey();
+        onDatabaseRecreated?.call();
       }
     }
 
@@ -91,13 +93,33 @@ class _NoOpQueryExecutorUser extends QueryExecutorUser {
   ) async {}
 }
 
+/// Tracks whether the encrypted local DB was recreated after key loss or
+/// corruption and therefore requires a fresh bootstrap pull when online.
+class DatabaseRecreatedNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void markRecreated() => state = true;
+
+  void clear() => state = false;
+}
+
+final databaseRecreatedProvider =
+    NotifierProvider<DatabaseRecreatedNotifier, bool>(
+      DatabaseRecreatedNotifier.new,
+    );
+
 /// Testable database executor seam.
 ///
 /// Override this provider in tests with `NativeDatabase.memory()` to run
 /// against real SQLite without requiring native SQLCipher libraries.
 final databaseExecutorProvider = Provider<QueryExecutor>((ref) {
   final keyStorage = ref.watch(databaseKeyStorageProvider);
-  return createEncryptedDatabaseExecutor(keyStorage: keyStorage);
+  return createEncryptedDatabaseExecutor(
+    keyStorage: keyStorage,
+    onDatabaseRecreated: () =>
+        ref.read(databaseRecreatedProvider.notifier).markRecreated(),
+  );
 });
 
 /// Singleton [AppDatabase] provider backed by [databaseExecutorProvider].

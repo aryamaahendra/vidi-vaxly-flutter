@@ -1,18 +1,34 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/connectivity/connectivity_provider.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_executor.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
+import '../../core/sync/offline_read_helper.dart';
 import '../models/catalogs.dart';
 import '../models/facility.dart';
 import '../models/user.dart';
 
 /// Repository for querying health facilities.
 class FacilityRepository {
-  FacilityRepository({this.apiClient});
+  FacilityRepository({
+    this.apiClient,
+    this._db,
+    this._isEffectivelyOnline,
+    this._onServingCached,
+  });
 
   final ApiClient? apiClient;
+  final AppDatabase? _db;
+  final bool Function()? _isEffectivelyOnline;
+  final void Function(bool)? _onServingCached;
+
+  bool get _online => _isEffectivelyOnline?.call() ?? true;
 
   ApiClient get _client {
     final client = apiClient;
@@ -27,6 +43,10 @@ class FacilityRepository {
 
   /// Fetches facilities assigned to current worker via `GET /api/v1/facilities/my`.
   Future<List<Facility>> getMyFacilities() async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getAllFacilitiesFromDb();
+    }
     try {
       final response = await _client.dio.get<List<dynamic>>(
         AppConfig.myFacilitiesEndpoint,
@@ -34,10 +54,15 @@ class FacilityRepository {
       final data = response.data;
       if (data == null) return const [];
 
+      _onServingCached?.call(false);
       return data
           .map((f) => Facility.fromJson(f as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getAllFacilitiesFromDb();
+      }
       throw AppException.fromDio(e, notFoundMessage: 'Facility not found');
     }
   }
@@ -52,6 +77,16 @@ class FacilityRepository {
     String? sortBy,
     String? sortOrder,
   }) async {
+    if (!_online && _db != null) {
+      _onServingCached?.call(true);
+      return _getFacilitiesFromDb(
+        page: page,
+        pageSize: pageSize,
+        search: search,
+        wilayahId: wilayahId,
+        type: type,
+      );
+    }
     try {
       final queryParams = <String, dynamic>{
         'page': page,
@@ -81,6 +116,7 @@ class FacilityRepository {
               .toList() ??
           const [];
 
+      _onServingCached?.call(false);
       return PaginatedList<Facility>(
         items: items,
         total: (data['total'] as num?)?.toInt() ?? items.length,
@@ -89,8 +125,65 @@ class FacilityRepository {
         totalPages: (data['totalPages'] as num?)?.toInt() ?? 1,
       );
     } on DioException catch (e) {
+      if (isNetworkOrTimeoutError(e) && _db != null) {
+        _onServingCached?.call(true);
+        return _getFacilitiesFromDb(
+          page: page,
+          pageSize: pageSize,
+          search: search,
+          wilayahId: wilayahId,
+          type: type,
+        );
+      }
       throw AppException.fromDio(e, notFoundMessage: 'Facility not found');
     }
+  }
+
+  Future<List<Facility>> _getAllFacilitiesFromDb() async {
+    final rows = await _db!.select(_db.cachedFacilities).get();
+    return rows
+        .map(
+          (r) =>
+              Facility.fromJson(jsonDecode(r.rawJson) as Map<String, dynamic>),
+        )
+        .toList();
+  }
+
+  Future<PaginatedList<Facility>> _getFacilitiesFromDb({
+    required int page,
+    required int pageSize,
+    String? search,
+    String? wilayahId,
+    FacilityType? type,
+  }) async {
+    var items = await _getAllFacilitiesFromDb();
+    if (wilayahId != null && wilayahId.isNotEmpty) {
+      items = items.where((f) => f.wilayahId == wilayahId).toList();
+    }
+    if (type != null) {
+      items = items.where((f) => f.type == type).toList();
+    }
+    if (search != null && search.trim().isNotEmpty) {
+      final q = search.trim().toLowerCase();
+      items = items
+          .where(
+            (f) =>
+                f.name.toLowerCase().contains(q) ||
+                (f.code?.toLowerCase().contains(q) ?? false),
+          )
+          .toList();
+    }
+    final start = (page - 1) * pageSize;
+    final paged = start >= items.length
+        ? <Facility>[]
+        : items.skip(start).take(pageSize).toList();
+    return PaginatedList<Facility>(
+      items: paged,
+      total: items.length,
+      page: page,
+      pageSize: pageSize,
+      totalPages: (items.length / pageSize).ceil().clamp(1, 9999),
+    );
   }
 }
 
@@ -194,5 +287,12 @@ final facilityRepositoryProvider = Provider<FacilityRepository>((ref) {
   if (AppConfig.useMockAuth) {
     return MockFacilityRepository();
   }
-  return FacilityRepository(apiClient: ref.watch(apiClientProvider));
+  return FacilityRepository(
+    apiClient: ref.watch(apiClientProvider),
+    db: ref.watch(appDatabaseProvider),
+    isEffectivelyOnline: () =>
+        ref.read(connectivityProvider).isEffectivelyOnline,
+    onServingCached: (serving) =>
+        ref.read(servingCachedDataProvider.notifier).setServingCached(serving),
+  );
 });

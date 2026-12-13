@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/sync/sync_constants.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_state.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
@@ -146,18 +147,19 @@ class SyncConflictsScreen extends ConsumerWidget {
                     }
 
                     final pendingCount = items
-                        .where((i) => i.status == 'pending')
+                        .where((i) => i.status == OutboxStatus.pending)
                         .length;
                     final syncingCount = items
-                        .where((i) => i.status == 'in_flight')
+                        .where((i) => i.status == OutboxStatus.inFlight)
                         .length;
                     final waitingCount = items
-                        .where((i) => i.status == 'dependency_failed')
+                        .where((i) => i.status == OutboxStatus.dependencyFailed)
                         .length;
                     final conflictCount = items
                         .where(
                           (i) =>
-                              i.status == 'conflict' || i.status == 'rejected',
+                              i.status == OutboxStatus.conflict ||
+                              i.status == OutboxStatus.rejected,
                         )
                         .length;
 
@@ -217,9 +219,13 @@ class _OutboxItemCard extends StatelessWidget {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
     final (badgeLabel, badgeType) = switch (item.status) {
-      'in_flight' => ('Syncing', StatusBadgeType.administered),
-      'dependency_failed' => ('Waiting on Dependency', StatusBadgeType.dueSoon),
-      'conflict' || 'rejected' => ('Conflict', StatusBadgeType.overdue),
+      OutboxStatus.inFlight => ('Syncing', StatusBadgeType.administered),
+      OutboxStatus.dependencyFailed => (
+        'Waiting on Dependency',
+        StatusBadgeType.dueSoon,
+      ),
+      OutboxStatus.conflict ||
+      OutboxStatus.rejected => ('Conflict', StatusBadgeType.overdue),
       _ => ('Pending', StatusBadgeType.notYetDue),
     };
 
@@ -325,23 +331,23 @@ class _OutboxItemCard extends StatelessWidget {
 
 bool _isResolvableConflict(String? errorCode) {
   return switch (errorCode) {
-    'VERSION_CONFLICT' ||
-    'DUPLICATE_CHILD_NIK' ||
-    'DUPLICATE_GUARDIAN_NIK' ||
-    'DUPLICATE_IMMUNIZATION_DOSE' => true,
+    SyncErrorCode.versionConflict ||
+    SyncErrorCode.duplicateChildNik ||
+    SyncErrorCode.duplicateGuardianNik ||
+    SyncErrorCode.duplicateImmunizationDose => true,
     _ => false,
   };
 }
 
 void _openResolutionDialog(BuildContext context, SyncOutboxData item) {
   switch (item.errorCode) {
-    case 'VERSION_CONFLICT':
+    case SyncErrorCode.versionConflict:
       showVersionConflictDialog(context, item: item);
-    case 'DUPLICATE_CHILD_NIK':
+    case SyncErrorCode.duplicateChildNik:
       showDuplicateChildNikDialog(context, item: item);
-    case 'DUPLICATE_GUARDIAN_NIK':
+    case SyncErrorCode.duplicateGuardianNik:
       showDuplicateGuardianNikDialog(context, item: item);
-    case 'DUPLICATE_IMMUNIZATION_DOSE':
+    case SyncErrorCode.duplicateImmunizationDose:
       showDuplicateDoseDialog(context, item: item);
   }
 }
@@ -355,29 +361,30 @@ void _openResolutionDialog(BuildContext context, SyncOutboxData item) {
     }
   } catch (_) {}
 
+  final childName = payload['name'] ?? payload['fullName'];
+
   return switch (item.type) {
-    'create_child' => (
-      title: 'Register Child · ${payload['fullName'] ?? 'Unnamed'}',
+    OutboxOpType.createChild => (
+      title: 'Register Child · ${childName ?? 'Unnamed'}',
       subtitle: payload['nik'] != null ? 'NIK: ${payload['nik']}' : null,
     ),
-    'update_child' => (
-      title:
-          'Update Child · ${payload['fullName'] ?? item.targetServerId ?? ''}',
+    OutboxOpType.updateChild => (
+      title: 'Update Child · ${childName ?? item.targetServerId ?? ''}',
       subtitle: null,
     ),
-    'create_visit' => (
+    OutboxOpType.createVisit => (
       title: 'New Visit',
       subtitle: payload['visitDate'] != null
           ? 'Date: ${payload['visitDate']}'
           : null,
     ),
-    'update_visit' => (
+    OutboxOpType.updateVisit => (
       title: 'Update Visit',
       subtitle: payload['visitDate'] != null
           ? 'Date: ${payload['visitDate']}'
           : null,
     ),
-    'commit_visit' => (
+    OutboxOpType.commitVisit => (
       title: 'Commit Visit',
       subtitle: item.targetServerId ?? item.targetClientId,
     ),

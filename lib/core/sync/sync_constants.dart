@@ -1,0 +1,26 @@
+/// Wire and local-database status values for rows in `sync_outbox`.
+abstract final class OutboxStatus {
+  static const String pending = 'pending';
+  static const String inFlight = 'in_flight';
+  static const String dependencyFailed = 'dependency_failed';
+  static const String conflict = 'conflict';
+  static const String rejected = 'rejected';
+}
+
+/// Supported operation types persisted in `sync_outbox` and sent to `/sync/push`.
+abstract final class OutboxOpType {
+  static const String createChild = 'create_child';
+  static const String updateChild = 'update_child';
+  static const String createVisit = 'create_visit';
+  static const String updateVisit = 'update_visit';
+  static const String commitVisit = 'commit_visit';
+}
+
+/// Known conflict error codes returned by `POST /api/v1/sync/push`.
+abstract final class SyncErrorCode {
+  static const String versionConflict = 'VERSION_CONFLICT';
+  static const String duplicateChildNik = 'DUPLICATE_CHILD_NIK';
+  static const String duplicateGuardianNik = 'DUPLICATE_GUARDIAN_NIK';
+  static const String duplicateImmunizationDose = 'DUPLICATE_IMMUNIZATION_DOSE';
+  static const String visitAlreadyCommitted = 'VISIT_ALREADY_COMMITTED';
+}

@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/session_provider.dart';
@@ -13,8 +13,6 @@ import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
 import '../../core/sync/offline_read_helper.dart';
 import '../../core/sync/sync_engine.dart';
-import '../../core/utils/uuid_utils.dart';
-import '../models/child_list_item.dart';
 import '../models/child_detail.dart';
 import '../models/child_guardian.dart';
 import '../models/child_registration_result.dart';
@@ -23,6 +21,7 @@ import '../models/create_child_request.dart';
 import '../models/immunization_status.dart';
 import '../models/paginated_children.dart';
 import '../models/update_child_request.dart';
+import 'children_local_store.dart';
 import 'mocks/mock_children_repository.dart';
 export 'mocks/mock_children_repository.dart';
 
@@ -45,6 +44,8 @@ class ChildrenRepository {
   final void Function()? _onOutboxEnqueued;
 
   bool get _online => _isEffectivelyOnline?.call() ?? true;
+  ChildrenLocalStore? get _local =>
+      _db != null ? ChildrenLocalStore(_db) : null;
 
   ApiClient get _client {
     final client = apiClient;
@@ -70,9 +71,10 @@ class ChildrenRepository {
     String? guardianProfileId,
     ChildOverallStatus? immunizationStatus,
   }) async {
-    if (!_online && _db != null) {
+    final local = _local;
+    if (!_online && local != null) {
       _onServingCached?.call(true);
-      return _getChildrenFromDb(
+      return local.getChildren(
         page: page,
         pageSize: pageSize,
         search: search,
@@ -111,9 +113,9 @@ class ChildrenRepository {
       _onServingCached?.call(false);
       return PaginatedChildren.fromJson(data);
     } on DioException catch (e) {
-      if (isNetworkOrTimeoutError(e) && _db != null) {
+      if (isNetworkOrTimeoutError(e) && local != null) {
         _onServingCached?.call(true);
-        return _getChildrenFromDb(
+        return local.getChildren(
           page: page,
           pageSize: pageSize,
           search: search,
@@ -124,50 +126,6 @@ class ChildrenRepository {
     }
   }
 
-  Future<PaginatedChildren> _getChildrenFromDb({
-    required int page,
-    required int pageSize,
-    String? search,
-    ChildSex? sex,
-  }) async {
-    final rows = await _db!.select(_db.cachedChildren).get();
-    final query = search?.trim().toLowerCase() ?? '';
-    final filtered = rows
-        .where((r) {
-          if (query.isEmpty) return true;
-          return r.fullName.toLowerCase().contains(query) ||
-              (r.nik?.toLowerCase().contains(query) ?? false) ||
-              (r.medicalRecordId?.toLowerCase().contains(query) ?? false);
-        })
-        .map(
-          (r) => ChildListItem.fromJson(
-            jsonDecode(r.rawJson) as Map<String, dynamic>,
-          ),
-        )
-        .where((c) => sex == null || c.sex == sex)
-        .toList();
-
-    final start = ((page - 1) * pageSize).clamp(0, filtered.length);
-    final end = (start + pageSize).clamp(0, filtered.length);
-    final totalPages = filtered.isEmpty
-        ? 1
-        : (filtered.length / pageSize).ceil();
-    return PaginatedChildren(
-      items: filtered.sublist(start, end),
-      total: filtered.length,
-      page: page,
-      pageSize: pageSize,
-      totalPages: totalPages,
-    );
-  }
-
-  /// Registers a new child with inline or linked guardian details.
-  ///
-  /// Calls `POST /api/v1/children`.
-  /// Returns [ChildRegistrationSuccess] on 201.
-  /// On 409 conflict, surfaces [ChildRegistrationGuardianConflict] or
-  /// [ChildRegistrationDuplicateNikConflict] if details contain the IDs,
-  /// otherwise throws [AppException].
   /// Registers a new child and guardian(s).
   ///
   /// Calls `POST /api/v1/children` when online, or writes optimistically to
@@ -192,13 +150,13 @@ class ChildrenRepository {
         }
 
         final child = ChildDetail.fromJson(data);
-        await _upsertChildToDb(child);
+        await _local?.upsertChild(child);
         return ChildRegistrationSuccess(child);
       } on DioException catch (e) {
         if (e.type == DioExceptionType.receiveTimeout) {
           throw const AmbiguousWriteTimeoutException();
         }
-        if (isPreSendConnectionError(e) && _db != null) {
+        if (isPreSendConnectionError(e) && _local != null) {
           return _createChildOffline(request);
         }
         final exception = AppException.fromDio(e);
@@ -230,138 +188,27 @@ class ChildrenRepository {
   Future<ChildRegistrationResult> _createChildOffline(
     CreateChildRequest request,
   ) async {
-    final db = _db;
-    if (db == null) {
+    final local = _local;
+    if (local == null) {
       throw const AppException(
         'Offline storage unavailable',
         code: AppErrorCode.networkError,
       );
     }
-
-    final clientId = UuidUtils.v4();
-    final operationId = UuidUtils.v4();
-    final guardianClientId = UuidUtils.v4();
-
-    final payload = Map<String, dynamic>.from(request.toJson());
-    payload['clientId'] = clientId;
-    payload['guardianClientId'] = guardianClientId;
-
-    final child = ChildDetail(
-      id: clientId,
-      name: request.name,
-      dateOfBirth: request.dateOfBirth,
-      sex: request.sex,
-      medicalRecordId: '',
-      active: true,
-      wilayah: ChildWilayahSummary(id: request.wilayahId, name: ''),
-      nik: request.nik,
-      placeOfBirth: request.placeOfBirth,
-      bloodType: request.bloodType,
-      disability: request.disability,
-      contraindicationNotes: request.contraindicationNotes,
-      version: 1,
-      clientId: clientId,
-      isProvisional: true,
+    final result = await local.createChildOffline(
+      request,
+      userId: _currentUserId?.call() ?? '',
     );
-
-    final rawMap = <String, dynamic>{
-      'id': clientId,
-      'clientId': clientId,
-      'name': child.name,
-      'dateOfBirth': child.dateOfBirth.toIso8601String(),
-      'sex': child.sex.toWire(),
-      'medicalRecordId': '',
-      'active': true,
-      'wilayah': {'id': request.wilayahId, 'name': ''},
-      if (child.nik != null) 'nik': child.nik,
-      if (child.placeOfBirth != null) 'placeOfBirth': child.placeOfBirth,
-      if (child.bloodType != null) 'bloodType': child.bloodType!.toWire(),
-      if (child.disability != null) 'disability': child.disability,
-      if (child.contraindicationNotes != null)
-        'contraindicationNotes': child.contraindicationNotes,
-      'version': 1,
-      'isProvisional': true,
-      'guardians': const <Map<String, dynamic>>[],
-    };
-
-    await db.transaction(() async {
-      await db
-          .into(db.cachedChildren)
-          .insert(
-            CachedChildrenCompanion.insert(
-              localId: clientId,
-              clientId: Value(clientId),
-              nik: Value(request.nik),
-              fullName: request.name,
-              wilayahId: Value(request.wilayahId),
-              version: const Value(1),
-              isProvisional: const Value(true),
-              rawJson: jsonEncode(rawMap),
-            ),
-          );
-      await db
-          .into(db.syncOutbox)
-          .insert(
-            SyncOutboxCompanion.insert(
-              operationId: operationId,
-              userId: _currentUserId?.call() ?? '',
-              type: 'create_child',
-              targetClientId: Value(clientId),
-              payloadJson: jsonEncode(payload),
-            ),
-          );
-    });
-
     _onOutboxEnqueued?.call();
-    return ChildRegistrationSuccess(child);
+    return result;
   }
 
-  Future<void> _upsertChildToDb(ChildDetail child) async {
-    final db = _db;
-    if (db == null) return;
-    final rawMap = <String, dynamic>{
-      'id': child.id,
-      'name': child.name,
-      'dateOfBirth': child.dateOfBirth.toIso8601String(),
-      'sex': child.sex.toWire(),
-      'medicalRecordId': child.medicalRecordId,
-      'active': child.active,
-      'wilayah': {'id': child.wilayah.id, 'name': child.wilayah.name},
-      if (child.nik != null) 'nik': child.nik,
-      if (child.placeOfBirth != null) 'placeOfBirth': child.placeOfBirth,
-      if (child.bloodType != null) 'bloodType': child.bloodType!.toWire(),
-      if (child.disability != null) 'disability': child.disability,
-      if (child.contraindicationNotes != null)
-        'contraindicationNotes': child.contraindicationNotes,
-      'version': child.version,
-      'isProvisional': child.isProvisional,
-      'guardians': child.guardians.map((g) => g.toJson()).toList(),
-    };
-    await db
-        .into(db.cachedChildren)
-        .insertOnConflictUpdate(
-          CachedChildrenCompanion.insert(
-            localId: child.id,
-            serverId: Value(child.id),
-            clientId: Value(child.clientId),
-            medicalRecordId: Value(child.medicalRecordId),
-            nik: Value(child.nik),
-            fullName: child.name,
-            wilayahId: Value(child.wilayah.id),
-            version: Value(child.version),
-            isProvisional: Value(child.isProvisional),
-            rawJson: jsonEncode(rawMap),
-          ),
-        );
-  }
-
-  /// Retrieves full child details by ID.
-  ///
-  /// Calls `GET /api/v1/children/{id}`.
+  /// Retrieves full child details by ID (`GET /api/v1/children/{id}`).
   Future<ChildDetail> getChild(String id) async {
-    if (!_online && _db != null) {
+    final local = _local;
+    if (!_online && local != null) {
       _onServingCached?.call(true);
-      return _getChildFromDb(id);
+      return local.getChild(id);
     }
     try {
       final response = await _client.dio.get<Map<String, dynamic>>(
@@ -379,32 +226,12 @@ class ChildrenRepository {
       _onServingCached?.call(false);
       return ChildDetail.fromJson(data);
     } on DioException catch (e) {
-      if (isNetworkOrTimeoutError(e) && _db != null) {
+      if (isNetworkOrTimeoutError(e) && local != null) {
         _onServingCached?.call(true);
-        return _getChildFromDb(id);
+        return local.getChild(id);
       }
       throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
-  }
-
-  Future<ChildDetail> _getChildFromDb(String id) async {
-    final row =
-        await (_db!.select(_db.cachedChildren)..where(
-              (t) =>
-                  t.localId.equals(id) |
-                  t.serverId.equals(id) |
-                  t.clientId.equals(id),
-            ))
-            .getSingleOrNull();
-    if (row == null) {
-      throw const AppException(
-        'Child not found in offline cache',
-        code: AppErrorCode.notFound,
-      );
-    }
-    return ChildDetail.fromJson(
-      jsonDecode(row.rawJson) as Map<String, dynamic>,
-    );
   }
 
   /// Updates child demographic and domicile details.
@@ -416,7 +243,9 @@ class ChildrenRepository {
     UpdateChildRequest request, {
     bool forceOutbox = false,
   }) async {
-    final hasPending = await _hasPendingOutboxForChild(id);
+    final local = _local;
+    final hasPending =
+        local != null && await local.hasPendingOutboxOrProvisional(id);
     if (!forceOutbox && _online && !hasPending) {
       try {
         final response = await _client.dio.patch<Map<String, dynamic>>(
@@ -433,13 +262,13 @@ class ChildrenRepository {
         }
 
         final child = ChildDetail.fromJson(data);
-        await _upsertChildToDb(child);
+        await local?.upsertChild(child);
         return child;
       } on DioException catch (e) {
         if (e.type == DioExceptionType.receiveTimeout) {
           throw const AmbiguousWriteTimeoutException();
         }
-        if (isPreSendConnectionError(e) && _db != null) {
+        if (isPreSendConnectionError(e) && local != null) {
           return _updateChildOffline(id, request);
         }
         final parsed = AppException.fromDio(
@@ -463,101 +292,27 @@ class ChildrenRepository {
     return _updateChildOffline(id, request);
   }
 
-  Future<bool> _hasPendingOutboxForChild(String id) async {
-    final db = _db;
-    if (db == null) return false;
-    final childRow =
-        await (db.select(db.cachedChildren)..where(
-              (t) =>
-                  t.localId.equals(id) |
-                  t.serverId.equals(id) |
-                  t.clientId.equals(id),
-            ))
-            .getSingleOrNull();
-    if (childRow?.isProvisional == true) return true;
-    final pending =
-        await (db.select(db.syncOutbox)..where(
-              (t) =>
-                  (t.targetClientId.equals(id) | t.targetServerId.equals(id)) &
-                  (t.status.equals('pending') |
-                      t.status.equals('in_flight') |
-                      t.status.equals('conflict')),
-            ))
-            .get();
-    return pending.isNotEmpty;
-  }
-
   Future<ChildDetail> _updateChildOffline(
     String id,
     UpdateChildRequest request,
   ) async {
-    final db = _db;
-    if (db == null) {
+    final local = _local;
+    if (local == null) {
       throw const AppException(
         'Offline storage unavailable',
         code: AppErrorCode.networkError,
       );
     }
-
-    final existing =
-        await (db.select(db.cachedChildren)..where(
-              (t) =>
-                  t.localId.equals(id) |
-                  t.serverId.equals(id) |
-                  t.clientId.equals(id),
-            ))
-            .getSingleOrNull();
-    if (existing == null) {
-      throw const AppException(
-        'Child not found in offline cache',
-        code: AppErrorCode.notFound,
-      );
-    }
-
-    final rawMap = Map<String, dynamic>.from(
-      jsonDecode(existing.rawJson) as Map<String, dynamic>,
+    final updated = await local.updateChildOffline(
+      id,
+      request,
+      userId: _currentUserId?.call() ?? '',
     );
-    final reqJson = request.toJson();
-    rawMap.addAll(reqJson);
-    if (request.wilayahId != null) {
-      rawMap['wilayah'] = {'id': request.wilayahId, 'name': ''};
-    }
-
-    final operationId = UuidUtils.v4();
-    await db.transaction(() async {
-      await (db.update(
-        db.cachedChildren,
-      )..where((t) => t.localId.equals(existing.localId))).write(
-        CachedChildrenCompanion(
-          fullName: Value(request.name ?? existing.fullName),
-          nik: Value(request.nik ?? existing.nik),
-          wilayahId: Value(request.wilayahId ?? existing.wilayahId),
-          rawJson: Value(jsonEncode(rawMap)),
-        ),
-      );
-      await db
-          .into(db.syncOutbox)
-          .insert(
-            SyncOutboxCompanion.insert(
-              operationId: operationId,
-              userId: _currentUserId?.call() ?? '',
-              type: 'update_child',
-              targetClientId: Value(existing.clientId),
-              targetServerId: Value(existing.serverId),
-              baseVersion: Value(existing.version),
-              payloadJson: jsonEncode(reqJson),
-            ),
-          );
-    });
-
     _onOutboxEnqueued?.call();
-    return ChildDetail.fromJson(rawMap);
+    return updated;
   }
 
   /// Fetches the Code 128 barcode SVG string for the child's KMS card.
-  ///
-  /// Calls `GET /api/v1/children/{id}/card/barcode` using [ResponseType.plain].
-  /// Translates error responses cleanly to [AppException].
   Future<String> getCardBarcodeSvg(String id) async {
     try {
       final response = await _client.dio.get<String>(
@@ -583,9 +338,6 @@ class ChildrenRepository {
   }
 
   /// Fetches the QR code SVG string for the child's KMS card.
-  ///
-  /// Calls `GET /api/v1/children/{id}/card/qrcode` using [ResponseType.plain].
-  /// Translates error responses cleanly to [AppException].
   Future<String> getCardQrCodeSvg(String id) async {
     try {
       final response = await _client.dio.get<String>(
@@ -611,18 +363,16 @@ class ChildrenRepository {
   }
 
   /// Looks up enriched clinical triage summary by scanned Medical Record ID.
-  ///
-  /// Calls `GET /api/v1/children/lookup/{medicalRecordId}`.
-  /// Returns null when child is not found (404), allowing clean UI handling.
   Future<ClinicalTriage?> lookupTriage(String medicalRecordId) async {
     final normalizedId = medicalRecordId.trim().toUpperCase();
     if (normalizedId.isEmpty) {
       return null;
     }
 
-    if (!_online && _db != null) {
+    final local = _local;
+    if (!_online && local != null) {
       _onServingCached?.call(true);
-      return _lookupTriageFromDb(normalizedId);
+      return local.lookupTriage(normalizedId);
     }
 
     try {
@@ -641,217 +391,25 @@ class ChildrenRepository {
       _onServingCached?.call(false);
       final triage = ClinicalTriage.fromJson(data);
       if (_db != null) {
-        await _writeReadCache('triage:$normalizedId', data);
+        await upsertReadCache(
+          _db,
+          cacheKey: 'triage:$normalizedId',
+          payload: data,
+        );
       }
       return triage;
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         return null;
       }
-      if (isNetworkOrTimeoutError(e) && _db != null) {
+      if (isNetworkOrTimeoutError(e) && local != null) {
         _onServingCached?.call(true);
-        return _lookupTriageFromDb(normalizedId);
+        return local.lookupTriage(normalizedId);
       }
       throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
   }
 
-  Future<ClinicalTriage?> _lookupTriageFromDb(String normalizedId) async {
-    final row = await (_db!.select(
-      _db.cachedChildren,
-    )..where((t) => t.medicalRecordId.equals(normalizedId))).getSingleOrNull();
-
-    if (row == null) {
-      final cachedTriage = await _readReadCache('triage:$normalizedId');
-      if (cachedTriage != null) {
-        try {
-          return ClinicalTriage.fromJson(cachedTriage);
-        } catch (_) {
-          // Fall through if cached triage payload is malformed.
-        }
-      }
-      return null;
-    }
-
-    final raw = jsonDecode(row.rawJson) as Map<String, dynamic>;
-    final detail = ChildDetail.fromJson(raw);
-
-    // Load local visits for this child to hydrate growth measurements and recent visits.
-    final visitRows =
-        await (_db.select(_db.cachedVisits)
-              ..where(
-                (t) =>
-                    (row.serverId != null
-                        ? t.childServerId.equals(row.serverId!)
-                        : const Constant(false)) |
-                    (row.clientId != null
-                        ? t.childClientId.equals(row.clientId!)
-                        : const Constant(false)) |
-                    t.childServerId.equals(row.localId) |
-                    t.childMedicalRecordId.equals(normalizedId),
-              )
-              ..orderBy([(t) => OrderingTerm.desc(t.visitDate)]))
-            .get();
-
-    TriageGrowthMeasurement? latestGrowth;
-    final recentVisits = <TriageRecentVisit>[];
-    var localDosesCompleted = 0;
-
-    for (final vRow in visitRows) {
-      try {
-        final vJson = jsonDecode(vRow.rawJson) as Map<String, dynamic>;
-        final visitDateStr =
-            (vJson['visitDate'] as String?) ??
-            vRow.visitDate ??
-            DateTime.now().toIso8601String();
-        final visitDate = DateTime.tryParse(visitDateStr) ?? DateTime.now();
-
-        if (latestGrowth == null &&
-            vJson['growthMeasurement'] is Map<String, dynamic>) {
-          final g = vJson['growthMeasurement'] as Map<String, dynamic>;
-          final weight = (g['weightKg'] as num?)?.toDouble();
-          final height = (g['heightCm'] as num?)?.toDouble();
-          if (weight != null && height != null) {
-            latestGrowth = TriageGrowthMeasurement(
-              weightKg: weight,
-              heightCm: height,
-              visitDate: visitDate,
-              headCircumferenceCm: (g['headCircumferenceCm'] as num?)
-                  ?.toDouble(),
-            );
-          }
-        }
-
-        final facilityObj = vJson['facility'];
-        final facilityName = facilityObj is Map<String, dynamic>
-            ? (facilityObj['name'] as String? ?? 'Posyandu')
-            : (vJson['facilityName'] as String? ?? 'Posyandu');
-
-        final vaccines = <String>[];
-        final imms = vJson['immunizations'];
-        if (imms is List) {
-          for (final imm in imms.whereType<Map<String, dynamic>>()) {
-            final vName =
-                (imm['vaccine'] is Map<String, dynamic>
-                    ? (imm['vaccine'] as Map<String, dynamic>)['name']
-                          as String?
-                    : null) ??
-                (imm['vaccineName'] as String?) ??
-                (imm['vaccineCode'] as String?);
-            if (vName != null && vName.isNotEmpty) {
-              vaccines.add(vName);
-            }
-          }
-          if ((vJson['status'] as String?) == 'COMMITTED' ||
-              vRow.status == 'COMMITTED') {
-            localDosesCompleted += imms.length;
-          }
-        }
-
-        if (recentVisits.length < 5) {
-          recentVisits.add(
-            TriageRecentVisit(
-              id: (vJson['id'] as String?) ?? vRow.localId,
-              visitDate: visitDate,
-              facilityName: facilityName,
-              administeredVaccines: vaccines,
-            ),
-          );
-        }
-      } catch (_) {
-        // Skip malformed cached visit row.
-      }
-    }
-
-    // Prefer cached immunization status or triage snapshot for server-computed status.
-    TriageImmunizationStatus? cachedStatus;
-    final cachedImmJson = await _readReadCache(
-      'immunization_status_${detail.id}',
-    );
-    if (cachedImmJson != null) {
-      try {
-        final immStatus = ImmunizationStatus.fromJson(cachedImmJson);
-        cachedStatus = TriageImmunizationStatus(
-          childId: detail.id,
-          childOverallStatus: immStatus.childOverallStatus,
-          dosesCompleted:
-              immStatus.seriesCompletion?.completedSeries ??
-              localDosesCompleted,
-          vaccines: immStatus.vaccines,
-          overdueDoses: immStatus.overdueDoses,
-          nextDueDoses: immStatus.nextDueDoses,
-          seriesCompletion: immStatus.seriesCompletion,
-        );
-      } catch (_) {}
-    }
-    if (cachedStatus == null) {
-      final cachedTriageJson = await _readReadCache('triage:$normalizedId');
-      if (cachedTriageJson != null) {
-        try {
-          final parsed = ClinicalTriage.fromJson(cachedTriageJson);
-          cachedStatus = parsed.immunizationStatus;
-        } catch (_) {}
-      }
-    }
-
-    return ClinicalTriage(
-      id: detail.id,
-      name: detail.name,
-      sex: detail.sex,
-      dateOfBirth: detail.dateOfBirth,
-      medicalRecordId: detail.medicalRecordId,
-      active: detail.active,
-      wilayah: detail.wilayah,
-      bloodType: detail.bloodType,
-      disability: detail.disability,
-      guardians: detail.guardians
-          .map(
-            (g) => TriageGuardian(
-              id: g.id,
-              name: g.name,
-              relationship: g.relationshipType.toWire(),
-              phone: g.phone,
-            ),
-          )
-          .toList(),
-      latestGrowthMeasurement: latestGrowth,
-      recentVisits: recentVisits,
-      immunizationStatus:
-          cachedStatus ??
-          TriageImmunizationStatus(
-            childId: detail.id,
-            childOverallStatus: ChildOverallStatus.upToDate,
-            dosesCompleted: localDosesCompleted,
-          ),
-    );
-  }
-
-  Future<void> _writeReadCache(String key, Map<String, dynamic> data) async {
-    await _db!
-        .into(_db.readCache)
-        .insertOnConflictUpdate(
-          ReadCacheCompanion.insert(
-            cacheKey: key,
-            payloadJson: jsonEncode(data),
-            fetchedAt: DateTime.now(),
-          ),
-        );
-  }
-
-  Future<Map<String, dynamic>?> _readReadCache(String key) async {
-    final row = await (_db!.select(
-      _db.readCache,
-    )..where((t) => t.cacheKey.equals(key))).getSingleOrNull();
-    if (row == null) return null;
-    try {
-      final decoded = jsonDecode(row.payloadJson);
-      return decoded is Map<String, dynamic> ? decoded : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// Helper to decode plain-text error responses from SVG endpoints into [AppException].
   AppException _parseSvgDioException(
     DioException e, {
     String? notFoundMessage,
@@ -866,9 +424,7 @@ class ChildrenRepository {
             statusCode: response.statusCode,
           );
         }
-      } catch (_) {
-        // Data wasn't JSON, fall through
-      }
+      } catch (_) {}
     }
     return AppException.fromDio(e, notFoundMessage: notFoundMessage);
   }
@@ -893,7 +449,11 @@ final childrenRepositoryProvider = Provider<ChildrenRepository>((ref) {
       return session is SessionAuthenticated ? session.user.id : '';
     },
     onOutboxEnqueued: () {
-      ref.read(syncEngineProvider.notifier).refreshCounts();
+      final engine = ref.read(syncEngineProvider.notifier);
+      unawaited(engine.refreshCounts());
+      if (ref.read(connectivityProvider).isEffectivelyOnline) {
+        unawaited(engine.syncNow());
+      }
     },
   );
 });

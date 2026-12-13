@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
 import '../utils/uuid_utils.dart';
+import 'duplicate_conflict_resolver.dart';
+import 'sync_constants.dart';
 
 /// Transactional resolution handlers for Sync Outbox conflicts.
 ///
@@ -23,20 +25,20 @@ class ConflictResolver {
     required int serverVersion,
   }) async {
     await db.transaction(() async {
-      final row = await _requireOutboxRow(db, operationId);
+      final row = await requireOutboxRow(db, operationId);
       await _updateCachedRecordFromMergedPayload(
         db,
         row: row,
         updatedPayload: updatedPayload,
         serverVersion: serverVersion,
       );
-      await _resubmitOutboxRow(
+      await resubmitOutboxRow(
         db,
         row,
         payload: updatedPayload,
         baseVersion: serverVersion,
       );
-      await _unblockDependentOps(db, row.userId);
+      await unblockDependentOps(db, row.userId);
     });
   }
 
@@ -47,352 +49,84 @@ class ConflictResolver {
     required String operationId,
   }) async {
     await db.transaction(() async {
-      final row = await _requireOutboxRow(db, operationId);
-      final serverRecord = _decodeJsonMap(row.serverRecordJson);
+      final row = await requireOutboxRow(db, operationId);
+      final serverRecord = decodeJsonMap(row.serverRecordJson);
       if (serverRecord != null) {
-        if (row.type == 'update_child') {
+        if (row.type == OutboxOpType.updateChild) {
           await _adoptServerChild(db, row, serverRecord);
-        } else if (row.type == 'update_visit' || row.type == 'commit_visit') {
+        } else if (row.type == OutboxOpType.updateVisit ||
+            row.type == OutboxOpType.commitVisit) {
           await _adoptServerVisit(db, row, serverRecord);
         }
       }
       await (db.delete(
         db.syncOutbox,
       )..where((t) => t.seq.equals(row.seq))).go();
-      await _unblockDependentOps(db, row.userId);
+      await unblockDependentOps(db, row.userId);
     });
   }
 
-  /// Atomically discards a duplicate `create_child`, removes the Provisional
-  /// Child, upserts the existing server Child, rewires all queued downstream
-  /// operations and cached visits from `childClientId` to `serverRecord.id`,
-  /// and unblocks `dependency_failed` operations.
+  /// Delegates `DUPLICATE_CHILD_NIK` link-existing resolution.
   static Future<void> resolveDuplicateChildNikLinkExisting(
     AppDatabase db, {
     required String operationId,
-  }) async {
-    await db.transaction(() async {
-      final row = await _requireOutboxRow(db, operationId);
-      final serverRecord = _decodeJsonMap(row.serverRecordJson);
-      if (serverRecord == null) {
-        throw StateError('Missing serverRecord for DUPLICATE_CHILD_NIK');
-      }
-      final serverId = serverRecord['id'] as String?;
-      if (serverId == null || serverId.isEmpty) {
-        throw StateError('Missing serverRecord.id for DUPLICATE_CHILD_NIK');
-      }
-      final childClientId = row.targetClientId;
+  }) => DuplicateConflictResolver.resolveDuplicateChildNikLinkExisting(
+    db,
+    operationId: operationId,
+  );
 
-      // 1. Discard the duplicate create_child outbox row.
-      await (db.delete(
-        db.syncOutbox,
-      )..where((t) => t.seq.equals(row.seq))).go();
-
-      // 2. Remove the Provisional Child if present.
-      if (childClientId != null && childClientId.isNotEmpty) {
-        await (db.delete(db.cachedChildren)..where(
-              (t) =>
-                  t.clientId.equals(childClientId) |
-                  t.localId.equals(childClientId),
-            ))
-            .go();
-      }
-
-      // 3. Upsert the existing server Child into local cache.
-      final wilayahMap = serverRecord['wilayah'] as Map<String, dynamic>?;
-      await db
-          .into(db.cachedChildren)
-          .insertOnConflictUpdate(
-            CachedChildrenCompanion.insert(
-              localId: serverId,
-              serverId: Value(serverId),
-              clientId: Value(serverRecord['clientId'] as String?),
-              medicalRecordId: Value(
-                serverRecord['medicalRecordId'] as String?,
-              ),
-              nik: Value(serverRecord['nik'] as String?),
-              fullName:
-                  (serverRecord['fullName'] as String?) ??
-                  (serverRecord['name'] as String?) ??
-                  '',
-              wilayahId: Value(
-                (serverRecord['wilayahId'] as String?) ??
-                    (wilayahMap?['id'] as String?),
-              ),
-              version: Value((serverRecord['version'] as num?)?.toInt() ?? 1),
-              isProvisional: const Value(false),
-              rawJson: jsonEncode(serverRecord),
-            ),
-          );
-
-      // 4. Rewire cached visits and queued outbox operations from childClientId -> serverId.
-      if (childClientId != null && childClientId.isNotEmpty) {
-        final affectedVisits = await (db.select(
-          db.cachedVisits,
-        )..where((t) => t.childClientId.equals(childClientId))).get();
-        for (final visit in affectedVisits) {
-          final rawMap = _decodeJsonMap(visit.rawJson);
-          if (rawMap != null) {
-            rawMap['childId'] = serverId;
-          }
-          await (db.update(
-            db.cachedVisits,
-          )..where((t) => t.localId.equals(visit.localId))).write(
-            CachedVisitsCompanion(
-              childServerId: Value(serverId),
-              childClientId: const Value(null),
-              rawJson: rawMap != null
-                  ? Value(jsonEncode(rawMap))
-                  : const Value.absent(),
-            ),
-          );
-        }
-
-        final queuedOps = await (db.select(
-          db.syncOutbox,
-        )..where((t) => t.userId.equals(row.userId))).get();
-        for (final op in queuedOps) {
-          if (op.type == 'update_child' && op.targetClientId == childClientId) {
-            await (db.update(
-              db.syncOutbox,
-            )..where((t) => t.seq.equals(op.seq))).write(
-              _requeueIfDependencyFailed(
-                op,
-                targetServerId: Value(serverId),
-                targetClientId: const Value(null),
-              ),
-            );
-            continue;
-          }
-
-          final payload = _decodeJsonMap(op.payloadJson);
-          if (payload != null && payload['childClientId'] == childClientId) {
-            payload.remove('childClientId');
-            payload['childId'] = serverId;
-            await (db.update(
-              db.syncOutbox,
-            )..where((t) => t.seq.equals(op.seq))).write(
-              _requeueIfDependencyFailed(
-                op,
-                payloadJson: Value(jsonEncode(payload)),
-              ),
-            );
-          }
-        }
-      }
-
-      // 5. Unblock any remaining dependency_failed operations for this user.
-      await _unblockDependentOps(db, row.userId);
-    });
-  }
-
-  /// Updates the child NIK on a conflicted `create_child` operation, assigns a
-  /// new `operationId`, and unblocks downstream operations.
+  /// Delegates `DUPLICATE_CHILD_NIK` edit-NIK resolution.
   static Future<void> resolveDuplicateChildNikEditNik(
     AppDatabase db, {
     required String operationId,
     required String newNik,
-  }) async {
-    await db.transaction(() async {
-      final row = await _requireOutboxRow(db, operationId);
-      final payload = _decodeJsonMap(row.payloadJson) ?? <String, dynamic>{};
-      final trimmed = newNik.trim();
-      if (trimmed.isEmpty) {
-        payload.remove('nik');
-      } else {
-        payload['nik'] = trimmed;
-      }
+  }) => DuplicateConflictResolver.resolveDuplicateChildNikEditNik(
+    db,
+    operationId: operationId,
+    newNik: newNik,
+  );
 
-      if (row.targetClientId != null && row.targetClientId!.isNotEmpty) {
-        final existing =
-            await (db.select(db.cachedChildren)..where(
-                  (t) =>
-                      t.clientId.equals(row.targetClientId!) |
-                      t.localId.equals(row.targetClientId!),
-                ))
-                .getSingleOrNull();
-        if (existing != null) {
-          final rawMap =
-              _decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
-          if (trimmed.isEmpty) {
-            rawMap.remove('nik');
-          } else {
-            rawMap['nik'] = trimmed;
-          }
-          await (db.update(
-            db.cachedChildren,
-          )..where((t) => t.localId.equals(existing.localId))).write(
-            CachedChildrenCompanion(
-              nik: Value(trimmed.isEmpty ? null : trimmed),
-              rawJson: Value(jsonEncode(rawMap)),
-            ),
-          );
-        }
-      }
-
-      await _resubmitOutboxRow(db, row, payload: payload);
-      await _unblockDependentOps(db, row.userId);
-    });
-  }
-
-  /// Links the existing GuardianProfile from `serverRecord` on a conflicted
-  /// `create_child` operation, assigns a new `operationId`, and unblocks
-  /// downstream operations.
+  /// Delegates `DUPLICATE_GUARDIAN_NIK` link-existing resolution.
   static Future<void> resolveDuplicateGuardianNikLinkExisting(
     AppDatabase db, {
     required String operationId,
-  }) async {
-    await db.transaction(() async {
-      final row = await _requireOutboxRow(db, operationId);
-      final serverRecord = _decodeJsonMap(row.serverRecordJson);
-      final guardianProfileId = serverRecord?['id'] as String?;
-      if (guardianProfileId == null || guardianProfileId.isEmpty) {
-        throw StateError('Missing serverRecord.id for DUPLICATE_GUARDIAN_NIK');
-      }
+  }) => DuplicateConflictResolver.resolveDuplicateGuardianNikLinkExisting(
+    db,
+    operationId: operationId,
+  );
 
-      final payload = _decodeJsonMap(row.payloadJson) ?? <String, dynamic>{};
-      final existingGuardian =
-          (payload['guardian'] as Map<String, dynamic>?) ??
-          const <String, dynamic>{};
-      payload['guardian'] = <String, dynamic>{
-        'relationshipType':
-            (existingGuardian['relationshipType'] as String?) ?? 'MOTHER',
-        'guardianProfileId': guardianProfileId,
-      };
-      payload.remove('guardianClientId');
-
-      await _resubmitOutboxRow(db, row, payload: payload);
-      await _unblockDependentOps(db, row.userId);
-    });
-  }
-
-  /// Updates the guardian's NIK on a conflicted `create_child` operation,
-  /// assigns a new `operationId`, and unblocks downstream operations.
+  /// Delegates `DUPLICATE_GUARDIAN_NIK` edit-NIK resolution.
   static Future<void> resolveDuplicateGuardianNikEditNik(
     AppDatabase db, {
     required String operationId,
     required String newNik,
-  }) async {
-    await db.transaction(() async {
-      final row = await _requireOutboxRow(db, operationId);
-      final payload = _decodeJsonMap(row.payloadJson) ?? <String, dynamic>{};
-      final guardian = Map<String, dynamic>.from(
-        (payload['guardian'] as Map<String, dynamic>?) ??
-            const <String, dynamic>{},
-      );
-      guardian.remove('guardianProfileId');
-      final trimmed = newNik.trim();
-      if (trimmed.isEmpty) {
-        guardian.remove('nik');
-      } else {
-        guardian['nik'] = trimmed;
-      }
-      payload['guardian'] = guardian;
+  }) => DuplicateConflictResolver.resolveDuplicateGuardianNikEditNik(
+    db,
+    operationId: operationId,
+    newNik: newNik,
+  );
 
-      await _resubmitOutboxRow(db, row, payload: payload);
-      await _unblockDependentOps(db, row.userId);
-    });
-  }
-
-  /// Removes the selected duplicate immunization doses from the visit payload,
-  /// assigns a new `operationId`, and unblocks downstream operations.
+  /// Delegates `DUPLICATE_IMMUNIZATION_DOSE` remove-doses resolution.
   static Future<void> resolveDuplicateDoseRemove(
     AppDatabase db, {
     required String operationId,
     required List<int> indicesToRemove,
-  }) async {
-    await db.transaction(() async {
-      final row = await _requireOutboxRow(db, operationId);
-      final payload = _decodeJsonMap(row.payloadJson) ?? <String, dynamic>{};
-      final immunizations = List<dynamic>.from(
-        (payload['immunizations'] as List<dynamic>?) ?? const [],
-      );
+  }) => DuplicateConflictResolver.resolveDuplicateDoseRemove(
+    db,
+    operationId: operationId,
+    indicesToRemove: indicesToRemove,
+  );
 
-      final removedClientIds = <String>{};
-      final sortedIndices = indicesToRemove.toSet().toList()
-        ..sort((a, b) => b.compareTo(a));
-      for (final index in sortedIndices) {
-        if (index < 0 || index >= immunizations.length) continue;
-        final item = immunizations[index];
-        if (item is Map<String, dynamic>) {
-          final clientId = item['clientId'] as String?;
-          if (clientId != null && clientId.isNotEmpty) {
-            removedClientIds.add(clientId);
-          }
-        }
-        immunizations.removeAt(index);
-      }
-      payload['immunizations'] = immunizations;
-
-      if (removedClientIds.isNotEmpty && payload['kipiReports'] is List) {
-        payload['kipiReports'] = (payload['kipiReports'] as List).where((e) {
-          if (e is Map<String, dynamic>) {
-            final refId = e['immunizationClientId'] as String?;
-            if (refId != null && removedClientIds.contains(refId)) {
-              return false;
-            }
-          }
-          return true;
-        }).toList();
-      }
-
-      await _resubmitOutboxRow(db, row, payload: payload);
-      await _unblockDependentOps(db, row.userId);
-    });
-  }
-
-  /// Marks duplicate immunization doses with `overrideDuplicate: true` (per
-  /// the OpenAPI `V1SyncPushCreateVisitImmunization` wire contract), assigns a
-  /// new `operationId`, and unblocks downstream operations.
+  /// Delegates `DUPLICATE_IMMUNIZATION_DOSE` override resolution.
   static Future<void> resolveDuplicateDoseOverride(
     AppDatabase db, {
     required String operationId,
-  }) async {
-    await db.transaction(() async {
-      final row = await _requireOutboxRow(db, operationId);
-      final payload = _decodeJsonMap(row.payloadJson) ?? <String, dynamic>{};
-      final immunizations = List<dynamic>.from(
-        (payload['immunizations'] as List<dynamic>?) ?? const [],
-      );
+  }) => DuplicateConflictResolver.resolveDuplicateDoseOverride(
+    db,
+    operationId: operationId,
+  );
 
-      final existingList = _decodeJsonList(row.existingImmunizationsJson);
-      final existingDoseKeys = <String>{};
-      for (final existing in existingList) {
-        final dose = existing['doseNumber'];
-        final vaccineId = existing['vaccineId'] as String?;
-        if (vaccineId != null && dose != null) {
-          existingDoseKeys.add('$vaccineId:$dose');
-        }
-      }
-
-      var matchedAny = false;
-      final updated = immunizations.map((item) {
-        if (item is! Map<String, dynamic>) return item;
-        final key = '${item['vaccineId']}:${item['doseNumber']}';
-        if (existingDoseKeys.contains(key)) {
-          matchedAny = true;
-          return <String, dynamic>{...item, 'overrideDuplicate': true};
-        }
-        return item;
-      }).toList();
-
-      // If existingImmunizations did not carry vaccineId (e.g. only vaccineCode),
-      // mark all immunizations in the conflicted visit with overrideDuplicate.
-      payload['immunizations'] = matchedAny
-          ? updated
-          : immunizations.map((item) {
-              if (item is Map<String, dynamic>) {
-                return <String, dynamic>{...item, 'overrideDuplicate': true};
-              }
-              return item;
-            }).toList();
-
-      await _resubmitOutboxRow(db, row, payload: payload);
-      await _unblockDependentOps(db, row.userId);
-    });
-  }
-
-  static Future<SyncOutboxData> _requireOutboxRow(
+  static Future<SyncOutboxData> requireOutboxRow(
     AppDatabase db,
     String operationId,
   ) async {
@@ -405,7 +139,7 @@ class ConflictResolver {
     return row;
   }
 
-  static Future<void> _resubmitOutboxRow(
+  static Future<void> resubmitOutboxRow(
     AppDatabase db,
     SyncOutboxData row, {
     Map<String, dynamic>? payload,
@@ -421,7 +155,7 @@ class ConflictResolver {
         baseVersion: baseVersion != null
             ? Value(baseVersion)
             : const Value.absent(),
-        status: const Value('pending'),
+        status: const Value(OutboxStatus.pending),
         errorCode: const Value(null),
         errorMessage: const Value(null),
         serverRecordJson: const Value(null),
@@ -431,21 +165,42 @@ class ConflictResolver {
     );
   }
 
-  static Future<void> _unblockDependentOps(
-    AppDatabase db,
-    String userId,
-  ) async {
+  static Future<void> unblockDependentOps(AppDatabase db, String userId) async {
     await (db.update(db.syncOutbox)..where(
-          (t) => t.userId.equals(userId) & t.status.equals('dependency_failed'),
+          (t) =>
+              t.userId.equals(userId) &
+              t.status.equals(OutboxStatus.dependencyFailed),
         ))
         .write(
           const SyncOutboxCompanion(
-            status: Value('pending'),
+            status: Value(OutboxStatus.pending),
             errorCode: Value(null),
             errorMessage: Value(null),
             nextRetryAt: Value(null),
           ),
         );
+  }
+
+  static Map<String, dynamic>? decodeJsonMap(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static List<Map<String, dynamic>> decodeJsonList(String? raw) {
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded.whereType<Map<String, dynamic>>().toList();
+      }
+    } catch (_) {}
+    return const [];
   }
 
   static Future<void> _updateCachedRecordFromMergedPayload(
@@ -454,10 +209,10 @@ class ConflictResolver {
     required Map<String, dynamic> updatedPayload,
     required int serverVersion,
   }) async {
-    if (row.type == 'update_child') {
+    if (row.type == OutboxOpType.updateChild) {
       final existing = await _findCachedChild(db, row);
       if (existing == null) return;
-      final rawMap = _decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
+      final rawMap = decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
       rawMap.addAll(updatedPayload);
       rawMap['version'] = serverVersion;
       final nextName =
@@ -477,10 +232,10 @@ class ConflictResolver {
           rawJson: Value(jsonEncode(rawMap)),
         ),
       );
-    } else if (row.type == 'update_visit') {
+    } else if (row.type == OutboxOpType.updateVisit) {
       final existing = await _findCachedVisit(db, row);
       if (existing == null) return;
-      final rawMap = _decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
+      final rawMap = decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
       rawMap.addAll(updatedPayload);
       rawMap['version'] = serverVersion;
       await (db.update(
@@ -504,7 +259,7 @@ class ConflictResolver {
   ) async {
     final existing = await _findCachedChild(db, row);
     if (existing == null) return;
-    final rawMap = _decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
+    final rawMap = decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
     rawMap.addAll(serverRecord);
     final wilayahMap = serverRecord['wilayah'] as Map<String, dynamic>?;
     await (db.update(
@@ -538,7 +293,7 @@ class ConflictResolver {
   ) async {
     final existing = await _findCachedVisit(db, row);
     if (existing == null) return;
-    final rawMap = _decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
+    final rawMap = decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
     rawMap.addAll(serverRecord);
     await (db.update(
       db.cachedVisits,
@@ -590,45 +345,5 @@ class ConflictResolver {
                   : const Constant(false)),
         ))
         .getSingleOrNull();
-  }
-
-  static Map<String, dynamic>? _decodeJsonMap(String? raw) {
-    if (raw == null || raw.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is Map<String, dynamic>) {
-        return Map<String, dynamic>.from(decoded);
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  static List<Map<String, dynamic>> _decodeJsonList(String? raw) {
-    if (raw == null || raw.isEmpty) return const [];
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is List) {
-        return decoded.whereType<Map<String, dynamic>>().toList();
-      }
-    } catch (_) {}
-    return const [];
-  }
-
-  static SyncOutboxCompanion _requeueIfDependencyFailed(
-    SyncOutboxData op, {
-    Value<String?> targetServerId = const Value.absent(),
-    Value<String?> targetClientId = const Value.absent(),
-    Value<String> payloadJson = const Value.absent(),
-  }) {
-    final reset = op.status == 'dependency_failed';
-    return SyncOutboxCompanion(
-      targetServerId: targetServerId,
-      targetClientId: targetClientId,
-      payloadJson: payloadJson,
-      status: reset ? const Value('pending') : const Value.absent(),
-      errorCode: reset ? const Value(null) : const Value.absent(),
-      errorMessage: reset ? const Value(null) : const Value.absent(),
-      nextRetryAt: reset ? const Value(null) : const Value.absent(),
-    );
   }
 }

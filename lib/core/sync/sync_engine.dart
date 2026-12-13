@@ -12,6 +12,7 @@ import '../database/database_executor.dart';
 import '../network/api_client.dart';
 import 'conflict_resolver.dart';
 import 'offline_read_helper.dart';
+import 'sync_constants.dart';
 import 'sync_pull_handler.dart';
 import 'sync_push_handler.dart';
 import 'sync_state.dart';
@@ -31,6 +32,14 @@ class SyncEngine extends Notifier<SyncEngineState> {
           status: SyncStatus.pausedAuthRequired,
           clearError: true,
         );
+      }
+    });
+    ref.listen<bool>(databaseRecreatedProvider, (prev, recreated) {
+      if (recreated &&
+          ref.read(connectivityProvider).isEffectivelyOnline &&
+          ref.read(sessionProvider) is SessionAuthenticated) {
+        ref.read(databaseRecreatedProvider.notifier).clear();
+        unawaited(triggerBootstrap());
       }
     });
     ref.listen<ConnectivityState>(connectivityProvider, (prev, next) {
@@ -68,10 +77,18 @@ class SyncEngine extends Notifier<SyncEngineState> {
     final db = ref.read(appDatabaseProvider);
     final rows = await db.select(db.syncOutbox).get();
     final pending = rows
-        .where((r) => r.status == 'pending' || r.status == 'in_flight')
+        .where(
+          (r) =>
+              r.status == OutboxStatus.pending ||
+              r.status == OutboxStatus.inFlight,
+        )
         .length;
     final conflicts = rows
-        .where((r) => r.status == 'conflict' || r.status == 'rejected')
+        .where(
+          (r) =>
+              r.status == OutboxStatus.conflict ||
+              r.status == OutboxStatus.rejected,
+        )
         .length;
     if (!ref.mounted) return;
     state = state.copyWith(pendingCount: pending, conflictCount: conflicts);
@@ -179,11 +196,12 @@ class SyncEngine extends Notifier<SyncEngineState> {
     final db = ref.read(appDatabaseProvider);
     await (db.update(db.syncOutbox)..where(
           (t) =>
-              t.status.equals('dependency_failed') | t.status.equals('pending'),
+              t.status.equals(OutboxStatus.dependencyFailed) |
+              t.status.equals(OutboxStatus.pending),
         ))
         .write(
           const SyncOutboxCompanion(
-            status: Value('pending'),
+            status: Value(OutboxStatus.pending),
             nextRetryAt: Value(null),
           ),
         );

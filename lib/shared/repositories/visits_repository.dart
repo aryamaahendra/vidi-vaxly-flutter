@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/session_provider.dart';
@@ -13,14 +13,11 @@ import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
 import '../../core/sync/offline_read_helper.dart';
 import '../../core/sync/sync_engine.dart';
-import '../../core/utils/uuid_utils.dart';
 import '../models/create_visit_request.dart';
-import '../models/growth_measurement.dart';
-import '../models/immunization_record.dart';
-import '../models/kipi_report.dart';
 import '../models/update_visit_request.dart';
 import '../models/visit.dart';
 import 'mocks/mock_visits_repository.dart';
+import 'visits_local_store.dart';
 export 'mocks/mock_visits_repository.dart';
 
 /// Repository for clinical visit encounters, idempotency retry, draft lifecycle,
@@ -43,6 +40,7 @@ class VisitsRepository {
   final void Function()? _onOutboxEnqueued;
 
   bool get _online => _isEffectivelyOnline?.call() ?? true;
+  VisitsLocalStore? get _local => _db != null ? VisitsLocalStore(_db) : null;
 
   ApiClient get _client {
     final client = apiClient;
@@ -62,11 +60,11 @@ class VisitsRepository {
     CreateVisitRequest request, {
     required String idempotencyKey,
   }) async {
-    final db = _db;
-    if (db != null) {
-      final hasPendingChild = await _hasPendingOutboxForChild(request.childId);
-      final isProvisional = await _isProvisionalChild(request.childId);
-      if (!_online || hasPendingChild || isProvisional) {
+    final local = _local;
+    if (local != null) {
+      final hasPendingOrProvisional = await local
+          .hasPendingOutboxForChildOrProvisional(request.childId);
+      if (!_online || hasPendingOrProvisional) {
         return _enqueueCreateVisit(request, idempotencyKey: idempotencyKey);
       }
     }
@@ -82,7 +80,7 @@ class VisitsRepository {
       final parsed = data is String ? jsonDecode(data) : data;
       if (parsed is Map<String, dynamic>) {
         final visit = Visit.fromJson(parsed);
-        await _upsertVisitToDb(visit);
+        await local?.upsertVisit(visit);
         return visit;
       }
       throw const AppException(
@@ -90,7 +88,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      if (isPreSendConnectionError(e) && db != null) {
+      if (isPreSendConnectionError(e) && local != null) {
         return _enqueueCreateVisit(request, idempotencyKey: idempotencyKey);
       }
       if (_isReceiveTimeoutError(e)) {
@@ -100,8 +98,7 @@ class VisitsRepository {
     }
   }
 
-  /// Explicitly saves a create-visit operation to the Sync Outbox (e.g. after
-  /// Staff chooses "Save to Outbox" on a mid-flight receive timeout).
+  /// Explicitly saves a create-visit operation to the Sync Outbox.
   Future<Visit> saveCreateVisitToOutbox(
     CreateVisitRequest request, {
     required String idempotencyKey,
@@ -109,11 +106,12 @@ class VisitsRepository {
     return _enqueueCreateVisit(request, idempotencyKey: idempotencyKey);
   }
 
-  /// Lists clinical visit encounters for a child via `GET /api/v1/visits?childId=...`.
+  /// Lists clinical visit encounters for a child (`GET /api/v1/visits?childId=...`).
   Future<List<Visit>> getVisits({required String childId}) async {
-    if (!_online && _db != null) {
+    final local = _local;
+    if (!_online && local != null) {
       _onServingCached?.call(true);
-      return _getVisitsFromDb(childId);
+      return local.getVisits(childId);
     }
     try {
       final response = await _client.dio.get<dynamic>(
@@ -134,34 +132,20 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      if (isNetworkOrTimeoutError(e) && _db != null) {
+      if (isNetworkOrTimeoutError(e) && local != null) {
         _onServingCached?.call(true);
-        return _getVisitsFromDb(childId);
+        return local.getVisits(childId);
       }
       throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
   }
 
-  Future<List<Visit>> _getVisitsFromDb(String childId) async {
-    final rows =
-        await (_db!.select(_db.cachedVisits)..where(
-              (t) =>
-                  t.childServerId.equals(childId) |
-                  t.childClientId.equals(childId),
-            ))
-            .get();
-    return rows
-        .map(
-          (r) => Visit.fromJson(jsonDecode(r.rawJson) as Map<String, dynamic>),
-        )
-        .toList();
-  }
-
-  /// Loads a single visit encounter by ID via `GET /api/v1/visits/{id}`.
+  /// Loads a single visit encounter by ID (`GET /api/v1/visits/{id}`).
   Future<Visit> getVisit(String id) async {
-    if (!_online && _db != null) {
+    final local = _local;
+    if (!_online && local != null) {
       _onServingCached?.call(true);
-      return _getVisitFromDb(id);
+      return local.getVisit(id);
     }
     try {
       final response = await _client.dio.get<dynamic>(
@@ -179,40 +163,21 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      if (isNetworkOrTimeoutError(e) && _db != null) {
+      if (isNetworkOrTimeoutError(e) && local != null) {
         _onServingCached?.call(true);
-        return _getVisitFromDb(id);
+        return local.getVisit(id);
       }
       throw AppException.fromDio(e, notFoundMessage: 'Visit not found');
     }
   }
 
-  Future<Visit> _getVisitFromDb(String id) async {
-    final row =
-        await (_db!.select(_db.cachedVisits)..where(
-              (t) =>
-                  t.localId.equals(id) |
-                  t.serverId.equals(id) |
-                  t.clientId.equals(id),
-            ))
-            .getSingleOrNull();
-    if (row == null) {
-      throw const AppException(
-        'Visit not found in offline cache',
-        code: AppErrorCode.notFound,
-      );
-    }
-    return Visit.fromJson(jsonDecode(row.rawJson) as Map<String, dynamic>);
-  }
-
   /// Updates an UNCOMMITTED draft visit encounter via `PATCH /api/v1/visits/{id}`,
-  /// or persists locally and enqueues `update_visit` when offline or when the
-  /// target child/visit has pending Sync Outbox items.
+  /// or persists locally and enqueues `update_visit`.
   Future<Visit> updateVisit(String id, UpdateVisitRequest request) async {
-    final db = _db;
-    if (db != null) {
-      final existing = await _findCachedVisitRow(id);
-      final hasPending = await _hasPendingOutboxForVisit(
+    final local = _local;
+    if (local != null) {
+      final existing = await local.findCachedVisitRow(id);
+      final hasPending = await local.hasPendingOutboxForVisit(
         id,
         childId: existing?.childServerId ?? existing?.childClientId,
       );
@@ -232,7 +197,7 @@ class VisitsRepository {
       final parsed = data is String ? jsonDecode(data) : data;
       if (parsed is Map<String, dynamic>) {
         final visit = Visit.fromJson(parsed);
-        await _upsertVisitToDb(visit);
+        await local?.upsertVisit(visit);
         return visit;
       }
       throw const AppException(
@@ -240,8 +205,8 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      if (isPreSendConnectionError(e) && db != null) {
-        final existing = await _findCachedVisitRow(id);
+      if (isPreSendConnectionError(e) && local != null) {
+        final existing = await local.findCachedVisitRow(id);
         return _enqueueUpdateVisit(id, request, existing: existing);
       }
       if (_isReceiveTimeoutError(e)) {
@@ -256,18 +221,18 @@ class VisitsRepository {
     String id,
     UpdateVisitRequest request,
   ) async {
-    final existing = await _findCachedVisitRow(id);
+    final existing = await _local?.findCachedVisitRow(id);
     return _enqueueUpdateVisit(id, request, existing: existing);
   }
 
-  /// Finalizes an UNCOMMITTED draft visit into COMMITTED via `POST /api/v1/visits/{id}/commit`,
-  /// or persists locally and enqueues `commit_visit` when offline or when the
-  /// target child/visit has pending Sync Outbox items.
+  /// Finalizes an UNCOMMITTED draft visit into COMMITTED via
+  /// `POST /api/v1/visits/{id}/commit`, or persists locally and enqueues
+  /// `commit_visit`.
   Future<Visit> commitVisit(String id) async {
-    final db = _db;
-    if (db != null) {
-      final existing = await _findCachedVisitRow(id);
-      final hasPending = await _hasPendingOutboxForVisit(
+    final local = _local;
+    if (local != null) {
+      final existing = await local.findCachedVisitRow(id);
+      final hasPending = await local.hasPendingOutboxForVisit(
         id,
         childId: existing?.childServerId ?? existing?.childClientId,
       );
@@ -286,7 +251,7 @@ class VisitsRepository {
       final parsed = data is String ? jsonDecode(data) : data;
       if (parsed is Map<String, dynamic>) {
         final visit = Visit.fromJson(parsed);
-        await _upsertVisitToDb(visit);
+        await local?.upsertVisit(visit);
         return visit;
       }
       throw const AppException(
@@ -294,8 +259,8 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      if (isPreSendConnectionError(e) && db != null) {
-        final existing = await _findCachedVisitRow(id);
+      if (isPreSendConnectionError(e) && local != null) {
+        final existing = await local.findCachedVisitRow(id);
         return _enqueueCommitVisit(id, existing: existing);
       }
       if (_isReceiveTimeoutError(e)) {
@@ -307,7 +272,7 @@ class VisitsRepository {
 
   /// Explicitly saves a commit-visit operation to the Sync Outbox.
   Future<Visit> saveCommitVisitToOutbox(String id) async {
-    final existing = await _findCachedVisitRow(id);
+    final existing = await _local?.findCachedVisitRow(id);
     return _enqueueCommitVisit(id, existing: existing);
   }
 
@@ -316,267 +281,22 @@ class VisitsRepository {
         e.type == DioExceptionType.sendTimeout;
   }
 
-  Future<bool> _hasPendingOutboxForChild(String childId) async {
-    final db = _db;
-    if (db == null) return false;
-    final rows =
-        await (db.select(db.syncOutbox)..where(
-              (t) =>
-                  (t.targetClientId.equals(childId) |
-                      t.targetServerId.equals(childId)) &
-                  t.status.isIn(const [
-                    'pending',
-                    'in_flight',
-                    'conflict',
-                    'rejected',
-                  ]),
-            ))
-            .get();
-    return rows.isNotEmpty;
-  }
-
-  Future<bool> _isProvisionalChild(String childId) async {
-    final db = _db;
-    if (db == null) return false;
-    final row =
-        await (db.select(db.cachedChildren)..where(
-              (t) =>
-                  t.localId.equals(childId) |
-                  t.serverId.equals(childId) |
-                  t.clientId.equals(childId),
-            ))
-            .getSingleOrNull();
-    return row != null && row.serverId == null;
-  }
-
-  Future<bool> _hasPendingOutboxForVisit(
-    String visitId, {
-    String? childId,
-  }) async {
-    final db = _db;
-    if (db == null) return false;
-    final rows =
-        await (db.select(db.syncOutbox)..where(
-              (t) =>
-                  (t.targetClientId.equals(visitId) |
-                      t.targetServerId.equals(visitId) |
-                      (childId != null
-                          ? (t.targetClientId.equals(childId) |
-                                t.targetServerId.equals(childId))
-                          : const Constant(false))) &
-                  t.status.isIn(const [
-                    'pending',
-                    'in_flight',
-                    'conflict',
-                    'rejected',
-                  ]),
-            ))
-            .get();
-    return rows.isNotEmpty;
-  }
-
-  Future<CachedVisit?> _findCachedVisitRow(String id) async {
-    final db = _db;
-    if (db == null) return null;
-    return (db.select(db.cachedVisits)..where(
-          (t) =>
-              t.localId.equals(id) |
-              t.serverId.equals(id) |
-              t.clientId.equals(id),
-        ))
-        .getSingleOrNull();
-  }
-
-  Future<void> _upsertVisitToDb(Visit visit) async {
-    final db = _db;
-    if (db == null) return;
-    await db
-        .into(db.cachedVisits)
-        .insertOnConflictUpdate(
-          CachedVisitsCompanion.insert(
-            localId: visit.id,
-            serverId: Value(visit.id),
-            clientId: Value(visit.clientId),
-            childServerId: Value(visit.childId),
-            facilityId: Value(visit.facilityId),
-            visitDate: Value(visit.visitDate.toIso8601String()),
-            status: Value(visit.status.toWire()),
-            version: Value(visit.version),
-            rawJson: jsonEncode(visit.toJson()),
-          ),
-        );
-  }
-
   Future<Visit> _enqueueCreateVisit(
     CreateVisitRequest request, {
     required String idempotencyKey,
   }) async {
-    final db = _db;
-    if (db == null) {
+    final local = _local;
+    if (local == null) {
       throw const AppException(
         'Offline database unavailable',
         code: AppErrorCode.internalError,
       );
     }
-
-    final visitClientId = UuidUtils.v4();
-    final operationId = UuidUtils.v4();
-    final now = DateTime.now().toUtc();
-
-    final isWalkIn =
-        request.childId.isEmpty && request.childMedicalRecordId != null;
-    final childRow = isWalkIn
-        ? null
-        : await (db.select(db.cachedChildren)..where(
-                (t) =>
-                    t.localId.equals(request.childId) |
-                    t.serverId.equals(request.childId) |
-                    t.clientId.equals(request.childId),
-              ))
-              .getSingleOrNull();
-
-    final isProvisionalChild = childRow != null && childRow.serverId == null;
-    final childServerId = isWalkIn
-        ? null
-        : (isProvisionalChild ? null : (childRow?.serverId ?? request.childId));
-    final childClientId = isWalkIn
-        ? null
-        : (isProvisionalChild ? (childRow.clientId ?? request.childId) : null);
-
-    // Assign clientIds to offline immunizations so KIPI reports can chain.
-    final immInputs = request.immunizations.map((imm) {
-      final cid = imm.clientId ?? UuidUtils.v4();
-      return CreateImmunizationRecordInput(
-        vaccineId: imm.vaccineId,
-        doseNumber: imm.doseNumber,
-        vaccineDoseScheduleId: imm.vaccineDoseScheduleId,
-        lotBatch: imm.lotBatch,
-        clientId: cid,
-      );
-    }).toList();
-
-    final payload = <String, dynamic>{
-      'childId': ?childServerId,
-      'childClientId': ?childClientId,
-      if (request.childMedicalRecordId != null)
-        'childMedicalRecordId': request.childMedicalRecordId,
-      'facilityId': request.facilityId,
-      'visitDate': request.visitDate.toIso8601String(),
-      if (request.temperature != null) 'temperature': request.temperature,
-      'isDateEstimated': request.isDateEstimated,
-      'commit': request.commit,
-      'immunizations': immInputs.map((e) => e.toJson()).toList(),
-      if (request.growthMeasurement != null)
-        'growthMeasurement': request.growthMeasurement!.toJson(),
-      'kipiReports': request.kipiReports.map((e) => e.toJson()).toList(),
-    };
-
-    final visit = Visit(
-      id: visitClientId,
-      clientId: visitClientId,
-      childId: childServerId ?? childClientId ?? request.childId,
-      facilityId: request.facilityId,
-      recordedById: _currentUserId?.call() ?? '',
-      status: request.commit ? VisitStatus.committed : VisitStatus.uncommitted,
-      active: true,
-      visitDate: request.visitDate,
-      recordedAt: now,
-      createdAt: now,
-      updatedAt: now,
-      committedAt: request.commit ? now : null,
-      temperature: request.temperature,
-      isDateEstimated: request.isDateEstimated,
+    final visit = await local.enqueueCreateVisit(
+      request,
       idempotencyKey: idempotencyKey,
-      facility: VisitFacility(id: request.facilityId, name: ''),
-      recordedBy: VisitUser(id: _currentUserId?.call() ?? '', name: ''),
-      version: 1,
-      immunizations: immInputs
-          .map(
-            (e) => ImmunizationRecord.fromJson({
-              'id': e.clientId!,
-              'visitId': visitClientId,
-              'childId': childServerId ?? childClientId ?? request.childId,
-              'vaccineId': e.vaccineId,
-              'doseNumber': e.doseNumber,
-              'administeredAt': request.visitDate.toIso8601String(),
-              'createdAt': now.toIso8601String(),
-              'updatedAt': now.toIso8601String(),
-              'lotBatch': e.lotBatch,
-              'vaccineDoseScheduleId': e.vaccineDoseScheduleId,
-              'vaccine': {'id': e.vaccineId, 'name': ''},
-              'vaccineNameSnapshot': '',
-            }),
-          )
-          .toList(),
-      growthMeasurement: request.growthMeasurement != null
-          ? GrowthMeasurement.fromJson({
-              'id': UuidUtils.v4(),
-              'visitId': visitClientId,
-              'measuredAt': request.visitDate.toIso8601String(),
-              'createdAt': now.toIso8601String(),
-              'updatedAt': now.toIso8601String(),
-              'weightKg': request.growthMeasurement!.weightKg,
-              'heightCm': request.growthMeasurement!.heightCm,
-              'headCircumferenceCm':
-                  request.growthMeasurement!.headCircumferenceCm,
-            })
-          : null,
-      kipiReports: request.kipiReports
-          .map(
-            (k) => KipiReport(
-              id: UuidUtils.v4(),
-              visitId: visitClientId,
-              reactionTypeId: k.reactionTypeId,
-              reactionTypeNameSnapshot: '',
-              immunizationRecordId: k.immunizationRecordId.isNotEmpty
-                  ? k.immunizationRecordId
-                  : (k.immunizationClientId ?? ''),
-              createdAt: now,
-              updatedAt: now,
-              notes: k.notes,
-              reactionType: KipiReactionType(id: k.reactionTypeId, name: ''),
-              immunizationRecord: KipiImmunizationRecordSummary(
-                id: k.immunizationRecordId.isNotEmpty
-                    ? k.immunizationRecordId
-                    : (k.immunizationClientId ?? ''),
-                vaccineNameSnapshot: '',
-                doseNumber: 1,
-              ),
-            ),
-          )
-          .toList(),
+      userId: _currentUserId?.call() ?? '',
     );
-
-    await db.transaction(() async {
-      await db
-          .into(db.cachedVisits)
-          .insert(
-            CachedVisitsCompanion.insert(
-              localId: visitClientId,
-              clientId: Value(visitClientId),
-              childServerId: Value(childServerId),
-              childClientId: Value(childClientId),
-              childMedicalRecordId: Value(request.childMedicalRecordId),
-              facilityId: Value(request.facilityId),
-              visitDate: Value(request.visitDate.toIso8601String()),
-              status: Value(visit.status.toWire()),
-              version: const Value(1),
-              rawJson: jsonEncode(visit.toJson()),
-            ),
-          );
-      await db
-          .into(db.syncOutbox)
-          .insert(
-            SyncOutboxCompanion.insert(
-              operationId: operationId,
-              userId: _currentUserId?.call() ?? '',
-              type: 'create_visit',
-              targetClientId: Value(visitClientId),
-              payloadJson: jsonEncode(payload),
-            ),
-          );
-    });
-
     _onOutboxEnqueued?.call();
     return visit;
   }
@@ -586,191 +306,38 @@ class VisitsRepository {
     UpdateVisitRequest request, {
     CachedVisit? existing,
   }) async {
-    final db = _db;
-    if (db == null) {
+    final local = _local;
+    if (local == null) {
       throw const AppException(
         'Offline database unavailable',
         code: AppErrorCode.internalError,
       );
     }
-
-    final baseVersion = existing?.version ?? 1;
-    final isLocalOnly = existing == null || existing.serverId == null;
-    final targetClientId = isLocalOnly ? (existing?.clientId ?? id) : null;
-    final targetServerId = existing?.serverId;
-    final operationId = UuidUtils.v4();
-
-    final currentVisit = existing != null
-        ? Visit.fromJson(jsonDecode(existing.rawJson) as Map<String, dynamic>)
-        : Visit(
-            id: id,
-            childId: '',
-            facilityId: '',
-            recordedById: _currentUserId?.call() ?? '',
-            status: VisitStatus.uncommitted,
-            active: true,
-            visitDate: request.visitDate ?? DateTime.now().toUtc(),
-            recordedAt: DateTime.now().toUtc(),
-            createdAt: DateTime.now().toUtc(),
-            updatedAt: DateTime.now().toUtc(),
-            facility: const VisitFacility(id: '', name: ''),
-            recordedBy: VisitUser(id: _currentUserId?.call() ?? '', name: ''),
-            version: baseVersion,
-          );
-
-    final updatedVisit = Visit(
-      id: currentVisit.id,
-      clientId: currentVisit.clientId ?? targetClientId,
-      childId: currentVisit.childId,
-      facilityId: currentVisit.facilityId,
-      recordedById: currentVisit.recordedById,
-      status: currentVisit.status,
-      active: currentVisit.active,
-      visitDate: request.visitDate ?? currentVisit.visitDate,
-      recordedAt: currentVisit.recordedAt,
-      createdAt: currentVisit.createdAt,
-      updatedAt: DateTime.now().toUtc(),
-      committedAt: currentVisit.committedAt,
-      committedById: currentVisit.committedById,
-      committedBy: currentVisit.committedBy,
-      temperature: request.temperature ?? currentVisit.temperature,
-      isDateEstimated: currentVisit.isDateEstimated,
-      idempotencyKey: currentVisit.idempotencyKey,
-      facility: currentVisit.facility,
-      recordedBy: currentVisit.recordedBy,
-      immunizations: currentVisit.immunizations,
-      growthMeasurement: currentVisit.growthMeasurement,
-      kipiReports: currentVisit.kipiReports,
-      version: baseVersion,
+    final visit = await local.enqueueUpdateVisit(
+      id,
+      request,
+      userId: _currentUserId?.call() ?? '',
+      existing: existing,
     );
-
-    final payload = <String, dynamic>{
-      'visitClientId': ?targetClientId,
-      ...request.toJson(),
-    };
-
-    await db.transaction(() async {
-      if (existing != null) {
-        await (db.update(
-          db.cachedVisits,
-        )..where((t) => t.localId.equals(existing.localId))).write(
-          CachedVisitsCompanion(
-            facilityId: Value(updatedVisit.facilityId),
-            visitDate: Value(updatedVisit.visitDate.toIso8601String()),
-            rawJson: Value(jsonEncode(updatedVisit.toJson())),
-          ),
-        );
-      }
-      await db
-          .into(db.syncOutbox)
-          .insert(
-            SyncOutboxCompanion.insert(
-              operationId: operationId,
-              userId: _currentUserId?.call() ?? '',
-              type: 'update_visit',
-              targetClientId: Value(targetClientId),
-              targetServerId: Value(targetServerId),
-              baseVersion: Value(baseVersion),
-              payloadJson: jsonEncode(payload),
-            ),
-          );
-    });
-
     _onOutboxEnqueued?.call();
-    return updatedVisit;
+    return visit;
   }
 
   Future<Visit> _enqueueCommitVisit(String id, {CachedVisit? existing}) async {
-    final db = _db;
-    if (db == null) {
+    final local = _local;
+    if (local == null) {
       throw const AppException(
         'Offline database unavailable',
         code: AppErrorCode.internalError,
       );
     }
-
-    final baseVersion = existing?.version ?? 1;
-    final isLocalOnly = existing == null || existing.serverId == null;
-    final targetClientId = isLocalOnly ? (existing?.clientId ?? id) : null;
-    final targetServerId = existing?.serverId;
-    final operationId = UuidUtils.v4();
-    final now = DateTime.now().toUtc();
-
-    final currentVisit = existing != null
-        ? Visit.fromJson(jsonDecode(existing.rawJson) as Map<String, dynamic>)
-        : Visit(
-            id: id,
-            childId: '',
-            facilityId: '',
-            recordedById: _currentUserId?.call() ?? '',
-            status: VisitStatus.committed,
-            active: true,
-            visitDate: now,
-            recordedAt: now,
-            createdAt: now,
-            updatedAt: now,
-            committedAt: now,
-            facility: const VisitFacility(id: '', name: ''),
-            recordedBy: VisitUser(id: _currentUserId?.call() ?? '', name: ''),
-            version: baseVersion,
-          );
-
-    final committedVisit = Visit(
-      id: currentVisit.id,
-      clientId: currentVisit.clientId ?? targetClientId,
-      childId: currentVisit.childId,
-      facilityId: currentVisit.facilityId,
-      recordedById: currentVisit.recordedById,
-      status: VisitStatus.committed,
-      active: currentVisit.active,
-      visitDate: currentVisit.visitDate,
-      recordedAt: currentVisit.recordedAt,
-      createdAt: currentVisit.createdAt,
-      updatedAt: now,
-      committedAt: now,
-      committedById: _currentUserId?.call(),
-      committedBy: currentVisit.committedBy,
-      temperature: currentVisit.temperature,
-      isDateEstimated: currentVisit.isDateEstimated,
-      idempotencyKey: currentVisit.idempotencyKey,
-      facility: currentVisit.facility,
-      recordedBy: currentVisit.recordedBy,
-      immunizations: currentVisit.immunizations,
-      growthMeasurement: currentVisit.growthMeasurement,
-      kipiReports: currentVisit.kipiReports,
-      version: baseVersion,
+    final visit = await local.enqueueCommitVisit(
+      id,
+      userId: _currentUserId?.call() ?? '',
+      existing: existing,
     );
-
-    final payload = <String, dynamic>{'visitClientId': ?targetClientId};
-
-    await db.transaction(() async {
-      if (existing != null) {
-        await (db.update(
-          db.cachedVisits,
-        )..where((t) => t.localId.equals(existing.localId))).write(
-          CachedVisitsCompanion(
-            status: const Value('COMMITTED'),
-            rawJson: Value(jsonEncode(committedVisit.toJson())),
-          ),
-        );
-      }
-      await db
-          .into(db.syncOutbox)
-          .insert(
-            SyncOutboxCompanion.insert(
-              operationId: operationId,
-              userId: _currentUserId?.call() ?? '',
-              type: 'commit_visit',
-              targetClientId: Value(targetClientId),
-              targetServerId: Value(targetServerId),
-              baseVersion: Value(baseVersion),
-              payloadJson: jsonEncode(payload),
-            ),
-          );
-    });
-
     _onOutboxEnqueued?.call();
-    return committedVisit;
+    return visit;
   }
 }
 
@@ -791,7 +358,12 @@ final visitsRepositoryProvider = Provider<VisitsRepository>((ref) {
       final session = ref.read(sessionProvider);
       return session is SessionAuthenticated ? session.user.id : '';
     },
-    onOutboxEnqueued: () =>
-        ref.read(syncEngineProvider.notifier).refreshCounts(),
+    onOutboxEnqueued: () {
+      final engine = ref.read(syncEngineProvider.notifier);
+      unawaited(engine.refreshCounts());
+      if (ref.read(connectivityProvider).isEffectivelyOnline) {
+        unawaited(engine.syncNow());
+      }
+    },
   );
 });
