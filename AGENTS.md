@@ -9,8 +9,8 @@
 ## Hard constraints
 
 - **No new packages without asking.** Explain need first. Includes test and mock packages.
-- Stack: `forui` (touch theme + Lucide `FLucideIcons`), `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `google_fonts`, `flutter_svg`. Material router is used strictly as an invisible platform root shell.
-- **No code generation** (`freezed`, `json_serializable`, `build_runner`, `riverpod_generator`). Write plain Dart classes with `fromJson` / `toJson`.
+- Stack: `forui` (touch theme + Lucide `FLucideIcons`), `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `google_fonts`, `flutter_svg`, `drift` + `sqlcipher_flutter_libs`, `connectivity_plus`. Material router is used strictly as an invisible platform root shell.
+- **No code generation** (`freezed`, `json_serializable`, `riverpod_generator`) — write plain Dart classes with `fromJson` / `toJson`. **Scoped exception:** `drift_dev` + `build_runner` is allowed strictly for the Drift local SQLite database layer (`docs/adr/0006-online-first-offline-sync-architecture.md`).
 - **No Clean Architecture layers** (no `domain/`, no use cases).
 - **Versions:** read `pubspec.yaml`, `pubspec.lock`. Code for those versions, not old memory. Unsure API exists? Check package docs or pub cache source.
 

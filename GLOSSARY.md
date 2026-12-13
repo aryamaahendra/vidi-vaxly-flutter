@@ -99,3 +99,21 @@ _Avoid_: Reminder List, Notification Queue
 **KMS Card**:
 A Child's identification card (*Kartu Menuju Sehat*) displaying core demographics, Guardian name, registered Wilayah, and the Medical Record ID as both a Code 128 barcode and QR code.
 _Avoid_: Kartu Imunisasi, Digital Card
+
+### Offline Sync
+
+**Provisional Child**:
+A Child registered while offline with a temporary client identifier, awaiting server sync to receive an authoritative ID and Medical Record ID.
+_Avoid_: Local Child, Draft Child, Temp Child
+
+**Walk-in (`LUAR`)**:
+A Child outside the Facility's registered Wilayah scope who presents at a Posyandu or Puskesmas session, identified by scanning their KMS Card Medical Record ID.
+_Avoid_: External Patient, Out-of-area Child
+
+**Sync Outbox**:
+The ordered, persistent queue of offline clinical write operations awaiting delivery to the server, each identified by an idempotent Operation ID.
+_Avoid_: Pending Queue, Offline Buffer
+
+**Sync Conflict**:
+A server rejection of a queued Sync Outbox operation due to concurrent edits, duplicate NIK, an already-committed Visit, or a duplicate Immunization Record dose, requiring staff resolution.
+_Avoid_: Sync Error, Merge Error
