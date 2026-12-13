@@ -94,10 +94,7 @@ class VisitsRepository {
         return _enqueueCreateVisit(request, idempotencyKey: idempotencyKey);
       }
       if (_isReceiveTimeoutError(e)) {
-        throw const AppException(
-          'Request timed out waiting for server response. You can retry or save to the Sync Outbox.',
-          code: AppErrorCode.networkError,
-        );
+        throw const AmbiguousWriteTimeoutException();
       }
       throw AppException.fromDio(e);
     }
@@ -248,10 +245,7 @@ class VisitsRepository {
         return _enqueueUpdateVisit(id, request, existing: existing);
       }
       if (_isReceiveTimeoutError(e)) {
-        throw const AppException(
-          'Request timed out waiting for server response. You can retry or save to the Sync Outbox.',
-          code: AppErrorCode.networkError,
-        );
+        throw const AmbiguousWriteTimeoutException();
       }
       throw AppException.fromDio(e, notFoundMessage: 'Visit not found');
     }
@@ -305,10 +299,7 @@ class VisitsRepository {
         return _enqueueCommitVisit(id, existing: existing);
       }
       if (_isReceiveTimeoutError(e)) {
-        throw const AppException(
-          'Request timed out waiting for server response. You can retry or save to the Sync Outbox.',
-          code: AppErrorCode.networkError,
-        );
+        throw const AmbiguousWriteTimeoutException();
       }
       throw AppException.fromDio(e, notFoundMessage: 'Visit not found');
     }

@@ -17,4 +17,4 @@ final syncOutboxItemsProvider = FutureProvider<List<SyncOutboxData>>((
   return (db.select(
     db.syncOutbox,
   )..orderBy([(t) => OrderingTerm.asc(t.seq)])).get();
-});
+}, retry: (retryCount, error) => null);

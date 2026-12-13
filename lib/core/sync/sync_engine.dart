@@ -25,6 +25,14 @@ class SyncEngine extends Notifier<SyncEngineState> {
 
   @override
   SyncEngineState build() {
+    ref.listen<bool>(syncPausedProvider, (prev, paused) {
+      if (paused) {
+        state = state.copyWith(
+          status: SyncStatus.pausedAuthRequired,
+          clearError: true,
+        );
+      }
+    });
     ref.listen<ConnectivityState>(connectivityProvider, (prev, next) {
       final wasOnline = prev?.isEffectivelyOnline ?? false;
       if (!wasOnline && next.isEffectivelyOnline) {
@@ -85,6 +93,16 @@ class SyncEngine extends Notifier<SyncEngineState> {
   }
 
   Future<void> _runSync() async {
+    if (ref.read(syncPausedProvider)) {
+      await refreshCounts();
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        status: SyncStatus.pausedAuthRequired,
+        clearError: true,
+      );
+      return;
+    }
+
     final connectivity = ref.read(connectivityProvider);
     if (!connectivity.isEffectivelyOnline) {
       await refreshCounts();
@@ -793,13 +811,24 @@ class SyncEngine extends Notifier<SyncEngineState> {
         for (final raw in children.whereType<Map<String, dynamic>>()) {
           final id = raw['id'] as String?;
           if (id == null || id.isEmpty) continue;
+          final clientId = raw['clientId'] as String?;
+          final existing =
+              await (db.select(db.cachedChildren)..where(
+                    (t) =>
+                        t.serverId.equals(id) |
+                        t.localId.equals(id) |
+                        (clientId != null
+                            ? t.clientId.equals(clientId)
+                            : const Constant(false)),
+                  ))
+                  .getSingleOrNull();
           await db
               .into(db.cachedChildren)
               .insertOnConflictUpdate(
                 CachedChildrenCompanion.insert(
-                  localId: id,
+                  localId: existing?.localId ?? id,
                   serverId: Value(id),
-                  clientId: Value(raw['clientId'] as String?),
+                  clientId: Value(clientId ?? existing?.clientId),
                   medicalRecordId: Value(raw['medicalRecordId'] as String?),
                   nik: Value(raw['nik'] as String?),
                   fullName: (raw['fullName'] as String?) ?? '',
@@ -817,13 +846,24 @@ class SyncEngine extends Notifier<SyncEngineState> {
         for (final raw in visits.whereType<Map<String, dynamic>>()) {
           final id = raw['id'] as String?;
           if (id == null || id.isEmpty) continue;
+          final clientId = raw['clientId'] as String?;
+          final existing =
+              await (db.select(db.cachedVisits)..where(
+                    (t) =>
+                        t.serverId.equals(id) |
+                        t.localId.equals(id) |
+                        (clientId != null
+                            ? t.clientId.equals(clientId)
+                            : const Constant(false)),
+                  ))
+                  .getSingleOrNull();
           await db
               .into(db.cachedVisits)
               .insertOnConflictUpdate(
                 CachedVisitsCompanion.insert(
-                  localId: id,
+                  localId: existing?.localId ?? id,
                   serverId: Value(id),
-                  clientId: Value(raw['clientId'] as String?),
+                  clientId: Value(clientId ?? existing?.clientId),
                   childServerId: Value(raw['childId'] as String?),
                   childMedicalRecordId: Value(
                     raw['childMedicalRecordId'] as String?,

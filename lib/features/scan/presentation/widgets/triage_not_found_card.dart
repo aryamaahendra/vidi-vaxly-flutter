@@ -12,10 +12,12 @@ class TriageNotFoundCard extends StatelessWidget {
     super.key,
     required this.medicalRecordId,
     required this.onScanAgain,
+    this.onWalkInVisit,
   });
 
   final String medicalRecordId;
   final VoidCallback onScanAgain;
+  final VoidCallback? onWalkInVisit;
 
   @override
   Widget build(BuildContext context) {
@@ -58,17 +60,29 @@ class TriageNotFoundCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            FButton(
-              key: const Key('triage_not_found_scan_again_button'),
-              variant: .outline,
-              onPress: onScanAgain,
-              child: Text(
-                'New Scan',
-                style: theme.typography.body.xs.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: tokens.ink,
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (onWalkInVisit != null)
+                  FButton(
+                    key: const Key('triage_not_found_walk_in_button'),
+                    onPress: onWalkInVisit,
+                    child: const Text('Record Walk-in Visit'),
+                  ),
+                FButton(
+                  key: const Key('triage_not_found_scan_again_button'),
+                  variant: .outline,
+                  onPress: onScanAgain,
+                  child: Text(
+                    'New Scan',
+                    style: theme.typography.body.xs.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         ),

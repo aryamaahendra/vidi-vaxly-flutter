@@ -639,7 +639,11 @@ class ChildrenRepository {
       }
 
       _onServingCached?.call(false);
-      return ClinicalTriage.fromJson(data);
+      final triage = ClinicalTriage.fromJson(data);
+      if (_db != null) {
+        await _writeReadCache('triage:$normalizedId', data);
+      }
+      return triage;
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
         return null;
@@ -656,9 +660,140 @@ class ChildrenRepository {
     final row = await (_db!.select(
       _db.cachedChildren,
     )..where((t) => t.medicalRecordId.equals(normalizedId))).getSingleOrNull();
-    if (row == null) return null;
+
+    if (row == null) {
+      final cachedTriage = await _readReadCache('triage:$normalizedId');
+      if (cachedTriage != null) {
+        try {
+          return ClinicalTriage.fromJson(cachedTriage);
+        } catch (_) {
+          // Fall through if cached triage payload is malformed.
+        }
+      }
+      return null;
+    }
+
     final raw = jsonDecode(row.rawJson) as Map<String, dynamic>;
     final detail = ChildDetail.fromJson(raw);
+
+    // Load local visits for this child to hydrate growth measurements and recent visits.
+    final visitRows =
+        await (_db.select(_db.cachedVisits)
+              ..where(
+                (t) =>
+                    (row.serverId != null
+                        ? t.childServerId.equals(row.serverId!)
+                        : const Constant(false)) |
+                    (row.clientId != null
+                        ? t.childClientId.equals(row.clientId!)
+                        : const Constant(false)) |
+                    t.childServerId.equals(row.localId) |
+                    t.childMedicalRecordId.equals(normalizedId),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.visitDate)]))
+            .get();
+
+    TriageGrowthMeasurement? latestGrowth;
+    final recentVisits = <TriageRecentVisit>[];
+    var localDosesCompleted = 0;
+
+    for (final vRow in visitRows) {
+      try {
+        final vJson = jsonDecode(vRow.rawJson) as Map<String, dynamic>;
+        final visitDateStr =
+            (vJson['visitDate'] as String?) ??
+            vRow.visitDate ??
+            DateTime.now().toIso8601String();
+        final visitDate = DateTime.tryParse(visitDateStr) ?? DateTime.now();
+
+        if (latestGrowth == null &&
+            vJson['growthMeasurement'] is Map<String, dynamic>) {
+          final g = vJson['growthMeasurement'] as Map<String, dynamic>;
+          final weight = (g['weightKg'] as num?)?.toDouble();
+          final height = (g['heightCm'] as num?)?.toDouble();
+          if (weight != null && height != null) {
+            latestGrowth = TriageGrowthMeasurement(
+              weightKg: weight,
+              heightCm: height,
+              visitDate: visitDate,
+              headCircumferenceCm: (g['headCircumferenceCm'] as num?)
+                  ?.toDouble(),
+            );
+          }
+        }
+
+        final facilityObj = vJson['facility'];
+        final facilityName = facilityObj is Map<String, dynamic>
+            ? (facilityObj['name'] as String? ?? 'Posyandu')
+            : (vJson['facilityName'] as String? ?? 'Posyandu');
+
+        final vaccines = <String>[];
+        final imms = vJson['immunizations'];
+        if (imms is List) {
+          for (final imm in imms.whereType<Map<String, dynamic>>()) {
+            final vName =
+                (imm['vaccine'] is Map<String, dynamic>
+                    ? (imm['vaccine'] as Map<String, dynamic>)['name']
+                          as String?
+                    : null) ??
+                (imm['vaccineName'] as String?) ??
+                (imm['vaccineCode'] as String?);
+            if (vName != null && vName.isNotEmpty) {
+              vaccines.add(vName);
+            }
+          }
+          if ((vJson['status'] as String?) == 'COMMITTED' ||
+              vRow.status == 'COMMITTED') {
+            localDosesCompleted += imms.length;
+          }
+        }
+
+        if (recentVisits.length < 5) {
+          recentVisits.add(
+            TriageRecentVisit(
+              id: (vJson['id'] as String?) ?? vRow.localId,
+              visitDate: visitDate,
+              facilityName: facilityName,
+              administeredVaccines: vaccines,
+            ),
+          );
+        }
+      } catch (_) {
+        // Skip malformed cached visit row.
+      }
+    }
+
+    // Prefer cached immunization status or triage snapshot for server-computed status.
+    TriageImmunizationStatus? cachedStatus;
+    final cachedImmJson = await _readReadCache(
+      'immunization_status_${detail.id}',
+    );
+    if (cachedImmJson != null) {
+      try {
+        final immStatus = ImmunizationStatus.fromJson(cachedImmJson);
+        cachedStatus = TriageImmunizationStatus(
+          childId: detail.id,
+          childOverallStatus: immStatus.childOverallStatus,
+          dosesCompleted:
+              immStatus.seriesCompletion?.completedSeries ??
+              localDosesCompleted,
+          vaccines: immStatus.vaccines,
+          overdueDoses: immStatus.overdueDoses,
+          nextDueDoses: immStatus.nextDueDoses,
+          seriesCompletion: immStatus.seriesCompletion,
+        );
+      } catch (_) {}
+    }
+    if (cachedStatus == null) {
+      final cachedTriageJson = await _readReadCache('triage:$normalizedId');
+      if (cachedTriageJson != null) {
+        try {
+          final parsed = ClinicalTriage.fromJson(cachedTriageJson);
+          cachedStatus = parsed.immunizationStatus;
+        } catch (_) {}
+      }
+    }
+
     return ClinicalTriage(
       id: detail.id,
       name: detail.name,
@@ -667,12 +802,53 @@ class ChildrenRepository {
       medicalRecordId: detail.medicalRecordId,
       active: detail.active,
       wilayah: detail.wilayah,
-      immunizationStatus: TriageImmunizationStatus(
-        childId: detail.id,
-        childOverallStatus: ChildOverallStatus.upToDate,
-        dosesCompleted: 0,
-      ),
+      bloodType: detail.bloodType,
+      disability: detail.disability,
+      guardians: detail.guardians
+          .map(
+            (g) => TriageGuardian(
+              id: g.id,
+              name: g.name,
+              relationship: g.relationshipType.toWire(),
+              phone: g.phone,
+            ),
+          )
+          .toList(),
+      latestGrowthMeasurement: latestGrowth,
+      recentVisits: recentVisits,
+      immunizationStatus:
+          cachedStatus ??
+          TriageImmunizationStatus(
+            childId: detail.id,
+            childOverallStatus: ChildOverallStatus.upToDate,
+            dosesCompleted: localDosesCompleted,
+          ),
     );
+  }
+
+  Future<void> _writeReadCache(String key, Map<String, dynamic> data) async {
+    await _db!
+        .into(_db.readCache)
+        .insertOnConflictUpdate(
+          ReadCacheCompanion.insert(
+            cacheKey: key,
+            payloadJson: jsonEncode(data),
+            fetchedAt: DateTime.now(),
+          ),
+        );
+  }
+
+  Future<Map<String, dynamic>?> _readReadCache(String key) async {
+    final row = await (_db!.select(
+      _db.readCache,
+    )..where((t) => t.cacheKey.equals(key))).getSingleOrNull();
+    if (row == null) return null;
+    try {
+      final decoded = jsonDecode(row.payloadJson);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Helper to decode plain-text error responses from SVG endpoints into [AppException].

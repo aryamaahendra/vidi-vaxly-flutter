@@ -246,6 +246,23 @@ class VisitSubmissionNotifier extends Notifier<VisitSubmissionState> {
     }
   }
 
+  /// Saves a new visit directly to the Sync Outbox (e.g. after a receive timeout).
+  Future<Visit?> saveCreateToOutbox(CreateVisitRequest request) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final visit = await _repository.saveCreateVisitToOutbox(
+        request,
+        idempotencyKey: state.idempotencyKey,
+      );
+      state = state.copyWith(isLoading: false, visit: visit, clearError: true);
+      _invalidateRelatedProviders(request.childId);
+      return visit;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e);
+      return null;
+    }
+  }
+
   /// Updates an UNCOMMITTED draft visit (`PATCH /api/v1/visits/{id}`).
   Future<Visit?> updateDraft(
     String visitId,
@@ -266,6 +283,24 @@ class VisitSubmissionNotifier extends Notifier<VisitSubmissionState> {
     }
   }
 
+  /// Saves a draft update directly to the Sync Outbox.
+  Future<Visit?> saveUpdateToOutbox(
+    String visitId,
+    UpdateVisitRequest request, {
+    required String childId,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final visit = await _repository.saveUpdateVisitToOutbox(visitId, request);
+      state = state.copyWith(isLoading: false, visit: visit, clearError: true);
+      _invalidateRelatedProviders(childId);
+      return visit;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e);
+      return null;
+    }
+  }
+
   /// Finalizes an UNCOMMITTED draft visit (`POST /api/v1/visits/{id}/commit`).
   Future<Visit?> commitDraft(String visitId, {required String childId}) async {
     state = state.copyWith(isLoading: true, clearError: true);
@@ -274,6 +309,23 @@ class VisitSubmissionNotifier extends Notifier<VisitSubmissionState> {
       final visit = await _repository.commitVisit(visitId);
       state = state.copyWith(isLoading: false, visit: visit, clearError: true);
 
+      _invalidateRelatedProviders(childId);
+      return visit;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e);
+      return null;
+    }
+  }
+
+  /// Saves a commit-visit operation directly to the Sync Outbox.
+  Future<Visit?> saveCommitToOutbox(
+    String visitId, {
+    required String childId,
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final visit = await _repository.saveCommitVisitToOutbox(visitId);
+      state = state.copyWith(isLoading: false, visit: visit, clearError: true);
       _invalidateRelatedProviders(childId);
       return visit;
     } catch (e) {

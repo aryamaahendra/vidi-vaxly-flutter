@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/providers/triage_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -279,6 +281,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       TriageLookupNotFound(:final medicalRecordId) => TriageNotFoundCard(
         medicalRecordId: medicalRecordId,
         onScanAgain: _resetScan,
+        onWalkInVisit: ref.watch(connectivityProvider).isEffectivelyOnline
+            ? null
+            : () => context.push(
+                '/scan/walk-in/${Uri.encodeComponent(medicalRecordId)}',
+              ),
       ),
       TriageLookupError(:final message) => Semantics(
         liveRegion: true,

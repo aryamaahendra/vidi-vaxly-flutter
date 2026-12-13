@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/catalogs.dart';
@@ -12,6 +13,7 @@ import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/providers/child_providers.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/widgets/ambiguous_write_timeout_dialog.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../models/visit_form_data.dart';
@@ -26,9 +28,14 @@ import '../widgets/visit_summary_footer.dart';
 
 /// Screen for recording a new clinical visit encounter (`/children/:id/visits/new`).
 class NewVisitScreen extends ConsumerStatefulWidget {
-  const NewVisitScreen({super.key, required this.childId});
+  const NewVisitScreen({
+    super.key,
+    required this.childId,
+    this.childMedicalRecordId,
+  });
 
   final String childId;
+  final String? childMedicalRecordId;
 
   @override
   ConsumerState<NewVisitScreen> createState() => _NewVisitScreenState();
@@ -333,8 +340,12 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
               .toList()
         : <CreateKipiReportRecordInput>[];
 
+    final isWalkInLuar =
+        widget.childId.isEmpty &&
+        (widget.childMedicalRecordId?.isNotEmpty ?? false);
     final request = CreateVisitRequest(
       childId: widget.childId,
+      childMedicalRecordId: isWalkInLuar ? widget.childMedicalRecordId : null,
       facilityId: _selectedFacilityId!,
       visitDate: _visitDate,
       isDateEstimated: _isDateEstimated,
@@ -347,8 +358,9 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
 
     final notifier = ref.read(visitSubmissionProvider.notifier);
     final result = await notifier.submitVisit(request);
+    if (!mounted) return;
 
-    if (mounted && result != null) {
+    if (result != null) {
       showFToast(
         context: context,
         title: Text(
@@ -362,13 +374,40 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       }
+      return;
+    }
+
+    if (ref.read(visitSubmissionProvider).error
+        is AmbiguousWriteTimeoutException) {
+      await showAmbiguousWriteTimeoutDialog(
+        context,
+        onSaveToOutbox: () async {
+          final saved = await notifier.saveCreateToOutbox(request);
+          if (!mounted || saved == null) return;
+          showFToast(
+            context: context,
+            title: const Text('Saved to Sync Outbox.'),
+            icon: const Icon(FLucideIcons.circleCheck),
+            duration: const Duration(seconds: 4),
+          );
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          }
+        },
+        onRetry: () => _submit(commit: commit),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isWalkInLuar =
+        widget.childId.isEmpty &&
+        (widget.childMedicalRecordId?.isNotEmpty ?? false);
     // Data dependencies
-    final childAsync = ref.watch(childDetailProvider(widget.childId));
+    final childAsync = isWalkInLuar
+        ? null
+        : ref.watch(childDetailProvider(widget.childId));
     final user = ref.watch(currentUserProvider);
     final myFacilitiesAsync = ref.watch(myFacilitiesProvider);
     final allFacilitiesAsync = ref.watch(
@@ -376,9 +415,9 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     );
     final vaccinesAsync = ref.watch(vaccinesCatalogProvider);
     final reactionTypesAsync = ref.watch(kipiReactionTypesCatalogProvider);
-    final priorImmunizationsAsync = ref.watch(
-      childPriorImmunizationsProvider(widget.childId),
-    );
+    final priorImmunizationsAsync = isWalkInLuar
+        ? null
+        : ref.watch(childPriorImmunizationsProvider(widget.childId));
 
     final submissionState = ref.watch(visitSubmissionProvider);
 
@@ -395,21 +434,27 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
         !isAdmin && myFacilitiesAsync.hasValue && facilities.isEmpty;
 
     // Trigger smart defaulting once child and facilities are loaded
-    if (childAsync.hasValue && facilities.isNotEmpty) {
-      _setupDefaultFacility(facilities, childAsync.value);
+    if ((isWalkInLuar || (childAsync?.hasValue ?? false)) &&
+        facilities.isNotEmpty) {
+      _setupDefaultFacility(facilities, childAsync?.value);
     }
 
     // Live Recommended Doses Query asOf selected visit date
     final asOfFormatted = toUtcMidnightIsoString(_visitDate);
-    final recommendedDosesAsync = ref.watch(
-      visitRecommendedDosesProvider(
-        RecommendedDosesQuery(childId: widget.childId, asOfDate: asOfFormatted),
-      ),
-    );
+    final recommendedDosesAsync = isWalkInLuar
+        ? const AsyncValue<ImmunizationStatus>.loading()
+        : ref.watch(
+            visitRecommendedDosesProvider(
+              RecommendedDosesQuery(
+                childId: widget.childId,
+                asOfDate: asOfFormatted,
+              ),
+            ),
+          );
 
     final vaccinesList = vaccinesAsync.value ?? const [];
     final reactionTypesList = reactionTypesAsync.value ?? const [];
-    final priorDosesList = priorImmunizationsAsync.value ?? const [];
+    final priorDosesList = priorImmunizationsAsync?.value ?? const [];
 
     return FScaffold(
       childPad: false,
@@ -444,7 +489,15 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                   const SizedBox(height: 12),
 
                   // Patient context strip
-                  VisitPatientContextStrip(childAsync: childAsync),
+                  if (isWalkInLuar)
+                    AppAlertBanner(
+                      tone: AppAlertTone.warning,
+                      title: 'Walk-in LUAR Visit',
+                      message:
+                          'Recording offline walk-in visit for Medical Record ID ${widget.childMedicalRecordId}.',
+                    )
+                  else
+                    VisitPatientContextStrip(childAsync: childAsync!),
                   const SizedBox(height: 16),
 
                   if (submissionState.hasError) ...[
@@ -542,7 +595,8 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                         _kipiEnabled = val;
                       });
                     },
-                    priorImmunizationsAsync: priorImmunizationsAsync,
+                    priorImmunizationsAsync:
+                        priorImmunizationsAsync ?? const AsyncValue.data([]),
                     reactionTypes: reactionTypesList,
                     kipiRows: _kipiRows,
                     onAddKipiRow: () =>

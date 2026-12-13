@@ -6,10 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/breakpoints.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/date_utils.dart';
 
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/immunization_status.dart';
+import '../../../../shared/widgets/ambiguous_write_timeout_dialog.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
@@ -429,15 +431,50 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
       updateRequest,
       childId: widget.childId,
     );
+    if (!mounted) return;
 
-    if (updated == null || !mounted) return;
+    if (updated == null) {
+      if (ref.read(visitSubmissionProvider).error
+          is AmbiguousWriteTimeoutException) {
+        await showAmbiguousWriteTimeoutDialog(
+          context,
+          onSaveToOutbox: () async {
+            final saved = await notifier.saveUpdateToOutbox(
+              widget.visitId,
+              updateRequest,
+              childId: widget.childId,
+            );
+            if (!mounted || saved == null) return;
+            if (commitAfterSave) {
+              await notifier.saveCommitToOutbox(
+                widget.visitId,
+                childId: widget.childId,
+              );
+            }
+            if (!mounted) return;
+            showFToast(
+              context: context,
+              title: const Text('Saved to Sync Outbox.'),
+              icon: const Icon(FLucideIcons.circleCheck),
+              duration: const Duration(seconds: 4),
+            );
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+          },
+          onRetry: () => _submitChanges(commitAfterSave: commitAfterSave),
+        );
+      }
+      return;
+    }
 
     if (commitAfterSave) {
       final committed = await notifier.commitDraft(
         widget.visitId,
         childId: widget.childId,
       );
-      if (committed != null && mounted) {
+      if (!mounted) return;
+      if (committed != null) {
         showFToast(
           context: context,
           title: const Text('Clinical visit committed successfully.'),
@@ -447,6 +484,28 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         }
+      } else if (ref.read(visitSubmissionProvider).error
+          is AmbiguousWriteTimeoutException) {
+        await showAmbiguousWriteTimeoutDialog(
+          context,
+          onSaveToOutbox: () async {
+            final saved = await notifier.saveCommitToOutbox(
+              widget.visitId,
+              childId: widget.childId,
+            );
+            if (!mounted || saved == null) return;
+            showFToast(
+              context: context,
+              title: const Text('Saved to Sync Outbox.'),
+              icon: const Icon(FLucideIcons.circleCheck),
+              duration: const Duration(seconds: 4),
+            );
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+          },
+          onRetry: () => _submitChanges(commitAfterSave: true),
+        );
       }
     } else {
       showFToast(

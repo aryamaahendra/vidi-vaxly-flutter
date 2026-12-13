@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import '../../../app/theme.dart';
 import '../../../core/auth/session_provider.dart';
 import '../../../core/database/outbox_guard_service.dart';
+import '../../../core/sync/sync_engine.dart';
 import '../../../core/theme/appearance_provider.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../shared/models/user.dart';
@@ -181,7 +182,10 @@ class ProfilePage extends ConsumerWidget {
                 children: [
                   FButton(
                     variant: .outline,
-                    onPress: () => Navigator.of(dialogContext).pop(),
+                    onPress: () async {
+                      Navigator.of(dialogContext).pop();
+                      await ref.read(syncEngineProvider.notifier).syncNow();
+                    },
                     child: const Text('Sync First'),
                   ),
                   const SizedBox(width: 8),

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_state.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
@@ -44,19 +45,23 @@ class SyncConflictsScreen extends ConsumerWidget {
                 Row(
                   children: [
                     if (GoRouter.maybeOf(context)?.canPop() == true) ...[
-                      FTappable(
-                        key: const Key('sync_conflicts_back_button'),
-                        onPress: () => context.pop(),
-                        child: Container(
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          alignment: Alignment.center,
-                          child: Icon(
-                            FLucideIcons.arrowLeft,
-                            size: 20,
-                            color: tokens.ink,
+                      Semantics(
+                        button: true,
+                        label: 'Back',
+                        child: FTappable(
+                          key: const Key('sync_conflicts_back_button'),
+                          onPress: () => context.pop(),
+                          child: Container(
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              FLucideIcons.arrowLeft,
+                              size: 20,
+                              color: tokens.ink,
+                            ),
                           ),
                         ),
                       ),
@@ -101,7 +106,9 @@ class SyncConflictsScreen extends ConsumerWidget {
                   error: (err, _) => AppAlertBanner(
                     tone: AppAlertTone.danger,
                     title: 'Could not load sync queue',
-                    message: err.toString(),
+                    message: err is AppException
+                        ? err.message
+                        : 'Something went wrong. Please try again.',
                   ),
                   data: (items) {
                     if (items.isEmpty) {

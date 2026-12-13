@@ -6,7 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:my_app/app/shell/connectivity_status_indicator.dart';
 import 'package:my_app/app/theme.dart';
+import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/connectivity/connectivity_source.dart';
+import 'package:my_app/core/sync/offline_read_helper.dart';
+import 'package:my_app/shared/models/user.dart';
 
 class _FakeConnectivitySource implements ConnectivitySource {
   _FakeConnectivitySource({bool initialConnected = true})
@@ -88,9 +91,75 @@ void main() {
 
           expect(find.text('Online'), findsOneWidget);
           expect(find.text('Work Offline'), findsOneWidget);
+          expect(find.byKey(const Key('sync_queue_button')), findsOneWidget);
           expect(tester.takeException(), isNull);
         },
       );
     }
+
+    testWidgets('shows Offline Session and Viewing cached data indicators', (
+      tester,
+    ) async {
+      final fakeSource = _FakeConnectivitySource(initialConnected: false);
+      addTearDown(fakeSource.dispose);
+
+      await tester.binding.setSurfaceSize(const Size(400, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            connectivitySourceProvider.overrideWithValue(fakeSource),
+            sessionProvider.overrideWith(() => _StaticOfflineSessionNotifier()),
+            servingCachedDataProvider.overrideWith(
+              () => _StaticCachedDataNotifier(),
+            ),
+          ],
+          child: FTheme(
+            data: AppTheme.buildForui(ColorThemeId.values.first),
+            child: const Directionality(
+              textDirection: TextDirection.ltr,
+              child: MediaQuery(
+                data: MediaQueryData(size: Size(400, 800)),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 400,
+                    child: ConnectivityStatusIndicator(compact: true),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Offline Session · Viewing cached data'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
+}
+
+class _StaticOfflineSessionNotifier extends SessionNotifier {
+  @override
+  SessionState build() => const SessionAuthenticated(
+    CurrentUser(
+      id: 'u1',
+      name: 'Kader',
+      email: 'kader@example.com',
+      role: UserRole.staff,
+      status: UserStatus.active,
+      facilities: [],
+    ),
+    isOfflineSession: true,
+  );
+}
+
+class _StaticCachedDataNotifier extends ServingCachedDataNotifier {
+  @override
+  bool build() => true;
 }

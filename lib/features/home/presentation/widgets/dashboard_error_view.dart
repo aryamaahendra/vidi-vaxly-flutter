@@ -26,7 +26,6 @@ class DashboardErrorView extends StatelessWidget {
     if (error is AppException) {
       final appError = error as AppException;
       final parts = <String>[
-        if (appError.statusCode != null) 'HTTP ${appError.statusCode}',
         if (appError.rawCode != null && appError.rawCode!.isNotEmpty)
           appError.rawCode!
         else if (appError.code != null)

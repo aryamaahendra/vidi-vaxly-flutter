@@ -13,6 +13,7 @@ import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/update_child_request.dart';
 import '../../../../shared/models/wilayah.dart';
 import '../../../../shared/providers/reference_providers.dart';
+import '../../../../shared/widgets/ambiguous_write_timeout_dialog.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_date_picker_field.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
@@ -195,51 +196,10 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   }
 
   void _showAmbiguousTimeoutDialog(UpdateChildRequest request) {
-    showFDialog<void>(
-      context: context,
-      builder: (dialogContext, style, animation) => FDialog(
-        animation: animation,
-        builder: (context, style) => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Connection Timed Out',
-                style: DefaultTextStyle.of(context).style
-                    .copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'The server took too long to respond. Retry now or save to the Sync Outbox to avoid creating a duplicate.',
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  FButton(
-                    variant: FButtonVariant.outline,
-                    onPress: () {
-                      Navigator.of(dialogContext).pop();
-                      _submitWithOutbox(request);
-                    },
-                    child: const Text('Save to Sync Outbox'),
-                  ),
-                  const SizedBox(width: 8),
-                  FButton(
-                    onPress: () {
-                      Navigator.of(dialogContext).pop();
-                      _submit();
-                    },
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+    showAmbiguousWriteTimeoutDialog(
+      context,
+      onSaveToOutbox: () => _submitWithOutbox(request),
+      onRetry: () => _submit(),
     );
   }
 

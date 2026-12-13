@@ -229,6 +229,19 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/scan',
                 builder: (context, state) => const ScanScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'walk-in/:medicalRecordId',
+                    builder: (context, state) {
+                      final medicalRecordId =
+                          state.pathParameters['medicalRecordId'] ?? '';
+                      return NewVisitScreen(
+                        childId: '',
+                        childMedicalRecordId: medicalRecordId,
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

@@ -81,6 +81,13 @@ flutter:
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 
+# Configure package:sqlite3 native build hook to bundle SQLCipher for
+# encrypted-at-rest local SQLite storage (ADR-0006).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher
+
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
   # "family" key with the font family name, and a "fonts" key with a
