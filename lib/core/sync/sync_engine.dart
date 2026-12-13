@@ -13,6 +13,7 @@ import '../connectivity/connectivity_provider.dart';
 import '../database/app_database.dart';
 import '../database/database_executor.dart';
 import '../network/api_client.dart';
+import 'conflict_resolver.dart';
 import 'sync_state.dart';
 
 /// Coordinates outbox push (`POST /api/v1/sync/push`) and delta pull (`GET /api/v1/sync/pull`).
@@ -328,6 +329,127 @@ class SyncEngine extends Notifier<SyncEngineState> {
             nextRetryAt: Value(null),
           ),
         );
+    await refreshCounts();
+    await syncNow();
+  }
+
+  /// Resolves a `VERSION_CONFLICT` by submitting merged [updatedPayload] with
+  /// [serverVersion] as the new `baseVersion` and a rotated `operationId`.
+  Future<void> resolveVersionConflictKeepMerged({
+    required String operationId,
+    required Map<String, dynamic> updatedPayload,
+    required int serverVersion,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.resolveVersionConflictKeepMerged(
+      db,
+      operationId: operationId,
+      updatedPayload: updatedPayload,
+      serverVersion: serverVersion,
+    );
+    await _afterConflictResolved();
+  }
+
+  /// Resolves a `VERSION_CONFLICT` by adopting `serverRecord` locally and
+  /// discarding the conflicted outbox operation.
+  Future<void> resolveVersionConflictDiscardLocal({
+    required String operationId,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.resolveVersionConflictDiscardLocal(
+      db,
+      operationId: operationId,
+    );
+    await _afterConflictResolved();
+  }
+
+  /// Resolves a `DUPLICATE_CHILD_NIK` by linking to the existing server Child
+  /// and atomically rewiring queued downstream operations.
+  Future<void> resolveDuplicateChildNikLinkExisting({
+    required String operationId,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.resolveDuplicateChildNikLinkExisting(
+      db,
+      operationId: operationId,
+    );
+    await _afterConflictResolved();
+  }
+
+  /// Resolves a `DUPLICATE_CHILD_NIK` by updating the child NIK and
+  /// resubmitting with a new `operationId`.
+  Future<void> resolveDuplicateChildNikEditNik({
+    required String operationId,
+    required String newNik,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.resolveDuplicateChildNikEditNik(
+      db,
+      operationId: operationId,
+      newNik: newNik,
+    );
+    await _afterConflictResolved();
+  }
+
+  /// Resolves a `DUPLICATE_GUARDIAN_NIK` by linking `serverRecord.id` as
+  /// `guardianProfileId` and resubmitting with a new `operationId`.
+  Future<void> resolveDuplicateGuardianNikLinkExisting({
+    required String operationId,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.resolveDuplicateGuardianNikLinkExisting(
+      db,
+      operationId: operationId,
+    );
+    await _afterConflictResolved();
+  }
+
+  /// Resolves a `DUPLICATE_GUARDIAN_NIK` by updating the guardian NIK and
+  /// resubmitting with a new `operationId`.
+  Future<void> resolveDuplicateGuardianNikEditNik({
+    required String operationId,
+    required String newNik,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.resolveDuplicateGuardianNikEditNik(
+      db,
+      operationId: operationId,
+      newNik: newNik,
+    );
+    await _afterConflictResolved();
+  }
+
+  /// Resolves a `DUPLICATE_IMMUNIZATION_DOSE` by removing the duplicate doses
+  /// at [indicesToRemove] and resubmitting with a new `operationId`.
+  Future<void> resolveDuplicateDoseRemove({
+    required String operationId,
+    required List<int> indicesToRemove,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.resolveDuplicateDoseRemove(
+      db,
+      operationId: operationId,
+      indicesToRemove: indicesToRemove,
+    );
+    await _afterConflictResolved();
+  }
+
+  /// Resolves a `DUPLICATE_IMMUNIZATION_DOSE` by marking the conflicting doses
+  /// with `overrideDuplicate: true` and resubmitting with a new `operationId`.
+  Future<void> resolveDuplicateDoseOverride({
+    required String operationId,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.resolveDuplicateDoseOverride(
+      db,
+      operationId: operationId,
+    );
+    await _afterConflictResolved();
+  }
+
+  Future<void> _afterConflictResolved() async {
+    if (!ref.mounted) return;
+    ref.read(clinicalEpochProvider.notifier).notifyMutation();
     await refreshCounts();
     await syncNow();
   }

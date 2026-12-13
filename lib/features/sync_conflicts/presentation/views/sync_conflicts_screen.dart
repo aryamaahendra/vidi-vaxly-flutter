@@ -14,6 +14,10 @@ import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../providers/sync_outbox_provider.dart';
+import '../widgets/duplicate_child_nik_dialog.dart';
+import '../widgets/duplicate_dose_dialog.dart';
+import '../widgets/duplicate_guardian_nik_dialog.dart';
+import '../widgets/version_conflict_dialog.dart';
 
 /// Displays queued Sync Outbox operations and Sync Conflicts with manual retry.
 class SyncConflictsScreen extends ConsumerWidget {
@@ -283,9 +287,49 @@ class _OutboxItemCard extends StatelessWidget {
               ),
             ),
           ],
+          if ((item.status == 'conflict' || item.status == 'rejected') &&
+              _isResolvableConflict(item.errorCode)) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FButton(
+                key: Key('resolve_conflict_${item.operationId}'),
+                onPress: () => _openResolutionDialog(context, item),
+                prefix: Icon(
+                  FLucideIcons.wrench,
+                  size: 16,
+                  color: tokens.onPrimary,
+                ),
+                child: const Text('Resolve Conflict'),
+              ),
+            ),
+          ],
         ],
       ),
     );
+  }
+}
+
+bool _isResolvableConflict(String? errorCode) {
+  return switch (errorCode) {
+    'VERSION_CONFLICT' ||
+    'DUPLICATE_CHILD_NIK' ||
+    'DUPLICATE_GUARDIAN_NIK' ||
+    'DUPLICATE_IMMUNIZATION_DOSE' => true,
+    _ => false,
+  };
+}
+
+void _openResolutionDialog(BuildContext context, SyncOutboxData item) {
+  switch (item.errorCode) {
+    case 'VERSION_CONFLICT':
+      showVersionConflictDialog(context, item: item);
+    case 'DUPLICATE_CHILD_NIK':
+      showDuplicateChildNikDialog(context, item: item);
+    case 'DUPLICATE_GUARDIAN_NIK':
+      showDuplicateGuardianNikDialog(context, item: item);
+    case 'DUPLICATE_IMMUNIZATION_DOSE':
+      showDuplicateDoseDialog(context, item: item);
   }
 }
 
