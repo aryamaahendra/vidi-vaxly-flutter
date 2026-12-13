@@ -156,21 +156,10 @@ class ConflictResolver {
             await (db.update(
               db.syncOutbox,
             )..where((t) => t.seq.equals(op.seq))).write(
-              SyncOutboxCompanion(
+              _requeueIfDependencyFailed(
+                op,
                 targetServerId: Value(serverId),
                 targetClientId: const Value(null),
-                status: op.status == 'dependency_failed'
-                    ? const Value('pending')
-                    : const Value.absent(),
-                errorCode: op.status == 'dependency_failed'
-                    ? const Value(null)
-                    : const Value.absent(),
-                errorMessage: op.status == 'dependency_failed'
-                    ? const Value(null)
-                    : const Value.absent(),
-                nextRetryAt: op.status == 'dependency_failed'
-                    ? const Value(null)
-                    : const Value.absent(),
               ),
             );
             continue;
@@ -183,20 +172,9 @@ class ConflictResolver {
             await (db.update(
               db.syncOutbox,
             )..where((t) => t.seq.equals(op.seq))).write(
-              SyncOutboxCompanion(
+              _requeueIfDependencyFailed(
+                op,
                 payloadJson: Value(jsonEncode(payload)),
-                status: op.status == 'dependency_failed'
-                    ? const Value('pending')
-                    : const Value.absent(),
-                errorCode: op.status == 'dependency_failed'
-                    ? const Value(null)
-                    : const Value.absent(),
-                errorMessage: op.status == 'dependency_failed'
-                    ? const Value(null)
-                    : const Value.absent(),
-                nextRetryAt: op.status == 'dependency_failed'
-                    ? const Value(null)
-                    : const Value.absent(),
               ),
             );
           }
@@ -634,5 +612,23 @@ class ConflictResolver {
       }
     } catch (_) {}
     return const [];
+  }
+
+  static SyncOutboxCompanion _requeueIfDependencyFailed(
+    SyncOutboxData op, {
+    Value<String?> targetServerId = const Value.absent(),
+    Value<String?> targetClientId = const Value.absent(),
+    Value<String> payloadJson = const Value.absent(),
+  }) {
+    final reset = op.status == 'dependency_failed';
+    return SyncOutboxCompanion(
+      targetServerId: targetServerId,
+      targetClientId: targetClientId,
+      payloadJson: payloadJson,
+      status: reset ? const Value('pending') : const Value.absent(),
+      errorCode: reset ? const Value(null) : const Value.absent(),
+      errorMessage: reset ? const Value(null) : const Value.absent(),
+      nextRetryAt: reset ? const Value(null) : const Value.absent(),
+    );
   }
 }

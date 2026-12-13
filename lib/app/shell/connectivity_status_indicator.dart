@@ -27,11 +27,16 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
     final isOfflineSession =
         session is SessionAuthenticated && session.isOfflineSession;
     final servingCached = ref.watch(servingCachedDataProvider);
+    final cachedFetchedAt = ref.watch(cachedDataFetchedAtProvider);
     final isSyncing = syncState.status == SyncStatus.syncing;
     final mode = connectivity.mode;
     final colors = context.theme.colors;
+    final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final baseStyle = DefaultTextStyle.of(context).style;
+    final cachedLabel = cachedFetchedAt != null
+        ? 'Viewing cached data (${cachedFetchedAt.hour.toString().padLeft(2, '0')}:${cachedFetchedAt.minute.toString().padLeft(2, '0')})'
+        : 'Viewing cached data';
     final badgeRadius = BorderRadius.circular(tokens.badgeRadius);
     final cardRadius = BorderRadius.circular(tokens.innerRadius);
 
@@ -100,12 +105,11 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
                         Text(
                           [
                             if (isOfflineSession) 'Offline Session',
-                            if (servingCached) 'Viewing cached data',
+                            if (servingCached) cachedLabel,
                           ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: baseStyle.copyWith(
-                            fontSize: 11,
+                          style: typography.body.xs.copyWith(
                             color: colors.mutedForeground,
                           ),
                         ),
@@ -261,14 +265,11 @@ class ConnectivityStatusIndicator extends ConsumerWidget {
             Text(
               [
                 if (isOfflineSession) 'Offline Session',
-                if (servingCached) 'Viewing cached data',
+                if (servingCached) cachedLabel,
               ].join(' · '),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: baseStyle.copyWith(
-                fontSize: 12,
-                color: colors.mutedForeground,
-              ),
+              style: typography.body.sm.copyWith(color: colors.mutedForeground),
             ),
           ],
           const SizedBox(height: 8),

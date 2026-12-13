@@ -25,3 +25,20 @@ final servingCachedDataProvider =
     NotifierProvider<ServingCachedDataNotifier, bool>(
       ServingCachedDataNotifier.new,
     );
+
+/// Tracks the `fetchedAt` timestamp of the most recent cached derived read.
+class CachedDataFetchedAtNotifier extends Notifier<DateTime?> {
+  @override
+  DateTime? build() => null;
+
+  void setFetchedAt(DateTime? value) {
+    if (state != value) {
+      state = value;
+    }
+  }
+}
+
+final cachedDataFetchedAtProvider =
+    NotifierProvider<CachedDataFetchedAtNotifier, DateTime?>(
+      CachedDataFetchedAtNotifier.new,
+    );

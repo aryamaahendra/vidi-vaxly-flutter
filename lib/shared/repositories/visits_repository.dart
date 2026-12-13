@@ -90,7 +90,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      if (_isPreSendConnectionError(e) && db != null) {
+      if (isPreSendConnectionError(e) && db != null) {
         return _enqueueCreateVisit(request, idempotencyKey: idempotencyKey);
       }
       if (_isReceiveTimeoutError(e)) {
@@ -240,7 +240,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      if (_isPreSendConnectionError(e) && db != null) {
+      if (isPreSendConnectionError(e) && db != null) {
         final existing = await _findCachedVisitRow(id);
         return _enqueueUpdateVisit(id, request, existing: existing);
       }
@@ -294,7 +294,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     } on DioException catch (e) {
-      if (_isPreSendConnectionError(e) && db != null) {
+      if (isPreSendConnectionError(e) && db != null) {
         final existing = await _findCachedVisitRow(id);
         return _enqueueCommitVisit(id, existing: existing);
       }
@@ -309,11 +309,6 @@ class VisitsRepository {
   Future<Visit> saveCommitVisitToOutbox(String id) async {
     final existing = await _findCachedVisitRow(id);
     return _enqueueCommitVisit(id, existing: existing);
-  }
-
-  bool _isPreSendConnectionError(DioException e) {
-    return e.type == DioExceptionType.connectionError ||
-        e.type == DioExceptionType.connectionTimeout;
   }
 
   bool _isReceiveTimeoutError(DioException e) {

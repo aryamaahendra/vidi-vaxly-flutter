@@ -14,6 +14,7 @@ import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/network/api_client.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/sync/sync_engine.dart';
+import 'package:my_app/core/sync/sync_push_handler.dart';
 import 'package:my_app/core/sync/sync_state.dart';
 import 'package:my_app/shared/models/create_visit_request.dart';
 import 'package:my_app/shared/models/immunization_status.dart';
@@ -320,4 +321,116 @@ void main() {
       );
     },
   );
+
+  test('SyncPushHandler pushes eligible rows past backoff rows and skips upstream conflicts', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final futureRetry = DateTime.now().add(const Duration(minutes: 5));
+    await db
+        .into(db.syncOutbox)
+        .insert(
+          SyncOutboxCompanion.insert(
+            operationId: 'op-conflict',
+            userId: 'user-1',
+            type: 'create_child',
+            targetClientId: const Value('child-blocked'),
+            payloadJson: jsonEncode({'fullName': 'Blocked'}),
+            status: const Value('conflict'),
+            createdAt: Value(DateTime.now()),
+          ),
+        );
+    await db
+        .into(db.syncOutbox)
+        .insert(
+          SyncOutboxCompanion.insert(
+            operationId: 'op-backoff',
+            userId: 'user-1',
+            type: 'create_child',
+            targetClientId: const Value('child-backoff'),
+            payloadJson: jsonEncode({'fullName': 'Backoff'}),
+            status: const Value('pending'),
+            nextRetryAt: Value(futureRetry),
+            createdAt: Value(DateTime.now()),
+          ),
+        );
+    await db
+        .into(db.syncOutbox)
+        .insert(
+          SyncOutboxCompanion.insert(
+            operationId: 'op-downstream-blocked',
+            userId: 'user-1',
+            type: 'create_visit',
+            targetClientId: const Value('visit-blocked'),
+            payloadJson: jsonEncode({'childClientId': 'child-blocked'}),
+            status: const Value('pending'),
+            createdAt: Value(DateTime.now()),
+          ),
+        );
+    await db
+        .into(db.syncOutbox)
+        .insert(
+          SyncOutboxCompanion.insert(
+            operationId: 'op-eligible',
+            userId: 'user-1',
+            type: 'create_child',
+            targetClientId: const Value('child-ok'),
+            payloadJson: jsonEncode({'fullName': 'Ready'}),
+            status: const Value('pending'),
+            createdAt: Value(DateTime.now()),
+          ),
+        );
+
+    final pushedOpIds = <String>[];
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+    dio.httpClientAdapter = _FakeHttpClientAdapter((options) async {
+      final ops =
+          (options.data as Map<String, dynamic>)['operations'] as List<dynamic>;
+      for (final op in ops.whereType<Map<String, dynamic>>()) {
+        pushedOpIds.add(op['operationId'] as String);
+      }
+      return _jsonResponse({
+        'results': [
+          {
+            'operationId': 'op-eligible',
+            'status': 'applied',
+            'serverId': 'srv-ok',
+            'version': 1,
+          },
+        ],
+      });
+    });
+
+    await SyncPushHandler.runPush(db, dio, 'user-1');
+
+    expect(pushedOpIds, ['op-eligible']);
+  });
+
+  test('isPreSendConnectionError excludes DioExceptionType.unknown', () {
+    final req = RequestOptions(path: '/test');
+    expect(
+      isPreSendConnectionError(
+        DioException(
+          requestOptions: req,
+          type: DioExceptionType.connectionError,
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      isPreSendConnectionError(
+        DioException(
+          requestOptions: req,
+          type: DioExceptionType.connectionTimeout,
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      isPreSendConnectionError(
+        DioException(requestOptions: req, type: DioExceptionType.unknown),
+      ),
+      isFalse,
+    );
+  });
 }

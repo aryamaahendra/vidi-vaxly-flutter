@@ -158,7 +158,10 @@ class _DuplicateGuardianNikDialogBodyState
                   children: [
                     Text(
                       'Existing Guardian Profile',
-                      style: AppTheme.displayTextStyle(context, fontSize: 14),
+                      style: AppTheme.displayTextStyle(
+                        context,
+                        fontSize: typography.body.md.fontSize,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     ConflictMetadataRow(label: 'Name', value: existingName),

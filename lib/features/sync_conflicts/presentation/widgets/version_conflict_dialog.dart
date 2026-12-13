@@ -263,7 +263,10 @@ class _VersionConflictDialogBodyState
                     children: [
                       Text(
                         'Server Visit State',
-                        style: AppTheme.displayTextStyle(context, fontSize: 14),
+                        style: AppTheme.displayTextStyle(
+                          context,
+                          fontSize: typography.body.md.fontSize,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       ConflictMetadataRow(

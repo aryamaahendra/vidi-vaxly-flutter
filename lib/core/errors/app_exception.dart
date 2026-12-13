@@ -24,11 +24,10 @@ class AmbiguousWriteTimeoutException extends AppException {
 }
 
 /// Returns true when a [DioException] failed before reaching the server
-/// (connection error, connect timeout, DNS/socket failure).
+/// (connection error or connect timeout).
 bool isPreSendConnectionError(DioException e) {
   return e.type == DioExceptionType.connectionError ||
-      e.type == DioExceptionType.connectionTimeout ||
-      e.type == DioExceptionType.unknown;
+      e.type == DioExceptionType.connectionTimeout;
 }
 
 class AppException implements Exception {

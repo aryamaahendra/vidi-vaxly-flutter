@@ -26,12 +26,14 @@ class OverdueRepository {
     this._db,
     this._isEffectivelyOnline,
     this._onServingCached,
+    this._onCachedFetchedAt,
   });
 
   final ApiClient? apiClient;
   final AppDatabase? _db;
   final bool Function()? _isEffectivelyOnline;
   final void Function(bool)? _onServingCached;
+  final void Function(DateTime?)? _onCachedFetchedAt;
 
   bool get _online => _isEffectivelyOnline?.call() ?? true;
   static const _cacheKey = 'overdue_list_latest';
@@ -96,6 +98,7 @@ class OverdueRepository {
       }
 
       _onServingCached?.call(false);
+      _onCachedFetchedAt?.call(null);
       if (_db != null) {
         await _db
             .into(_db.readCache)
@@ -127,6 +130,7 @@ class OverdueRepository {
       );
     }
     _onServingCached?.call(true);
+    _onCachedFetchedAt?.call(row.fetchedAt);
     return OverdueListResponse.fromJson(
       jsonDecode(row.payloadJson) as Map<String, dynamic>,
     );
@@ -145,5 +149,7 @@ final overdueRepositoryProvider = Provider<OverdueRepository>((ref) {
         ref.read(connectivityProvider).isEffectivelyOnline,
     onServingCached: (v) =>
         ref.read(servingCachedDataProvider.notifier).setServingCached(v),
+    onCachedFetchedAt: (dt) =>
+        ref.read(cachedDataFetchedAtProvider.notifier).setFetchedAt(dt),
   );
 });

@@ -70,7 +70,10 @@ class SyncConflictsScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         'Sync & Conflicts',
-                        style: AppTheme.displayTextStyle(context, fontSize: 22),
+                        style: AppTheme.displayTextStyle(
+                          context,
+                          fontSize: typography.display.sm.fontSize,
+                        ),
                       ),
                     ),
                     FButton(
@@ -126,7 +129,7 @@ class SyncConflictsScreen extends ConsumerWidget {
                               'All Synced',
                               style: AppTheme.displayTextStyle(
                                 context,
-                                fontSize: 18,
+                                fontSize: typography.display.xs.fontSize,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -232,7 +235,10 @@ class _OutboxItemCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   summary.title,
-                  style: AppTheme.displayTextStyle(context, fontSize: 16),
+                  style: AppTheme.displayTextStyle(
+                    context,
+                    fontSize: typography.body.lg.fontSize,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -251,7 +257,7 @@ class _OutboxItemCard extends StatelessWidget {
             'Op ${item.operationId.substring(0, item.operationId.length.clamp(0, 8))} · seq #${item.seq}',
             style: AppTheme.monoTextStyle(
               context,
-              fontSize: 12,
+              fontSize: typography.body.xs.fontSize,
               color: tokens.inkMuted,
             ),
           ),
@@ -273,7 +279,7 @@ class _OutboxItemCard extends StatelessWidget {
                       item.errorCode!,
                       style: AppTheme.monoTextStyle(
                         context,
-                        fontSize: 12,
+                        fontSize: typography.body.xs.fontSize,
                         color: item.status == 'dependency_failed'
                             ? tokens.warnText
                             : tokens.crimson,

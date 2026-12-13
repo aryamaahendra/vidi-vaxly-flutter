@@ -64,7 +64,7 @@ class ConflictMetadataRow extends StatelessWidget {
               style: mono
                   ? AppTheme.monoTextStyle(
                       context,
-                      fontSize: 13,
+                      fontSize: typography.body.sm.fontSize,
                       color: tokens.ink,
                     )
                   : typography.body.sm.copyWith(color: tokens.ink),

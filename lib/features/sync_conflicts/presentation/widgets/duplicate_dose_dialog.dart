@@ -156,7 +156,10 @@ class _DuplicateDoseDialogBodyState
               if (_existingImmunizations.isNotEmpty) ...[
                 Text(
                   'Existing Immunization Records',
-                  style: AppTheme.displayTextStyle(context, fontSize: 14),
+                  style: AppTheme.displayTextStyle(
+                    context,
+                    fontSize: context.theme.typography.body.md.fontSize,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 for (final record in _existingImmunizations) ...[
