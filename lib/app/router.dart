@@ -18,6 +18,7 @@ import '../features/visits/presentation/views/new_visit_screen.dart';
 import '../features/overdue/presentation/views/overdue_screen.dart';
 import '../features/schedules/presentation/views/schedules_screen.dart';
 import '../features/schedules/presentation/views/schedule_detail_screen.dart';
+import '../features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
 import '../shared/widgets/app_surface_card.dart';
 import '../shared/widgets/brand_mark.dart';
 import '../shared/widgets/content_constraint.dart';
@@ -202,6 +203,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/home',
                 builder: (context, state) => const HomePage(),
+              ),
+              GoRoute(
+                path: '/sync-conflicts',
+                builder: (context, state) => const SyncConflictsScreen(),
               ),
               GoRoute(
                 path: '/schedules',

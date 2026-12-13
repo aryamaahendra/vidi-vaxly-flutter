@@ -193,12 +193,15 @@ class SyncEngine extends Notifier<SyncEngineState> {
     }
   }
 
+  int _noticeSeq = 0;
+
   Future<void> _processPushResults(
     AppDatabase db,
     List<SyncOutboxData> batch,
     List<Map<String, dynamic>> results,
   ) async {
     final byOpId = {for (final r in batch) r.operationId: r};
+    var autoReconciledVisit = false;
     await db.transaction(() async {
       for (final res in results) {
         final opId = res['operationId'] as String?;
@@ -213,19 +216,38 @@ class SyncEngine extends Notifier<SyncEngineState> {
             db.syncOutbox,
           )..where((t) => t.operationId.equals(opId))).go();
         } else if (status == 'dependency_failed') {
-          await (db.update(
-            db.syncOutbox,
-          )..where((t) => t.operationId.equals(opId))).write(
-            const SyncOutboxCompanion(status: Value('dependency_failed')),
-          );
-        } else if (status == 'conflict' || status == 'rejected') {
           final error = res['error'] as Map<String, dynamic>?;
           await (db.update(
             db.syncOutbox,
           )..where((t) => t.operationId.equals(opId))).write(
             SyncOutboxCompanion(
-              status: Value(status),
+              status: const Value('dependency_failed'),
               errorCode: Value(error?['code'] as String?),
+              errorMessage: Value(error?['message'] as String?),
+            ),
+          );
+        } else if (status == 'conflict' || status == 'rejected') {
+          final error = res['error'] as Map<String, dynamic>?;
+          final errorCode = error?['code'] as String?;
+          if (row.type == 'update_visit' &&
+              errorCode == 'VISIT_ALREADY_COMMITTED') {
+            await _reconcileAlreadyCommittedVisit(
+              db,
+              row,
+              error?['serverRecord'] as Map<String, dynamic>?,
+            );
+            await (db.delete(
+              db.syncOutbox,
+            )..where((t) => t.operationId.equals(opId))).go();
+            autoReconciledVisit = true;
+            continue;
+          }
+          await (db.update(
+            db.syncOutbox,
+          )..where((t) => t.operationId.equals(opId))).write(
+            SyncOutboxCompanion(
+              status: Value(status),
+              errorCode: Value(errorCode),
               errorMessage: Value(error?['message'] as String?),
               serverRecordJson: Value(
                 error?['serverRecord'] != null
@@ -242,6 +264,72 @@ class SyncEngine extends Notifier<SyncEngineState> {
         }
       }
     });
+
+    if (autoReconciledVisit) {
+      state = state.copyWith(
+        lastNotice: SyncNotice(
+          id: ++_noticeSeq,
+          message: 'Visit was already committed on the server. Local draft changes were discarded because committed visits are immutable.',
+        ),
+      );
+    }
+  }
+
+  Future<void> _reconcileAlreadyCommittedVisit(
+    AppDatabase db,
+    SyncOutboxData row,
+    Map<String, dynamic>? serverRecord,
+  ) async {
+    final clientId = row.targetClientId;
+    final existing =
+        await (db.select(db.cachedVisits)..where(
+              (t) =>
+                  (clientId != null
+                      ? t.clientId.equals(clientId)
+                      : const Constant(false)) |
+                  (row.targetServerId != null
+                      ? t.serverId.equals(row.targetServerId!)
+                      : const Constant(false)),
+            ))
+            .getSingleOrNull();
+    if (existing == null) return;
+
+    final rawMap = Map<String, dynamic>.from(
+      jsonDecode(existing.rawJson) as Map<String, dynamic>,
+    );
+    if (serverRecord != null) {
+      rawMap.addAll(serverRecord);
+    }
+    rawMap['status'] = 'COMMITTED';
+
+    await (db.update(
+      db.cachedVisits,
+    )..where((t) => t.localId.equals(existing.localId))).write(
+      CachedVisitsCompanion(
+        serverId: Value((serverRecord?['id'] as String?) ?? existing.serverId),
+        version: Value((serverRecord?['version'] as int?) ?? existing.version),
+        status: const Value('COMMITTED'),
+        rawJson: Value(jsonEncode(rawMap)),
+      ),
+    );
+  }
+
+  /// Resets `dependency_failed` or backoff-delayed outbox items to `pending`
+  /// and triggers an immediate sync.
+  Future<void> retryOutbox() async {
+    final db = ref.read(appDatabaseProvider);
+    await (db.update(db.syncOutbox)..where(
+          (t) =>
+              t.status.equals('dependency_failed') | t.status.equals('pending'),
+        ))
+        .write(
+          const SyncOutboxCompanion(
+            status: Value('pending'),
+            nextRetryAt: Value(null),
+          ),
+        );
+    await refreshCounts();
+    await syncNow();
   }
 
   Future<void> _applyOutboxSuccess(

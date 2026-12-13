@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/sync/sync_engine.dart';
+import '../../core/sync/sync_state.dart';
 import '../../core/theme/app_visual_tokens.dart';
 import '../../core/utils/breakpoints.dart';
 import '../../shared/providers/overdue_badge_provider.dart';
@@ -57,7 +59,28 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final width = MediaQuery.sizeOf(context).width;
     final overdueCount = ref.watch(overdueBadgeCountProvider).value ?? 0;
+    final syncState = ref.watch(syncEngineProvider);
     final currentIndex = navigationShell.currentIndex;
+
+    ref.listen<SyncNotice?>(syncEngineProvider.select((s) => s.lastNotice), (
+      prev,
+      next,
+    ) {
+      if (next != null && next.id != prev?.id && context.mounted) {
+        showFToast(
+          context: context,
+          title: const Text('Visit Already Committed'),
+          description: Text(next.message),
+        );
+      }
+    });
+
+    final conflictBanner = syncState.conflictCount > 0
+        ? _SyncConflictBanner(
+            conflictCount: syncState.conflictCount,
+            onTap: () => context.push('/sync-conflicts'),
+          )
+        : null;
 
     final shellChild = navigationShell;
 
@@ -69,6 +92,7 @@ class AppShell extends ConsumerWidget {
             Column(
               children: [
                 const ConnectivityStatusIndicator(compact: true),
+                ?conflictBanner,
                 Expanded(child: shellChild),
               ],
             ),
@@ -115,7 +139,14 @@ class AppShell extends ConsumerWidget {
           ),
         ],
       ),
-      child: shellChild,
+      child: conflictBanner == null
+          ? shellChild
+          : Column(
+              children: [
+                conflictBanner,
+                Expanded(child: shellChild),
+              ],
+            ),
     );
   }
 }
@@ -270,6 +301,67 @@ class _DestinationIcon extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SyncConflictBanner extends StatelessWidget {
+  const _SyncConflictBanner({required this.conflictCount, required this.onTap});
+
+  final int conflictCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final typography = context.theme.typography;
+    final label = conflictCount == 1
+        ? '1 sync conflict requires review'
+        : '$conflictCount sync conflicts require review';
+
+    return Semantics(
+      liveRegion: true,
+      button: true,
+      label: label,
+      child: FTappable(
+        key: const Key('sync_conflict_banner'),
+        onPress: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: tokens.coralSoft,
+            border: Border(bottom: BorderSide(color: tokens.crimson, width: 1)),
+          ),
+          child: Row(
+            children: [
+              Icon(FLucideIcons.alertTriangle, size: 16, color: tokens.crimson),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: typography.body.sm.copyWith(
+                    color: tokens.crimson,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Review',
+                style: typography.body.sm.copyWith(
+                  color: tokens.crimson,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(FLucideIcons.chevronRight, size: 16, color: tokens.crimson),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
