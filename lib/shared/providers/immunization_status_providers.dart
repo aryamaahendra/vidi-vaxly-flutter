@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/immunization_status.dart';
 import '../repositories/immunization_status_repository.dart';
+import 'clinical_events_provider.dart';
 
 // =============================================================================
 // Immunization Status Providers
@@ -33,6 +34,7 @@ class ImmunizationStatusQuery {
 /// errors surface immediately.
 final immunizationStatusProvider = FutureProvider.autoDispose
     .family<ImmunizationStatus, ImmunizationStatusQuery>((ref, query) async {
+      ref.watch(clinicalEpochProvider);
       final repository = ref.watch(immunizationStatusRepositoryProvider);
       return repository.getStatus(query.childId, asOf: query.asOf);
     }, retry: (retryCount, error) => null);

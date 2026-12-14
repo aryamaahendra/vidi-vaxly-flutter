@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/breakpoints.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/models/child_guardian.dart';
@@ -164,9 +165,16 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
       if (!mounted) return;
 
+      final isQueuedOffline =
+          updated.isProvisional ||
+          !ref.read(connectivityProvider).isEffectivelyOnline;
       showFToast(
         context: context,
-        title: Text('Updated child details for ${updated.name}.'),
+        title: Text(
+          isQueuedOffline
+              ? 'Saved changes for ${updated.name} to Sync Outbox.'
+              : 'Updated child details for ${updated.name}.',
+        ),
         icon: const Icon(FLucideIcons.check),
       );
 

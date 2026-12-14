@@ -70,6 +70,7 @@ final visitRecommendedDosesProvider =
       ref,
       query,
     ) async {
+      ref.watch(clinicalEpochProvider);
       final repository = ref.watch(immunizationStatusRepositoryProvider);
       final asOfDateTime = DateTime.tryParse(query.asOfDate);
       return repository.getStatus(query.childId, asOf: asOfDateTime);

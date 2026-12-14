@@ -228,6 +228,7 @@ class Visit {
 
   bool get isCommitted => status == VisitStatus.committed;
   bool get isDraft => status == VisitStatus.uncommitted;
+  bool get isLocalOnly => clientId != null && id == clientId;
 
   Map<String, dynamic> toJson() => {
     'id': id,

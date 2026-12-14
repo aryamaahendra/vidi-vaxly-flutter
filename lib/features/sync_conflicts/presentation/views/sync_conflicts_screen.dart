@@ -209,13 +209,84 @@ class SyncConflictsScreen extends ConsumerWidget {
   }
 }
 
-class _OutboxItemCard extends StatelessWidget {
+class _OutboxItemCard extends ConsumerWidget {
   const _OutboxItemCard({required this.item});
 
   final SyncOutboxData item;
 
+  Future<void> _confirmAndDiscard(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showFDialog<bool>(
+      context: context,
+      builder: (dialogContext, style, animation) => FDialog(
+        style: style,
+        animation: animation,
+        builder: (ctx, dialogStyle) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Discard this local change?',
+                style: dialogStyle.titleTextStyle,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'This queued offline operation will be permanently removed and will not be synced to the server.',
+                style: dialogStyle.bodyTextStyle,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () => Navigator.of(dialogContext).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FButton(
+                      key: Key('confirm_discard_outbox_${item.operationId}'),
+                      variant: FButtonVariant.destructive,
+                      onPress: () => Navigator.of(dialogContext).pop(true),
+                      child: const Text('Discard'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await ref
+          .read(syncEngineProvider.notifier)
+          .discardOutboxOperation(operationId: item.operationId);
+      if (!context.mounted) return;
+      showFToast(
+        context: context,
+        title: const Text('Local change discarded.'),
+        icon: const Icon(FLucideIcons.check),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      showFToast(
+        context: context,
+        title: Text(
+          e is AppException ? e.message : 'Failed to discard local change.',
+        ),
+        variant: .destructive,
+      );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
     final (badgeLabel, badgeType) = switch (item.status) {
@@ -306,20 +377,41 @@ class _OutboxItemCard extends StatelessWidget {
               ),
             ),
           ],
-          if ((item.status == 'conflict' || item.status == 'rejected') &&
-              _isResolvableConflict(item.errorCode)) ...[
+          if (item.status == OutboxStatus.conflict ||
+              item.status == OutboxStatus.rejected) ...[
             const SizedBox(height: 12),
             Align(
               alignment: Alignment.centerRight,
-              child: FButton(
-                key: Key('resolve_conflict_${item.operationId}'),
-                onPress: () => _openResolutionDialog(context, item),
-                prefix: Icon(
-                  FLucideIcons.wrench,
-                  size: 16,
-                  color: tokens.onPrimary,
-                ),
-                child: const Text('Resolve Conflict'),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                children: [
+                  if (item.status == OutboxStatus.rejected ||
+                      !_isResolvableConflict(item.errorCode))
+                    FButton(
+                      key: Key('discard_outbox_${item.operationId}'),
+                      variant: FButtonVariant.outline,
+                      onPress: () => _confirmAndDiscard(context, ref),
+                      prefix: Icon(
+                        FLucideIcons.trash2,
+                        size: 16,
+                        color: tokens.crimson,
+                      ),
+                      child: const Text('Discard Local Change'),
+                    ),
+                  if (_isResolvableConflict(item.errorCode))
+                    FButton(
+                      key: Key('resolve_conflict_${item.operationId}'),
+                      onPress: () => _openResolutionDialog(context, item),
+                      prefix: Icon(
+                        FLucideIcons.wrench,
+                        size: 16,
+                        color: tokens.onPrimary,
+                      ),
+                      child: const Text('Resolve Conflict'),
+                    ),
+                ],
               ),
             ),
           ],

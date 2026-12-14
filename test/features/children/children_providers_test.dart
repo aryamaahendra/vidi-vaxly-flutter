@@ -1,6 +1,9 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/auth/session_provider.dart';
+import 'package:my_app/core/database/app_database.dart';
+import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/children/data/models/child_guardian.dart';
@@ -21,6 +24,7 @@ void main() {
   late ProviderContainer container;
   late FakeChildrenRepository fakeRepository;
   late FakeTokenStorage fakeTokenStorage;
+  late AppDatabase db;
 
   const mockUser = CurrentUser(
     id: 'usr_test_1',
@@ -32,12 +36,14 @@ void main() {
   );
 
   setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
     fakeRepository = FakeChildrenRepository();
     fakeTokenStorage = FakeTokenStorage();
     await fakeTokenStorage.saveToken('test_token');
 
     container = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         tokenStorageProvider.overrideWithValue(fakeTokenStorage),
         childrenRepositoryProvider.overrideWithValue(fakeRepository),
       ],
@@ -47,8 +53,9 @@ void main() {
     container.read(sessionProvider.notifier).setAuthenticated(mockUser);
   });
 
-  tearDown(() {
+  tearDown(() async {
     container.dispose();
+    await db.close();
   });
 
   group('ChildrenFilterNotifier', () {

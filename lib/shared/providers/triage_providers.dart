@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/clinical_triage.dart';
 import '../models/paginated_children.dart';
 import '../repositories/children_repository.dart';
+import 'clinical_events_provider.dart';
 
 // =============================================================================
 // Triage Lookup Provider & Sealed State
@@ -94,6 +95,7 @@ final triageLookupProvider =
 /// Fetches the recent children (page: 1, pageSize: 5) for quick triage lookup.
 /// Auto-retry disabled per Riverpod 3 standards.
 final recentChildrenProvider = FutureProvider<PaginatedChildren>((ref) async {
+  ref.watch(clinicalEpochProvider);
   final repository = ref.watch(childrenRepositoryProvider);
   return repository.getChildren(page: 1, pageSize: 5);
 }, retry: (retryCount, error) => null);

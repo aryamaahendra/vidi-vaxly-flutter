@@ -37,7 +37,7 @@ class VisitsRepository {
   final bool Function()? _isEffectivelyOnline;
   final void Function(bool)? _onServingCached;
   final String Function()? _currentUserId;
-  final void Function()? _onOutboxEnqueued;
+  final void Function({bool triggerSync})? _onOutboxEnqueued;
 
   bool get _online => _isEffectivelyOnline?.call() ?? true;
   VisitsLocalStore? get _local => _db != null ? VisitsLocalStore(_db) : null;
@@ -106,7 +106,11 @@ class VisitsRepository {
     CreateVisitRequest request, {
     required String idempotencyKey,
   }) {
-    return _enqueueCreateVisit(request, idempotencyKey: idempotencyKey);
+    return _enqueueCreateVisit(
+      request,
+      idempotencyKey: idempotencyKey,
+      triggerSync: false,
+    );
   }
 
   /// Lists clinical visit encounters for a child (`GET /api/v1/visits?childId=...`).
@@ -319,7 +323,12 @@ class VisitsRepository {
     UpdateVisitRequest request,
   ) async {
     final existing = await _local?.findCachedVisitRow(id);
-    return _enqueueUpdateVisit(id, request, existing: existing);
+    return _enqueueUpdateVisit(
+      id,
+      request,
+      existing: existing,
+      triggerSync: false,
+    );
   }
 
   /// Finalizes an UNCOMMITTED draft visit into COMMITTED via
@@ -376,7 +385,7 @@ class VisitsRepository {
   /// Explicitly saves a commit-visit operation to the Sync Outbox.
   Future<Visit> saveCommitVisitToOutbox(String id) async {
     final existing = await _local?.findCachedVisitRow(id);
-    return _enqueueCommitVisit(id, existing: existing);
+    return _enqueueCommitVisit(id, existing: existing, triggerSync: false);
   }
 
   bool _isReceiveTimeoutError(DioException e) {
@@ -387,6 +396,7 @@ class VisitsRepository {
   Future<Visit> _enqueueCreateVisit(
     CreateVisitRequest request, {
     required String idempotencyKey,
+    bool triggerSync = true,
   }) async {
     final local = _local;
     if (local == null) {
@@ -400,7 +410,7 @@ class VisitsRepository {
       idempotencyKey: idempotencyKey,
       userId: _currentUserId?.call() ?? '',
     );
-    _onOutboxEnqueued?.call();
+    _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return visit;
   }
 
@@ -408,6 +418,7 @@ class VisitsRepository {
     String id,
     UpdateVisitRequest request, {
     CachedVisit? existing,
+    bool triggerSync = true,
   }) async {
     final local = _local;
     if (local == null) {
@@ -422,11 +433,15 @@ class VisitsRepository {
       userId: _currentUserId?.call() ?? '',
       existing: existing,
     );
-    _onOutboxEnqueued?.call();
+    _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return visit;
   }
 
-  Future<Visit> _enqueueCommitVisit(String id, {CachedVisit? existing}) async {
+  Future<Visit> _enqueueCommitVisit(
+    String id, {
+    CachedVisit? existing,
+    bool triggerSync = true,
+  }) async {
     final local = _local;
     if (local == null) {
       throw const AppException(
@@ -439,7 +454,7 @@ class VisitsRepository {
       userId: _currentUserId?.call() ?? '',
       existing: existing,
     );
-    _onOutboxEnqueued?.call();
+    _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return visit;
   }
 }
@@ -461,10 +476,10 @@ final visitsRepositoryProvider = Provider<VisitsRepository>((ref) {
       final session = ref.read(sessionProvider);
       return session is SessionAuthenticated ? session.user.id : '';
     },
-    onOutboxEnqueued: () {
+    onOutboxEnqueued: ({bool triggerSync = true}) {
       final engine = ref.read(syncEngineProvider.notifier);
       unawaited(engine.refreshCounts());
-      if (ref.read(connectivityProvider).isEffectivelyOnline) {
+      if (triggerSync && ref.read(connectivityProvider).isEffectivelyOnline) {
         unawaited(engine.syncNow());
       }
     },

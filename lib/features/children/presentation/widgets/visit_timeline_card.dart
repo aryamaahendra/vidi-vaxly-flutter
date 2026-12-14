@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
@@ -17,16 +18,20 @@ import 'kms_card.dart';
 /// Chronological Visit Timeline matching ChildDetailPage.tsx:
 /// External header with visit count, individual visit cards (ochreSoft for drafts),
 /// inline Edit Draft / Commit Visit footer, and commit confirmation dialog.
-class VisitTimelineCard extends ConsumerWidget {
+class VisitTimelineCard extends ConsumerStatefulWidget {
   const VisitTimelineCard({super.key, required this.child});
 
   final ChildDetail child;
 
-  Future<void> _confirmAndCommitDraft(
-    BuildContext context,
-    WidgetRef ref,
-    Visit visit,
-  ) async {
+  @override
+  ConsumerState<VisitTimelineCard> createState() => _VisitTimelineCardState();
+}
+
+class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
+  String? _committingVisitId;
+
+  Future<void> _confirmAndCommitDraft(Visit visit) async {
+    if (_committingVisitId != null) return;
     final confirmed = await showFDialog<bool>(
       context: context,
       builder: (ctx, style, animation) => FDialog(
@@ -70,17 +75,15 @@ class VisitTimelineCard extends ConsumerWidget {
       ),
     );
 
-    if (confirmed == true && context.mounted) {
-      await _commitVisit(context, ref, visit);
+    if (confirmed == true && mounted) {
+      await _commitVisit(visit);
     }
   }
 
-  Future<void> _commitVisit(
-    BuildContext context,
-    WidgetRef ref,
-    Visit visit, {
-    bool forceOutbox = false,
-  }) async {
+  Future<void> _commitVisit(Visit visit, {bool forceOutbox = false}) async {
+    if (_committingVisitId != null) return;
+    setState(() => _committingVisitId = visit.id);
+    var timedOut = false;
     try {
       final repository = ref.read(visitsRepositoryProvider);
       if (forceOutbox) {
@@ -89,49 +92,61 @@ class VisitTimelineCard extends ConsumerWidget {
         await repository.commitVisit(visit.id);
       }
 
-      ref.invalidate(childVisitsProvider(child.id));
-      ref.invalidate(childGrowthHistoryProvider(child.id));
-      ref.invalidate(childPriorImmunizationsProvider(child.id));
+      if (!mounted) return;
+
+      ref.invalidate(childVisitsProvider(widget.child.id));
+      ref.invalidate(childGrowthHistoryProvider(widget.child.id));
+      ref.invalidate(childPriorImmunizationsProvider(widget.child.id));
       ref.invalidate(
-        immunizationStatusProvider(ImmunizationStatusQuery(childId: child.id)),
+        immunizationStatusProvider(
+          ImmunizationStatusQuery(childId: widget.child.id),
+        ),
       );
-      ref.invalidate(childDetailProvider(child.id));
+      ref.invalidate(childDetailProvider(widget.child.id));
       ref.read(clinicalEpochProvider.notifier).notifyMutation();
 
-      if (context.mounted) {
-        showFToast(
-          context: context,
-          title: Text(
-            forceOutbox
-                ? 'Visit commit saved to Sync Outbox.'
-                : 'Visit committed and immunization status updated.',
-          ),
-        );
-      }
-    } on AmbiguousWriteTimeoutException {
-      if (!context.mounted) return;
-      await showAmbiguousWriteTimeoutDialog(
-        context,
-        onSaveToOutbox: () =>
-            _commitVisit(context, ref, visit, forceOutbox: true),
-        onRetry: () => _commitVisit(context, ref, visit),
+      final isOfflineQueued =
+          !ref.read(connectivityProvider).isEffectivelyOnline ||
+          forceOutbox ||
+          visit.isLocalOnly;
+      showFToast(
+        context: context,
+        title: Text(
+          isOfflineQueued
+              ? 'Visit commit queued in Sync Outbox.'
+              : 'Visit committed and immunization status updated.',
+        ),
       );
+    } on AmbiguousWriteTimeoutException {
+      timedOut = true;
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         showFToast(
           context: context,
           title: Text('Failed to commit visit draft: $e'),
           variant: .destructive,
         );
       }
+    } finally {
+      if (mounted) {
+        setState(() => _committingVisitId = null);
+      }
+    }
+
+    if (timedOut && mounted) {
+      await showAmbiguousWriteTimeoutDialog(
+        context,
+        onSaveToOutbox: () => _commitVisit(visit, forceOutbox: true),
+        onRetry: () => _commitVisit(visit),
+      );
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
-    final visitsAsync = ref.watch(childVisitsProvider(child.id));
+    final visitsAsync = ref.watch(childVisitsProvider(widget.child.id));
     final visitCount = visitsAsync.value?.length ?? 0;
 
     return Column(
@@ -182,10 +197,12 @@ class VisitTimelineCard extends ConsumerWidget {
                 for (int i = 0; i < sortedVisits.length; i++) ...[
                   if (i > 0) const SizedBox(height: 12),
                   _VisitCard(
-                    childId: child.id,
+                    childId: widget.child.id,
                     visit: sortedVisits[i],
-                    onCommit: () =>
-                        _confirmAndCommitDraft(context, ref, sortedVisits[i]),
+                    isCommitting: _committingVisitId == sortedVisits[i].id,
+                    onCommit: _committingVisitId != null
+                        ? null
+                        : () => _confirmAndCommitDraft(sortedVisits[i]),
                   ),
                 ],
               ],
@@ -208,7 +225,8 @@ class VisitTimelineCard extends ConsumerWidget {
                 const SizedBox(height: 8),
                 FButton(
                   variant: .ghost,
-                  onPress: () => ref.invalidate(childVisitsProvider(child.id)),
+                  onPress: () =>
+                      ref.invalidate(childVisitsProvider(widget.child.id)),
                   child: const Text('Retry'),
                 ),
               ],
@@ -225,11 +243,13 @@ class _VisitCard extends StatelessWidget {
     required this.childId,
     required this.visit,
     required this.onCommit,
+    this.isCommitting = false,
   });
 
   final String childId;
   final Visit visit;
-  final VoidCallback onCommit;
+  final VoidCallback? onCommit;
+  final bool isCommitting;
 
   @override
   Widget build(BuildContext context) {
@@ -447,7 +467,7 @@ class _VisitCard extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        'Commit Visit',
+                        isCommitting ? 'Committing…' : 'Commit Visit',
                         style: typography.body.xs.copyWith(
                           fontWeight: FontWeight.w700,
                           color: tokens.onPrimary,

@@ -28,10 +28,19 @@ Future<void> showAmbiguousWriteTimeoutDialog(
               'The server took too long to respond. Retry now or save to the Sync Outbox to avoid creating a duplicate.',
             ),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 FButton(
+                  key: const Key('ambiguous_timeout_cancel_button'),
+                  variant: FButtonVariant.outline,
+                  onPress: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FButton(
+                  key: const Key('ambiguous_timeout_save_outbox_button'),
                   variant: FButtonVariant.outline,
                   onPress: () {
                     Navigator.of(dialogContext).pop();
@@ -39,8 +48,8 @@ Future<void> showAmbiguousWriteTimeoutDialog(
                   },
                   child: const Text('Save to Sync Outbox'),
                 ),
-                const SizedBox(width: 8),
                 FButton(
+                  key: const Key('ambiguous_timeout_retry_button'),
                   onPress: () {
                     Navigator.of(dialogContext).pop();
                     onRetry();

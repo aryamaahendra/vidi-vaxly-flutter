@@ -129,7 +129,7 @@ class TriageRecentVisit {
 class TriageImmunizationStatus {
   const TriageImmunizationStatus({
     required this.childId,
-    required this.childOverallStatus,
+    this.childOverallStatus,
     required this.dosesCompleted,
     this.vaccines = const [],
     this.overdueDoses = const [],
@@ -142,12 +142,15 @@ class TriageImmunizationStatus {
     return switch (json) {
       {
         'childId': final String childId,
-        'childOverallStatus': final String childOverallStatus,
         'dosesCompleted': final num dosesCompleted,
       } =>
         TriageImmunizationStatus(
           childId: childId,
-          childOverallStatus: ChildOverallStatus.fromString(childOverallStatus),
+          childOverallStatus: switch (json['childOverallStatus']) {
+            final String raw when raw.isNotEmpty =>
+              ChildOverallStatus.fromString(raw),
+            _ => null,
+          },
           dosesCompleted: dosesCompleted.toInt(),
           vaccines:
               (json['vaccines'] as List<dynamic>?)
@@ -191,7 +194,7 @@ class TriageImmunizationStatus {
   }
 
   final String childId;
-  final ChildOverallStatus childOverallStatus;
+  final ChildOverallStatus? childOverallStatus;
   final int dosesCompleted;
   final List<VaccineStatusResult> vaccines;
   final List<DoseStatusResult> overdueDoses;
@@ -201,7 +204,8 @@ class TriageImmunizationStatus {
 
   Map<String, dynamic> toJson() => {
     'childId': childId,
-    'childOverallStatus': childOverallStatus.toWire(),
+    if (childOverallStatus != null)
+      'childOverallStatus': childOverallStatus!.toWire(),
     'dosesCompleted': dosesCompleted,
     'vaccines': vaccines.map((v) => v.toJson()).toList(),
     'overdueDoses': overdueDoses.map((d) => d.toJson()).toList(),

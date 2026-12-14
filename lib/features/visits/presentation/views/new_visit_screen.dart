@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
+import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../core/utils/date_utils.dart';
@@ -361,10 +362,15 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
     if (!mounted) return;
 
     if (result != null) {
+      final isOfflineQueued =
+          !ref.read(connectivityProvider).isEffectivelyOnline ||
+          result.isLocalOnly;
       showFToast(
         context: context,
         title: Text(
-          commit
+          isOfflineQueued
+              ? 'Visit saved to Sync Outbox.'
+              : commit
               ? 'Clinical visit committed successfully.'
               : 'Visit draft saved.',
         ),
@@ -394,7 +400,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
             Navigator.of(context).pop();
           }
         },
-        onRetry: () => _submit(commit: commit),
+        onRetry: () => _submit(commit: commit, isRetry: true),
       );
     }
   }

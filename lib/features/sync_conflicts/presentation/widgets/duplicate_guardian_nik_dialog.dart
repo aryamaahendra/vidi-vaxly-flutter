@@ -4,7 +4,9 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/sync/sync_engine.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
 import 'conflict_dialog_helpers.dart';
 
 /// Guided resolution dialog for `DUPLICATE_GUARDIAN_NIK`.
@@ -45,6 +47,7 @@ class _DuplicateGuardianNikDialogBodyState
   late final Map<String, dynamic> _serverRecord;
   late final TextEditingController _nikController;
   bool _submitting = false;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -65,7 +68,10 @@ class _DuplicateGuardianNikDialogBodyState
   }
 
   Future<void> _linkExistingGuardian() async {
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(syncEngineProvider.notifier)
@@ -74,22 +80,44 @@ class _DuplicateGuardianNikDialogBodyState
           );
       if (!mounted) return;
       widget.onClose();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e is AppException
+            ? e.message
+            : 'Failed to link existing guardian. Please try again.';
+      });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
   Future<void> _editNikAndResubmit() async {
-    setState(() => _submitting = true);
+    final trimmedNik = _nikController.text.trim();
+    if (!RegExp(r'^\d{16}$').hasMatch(trimmedNik)) {
+      setState(() => _errorMessage = 'NIK must be exactly 16 digits.');
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(syncEngineProvider.notifier)
           .resolveDuplicateGuardianNikEditNik(
             operationId: widget.item.operationId,
-            newNik: _nikController.text,
+            newNik: trimmedNik,
           );
       if (!mounted) return;
       widget.onClose();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e is AppException
+            ? e.message
+            : 'Failed to update guardian NIK. Please try again.';
+      });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -146,6 +174,14 @@ class _DuplicateGuardianNikDialogBodyState
                 ],
               ),
               const SizedBox(height: 16),
+              if (_errorMessage != null) ...[
+                AppAlertBanner(
+                  key: const Key('duplicate_guardian_nik_error_banner'),
+                  tone: AppAlertTone.danger,
+                  message: _errorMessage!,
+                ),
+                const SizedBox(height: 16),
+              ],
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(

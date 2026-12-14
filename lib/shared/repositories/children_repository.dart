@@ -41,7 +41,7 @@ class ChildrenRepository {
   final bool Function()? _isEffectivelyOnline;
   final void Function(bool)? _onServingCached;
   final String Function()? _currentUserId;
-  final void Function()? _onOutboxEnqueued;
+  final void Function({bool triggerSync})? _onOutboxEnqueued;
 
   bool get _online => _isEffectivelyOnline?.call() ?? true;
   ChildrenLocalStore? get _local =>
@@ -191,12 +191,13 @@ class ChildrenRepository {
       }
     }
 
-    return _createChildOffline(request);
+    return _createChildOffline(request, triggerSync: !forceOutbox);
   }
 
   Future<ChildRegistrationResult> _createChildOffline(
-    CreateChildRequest request,
-  ) async {
+    CreateChildRequest request, {
+    bool triggerSync = true,
+  }) async {
     final local = _local;
     if (local == null) {
       throw const AppException(
@@ -208,7 +209,7 @@ class ChildrenRepository {
       request,
       userId: _currentUserId?.call() ?? '',
     );
-    _onOutboxEnqueued?.call();
+    _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return result;
   }
 
@@ -312,13 +313,14 @@ class ChildrenRepository {
       }
     }
 
-    return _updateChildOffline(id, request);
+    return _updateChildOffline(id, request, triggerSync: !forceOutbox);
   }
 
   Future<ChildDetail> _updateChildOffline(
     String id,
-    UpdateChildRequest request,
-  ) async {
+    UpdateChildRequest request, {
+    bool triggerSync = true,
+  }) async {
     final local = _local;
     if (local == null) {
       throw const AppException(
@@ -331,7 +333,7 @@ class ChildrenRepository {
       request,
       userId: _currentUserId?.call() ?? '',
     );
-    _onOutboxEnqueued?.call();
+    _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return updated;
   }
 
@@ -471,10 +473,10 @@ final childrenRepositoryProvider = Provider<ChildrenRepository>((ref) {
       final session = ref.read(sessionProvider);
       return session is SessionAuthenticated ? session.user.id : '';
     },
-    onOutboxEnqueued: () {
+    onOutboxEnqueued: ({bool triggerSync = true}) {
       final engine = ref.read(syncEngineProvider.notifier);
       unawaited(engine.refreshCounts());
-      if (ref.read(connectivityProvider).isEffectivelyOnline) {
+      if (triggerSync && ref.read(connectivityProvider).isEffectivelyOnline) {
         unawaited(engine.syncNow());
       }
     },

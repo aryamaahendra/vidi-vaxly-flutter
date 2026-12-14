@@ -234,13 +234,23 @@ class TriageSummaryCard extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text(
-          _formatStatusLabel(status.childOverallStatus),
-          style: theme.typography.body.xs.copyWith(
-            fontWeight: FontWeight.w700,
-            color: isOverdue ? clinicalColors.overdue : clinicalColors.upToDate,
+        if (status.childOverallStatus case final overallStatus?)
+          Text(
+            _formatStatusLabel(overallStatus),
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: FontWeight.w700,
+              color: isOverdue
+                  ? clinicalColors.overdue
+                  : clinicalColors.upToDate,
+            ),
+          )
+        else
+          const StatusBadge(
+            key: Key('triage_offline_status_badge'),
+            label: 'Status available when online',
+            type: StatusBadgeType.notYetDue,
+            compact: true,
           ),
-        ),
       ],
     );
   }

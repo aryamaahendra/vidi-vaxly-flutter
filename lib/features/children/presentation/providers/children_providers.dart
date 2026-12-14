@@ -203,6 +203,7 @@ final childBarcodeSvgProvider = FutureProvider.family<String, String>((
   ref,
   id,
 ) async {
+  ref.watch(clinicalEpochProvider);
   final session = ref.watch(sessionProvider);
   if (session is! SessionAuthenticated) {
     throw StateError('Cannot fetch barcode SVG when unauthenticated');
@@ -217,6 +218,7 @@ final childQrCodeSvgProvider = FutureProvider.family<String, String>((
   ref,
   id,
 ) async {
+  ref.watch(clinicalEpochProvider);
   final session = ref.watch(sessionProvider);
   if (session is! SessionAuthenticated) {
     throw StateError('Cannot fetch QR code SVG when unauthenticated');
@@ -250,6 +252,7 @@ class ChildActionsController {
 
     if (result is ChildRegistrationSuccess) {
       _ref.invalidate(childrenRosterProvider);
+      _ref.read(clinicalEpochProvider.notifier).notifyMutation();
     }
 
     return result;
@@ -270,6 +273,7 @@ class ChildActionsController {
 
     _ref.invalidate(childDetailProvider(id));
     _ref.invalidate(childrenRosterProvider);
+    _ref.read(clinicalEpochProvider.notifier).notifyMutation();
 
     return updated;
   }

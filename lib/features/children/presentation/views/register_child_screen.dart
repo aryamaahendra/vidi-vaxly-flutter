@@ -8,6 +8,7 @@ import '../../../../core/utils/breakpoints.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
+import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_guardian_input.dart';
@@ -238,9 +239,17 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
 
       switch (result) {
         case ChildRegistrationSuccess(:final child):
+          final isQueuedOffline =
+              child.isProvisional ||
+              forceOutbox ||
+              !ref.read(connectivityProvider).isEffectivelyOnline;
           showFToast(
             context: context,
-            title: Text('Registered ${child.name} (${child.medicalRecordId}).'),
+            title: Text(
+              isQueuedOffline
+                  ? 'Saved ${child.name} to Sync Outbox.'
+                  : 'Registered ${child.name} (${child.medicalRecordId}).',
+            ),
             icon: const Icon(FLucideIcons.check),
           );
           context.pushReplacement('/children/${child.id}');
@@ -259,7 +268,9 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
       }
     } on AmbiguousWriteTimeoutException {
       if (!mounted) return;
-      _showAmbiguousTimeoutDialog();
+      _showAmbiguousTimeoutDialog(
+        linkExistingGuardianId: linkExistingGuardianId,
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -276,11 +287,14 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
     }
   }
 
-  void _showAmbiguousTimeoutDialog() {
+  void _showAmbiguousTimeoutDialog({String? linkExistingGuardianId}) {
     showAmbiguousWriteTimeoutDialog(
       context,
-      onSaveToOutbox: () => _submit(forceOutbox: true),
-      onRetry: () => _submit(),
+      onSaveToOutbox: () => _submit(
+        forceOutbox: true,
+        linkExistingGuardianId: linkExistingGuardianId,
+      ),
+      onRetry: () => _submit(linkExistingGuardianId: linkExistingGuardianId),
     );
   }
 

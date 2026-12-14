@@ -508,7 +508,7 @@ class ChildrenLocalStore {
           cachedStatus ??
           TriageImmunizationStatus(
             childId: detail.id,
-            childOverallStatus: ChildOverallStatus.upToDate,
+            childOverallStatus: null,
             dosesCompleted: localDosesCompleted,
           ),
     );

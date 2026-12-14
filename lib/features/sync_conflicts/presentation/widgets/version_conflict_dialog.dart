@@ -4,7 +4,9 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/sync/sync_engine.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
 import 'conflict_dialog_helpers.dart';
 
 /// Guided resolution dialog for `VERSION_CONFLICT` on `update_child`,
@@ -65,6 +67,7 @@ class _VersionConflictDialogBodyState
   late final int _serverVersion;
   late final List<_EditableFieldSpec> _fields;
   bool _submitting = false;
+  String? _errorMessage;
 
   static const _fieldLabels = <String, String>{
     'name': 'Full Name',
@@ -148,7 +151,10 @@ class _VersionConflictDialogBodyState
   }
 
   Future<void> _submitMerged() async {
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
     try {
       final merged = Map<String, dynamic>.from(_localPayload);
       for (final field in _fields) {
@@ -173,6 +179,13 @@ class _VersionConflictDialogBodyState
           );
       if (!mounted) return;
       widget.onClose();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e is AppException
+            ? e.message
+            : 'Failed to resolve conflict. Please try again.';
+      });
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -181,7 +194,10 @@ class _VersionConflictDialogBodyState
   }
 
   Future<void> _discardLocal() async {
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(syncEngineProvider.notifier)
@@ -190,6 +206,13 @@ class _VersionConflictDialogBodyState
           );
       if (!mounted) return;
       widget.onClose();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e is AppException
+            ? e.message
+            : 'Failed to discard local change. Please try again.';
+      });
     } finally {
       if (mounted) {
         setState(() => _submitting = false);
@@ -250,6 +273,14 @@ class _VersionConflictDialogBodyState
                 ],
               ),
               const SizedBox(height: 16),
+              if (_errorMessage != null) ...[
+                AppAlertBanner(
+                  key: const Key('version_conflict_error_banner'),
+                  tone: AppAlertTone.danger,
+                  message: _errorMessage!,
+                ),
+                const SizedBox(height: 16),
+              ],
               if (widget.item.type == 'commit_visit') ...[
                 Container(
                   padding: const EdgeInsets.all(12),

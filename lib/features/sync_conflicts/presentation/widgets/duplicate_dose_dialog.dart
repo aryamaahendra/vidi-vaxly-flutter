@@ -4,7 +4,9 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/sync/sync_engine.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
 import 'conflict_dialog_helpers.dart';
 
 /// Guided resolution dialog for `DUPLICATE_IMMUNIZATION_DOSE`.
@@ -44,6 +46,7 @@ class _DuplicateDoseDialogBodyState
   late final List<Map<String, dynamic>> _existingImmunizations;
   late final List<int> _duplicateIndices;
   bool _submitting = false;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -85,7 +88,10 @@ class _DuplicateDoseDialogBodyState
   }
 
   Future<void> _removeDuplicateDose() async {
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(syncEngineProvider.notifier)
@@ -95,19 +101,36 @@ class _DuplicateDoseDialogBodyState
           );
       if (!mounted) return;
       widget.onClose();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e is AppException
+            ? e.message
+            : 'Failed to remove duplicate dose. Please try again.';
+      });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
   Future<void> _overrideDuplicate() async {
-    setState(() => _submitting = true);
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(syncEngineProvider.notifier)
           .resolveDuplicateDoseOverride(operationId: widget.item.operationId);
       if (!mounted) return;
       widget.onClose();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e is AppException
+            ? e.message
+            : 'Failed to override duplicate dose. Please try again.';
+      });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -153,6 +176,14 @@ class _DuplicateDoseDialogBodyState
                 ],
               ),
               const SizedBox(height: 16),
+              if (_errorMessage != null) ...[
+                AppAlertBanner(
+                  key: const Key('duplicate_dose_error_banner'),
+                  tone: AppAlertTone.danger,
+                  message: _errorMessage!,
+                ),
+                const SizedBox(height: 16),
+              ],
               if (_existingImmunizations.isNotEmpty) ...[
                 Text(
                   'Existing Immunization Records',

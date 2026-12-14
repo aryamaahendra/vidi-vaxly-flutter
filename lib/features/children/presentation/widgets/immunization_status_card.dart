@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/connectivity/connectivity_provider.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -26,6 +28,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final isOnline = ref.watch(connectivityProvider).isEffectivelyOnline;
     final statusAsync = ref.watch(
       immunizationStatusProvider(ImmunizationStatusQuery(childId: childId)),
     );
@@ -180,31 +183,52 @@ class ImmunizationStatusCard extends ConsumerWidget {
             child: FCircularProgress(),
           ),
         ),
-        error: (err, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Icon(FLucideIcons.alertCircle, color: tokens.crimson),
-                const SizedBox(height: 8),
-                Text(
-                  'Failed to load immunization status',
-                  style: typography.body.sm.copyWith(color: tokens.crimson),
-                ),
-                const SizedBox(height: 8),
-                FButton(
-                  variant: .ghost,
-                  onPress: () => ref.invalidate(
-                    immunizationStatusProvider(
-                      ImmunizationStatusQuery(childId: childId),
+        error: (err, _) {
+          final isOfflineUnavailable =
+              !isOnline ||
+              (err is AppException &&
+                  (err.code == AppErrorCode.networkError ||
+                      err.message == 'Available when online'));
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Icon(
+                    isOfflineUnavailable
+                        ? FLucideIcons.wifiOff
+                        : FLucideIcons.alertCircle,
+                    color: isOfflineUnavailable
+                        ? tokens.inkMuted
+                        : tokens.crimson,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    isOfflineUnavailable
+                        ? 'Immunization eligibility is available when online'
+                        : 'Failed to load immunization status',
+                    textAlign: TextAlign.center,
+                    style: typography.body.sm.copyWith(
+                      color: isOfflineUnavailable
+                          ? tokens.inkMuted
+                          : tokens.crimson,
                     ),
                   ),
-                  child: const Text('Retry'),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  FButton(
+                    variant: .ghost,
+                    onPress: () => ref.invalidate(
+                      immunizationStatusProvider(
+                        ImmunizationStatusQuery(childId: childId),
+                      ),
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
