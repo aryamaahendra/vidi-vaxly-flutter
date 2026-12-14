@@ -24,29 +24,89 @@ class ChildrenLocalStore {
 
   final AppDatabase db;
 
-  /// Lists cached children filtered by [search] and [sex].
+  /// Lists cached children filtered by [search], [sex], [facilityId],
+  /// [wilayahId], [guardianProfileId], and [immunizationStatus].
   Future<PaginatedChildren> getChildren({
     required int page,
     required int pageSize,
     String? search,
     ChildSex? sex,
+    String? facilityId,
+    String? wilayahId,
+    String? guardianProfileId,
+    ChildOverallStatus? immunizationStatus,
   }) async {
     final rows = await db.select(db.cachedChildren).get();
     final query = search?.trim().toLowerCase() ?? '';
-    final filtered = rows
-        .where((r) {
-          if (query.isEmpty) return true;
-          return r.fullName.toLowerCase().contains(query) ||
-              (r.nik?.toLowerCase().contains(query) ?? false) ||
-              (r.medicalRecordId?.toLowerCase().contains(query) ?? false);
-        })
-        .map(
-          (r) => ChildListItem.fromJson(
-            jsonDecode(r.rawJson) as Map<String, dynamic>,
-          ),
-        )
-        .where((c) => sex == null || c.sex == sex)
-        .toList();
+    final trimmedFacilityId = facilityId?.trim();
+    final trimmedWilayahId = wilayahId?.trim();
+    final trimmedGuardianId = guardianProfileId?.trim();
+
+    final filtered = <ChildListItem>[];
+    for (final r in rows) {
+      if (query.isNotEmpty) {
+        final matchesQuery =
+            r.fullName.toLowerCase().contains(query) ||
+            (r.nik?.toLowerCase().contains(query) ?? false) ||
+            (r.medicalRecordId?.toLowerCase().contains(query) ?? false);
+        if (!matchesQuery) continue;
+      }
+
+      final rawMap = jsonDecode(r.rawJson) as Map<String, dynamic>;
+      final item = ChildListItem.fromJson(rawMap);
+
+      if (sex != null && item.sex != sex) continue;
+
+      if (trimmedWilayahId != null && trimmedWilayahId.isNotEmpty) {
+        final rowWilayahId = r.wilayahId ?? item.wilayah.id;
+        if (rowWilayahId != trimmedWilayahId) continue;
+      }
+
+      if (trimmedFacilityId != null && trimmedFacilityId.isNotEmpty) {
+        final rowFacilityId =
+            (rawMap['facilityId'] as String?) ??
+            (rawMap['facility'] is Map<String, dynamic>
+                ? (rawMap['facility'] as Map<String, dynamic>)['id'] as String?
+                : null);
+        if (rowFacilityId != null && rowFacilityId != trimmedFacilityId) {
+          continue;
+        }
+      }
+
+      if (trimmedGuardianId != null && trimmedGuardianId.isNotEmpty) {
+        final hasGuardian = item.guardians.any(
+          (g) => g.id == trimmedGuardianId,
+        );
+        if (!hasGuardian) continue;
+      }
+
+      if (immunizationStatus != null) {
+        final rawRosterStatus = item.immunizationStatus?.childOverallStatus;
+        var resolvedStatus = rawRosterStatus != null
+            ? ChildOverallStatus.fromString(rawRosterStatus)
+            : null;
+        if (resolvedStatus == null) {
+          final cachedImm = await lookupReadCache(
+            db,
+            cacheKey: 'immunization_status_${item.id}',
+          );
+          if (cachedImm != null) {
+            try {
+              resolvedStatus = ImmunizationStatus.fromJson(cachedImm.payload)
+                  .childOverallStatus;
+            } catch (_) {}
+          }
+        }
+        if (resolvedStatus != immunizationStatus) continue;
+      }
+
+      filtered.add(item);
+    }
+
+    filtered.sort((a, b) {
+      final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      return byName != 0 ? byName : a.id.compareTo(b.id);
+    });
 
     final start = ((page - 1) * pageSize).clamp(0, filtered.length);
     final end = (start + pageSize).clamp(0, filtered.length);
@@ -76,49 +136,101 @@ class ChildrenLocalStore {
     );
   }
 
+  /// Returns the promoted `serverId` for [id] if known in Drift, else `null`.
+  Future<String?> resolveServerId(String id) async {
+    final childRow = await _findChildRow(id);
+    return childRow?.serverId;
+  }
+
   /// Returns true if [id] is a provisional child or has pending outbox work.
   Future<bool> hasPendingOutboxOrProvisional(String id) async {
     final childRow = await _findChildRow(id);
-    if (childRow?.isProvisional == true) return true;
+    if (childRow != null) {
+      if (childRow.isProvisional || childRow.serverId == null) return true;
+      for (final candidate in <String>{
+        childRow.localId,
+        if (childRow.serverId != null) childRow.serverId!,
+        if (childRow.clientId != null) childRow.clientId!,
+      }) {
+        if (await hasPendingOutboxForChild(db, candidate)) return true;
+      }
+      return false;
+    }
     return hasPendingOutboxForChild(db, id);
   }
 
   /// Upserts a server-confirmed [ChildDetail] into `cached_children`.
   Future<void> upsertChild(ChildDetail child) async {
-    final rawMap = <String, dynamic>{
-      'id': child.id,
-      'name': child.name,
-      'dateOfBirth': child.dateOfBirth.toIso8601String(),
-      'sex': child.sex.toWire(),
-      'medicalRecordId': child.medicalRecordId,
-      'active': child.active,
-      'wilayah': {'id': child.wilayah.id, 'name': child.wilayah.name},
-      if (child.nik != null) 'nik': child.nik,
-      if (child.placeOfBirth != null) 'placeOfBirth': child.placeOfBirth,
-      if (child.bloodType != null) 'bloodType': child.bloodType!.toWire(),
-      if (child.disability != null) 'disability': child.disability,
-      if (child.contraindicationNotes != null)
-        'contraindicationNotes': child.contraindicationNotes,
-      'version': child.version,
-      'isProvisional': child.isProvisional,
-      'guardians': child.guardians.map((g) => g.toJson()).toList(),
-    };
-    await db
-        .into(db.cachedChildren)
-        .insertOnConflictUpdate(
-          CachedChildrenCompanion.insert(
-            localId: child.id,
-            serverId: Value(child.id),
-            clientId: Value(child.clientId),
-            medicalRecordId: Value(child.medicalRecordId),
-            nik: Value(child.nik),
-            fullName: child.name,
-            wilayahId: Value(child.wilayah.id),
-            version: Value(child.version),
-            isProvisional: Value(child.isProvisional),
-            rawJson: jsonEncode(rawMap),
-          ),
+    await db.transaction(() async {
+      final matches =
+          await (db.select(db.cachedChildren)..where(
+                (t) =>
+                    t.serverId.equals(child.id) |
+                    t.localId.equals(child.id) |
+                    (child.clientId != null
+                        ? (t.clientId.equals(child.clientId!) |
+                              t.localId.equals(child.clientId!))
+                        : const Constant(false)),
+              ))
+              .get();
+
+      CachedChildrenData? existing;
+      if (matches.isNotEmpty) {
+        existing = matches.firstWhere(
+          (r) => r.serverId == child.id,
+          orElse: () => matches.first,
         );
+        if (matches.length > 1) {
+          final duplicateLocalIds = matches
+              .where((r) => r.localId != existing!.localId)
+              .map((r) => r.localId)
+              .toList();
+          if (duplicateLocalIds.isNotEmpty) {
+            await (db.delete(
+              db.cachedChildren,
+            )..where((t) => t.localId.isIn(duplicateLocalIds))).go();
+          }
+        }
+      }
+
+      final resolvedLocalId = existing?.localId ?? child.id;
+      final resolvedClientId = existing?.clientId ?? child.clientId;
+      final rawMap = <String, dynamic>{
+        'id': child.id,
+        'clientId': ?resolvedClientId,
+        'name': child.name,
+        'dateOfBirth': child.dateOfBirth.toIso8601String(),
+        'sex': child.sex.toWire(),
+        'medicalRecordId': child.medicalRecordId,
+        'active': child.active,
+        'wilayah': {'id': child.wilayah.id, 'name': child.wilayah.name},
+        if (child.nik != null) 'nik': child.nik,
+        if (child.placeOfBirth != null) 'placeOfBirth': child.placeOfBirth,
+        if (child.bloodType != null) 'bloodType': child.bloodType!.toWire(),
+        if (child.disability != null) 'disability': child.disability,
+        if (child.contraindicationNotes != null)
+          'contraindicationNotes': child.contraindicationNotes,
+        'version': child.version,
+        'isProvisional': child.isProvisional,
+        'guardians': child.guardians.map((g) => g.toJson()).toList(),
+      };
+      await db
+          .into(db.cachedChildren)
+          .insertOnConflictUpdate(
+            CachedChildrenCompanion.insert(
+              localId: resolvedLocalId,
+              serverId: Value(child.id),
+              clientId: Value(resolvedClientId),
+              medicalRecordId: Value(child.medicalRecordId),
+              nik: Value(child.nik),
+              fullName: child.name,
+              wilayahId: Value(child.wilayah.id),
+              version: Value(child.version),
+              isProvisional: Value(child.isProvisional),
+              rawJson: jsonEncode(rawMap),
+            ),
+          );
+    });
   }
 
   /// Persists a provisional child and enqueues `create_child` atomically.
@@ -439,13 +551,19 @@ class ChildrenLocalStore {
     return null;
   }
 
-  Future<CachedChildrenData?> _findChildRow(String id) {
-    return (db.select(db.cachedChildren)..where(
-          (t) =>
-              t.localId.equals(id) |
-              t.serverId.equals(id) |
-              t.clientId.equals(id),
-        ))
-        .getSingleOrNull();
+  Future<CachedChildrenData?> _findChildRow(String id) async {
+    final rows =
+        await (db.select(db.cachedChildren)..where(
+              (t) =>
+                  t.localId.equals(id) |
+                  t.serverId.equals(id) |
+                  t.clientId.equals(id),
+            ))
+            .get();
+    if (rows.isEmpty) return null;
+    return rows.firstWhere(
+      (r) => r.serverId == id || r.localId == id,
+      orElse: () => rows.first,
+    );
   }
 }

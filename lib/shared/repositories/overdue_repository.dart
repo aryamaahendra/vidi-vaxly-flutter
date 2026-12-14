@@ -34,7 +34,31 @@ class OverdueRepository {
   final void Function(DateTime?)? _onCachedFetchedAt;
 
   bool get _online => _isEffectivelyOnline?.call() ?? true;
-  static const _cacheKey = 'overdue_list_latest';
+
+  String _buildCacheKey({
+    required int page,
+    required int pageSize,
+    String? search,
+    String? facilityId,
+    String? wilayahId,
+    String? vaccineName,
+    OverdueRange? overdueRange,
+    ChildSex? sex,
+    DateTime? asOf,
+  }) {
+    final parts = <String>[
+      'p=$page',
+      'ps=$pageSize',
+      's=${search?.trim() ?? ''}',
+      'f=${facilityId?.trim() ?? ''}',
+      'w=${wilayahId?.trim() ?? ''}',
+      'v=${vaccineName?.trim() ?? ''}',
+      'r=${overdueRange?.toWire() ?? ''}',
+      'sex=${sex?.toWire() ?? ''}',
+      'asOf=${asOf != null ? toUtcMidnightIsoString(asOf) : ''}',
+    ];
+    return 'overdue_list_${parts.join('&')}';
+  }
 
   ApiClient get _client {
     final client = apiClient;
@@ -63,6 +87,17 @@ class OverdueRepository {
     ChildSex? sex,
     DateTime? asOf,
   }) async {
+    final cacheKey = _buildCacheKey(
+      page: page,
+      pageSize: pageSize,
+      search: search,
+      facilityId: facilityId,
+      wilayahId: wilayahId,
+      vaccineName: vaccineName,
+      overdueRange: overdueRange,
+      sex: sex,
+      asOf: asOf,
+    );
     try {
       final queryParams = <String, dynamic>{
         'page': page,
@@ -80,7 +115,7 @@ class OverdueRepository {
       };
 
       if (!_online && _db != null) {
-        return await _getOverdueFromCache();
+        return await _getOverdueFromCache(cacheKey);
       }
       final response = await _client.dio.get<Map<String, dynamic>>(
         AppConfig.overdueImmunizationsEndpoint,
@@ -98,19 +133,19 @@ class OverdueRepository {
       _onServingCached?.call(false);
       _onCachedFetchedAt?.call(null);
       if (_db != null) {
-        await upsertReadCache(_db, cacheKey: _cacheKey, payload: data);
+        await upsertReadCache(_db, cacheKey: cacheKey, payload: data);
       }
       return OverdueListResponse.fromJson(data);
     } on DioException catch (e) {
       if (isNetworkOrTimeoutError(e) && _db != null) {
-        return _getOverdueFromCache();
+        return _getOverdueFromCache(cacheKey);
       }
       throw AppException.fromDio(e);
     }
   }
 
-  Future<OverdueListResponse> _getOverdueFromCache() async {
-    final cached = await lookupReadCache(_db!, cacheKey: _cacheKey);
+  Future<OverdueListResponse> _getOverdueFromCache(String cacheKey) async {
+    final cached = await lookupReadCache(_db!, cacheKey: cacheKey);
     if (cached == null) {
       throw const AppException(
         'Available when online',

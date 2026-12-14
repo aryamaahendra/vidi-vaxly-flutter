@@ -60,6 +60,7 @@ class PosyanduSchedulesRepository {
         pageSize: pageSize,
         facilityId: facilityId,
         status: status,
+        search: search,
       );
     }
     try {
@@ -96,6 +97,7 @@ class PosyanduSchedulesRepository {
           pageSize: pageSize,
           facilityId: facilityId,
           status: status,
+          search: search,
         );
       }
       throw AppException.fromDio(e);
@@ -107,26 +109,37 @@ class PosyanduSchedulesRepository {
     required int pageSize,
     String? facilityId,
     PosyanduScheduleQueryStatus? status,
+    String? search,
   }) async {
     final rows = await _db!.select(_db.cachedPosyanduSchedules).get();
-    final filtered = rows
-        .where((r) {
-          if (facilityId != null &&
-              facilityId.trim().isNotEmpty &&
-              r.facilityId != facilityId.trim()) {
-            return false;
-          }
-          if (status != null && r.status != status.toWire()) {
-            return false;
-          }
-          return true;
-        })
-        .map(
-          (r) => PosyanduScheduleListItem.fromJson(
-            jsonDecode(r.rawJson) as Map<String, dynamic>,
-          ),
-        )
-        .toList();
+    final query = search?.trim().toLowerCase() ?? '';
+    final filtered = <PosyanduScheduleListItem>[];
+    for (final r in rows) {
+      if (facilityId != null &&
+          facilityId.trim().isNotEmpty &&
+          r.facilityId != facilityId.trim()) {
+        continue;
+      }
+      if (status != null &&
+          status != PosyanduScheduleQueryStatus.all &&
+          r.status != status.toWire()) {
+        continue;
+      }
+      final rawMap = jsonDecode(r.rawJson) as Map<String, dynamic>;
+      if (query.isNotEmpty) {
+        final title = (rawMap['title'] as String? ?? '').toLowerCase();
+        final facilityName = (rawMap['facilityName'] as String? ?? '')
+            .toLowerCase();
+        final wilayahName = (rawMap['wilayahName'] as String? ?? '')
+            .toLowerCase();
+        if (!title.contains(query) &&
+            !facilityName.contains(query) &&
+            !wilayahName.contains(query)) {
+          continue;
+        }
+      }
+      filtered.add(PosyanduScheduleListItem.fromJson(rawMap));
+    }
 
     final start = ((page - 1) * pageSize).clamp(0, filtered.length);
     final end = (start + pageSize).clamp(0, filtered.length);
@@ -161,6 +174,13 @@ class PosyanduSchedulesRepository {
         );
       }
 
+      if (_db != null) {
+        await upsertReadCache(
+          _db,
+          cacheKey: 'schedule_detail_$id',
+          payload: data,
+        );
+      }
       _onServingCached?.call(false);
       return PosyanduScheduleDetail.fromJson(data);
     } on DioException catch (e) {
@@ -173,7 +193,14 @@ class PosyanduSchedulesRepository {
   }
 
   Future<PosyanduScheduleDetail> _getScheduleFromDb(String id) async {
-    final row = await (_db!.select(
+    final cachedDetail = await lookupReadCache(
+      _db!,
+      cacheKey: 'schedule_detail_$id',
+    );
+    if (cachedDetail != null) {
+      return PosyanduScheduleDetail.fromJson(cachedDetail.payload);
+    }
+    final row = await (_db.select(
       _db.cachedPosyanduSchedules,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null) {

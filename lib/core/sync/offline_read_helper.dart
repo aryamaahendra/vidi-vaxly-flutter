@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/app_database.dart';
@@ -55,15 +54,9 @@ Future<({Map<String, dynamic> payload, DateTime fetchedAt})?> lookupReadCache(
 /// Returns true if any non-terminal outbox operation targets [childId]
 /// (by `targetServerId`, `targetClientId`, or payload `childId`/`childClientId`).
 Future<bool> hasPendingOutboxForChild(AppDatabase db, String childId) async {
-  final rows =
-      await (db.select(db.syncOutbox)..where(
-            (t) =>
-                t.status.equals(OutboxStatus.pending) |
-                t.status.equals(OutboxStatus.inFlight) |
-                t.status.equals(OutboxStatus.conflict) |
-                t.status.equals(OutboxStatus.dependencyFailed),
-          ))
-          .get();
+  final rows = await (db.select(
+    db.syncOutbox,
+  )..where((t) => t.status.isIn(OutboxStatus.activeStatuses))).get();
 
   for (final row in rows) {
     if (row.targetServerId == childId || row.targetClientId == childId) {

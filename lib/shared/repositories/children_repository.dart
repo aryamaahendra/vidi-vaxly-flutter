@@ -79,6 +79,10 @@ class ChildrenRepository {
         pageSize: pageSize,
         search: search,
         sex: sex,
+        facilityId: facilityId,
+        wilayahId: wilayahId,
+        guardianProfileId: guardianProfileId,
+        immunizationStatus: immunizationStatus,
       );
     }
     try {
@@ -120,6 +124,10 @@ class ChildrenRepository {
           pageSize: pageSize,
           search: search,
           sex: sex,
+          facilityId: facilityId,
+          wilayahId: wilayahId,
+          guardianProfileId: guardianProfileId,
+          immunizationStatus: immunizationStatus,
         );
       }
       throw AppException.fromDio(e);
@@ -153,7 +161,8 @@ class ChildrenRepository {
         await _local?.upsertChild(child);
         return ChildRegistrationSuccess(child);
       } on DioException catch (e) {
-        if (e.type == DioExceptionType.receiveTimeout) {
+        if (e.type == DioExceptionType.receiveTimeout ||
+            e.type == DioExceptionType.sendTimeout) {
           throw const AmbiguousWriteTimeoutException();
         }
         if (isPreSendConnectionError(e) && _local != null) {
@@ -206,13 +215,23 @@ class ChildrenRepository {
   /// Retrieves full child details by ID (`GET /api/v1/children/{id}`).
   Future<ChildDetail> getChild(String id) async {
     final local = _local;
-    if (!_online && local != null) {
-      _onServingCached?.call(true);
-      return local.getChild(id);
+    var queryId = id;
+    if (local != null) {
+      final hasPendingOrProvisional = await local.hasPendingOutboxOrProvisional(
+        id,
+      );
+      if (!_online || hasPendingOrProvisional) {
+        _onServingCached?.call(true);
+        return local.getChild(id);
+      }
+      final resolvedServerId = await local.resolveServerId(id);
+      if (resolvedServerId != null) {
+        queryId = resolvedServerId;
+      }
     }
     try {
       final response = await _client.dio.get<Map<String, dynamic>>(
-        AppConfig.childDetailEndpoint(id),
+        AppConfig.childDetailEndpoint(queryId),
       );
 
       final data = response.data;
@@ -223,8 +242,10 @@ class ChildrenRepository {
         );
       }
 
+      final child = ChildDetail.fromJson(data);
+      await local?.upsertChild(child);
       _onServingCached?.call(false);
-      return ChildDetail.fromJson(data);
+      return child;
     } on DioException catch (e) {
       if (isNetworkOrTimeoutError(e) && local != null) {
         _onServingCached?.call(true);
@@ -247,9 +268,10 @@ class ChildrenRepository {
     final hasPending =
         local != null && await local.hasPendingOutboxOrProvisional(id);
     if (!forceOutbox && _online && !hasPending) {
+      final queryId = await local?.resolveServerId(id) ?? id;
       try {
         final response = await _client.dio.patch<Map<String, dynamic>>(
-          AppConfig.childDetailEndpoint(id),
+          AppConfig.childDetailEndpoint(queryId),
           data: request.toJson(),
         );
 
@@ -265,7 +287,8 @@ class ChildrenRepository {
         await local?.upsertChild(child);
         return child;
       } on DioException catch (e) {
-        if (e.type == DioExceptionType.receiveTimeout) {
+        if (e.type == DioExceptionType.receiveTimeout ||
+            e.type == DioExceptionType.sendTimeout) {
           throw const AmbiguousWriteTimeoutException();
         }
         if (isPreSendConnectionError(e) && local != null) {

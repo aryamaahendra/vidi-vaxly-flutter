@@ -63,7 +63,10 @@ class VisitsRepository {
     final local = _local;
     if (local != null) {
       final hasPendingOrProvisional = await local
-          .hasPendingOutboxForChildOrProvisional(request.childId);
+          .hasPendingOutboxForChildOrProvisional(
+            request.childId,
+            childMedicalRecordId: request.childMedicalRecordId,
+          );
       if (!_online || hasPendingOrProvisional) {
         return _enqueueCreateVisit(request, idempotencyKey: idempotencyKey);
       }
@@ -109,23 +112,39 @@ class VisitsRepository {
   /// Lists clinical visit encounters for a child (`GET /api/v1/visits?childId=...`).
   Future<List<Visit>> getVisits({required String childId}) async {
     final local = _local;
-    if (!_online && local != null) {
-      _onServingCached?.call(true);
-      return local.getVisits(childId);
+    var queryChildId = childId;
+    if (local != null) {
+      final childState = await local.resolveChildSyncState(childId);
+      if (!_online || childState.isProvisional) {
+        _onServingCached?.call(true);
+        return local.getVisits(childId);
+      }
+      if (childState.serverId != null) {
+        queryChildId = childState.serverId!;
+      }
     }
     try {
       final response = await _client.dio.get<dynamic>(
         AppConfig.visitsEndpoint,
-        queryParameters: {'childId': childId},
+        queryParameters: {'childId': queryChildId},
       );
 
       final data = response.data;
       final parsed = data is String ? jsonDecode(data) : data;
       if (parsed is List<dynamic>) {
-        _onServingCached?.call(false);
-        return parsed
+        final serverVisits = parsed
             .map((e) => Visit.fromJson(e as Map<String, dynamic>))
             .toList();
+        final result = local != null
+            ? await _writeThroughAndMergeVisits(
+                local,
+                childId: queryChildId,
+                serverVisits: serverVisits,
+              )
+            : (serverVisits
+                ..sort((a, b) => b.visitDate.compareTo(a.visitDate)));
+        _onServingCached?.call(false);
+        return result;
       }
       throw const AppException(
         'Unexpected response format from server',
@@ -140,23 +159,95 @@ class VisitsRepository {
     }
   }
 
+  Future<List<Visit>> _writeThroughAndMergeVisits(
+    VisitsLocalStore local, {
+    required String childId,
+    required List<Visit> serverVisits,
+  }) async {
+    for (final visit in serverVisits) {
+      final existing = await local.findCachedVisitRow(visit.id);
+      final hasPending = await local.hasPendingOutboxForVisit(
+        visit.id,
+        clientId: visit.clientId ?? existing?.clientId,
+        serverId: existing?.serverId,
+      );
+      if (!hasPending) {
+        await local.upsertVisit(visit);
+      }
+    }
+
+    final localVisits = await local.getVisits(childId);
+    final merged = List<Visit>.from(serverVisits);
+    for (final localVisit in localVisits) {
+      final row = await local.findCachedVisitRow(localVisit.id);
+      final isProvisional = row != null && row.serverId == null;
+      final hasPending = await local.hasPendingOutboxForVisit(
+        localVisit.id,
+        clientId: localVisit.clientId ?? row?.clientId,
+        serverId: row?.serverId,
+      );
+      if (!isProvisional && !hasPending) continue;
+
+      final matchIndex = merged.indexWhere(
+        (sv) =>
+            sv.id == localVisit.id ||
+            (localVisit.clientId != null &&
+                (sv.clientId == localVisit.clientId ||
+                    sv.id == localVisit.clientId)) ||
+            (sv.clientId != null && sv.clientId == localVisit.id),
+      );
+      if (matchIndex >= 0) {
+        merged[matchIndex] = localVisit;
+      } else {
+        merged.add(localVisit);
+      }
+    }
+    merged.sort((a, b) => b.visitDate.compareTo(a.visitDate));
+    return merged;
+  }
+
   /// Loads a single visit encounter by ID (`GET /api/v1/visits/{id}`).
   Future<Visit> getVisit(String id) async {
     final local = _local;
-    if (!_online && local != null) {
-      _onServingCached?.call(true);
-      return local.getVisit(id);
+    var queryId = id;
+    if (local != null) {
+      final existing = await local.findCachedVisitRow(id);
+      final isProvisional = existing != null && existing.serverId == null;
+      final hasPending = await local.hasPendingOutboxForVisit(
+        id,
+        clientId: existing?.clientId,
+        serverId: existing?.serverId,
+      );
+      if (!_online || isProvisional || hasPending) {
+        _onServingCached?.call(true);
+        return local.getVisit(id);
+      }
+      if (existing?.serverId != null) {
+        queryId = existing!.serverId!;
+      }
     }
     try {
       final response = await _client.dio.get<dynamic>(
-        AppConfig.visitDetailEndpoint(id),
+        AppConfig.visitDetailEndpoint(queryId),
       );
 
       final data = response.data;
       final parsed = data is String ? jsonDecode(data) : data;
       if (parsed is Map<String, dynamic>) {
+        final visit = Visit.fromJson(parsed);
+        if (local != null) {
+          final existing = await local.findCachedVisitRow(visit.id);
+          final hasPending = await local.hasPendingOutboxForVisit(
+            visit.id,
+            clientId: visit.clientId ?? existing?.clientId,
+            serverId: existing?.serverId,
+          );
+          if (!hasPending) {
+            await local.upsertVisit(visit);
+          }
+        }
         _onServingCached?.call(false);
-        return Visit.fromJson(parsed);
+        return visit;
       }
       throw const AppException(
         'Unexpected response format from server',
@@ -175,21 +266,27 @@ class VisitsRepository {
   /// or persists locally and enqueues `update_visit`.
   Future<Visit> updateVisit(String id, UpdateVisitRequest request) async {
     final local = _local;
+    var queryId = id;
     if (local != null) {
       final existing = await local.findCachedVisitRow(id);
       final hasPending = await local.hasPendingOutboxForVisit(
         id,
+        clientId: existing?.clientId,
+        serverId: existing?.serverId,
         childId: existing?.childServerId ?? existing?.childClientId,
       );
       final isLocalOnly = existing != null && existing.serverId == null;
       if (!_online || hasPending || isLocalOnly) {
         return _enqueueUpdateVisit(id, request, existing: existing);
       }
+      if (existing?.serverId != null) {
+        queryId = existing!.serverId!;
+      }
     }
 
     try {
       final response = await _client.dio.patch<dynamic>(
-        AppConfig.visitDetailEndpoint(id),
+        AppConfig.visitDetailEndpoint(queryId),
         data: request.toJson(),
       );
 
@@ -230,21 +327,27 @@ class VisitsRepository {
   /// `commit_visit`.
   Future<Visit> commitVisit(String id) async {
     final local = _local;
+    var queryId = id;
     if (local != null) {
       final existing = await local.findCachedVisitRow(id);
       final hasPending = await local.hasPendingOutboxForVisit(
         id,
+        clientId: existing?.clientId,
+        serverId: existing?.serverId,
         childId: existing?.childServerId ?? existing?.childClientId,
       );
       final isLocalOnly = existing != null && existing.serverId == null;
       if (!_online || hasPending || isLocalOnly) {
         return _enqueueCommitVisit(id, existing: existing);
       }
+      if (existing?.serverId != null) {
+        queryId = existing!.serverId!;
+      }
     }
 
     try {
       final response = await _client.dio.post<dynamic>(
-        AppConfig.visitCommitEndpoint(id),
+        AppConfig.visitCommitEndpoint(queryId),
       );
 
       final data = response.data;

@@ -5,6 +5,15 @@ abstract final class OutboxStatus {
   static const String dependencyFailed = 'dependency_failed';
   static const String conflict = 'conflict';
   static const String rejected = 'rejected';
+
+  /// All non-terminal outbox statuses that block online overwrite/reads.
+  static const List<String> activeStatuses = [
+    pending,
+    inFlight,
+    dependencyFailed,
+    conflict,
+    rejected,
+  ];
 }
 
 /// Supported operation types persisted in `sync_outbox` and sent to `/sync/push`.

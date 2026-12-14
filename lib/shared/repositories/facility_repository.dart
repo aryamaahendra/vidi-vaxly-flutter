@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/auth/session_provider.dart';
 import '../../core/config/app_config.dart';
 import '../../core/connectivity/connectivity_provider.dart';
 import '../../core/database/app_database.dart';
@@ -21,12 +22,16 @@ class FacilityRepository {
     this._db,
     this._isEffectivelyOnline,
     this._onServingCached,
+    this._assignedFacilityIds,
   });
 
   final ApiClient? apiClient;
   final AppDatabase? _db;
   final bool Function()? _isEffectivelyOnline;
   final void Function(bool)? _onServingCached;
+  final Set<String> Function()? _assignedFacilityIds;
+
+  static const _myFacilitiesCacheKey = 'my_facilities';
 
   bool get _online => _isEffectivelyOnline?.call() ?? true;
 
@@ -45,7 +50,7 @@ class FacilityRepository {
   Future<List<Facility>> getMyFacilities() async {
     if (!_online && _db != null) {
       _onServingCached?.call(true);
-      return _getAllFacilitiesFromDb();
+      return _getMyFacilitiesFromDb();
     }
     try {
       final response = await _client.dio.get<List<dynamic>>(
@@ -54,6 +59,13 @@ class FacilityRepository {
       final data = response.data;
       if (data == null) return const [];
 
+      if (_db != null) {
+        await upsertReadCache(
+          _db,
+          cacheKey: _myFacilitiesCacheKey,
+          payload: {'items': data},
+        );
+      }
       _onServingCached?.call(false);
       return data
           .map((f) => Facility.fromJson(f as Map<String, dynamic>))
@@ -61,7 +73,7 @@ class FacilityRepository {
     } on DioException catch (e) {
       if (isNetworkOrTimeoutError(e) && _db != null) {
         _onServingCached?.call(true);
-        return _getAllFacilitiesFromDb();
+        return _getMyFacilitiesFromDb();
       }
       throw AppException.fromDio(e, notFoundMessage: 'Facility not found');
     }
@@ -137,6 +149,30 @@ class FacilityRepository {
       }
       throw AppException.fromDio(e, notFoundMessage: 'Facility not found');
     }
+  }
+
+  Future<List<Facility>> _getMyFacilitiesFromDb() async {
+    final assignedIds = _assignedFacilityIds?.call();
+    if (assignedIds != null && assignedIds.isNotEmpty) {
+      final all = await _getAllFacilitiesFromDb();
+      final filtered = all.where((f) => assignedIds.contains(f.id)).toList();
+      if (filtered.isNotEmpty) return filtered;
+    }
+    final cached = await lookupReadCache(_db!, cacheKey: _myFacilitiesCacheKey);
+    if (cached != null) {
+      final items = cached.payload['items'];
+      if (items is List<dynamic>) {
+        return items
+            .whereType<Map<String, dynamic>>()
+            .map(Facility.fromJson)
+            .toList();
+      }
+    }
+    if (assignedIds != null) {
+      final all = await _getAllFacilitiesFromDb();
+      return all.where((f) => assignedIds.contains(f.id)).toList();
+    }
+    return _getAllFacilitiesFromDb();
   }
 
   Future<List<Facility>> _getAllFacilitiesFromDb() async {
@@ -294,5 +330,12 @@ final facilityRepositoryProvider = Provider<FacilityRepository>((ref) {
         ref.read(connectivityProvider).isEffectivelyOnline,
     onServingCached: (serving) =>
         ref.read(servingCachedDataProvider.notifier).setServingCached(serving),
+    assignedFacilityIds: () {
+      final session = ref.read(sessionProvider);
+      if (session is SessionAuthenticated) {
+        return session.user.facilities.map((f) => f.id).toSet();
+      }
+      return const <String>{};
+    },
   );
 });
