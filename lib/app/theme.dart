@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme/app_appearance.dart';
 import '../core/theme/app_visual_tokens.dart';
@@ -267,11 +266,9 @@ class AppTheme {
       border: tokens.borderColor,
     );
 
-    final bodyFontFamily =
-        GoogleFonts.plusJakartaSans().fontFamily ?? FTypeface.defaultFontFamily;
-    final displayFontFamily =
-        GoogleFonts.bricolageGrotesque().fontFamily ??
-        FTypeface.defaultFontFamily;
+    // Bundled in pubspec.yaml (assets/fonts/) so offline-first builds never fetch fonts over HTTP.
+    const bodyFontFamily = 'PlusJakartaSans';
+    const displayFontFamily = 'BricolageGrotesque';
 
     final typography = FTypography(
       display: FTypeface.inherit(
@@ -333,7 +330,8 @@ class AppTheme {
     FontWeight? fontWeight,
     Color? color,
   }) {
-    return GoogleFonts.ibmPlexMono(
+    return TextStyle(
+      fontFamily: 'IBMPlexMono',
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
@@ -351,7 +349,8 @@ class AppTheme {
     double? height,
   }) {
     final tokens = context.visualTokens;
-    return GoogleFonts.bricolageGrotesque(
+    return TextStyle(
+      fontFamily: 'BricolageGrotesque',
       fontSize: fontSize,
       fontWeight: fontWeight ?? FontWeight.w700,
       color: color ?? tokens.ink,
