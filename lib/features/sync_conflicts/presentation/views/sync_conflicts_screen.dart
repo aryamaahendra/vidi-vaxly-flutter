@@ -37,7 +37,7 @@ class SyncConflictsScreen extends ConsumerWidget {
       childPad: false,
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: const EdgeInsets.only(top: 16),
           child: ContentConstraint(
             maxWidth: 920,
             child: Column(

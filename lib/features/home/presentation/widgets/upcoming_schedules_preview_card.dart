@@ -31,86 +31,71 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.visualTokens;
-
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Header
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Section Header (matches RecentChildrenPreviewCard)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Text(
+                'Upcoming Posyandu Schedules',
+                style: AppTheme.displayTextStyle(context, fontSize: 16),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            FButton(
+              key: const Key('view_all_schedules_button'),
+              variant: .ghost,
+              onPress: onViewAll ?? () => context.push('/schedules'),
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(FLucideIcons.calendar, color: tokens.primary, size: 20),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      'Upcoming Posyandu Schedules',
-                      style: AppTheme.displayTextStyle(context, fontSize: 16),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  Text(
+                    'View All',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.displayTextStyle(
+                      context,
+                      fontSize: 16,
+                    ).copyWith(fontWeight: FontWeight.normal),
                   ),
+                  const SizedBox(width: 4),
+                  const Icon(FLucideIcons.arrowRight, size: 16),
                 ],
               ),
-              LayoutBuilder(
-                builder: (context, constraints) => FButton(
-                  key: const Key('view_all_schedules_button'),
-                  variant: .ghost,
-                  onPress: onViewAll ?? () => context.push('/schedules'),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: (constraints.maxWidth - 24).clamp(
-                        0,
-                        double.infinity,
-                      ),
-                    ),
-                    child: const Text(
-                      'View All Schedules',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          // Content driven by AsyncValue
-          schedulesAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: FCircularProgress()),
             ),
-            error: (error, _) =>
-                _UpcomingSchedulesErrorView(error: error, onRetry: onRetry),
-            data: (schedules) {
-              if (schedules.isEmpty) {
-                return const _UpcomingSchedulesEmptyView();
-              }
-              return ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: schedules.length,
-                separatorBuilder: (context, index) => const FDivider(),
-                itemBuilder: (context, index) {
-                  final schedule = schedules[index];
-                  return _UpcomingScheduleTile(
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Content driven by AsyncValue
+        schedulesAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 32),
+            child: Center(child: FCircularProgress()),
+          ),
+          error: (error, _) =>
+              _UpcomingSchedulesErrorView(error: error, onRetry: onRetry),
+          data: (schedules) {
+            if (schedules.isEmpty) {
+              return const _UpcomingSchedulesEmptyView();
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final schedule in schedules)
+                  _UpcomingScheduleCard(
                     schedule: schedule,
                     onScheduleTap: onScheduleTap,
-                  );
-                },
-              );
-            },
-          ),
-        ],
-      ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -179,8 +164,8 @@ class _UpcomingSchedulesErrorView extends StatelessWidget {
   }
 }
 
-class _UpcomingScheduleTile extends StatelessWidget {
-  const _UpcomingScheduleTile({
+class _UpcomingScheduleCard extends StatelessWidget {
+  const _UpcomingScheduleCard({
     required this.schedule,
     required this.onScheduleTap,
   });
@@ -200,17 +185,18 @@ class _UpcomingScheduleTile extends StatelessWidget {
         : 0.0;
     final pct = (progress * 100).round();
 
-    return FTappable(
-      key: Key('upcoming_schedule_item_${schedule.id}'),
-      onPress: () {
-        if (onScheduleTap != null) {
-          onScheduleTap!(schedule.id);
-        } else {
-          context.push('/schedules/${schedule.id}');
-        }
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppSurfaceCard(
+        key: Key('upcoming_schedule_item_${schedule.id}'),
+        onTap: () {
+          if (onScheduleTap != null) {
+            onScheduleTap!(schedule.id);
+          } else {
+            context.push('/schedules/${schedule.id}');
+          }
+        },
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
