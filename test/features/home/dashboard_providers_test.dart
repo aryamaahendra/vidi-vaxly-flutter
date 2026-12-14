@@ -1,6 +1,9 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/auth/session_provider.dart';
+import 'package:my_app/core/database/app_database.dart';
+import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/shared/models/child_guardian.dart';
 import 'package:my_app/features/home/presentation/providers/dashboard_providers.dart';
@@ -19,6 +22,7 @@ import '../../helpers/fake_token_storage.dart';
 
 void main() {
   late ProviderContainer container;
+  late AppDatabase db;
   late FakeChildrenRepository fakeChildrenRepo;
   late FakeOverdueRepository fakeOverdueRepo;
   late FakeTokenStorage fakeTokenStorage;
@@ -44,6 +48,7 @@ void main() {
   );
 
   setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
     fakeChildrenRepo = FakeChildrenRepository();
     fakeOverdueRepo = FakeOverdueRepository();
     fakeTokenStorage = FakeTokenStorage();
@@ -94,6 +99,7 @@ void main() {
 
     container = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         tokenStorageProvider.overrideWithValue(fakeTokenStorage),
         childrenRepositoryProvider.overrideWithValue(fakeChildrenRepo),
         overdueRepositoryProvider.overrideWithValue(fakeOverdueRepo),
@@ -104,8 +110,9 @@ void main() {
     container.read(sessionProvider.notifier).setAuthenticated(mockUser);
   });
 
-  tearDown(() {
+  tearDown(() async {
     container.dispose();
+    await db.close();
   });
   group('DashboardNotifier & dashboardProvider', () {
     test('concurrently fetches children (pageSize=5) and overdue (pageSize=5) and aggregates with facilities', () async {
@@ -131,6 +138,7 @@ void main() {
       final unauthStorage = FakeTokenStorage(); // no token
       final unauthContainer = ProviderContainer(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           tokenStorageProvider.overrideWithValue(unauthStorage),
           childrenRepositoryProvider.overrideWithValue(fakeChildrenRepo),
           overdueRepositoryProvider.overrideWithValue(fakeOverdueRepo),

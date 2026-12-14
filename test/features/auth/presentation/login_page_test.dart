@@ -36,10 +36,12 @@ void main() {
         databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
         tokenStorageProvider.overrideWithValue(tokenStorage),
         authRepositoryProvider.overrideWithValue(authRepository),
-        if (childrenRepository != null)
-          childrenRepositoryProvider.overrideWithValue(childrenRepository),
-        if (overdueRepository != null)
-          overdueRepositoryProvider.overrideWithValue(overdueRepository),
+        childrenRepositoryProvider.overrideWithValue(
+          childrenRepository ?? FakeChildrenRepository(),
+        ),
+        overdueRepositoryProvider.overrideWithValue(
+          overdueRepository ?? FakeOverdueRepository(),
+        ),
       ],
       child: const MyApp(),
     );

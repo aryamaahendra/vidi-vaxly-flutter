@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/app.dart';
+import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/children/data/models/child_detail.dart';
 import 'package:my_app/features/children/data/models/child_guardian.dart';
@@ -290,6 +292,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
           tokenStorageProvider.overrideWithValue(tokenStorage),
           authRepositoryProvider.overrideWithValue(authRepo),
           childrenRepositoryProvider.overrideWithValue(childrenRepo),

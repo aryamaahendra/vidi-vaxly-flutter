@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,15 +7,20 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
 import 'package:forui/forui.dart';
 import 'package:my_app/app/theme.dart';
+import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/theme/appearance_provider.dart';
 import 'package:my_app/features/overdue/presentation/views/overdue_screen.dart';
 import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:my_app/shared/repositories/children_repository.dart';
+import 'package:my_app/shared/repositories/overdue_repository.dart';
 import 'package:my_app/shared/widgets/status_badge.dart';
 
 import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_children_repository.dart';
+import 'helpers/fake_overdue_repository.dart';
 import 'helpers/fake_token_storage.dart';
 
 void main() {
@@ -106,8 +112,17 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              databaseExecutorProvider.overrideWithValue(
+                NativeDatabase.memory(),
+              ),
               tokenStorageProvider.overrideWithValue(tokenStorage),
               authRepositoryProvider.overrideWithValue(authRepository),
+              childrenRepositoryProvider.overrideWithValue(
+                FakeChildrenRepository(),
+              ),
+              overdueRepositoryProvider.overrideWithValue(
+                FakeOverdueRepository(),
+              ),
             ],
             child: const MyApp(),
           ),
@@ -147,8 +162,17 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              databaseExecutorProvider.overrideWithValue(
+                NativeDatabase.memory(),
+              ),
               tokenStorageProvider.overrideWithValue(tokenStorage),
               authRepositoryProvider.overrideWithValue(authRepository),
+              childrenRepositoryProvider.overrideWithValue(
+                FakeChildrenRepository(),
+              ),
+              overdueRepositoryProvider.overrideWithValue(
+                FakeOverdueRepository(),
+              ),
             ],
             child: const MyApp(),
           ),
@@ -161,7 +185,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Navigated to Login page and token cleared
-        expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+        expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
         expect(await tokenStorage.getToken(), isNull);
       },
     );
@@ -186,8 +210,17 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              databaseExecutorProvider.overrideWithValue(
+                NativeDatabase.memory(),
+              ),
               tokenStorageProvider.overrideWithValue(tokenStorage),
               authRepositoryProvider.overrideWithValue(authRepository),
+              childrenRepositoryProvider.overrideWithValue(
+                FakeChildrenRepository(),
+              ),
+              overdueRepositoryProvider.overrideWithValue(
+                FakeOverdueRepository(),
+              ),
             ],
             child: const MyApp(),
           ),
@@ -247,8 +280,17 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              databaseExecutorProvider.overrideWithValue(
+                NativeDatabase.memory(),
+              ),
               tokenStorageProvider.overrideWithValue(tokenStorage),
               authRepositoryProvider.overrideWithValue(authRepository),
+              childrenRepositoryProvider.overrideWithValue(
+                FakeChildrenRepository(),
+              ),
+              overdueRepositoryProvider.overrideWithValue(
+                FakeOverdueRepository(),
+              ),
             ],
             child: const MyApp(),
           ),
@@ -286,7 +328,7 @@ void main() {
         await tester.tap(find.text('Sign Out'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Vidi-Vaxly Clinical'), findsOneWidget);
+        expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
         expect(await tokenStorage.getToken(), isNull);
       },
     );
@@ -317,8 +359,17 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              databaseExecutorProvider.overrideWithValue(
+                NativeDatabase.memory(),
+              ),
               tokenStorageProvider.overrideWithValue(tokenStorage),
               authRepositoryProvider.overrideWithValue(authRepository),
+              childrenRepositoryProvider.overrideWithValue(
+                FakeChildrenRepository(),
+              ),
+              overdueRepositoryProvider.overrideWithValue(
+                FakeOverdueRepository(),
+              ),
             ],
             child: const MyApp(),
           ),
@@ -357,8 +408,17 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              databaseExecutorProvider.overrideWithValue(
+                NativeDatabase.memory(),
+              ),
               tokenStorageProvider.overrideWithValue(tokenStorage),
               authRepositoryProvider.overrideWithValue(authRepository),
+              childrenRepositoryProvider.overrideWithValue(
+                FakeChildrenRepository(),
+              ),
+              overdueRepositoryProvider.overrideWithValue(
+                FakeOverdueRepository(),
+              ),
             ],
             child: const MyApp(),
           ),
@@ -410,8 +470,15 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),
+            childrenRepositoryProvider.overrideWithValue(
+              FakeChildrenRepository(),
+            ),
+            overdueRepositoryProvider.overrideWithValue(
+              FakeOverdueRepository(),
+            ),
           ],
           child: const MyApp(),
         ),
@@ -437,8 +504,15 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),
+            childrenRepositoryProvider.overrideWithValue(
+              FakeChildrenRepository(),
+            ),
+            overdueRepositoryProvider.overrideWithValue(
+              FakeOverdueRepository(),
+            ),
           ],
           child: const MyApp(),
         ),
@@ -492,8 +566,15 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),
+            childrenRepositoryProvider.overrideWithValue(
+              FakeChildrenRepository(),
+            ),
+            overdueRepositoryProvider.overrideWithValue(
+              FakeOverdueRepository(),
+            ),
           ],
           child: const MyApp(),
         ),
@@ -502,19 +583,56 @@ void main() {
     }
 
     testWidgets(
-      'At 400px (compact): bottom FBottomNavigationBar shows 5 destinations',
+      'At 400px (compact): compact floating dock shows 5 destinations',
       (tester) async {
         await pumpShell(tester, 400);
 
-        expect(find.byType(FBottomNavigationBar), findsOneWidget);
+        final dockFinder = find.byKey(const Key('compact_floating_dock'));
+        expect(dockFinder, findsOneWidget);
         expect(find.byType(FSidebar), findsNothing);
 
-        expect(find.text('Dashboard'), findsOneWidget);
-        expect(find.text('Scanner'), findsOneWidget);
-        expect(find.byIcon(FLucideIcons.qrCode), findsOneWidget);
-        expect(find.text('Children'), findsOneWidget);
-        expect(find.text('Overdue'), findsOneWidget);
-        expect(find.text('Profile'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: dockFinder,
+            matching: find.bySemanticsLabel('Dashboard'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: dockFinder,
+            matching: find.bySemanticsLabel('Scanner'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: dockFinder,
+            matching: find.byIcon(FLucideIcons.qrCode),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: dockFinder,
+            matching: find.bySemanticsLabel('Children'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: dockFinder,
+            matching: find.bySemanticsLabel('Overdue'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: dockFinder,
+            matching: find.bySemanticsLabel('Profile'),
+          ),
+          findsOneWidget,
+        );
       },
     );
 
@@ -523,7 +641,7 @@ void main() {
     ) async {
       await pumpShell(tester, 700);
 
-      expect(find.byType(FBottomNavigationBar), findsNothing);
+      expect(find.byKey(const Key('compact_floating_dock')), findsNothing);
       expect(find.byType(FSidebar), findsOneWidget);
 
       expect(find.byType(FSidebarItem), findsNWidgets(5));
@@ -534,7 +652,7 @@ void main() {
     ) async {
       await pumpShell(tester, 1000);
 
-      expect(find.byType(FBottomNavigationBar), findsNothing);
+      expect(find.byKey(const Key('compact_floating_dock')), findsNothing);
       expect(find.byType(FSidebar), findsOneWidget);
 
       expect(find.byType(FSidebarItem), findsNWidgets(5));
@@ -545,7 +663,7 @@ void main() {
     ) async {
       await pumpShell(tester, 1400);
 
-      expect(find.byType(FBottomNavigationBar), findsNothing);
+      expect(find.byKey(const Key('compact_floating_dock')), findsNothing);
       expect(find.byType(FSidebar), findsOneWidget);
 
       expect(find.byType(FSidebarItem), findsNWidgets(5));
@@ -561,31 +679,51 @@ void main() {
       );
 
       // 2. Scanner
-      await tester.tap(find.byIcon(FLucideIcons.qrCode));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('compact_floating_dock')),
+          matching: find.bySemanticsLabel('Scanner'),
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(find.text('KMS Barcode & QR Scanner'), findsOneWidget);
+      expect(find.text('Barcode / QR Lookup'), findsOneWidget);
 
       // 3. Children
-      await tester.tap(find.text('Children'));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('compact_floating_dock')),
+          matching: find.bySemanticsLabel('Children'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('register_child_button')), findsOneWidget);
       // 4. Overdue
       await tester.tap(
         find.descendant(
-          of: find.byType(FBottomNavigationBar),
-          matching: find.text('Overdue'),
+          of: find.byKey(const Key('compact_floating_dock')),
+          matching: find.bySemanticsLabel('Overdue'),
         ),
       );
       await tester.pumpAndSettle();
       expect(find.byType(OverdueScreen), findsOneWidget);
 
       // 5. Profile
-      await tester.tap(find.text('Profile'));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('compact_floating_dock')),
+          matching: find.bySemanticsLabel('Profile'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Test Staff'), findsOneWidget);
 
       // Back to Dashboard
-      await tester.tap(find.text('Dashboard'));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('compact_floating_dock')),
+          matching: find.bySemanticsLabel('Dashboard'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('home_user_header_profile_tap')),

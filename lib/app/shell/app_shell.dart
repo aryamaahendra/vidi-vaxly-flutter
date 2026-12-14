@@ -101,6 +101,7 @@ class AppShell extends ConsumerWidget {
               right: 0,
               bottom: 0,
               child: _FloatingDock(
+                key: const Key('compact_floating_dock'),
                 destinations: appDestinations,
                 currentIndex: currentIndex,
                 overdueCount: overdueCount,
@@ -153,6 +154,7 @@ class AppShell extends ConsumerWidget {
 
 class _FloatingDock extends StatelessWidget {
   const _FloatingDock({
+    super.key,
     required this.destinations,
     required this.currentIndex,
     required this.overdueCount,

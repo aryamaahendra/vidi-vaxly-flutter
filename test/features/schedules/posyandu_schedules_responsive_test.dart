@@ -1,9 +1,11 @@
+import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
 import 'package:forui/forui.dart';
+import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/home/presentation/widgets/dashboard_quick_actions.dart';
 import 'package:my_app/features/schedules/presentation/views/schedules_screen.dart';
@@ -44,6 +46,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),
             childrenRepositoryProvider.overrideWithValue(
@@ -80,8 +83,8 @@ void main() {
         expect(find.byType(SchedulesScreen), findsOneWidget);
         expect(find.text('Posyandu Schedules'), findsOneWidget);
 
-        // Verify shell navigation remains visible on compact (FBottomNavigationBar)
-        expect(find.byType(FBottomNavigationBar), findsOneWidget);
+        // Verify shell navigation remains visible on compact (floating dock)
+        expect(find.byKey(const Key('compact_floating_dock')), findsOneWidget);
 
         // Tap back button in AppBar
         await tester.tap(find.byKey(const Key('schedules_back_button')));

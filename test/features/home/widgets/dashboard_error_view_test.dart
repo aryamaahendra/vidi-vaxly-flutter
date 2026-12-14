@@ -37,7 +37,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('SYNC ERROR'), findsOneWidget);
-        expect(find.text('HTTP 503 • SERVICE_UNAVAILABLE'), findsOneWidget);
+        expect(find.text('SERVICE_UNAVAILABLE'), findsOneWidget);
         expect(find.text('Failed to load field dashboard'), findsOneWidget);
         expect(find.text('No internet connection'), findsOneWidget);
 

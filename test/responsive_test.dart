@@ -1,3 +1,5 @@
+import 'package:drift/native.dart';
+import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,6 +184,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),
             childrenRepositoryProvider.overrideWithValue(
@@ -202,8 +205,8 @@ void main() {
       (tester) async {
         await pumpAuthenticatedApp(tester, 400);
 
-        // Verify bottom FBottomNavigationBar is present
-        expect(find.byType(FBottomNavigationBar), findsOneWidget);
+        // Verify compact floating dock is present
+        expect(find.byKey(const Key('compact_floating_dock')), findsOneWidget);
         expect(find.byType(FSidebar), findsNothing);
 
         // Verify Dashboard content rendered
@@ -225,7 +228,7 @@ void main() {
       (tester) async {
         await pumpAuthenticatedApp(tester, 700);
 
-        expect(find.byType(FBottomNavigationBar), findsNothing);
+        expect(find.byKey(const Key('compact_floating_dock')), findsNothing);
         expect(find.byType(FSidebar), findsOneWidget);
 
         expect(find.byType(FSidebarItem), findsNWidgets(5));
@@ -243,7 +246,7 @@ void main() {
       (tester) async {
         await pumpAuthenticatedApp(tester, 1000);
 
-        expect(find.byType(FBottomNavigationBar), findsNothing);
+        expect(find.byKey(const Key('compact_floating_dock')), findsNothing);
         expect(find.byType(FSidebar), findsOneWidget);
 
         expect(find.byType(FSidebarItem), findsNWidgets(5));
@@ -261,7 +264,7 @@ void main() {
       (tester) async {
         await pumpAuthenticatedApp(tester, 1400);
 
-        expect(find.byType(FBottomNavigationBar), findsNothing);
+        expect(find.byKey(const Key('compact_floating_dock')), findsNothing);
         expect(find.byType(FSidebar), findsOneWidget);
 
         expect(find.byType(FSidebarItem), findsNWidgets(5));
@@ -285,7 +288,12 @@ void main() {
       );
 
       // Switch to Profile tab
-      await tester.tap(find.text('Profile'));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('compact_floating_dock')),
+          matching: find.bySemanticsLabel('Profile'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // Verify Profile page
@@ -295,7 +303,12 @@ void main() {
       expect(find.text('Puskesmas Test'), findsOneWidget);
 
       // Switch back to Home tab
-      await tester.tap(find.text('Dashboard'));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('compact_floating_dock')),
+          matching: find.bySemanticsLabel('Dashboard'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(

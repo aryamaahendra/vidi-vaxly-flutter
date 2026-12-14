@@ -1,6 +1,9 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/auth/session_provider.dart';
+import 'package:my_app/core/database/app_database.dart';
+import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/shared/models/user.dart';
@@ -27,11 +30,22 @@ void main() {
     facilities: [],
   );
 
+  late AppDatabase db;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
   group('catalogsProvider', () {
     test('fetches once and caches during authenticated session', () async {
       final fakeCatalogsRepo = FakeCatalogsRepository();
       final container = ProviderContainer(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
           catalogsRepositoryProvider.overrideWithValue(fakeCatalogsRepo),
         ],
@@ -54,6 +68,7 @@ void main() {
       final fakeCatalogsRepo = FakeCatalogsRepository();
       final container = ProviderContainer(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
           catalogsRepositoryProvider.overrideWithValue(fakeCatalogsRepo),
         ],
@@ -84,6 +99,7 @@ void main() {
       );
       final container = ProviderContainer(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
           catalogsRepositoryProvider.overrideWithValue(fakeCatalogsRepo),
         ],
@@ -147,6 +163,7 @@ void main() {
       final fakeFacilityRepo = FakeFacilityRepository();
       final container = ProviderContainer(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
           facilityRepositoryProvider.overrideWithValue(fakeFacilityRepo),
         ],
