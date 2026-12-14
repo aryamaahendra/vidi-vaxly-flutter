@@ -5,6 +5,21 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/theme/appearance_provider.dart';
+import 'package:my_app/core/theme/appearance_storage.dart';
+
+class _InMemoryAppearanceStorage extends AppearanceStorage {
+  _InMemoryAppearanceStorage({this.stored});
+
+  ColorThemeId? stored;
+
+  @override
+  Future<ColorThemeId?> readTheme() async => stored;
+
+  @override
+  Future<void> saveTheme(ColorThemeId theme) async {
+    stored = theme;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -154,5 +169,46 @@ void main() {
         expect(statusColors.committed, expectedTokens.skyText);
       });
     }
+  });
+
+  group('appearanceProvider persistence', () {
+    test('restores saved theme from AppearanceStorage on startup', () async {
+      final storage = _InMemoryAppearanceStorage(stored: ColorThemeId.obsidian);
+      final container = ProviderContainer(
+        overrides: [appearanceStorageProvider.overrideWithValue(storage)],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(appearanceProvider).colorTheme, ColorThemeId.sage);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        container.read(appearanceProvider).colorTheme,
+        ColorThemeId.obsidian,
+      );
+    });
+
+    test('persists theme changes across container restarts', () async {
+      final storage = _InMemoryAppearanceStorage();
+      final firstContainer = ProviderContainer(
+        overrides: [appearanceStorageProvider.overrideWithValue(storage)],
+      );
+      firstContainer.read(appearanceProvider.notifier).toggleTheme();
+      await Future<void>.delayed(Duration.zero);
+      expect(storage.stored, ColorThemeId.obsidian);
+      firstContainer.dispose();
+
+      final secondContainer = ProviderContainer(
+        overrides: [appearanceStorageProvider.overrideWithValue(storage)],
+      );
+      addTearDown(secondContainer.dispose);
+      secondContainer.read(appearanceProvider);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        secondContainer.read(appearanceProvider).colorTheme,
+        ColorThemeId.obsidian,
+      );
+    });
   });
 }
