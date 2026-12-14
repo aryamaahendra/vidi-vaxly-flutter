@@ -56,7 +56,7 @@ Android 9+ (API level 28+) disables unencrypted HTTP by default.
 ## Release Signing Configuration
 `android/app/build.gradle.kts` dynamically reads signing credentials from `android/key.properties`:
 
-- When `android/key.properties` is absent, release builds fall back to debug signing so that local release test builds succeed (`flutter run --release`).
+- Release builds require `android/key.properties` and never fall back to debug signing.
 - For production signing, create `android/key.properties` (strictly gitignored):
 
 ```properties

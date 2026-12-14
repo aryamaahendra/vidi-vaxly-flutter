@@ -52,13 +52,28 @@ android {
 
     buildTypes {
         release {
-            // Use release signing if key.properties is configured, otherwise fallback to debug signing for local test builds.
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // Never fall back to debug signing for release builds; require android/key.properties.
+            signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+val isReleaseBuildRequested = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
+if (isReleaseBuildRequested) {
+    if (!keystorePropertiesFile.exists()) {
+        throw GradleException(
+            "Missing android/key.properties for release build. " +
+                "Configure release signing credentials before building a release artifact (see docs/agents/android.md)."
+        )
+    }
+    val requiredProps = listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
+    val missingProps = requiredProps.filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+    if (missingProps.isNotEmpty()) {
+        throw GradleException(
+            "android/key.properties is missing required release signing properties: ${missingProps.joinToString(", ")}"
+        )
     }
 }
 
