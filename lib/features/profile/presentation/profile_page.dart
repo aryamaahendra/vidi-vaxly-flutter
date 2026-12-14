@@ -17,11 +17,18 @@ import 'widgets/facility_card.dart';
 
 /// Clinical Profile screen displaying user identity dossier, theme toggle,
 /// assigned facilities, and a sign-out action.
-class ProfilePage extends ConsumerWidget {
+class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends ConsumerState<ProfilePage> {
+  bool _isSigningOut = false;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
     final user = ref.watch(currentUserProvider);
@@ -123,7 +130,7 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
             prefix: const Icon(FLucideIcons.logOut, size: 16),
-            onPress: () => _handleSignOut(context, ref),
+            onPress: _isSigningOut ? null : _handleSignOut,
             child: const Text('Sign Out'),
           ),
         ),
@@ -146,70 +153,79 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
-    final guard = ref.read(outboxGuardServiceProvider);
-    final pendingCount = await guard.getPendingOutboxCount();
-    if (!context.mounted) return;
+  Future<void> _handleSignOut() async {
+    if (_isSigningOut) return;
+    setState(() => _isSigningOut = true);
 
-    if (pendingCount == 0) {
-      await guard.discardAndClearLocalData();
-      if (!context.mounted) return;
-      await ref.read(sessionProvider.notifier).logout();
-      return;
-    }
+    try {
+      final guard = ref.read(outboxGuardServiceProvider);
+      final pendingCount = await guard.getPendingOutboxCount();
+      if (!mounted) return;
 
-    await showFDialog<void>(
-      context: context,
-      builder: (dialogContext, style, animation) => FDialog(
-        animation: animation,
-        builder: (dialogBodyContext, style) => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Unsynced Records',
-                style: dialogBodyContext.theme.typography.body.lg,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'You have $pendingCount unsynced '
-                '${pendingCount == 1 ? 'record' : 'records'} in the Sync Outbox. '
-                'Sync before signing out, or discard them to sign out now.',
-                style: dialogBodyContext.theme.typography.body.sm,
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FButton(
-                    variant: .outline,
-                    onPress: () async {
-                      Navigator.of(dialogContext).pop();
-                      await ref.read(syncEngineProvider.notifier).syncNow();
-                    },
-                    child: const Text('Sync First'),
-                  ),
-                  FButton(
-                    variant: .destructive,
-                    onPress: () async {
-                      Navigator.of(dialogContext).pop();
-                      await guard.discardAndClearLocalData();
-                      if (!context.mounted) return;
-                      await ref.read(sessionProvider.notifier).logout();
-                    },
-                    child: Text('Discard $pendingCount & Sign Out'),
-                  ),
-                ],
-              ),
-            ],
+      if (pendingCount == 0) {
+        await guard.discardAndClearLocalData();
+        if (!mounted) return;
+        await ref.read(sessionProvider.notifier).logout();
+        return;
+      }
+
+      await showFDialog<void>(
+        context: context,
+        builder: (dialogContext, style, animation) => FDialog(
+          animation: animation,
+          builder: (dialogBodyContext, style) => Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Unsynced Records',
+                  style: dialogBodyContext.theme.typography.body.lg,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'You have $pendingCount unsynced '
+                  '${pendingCount == 1 ? 'record' : 'records'} in the Sync Outbox. '
+                  'Sync before signing out, or discard them to sign out now.',
+                  style: dialogBodyContext.theme.typography.body.sm,
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FButton(
+                      variant: .outline,
+                      onPress: () async {
+                        Navigator.of(dialogContext).pop();
+                        await ref.read(syncEngineProvider.notifier).syncNow();
+                      },
+                      child: const Text('Sync First'),
+                    ),
+                    FButton(
+                      variant: .destructive,
+                      onPress: () async {
+                        Navigator.of(dialogContext).pop();
+                        await guard.discardAndClearLocalData();
+                        if (!mounted) return;
+                        await ref.read(sessionProvider.notifier).logout();
+                      },
+                      child: Text('Discard $pendingCount & Sign Out'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSigningOut = false);
+      }
+    }
   }
 }
 

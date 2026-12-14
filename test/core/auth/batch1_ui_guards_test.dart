@@ -9,6 +9,7 @@ import 'package:my_app/app/app.dart';
 import 'package:my_app/core/connectivity/connectivity_source.dart';
 import 'package:my_app/core/database/app_database.dart';
 import 'package:my_app/core/database/database_executor.dart';
+import 'package:my_app/core/database/outbox_guard_service.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/profile/presentation/profile_page.dart';
@@ -24,6 +25,23 @@ class _FakeConnectivitySource implements ConnectivitySource {
 
   @override
   Stream<bool> get onConnectivityChanged => const Stream<bool>.empty();
+}
+
+class _SlowOutboxGuardService extends OutboxGuardService {
+  _SlowOutboxGuardService({
+    required super.database,
+    required super.tokenStorage,
+    required this.pendingCountCompleter,
+  });
+
+  final Completer<int> pendingCountCompleter;
+  int getPendingCountCalls = 0;
+
+  @override
+  Future<int> getPendingOutboxCount() {
+    getPendingCountCalls++;
+    return pendingCountCompleter.future;
+  }
 }
 
 void main() {
@@ -226,6 +244,58 @@ void main() {
       expect(await db.getPendingOutboxCount(), 0);
       expect(await tokenStorage.hasToken(), isFalse);
       expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'ProfilePage Sign Out ignores duplicate rapid taps while pending',
+    (tester) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      final tokenStorage = FakeTokenStorage(accessToken: 'tok_profile');
+      final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
+      final completer = Completer<int>();
+      final slowGuard = _SlowOutboxGuardService(
+        database: db,
+        tokenStorage: tokenStorage,
+        pendingCountCompleter: completer,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
+            appDatabaseProvider.overrideWithValue(db),
+            tokenStorageProvider.overrideWithValue(tokenStorage),
+            outboxGuardServiceProvider.overrideWithValue(slowGuard),
+            connectivitySourceProvider.overrideWithValue(
+              _FakeConnectivitySource(),
+            ),
+            authRepositoryProvider.overrideWithValue(authRepository),
+          ],
+          child: const MyApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(FLucideIcons.user));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfilePage), findsOneWidget);
+
+      final signOutFinder = find.text('Sign Out');
+      await tester.ensureVisible(signOutFinder);
+      await tester.tap(signOutFinder);
+      await tester.pump();
+      await tester.tap(signOutFinder);
+      await tester.pump();
+
+      expect(slowGuard.getPendingCountCalls, 1);
+
+      completer.complete(1);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Unsynced Records'), findsOneWidget);
     },
   );
 }
