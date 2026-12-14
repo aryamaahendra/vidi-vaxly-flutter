@@ -8,7 +8,12 @@ import 'package:my_app/shared/providers/overdue_badge_provider.dart';
 
 import '../../helpers/forui_test_wrapper.dart';
 
-Widget _buildShellApp({required double width, int overdueCount = 0}) {
+Widget _buildShellApp({
+  required double width,
+  int overdueCount = 0,
+  EdgeInsets viewInsets = EdgeInsets.zero,
+  Widget? homeChild,
+}) {
   final router = GoRouter(
     initialLocation: '/home',
     routes: [
@@ -22,7 +27,9 @@ Widget _buildShellApp({required double width, int overdueCount = 0}) {
                 GoRoute(
                   path: dest.route,
                   builder: (context, state) =>
-                      Center(child: Text('Page: ${dest.label}')),
+                      dest.route == '/home' && homeChild != null
+                      ? homeChild
+                      : Center(child: Text('Page: ${dest.label}')),
                 ),
               ],
             ),
@@ -34,7 +41,7 @@ Widget _buildShellApp({required double width, int overdueCount = 0}) {
   return ForuiTestWrapper(
     overrides: [overdueBadgeCountProvider.overrideWith((ref) => overdueCount)],
     child: MediaQuery(
-      data: MediaQueryData(size: Size(width, 800)),
+      data: MediaQueryData(size: Size(width, 800), viewInsets: viewInsets),
       child: SizedBox(
         width: width,
         height: 800,
@@ -54,6 +61,8 @@ void main() {
 
         expect(find.byType(FBottomNavigationBar), findsNothing);
         expect(find.byType(FSidebar), findsNothing);
+        expect(find.byKey(const Key('connectivity_status_bar')), findsNothing);
+        expect(find.byKey(const Key('connectivity_status_card')), findsNothing);
         expect(find.byIcon(FLucideIcons.triangleAlert), findsOneWidget);
         expect(find.byIcon(FLucideIcons.alertCircle), findsNothing);
         expect(find.text('7'), findsOneWidget);
@@ -116,5 +125,41 @@ void main() {
         },
       );
     }
+
+    testWidgets(
+      '400px with open keyboard insets child FScaffold once and keeps dock at bottom',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          _buildShellApp(
+            width: 400,
+            viewInsets: const EdgeInsets.only(bottom: 300),
+            homeChild: FScaffold(
+              childPad: false,
+              child: const SizedBox.expand(key: Key('inner_scaffold_body')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final bodyRect = tester.getRect(
+          find.byKey(const Key('inner_scaffold_body')),
+        );
+        final dockRect = tester.getRect(
+          find.byKey(const Key('compact_floating_dock')),
+        );
+
+        // Child FScaffold should resize once for the 300px keyboard (800 - 300 = 500).
+        expect(bodyRect.height, 500);
+        // Floating dock stays at the bottom (behind the keyboard), not pushed above 500.
+        expect(dockRect.bottom, 800);
+      },
+    );
   });
 }

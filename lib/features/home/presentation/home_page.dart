@@ -15,6 +15,7 @@ import 'providers/dashboard_providers.dart';
 import 'widgets/dashboard_error_view.dart';
 import 'widgets/dashboard_kpi_card.dart';
 import 'widgets/dashboard_quick_actions.dart';
+import 'widgets/home_connectivity_card.dart';
 import 'widgets/home_user_header.dart';
 import 'widgets/no_facilities_warning_banner.dart';
 import 'widgets/recent_children_preview_card.dart';
@@ -112,6 +113,8 @@ class _DashboardContent extends StatelessWidget {
             onProfileTap: onProfileTap,
           ),
         ),
+        const HomeConnectivityCard(),
+        const SizedBox(height: 14),
         // 0-facility warning callout
         if (isStaffWithoutFacilities) ...[
           const NoFacilitiesWarningBanner(),

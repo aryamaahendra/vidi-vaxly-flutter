@@ -9,7 +9,6 @@ import '../../core/theme/app_visual_tokens.dart';
 import '../../core/utils/breakpoints.dart';
 import '../../shared/providers/overdue_badge_provider.dart';
 import '../../shared/widgets/brand_mark.dart';
-import 'connectivity_status_indicator.dart';
 
 /// Specification of a top-level navigation destination in the adaptive shell.
 class AppDestination {
@@ -87,12 +86,16 @@ class AppShell extends ConsumerWidget {
     if (width < Breakpoints.medium) {
       return FScaffold(
         childPad: false,
+        // Let each child screen's FScaffold handle keyboard insets once;
+        // FScaffold doesn't consume viewInsets, so resizing here too would
+        // double-inset the body and push the floating dock above the keyboard.
+        resizeToAvoidBottomInset: false,
         child: Stack(
           children: [
             Column(
               children: [
-                const ConnectivityStatusIndicator(compact: true),
-                ?conflictBanner,
+                if (conflictBanner != null)
+                  SafeArea(bottom: false, child: conflictBanner),
                 Expanded(child: shellChild),
               ],
             ),
@@ -115,12 +118,13 @@ class AppShell extends ConsumerWidget {
 
     return FScaffold(
       childPad: false,
+      // Child screens own keyboard insets; see compact branch above.
+      resizeToAvoidBottomInset: false,
       sidebar: FSidebar(
         header: const Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: BrandMark(size: 32),
         ),
-        footer: const ConnectivityStatusIndicator(compact: false),
         children: [
           FSidebarGroup(
             children: [
