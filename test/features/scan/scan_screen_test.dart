@@ -275,6 +275,154 @@ void main() {
         expect(scannedId, 'IMN-2024-CAMERA');
       },
     );
+
+    testWidgets(
+      'shows in-progress feedback and disables submit while lookup is loading',
+      (tester) async {
+        var submitCount = 0;
+
+        await tester.pumpWidget(
+          ForuiTestWrapper(
+            child: FScaffold(
+              child: BarcodeScannerView(
+                lookupState: const TriageLookupLoading('IMN-2024-00042'),
+                onBarcodeScanned: (_) => submitCount++,
+                customCameraBuilder: (context, onScan) => const SizedBox(),
+              ),
+            ),
+          ),
+        );
+
+        final submitBtn = find.byKey(const Key('scanner_manual_submit_button'));
+        expect(tester.widget<FButton>(submitBtn).onPress, isNull);
+        expect(find.byType(FCircularProgress), findsWidgets);
+        expect(
+          find.byKey(const Key('scanner_status_feedback')),
+          findsOneWidget,
+        );
+        expect(find.text('Searching for IMN-2024-00042...'), findsOneWidget);
+        expect(find.text('Code captured · Looking up...'), findsOneWidget);
+
+        await tester.tap(submitBtn);
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(submitCount, 0);
+      },
+    );
+
+    testWidgets('shows completion feedback for found, not-found, and error', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          child: FScaffold(
+            child: BarcodeScannerView(
+              lookupState: TriageLookupFound(testTriage),
+              onBarcodeScanned: (_) {},
+              enableCameraOnSupportedPlatforms: false,
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.text('Scan & lookup complete · Aisyah Putri (IMN-2024-00042)'),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          child: FScaffold(
+            child: BarcodeScannerView(
+              lookupState: const TriageLookupNotFound('IMN-MISSING-99'),
+              onBarcodeScanned: (_) {},
+              enableCameraOnSupportedPlatforms: false,
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.text('Lookup complete · No record for IMN-MISSING-99'),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          child: FScaffold(
+            child: BarcodeScannerView(
+              lookupState: const TriageLookupError(message: 'Network error'),
+              onBarcodeScanned: (_) {},
+              enableCameraOnSupportedPlatforms: false,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Lookup failed · Network error'), findsOneWidget);
+    });
+
+    testWidgets(
+      'closes camera when scan lookup completes for both success and failure',
+      (tester) async {
+        Widget buildScanner(TriageLookupState state) {
+          return ForuiTestWrapper(
+            child: FScaffold(
+              child: BarcodeScannerView(
+                lookupState: state,
+                onBarcodeScanned: (_) {},
+                customCameraBuilder: (context, onScan) =>
+                    const SizedBox(key: Key('active_camera_viewfinder')),
+              ),
+            ),
+          );
+        }
+
+        // 1. Loading -> Found closes camera
+        await tester.pumpWidget(
+          buildScanner(const TriageLookupLoading('IMN-2024-00042')),
+        );
+        expect(
+          find.byKey(const Key('active_camera_viewfinder')),
+          findsOneWidget,
+        );
+
+        await tester.pumpWidget(buildScanner(TriageLookupFound(testTriage)));
+        expect(find.byKey(const Key('active_camera_viewfinder')), findsNothing);
+        expect(find.text('Use Camera'), findsOneWidget);
+
+        // 2. Re-open camera, then Loading -> NotFound closes camera
+        await tester.tap(find.byKey(const Key('scanner_camera_toggle_button')));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(
+          find.byKey(const Key('active_camera_viewfinder')),
+          findsOneWidget,
+        );
+
+        await tester.pumpWidget(
+          buildScanner(const TriageLookupLoading('IMN-MISSING-99')),
+        );
+        await tester.pumpWidget(
+          buildScanner(const TriageLookupNotFound('IMN-MISSING-99')),
+        );
+        expect(find.byKey(const Key('active_camera_viewfinder')), findsNothing);
+
+        // 3. Re-open camera, then Loading -> Error closes camera
+        await tester.tap(find.byKey(const Key('scanner_camera_toggle_button')));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(
+          find.byKey(const Key('active_camera_viewfinder')),
+          findsOneWidget,
+        );
+
+        await tester.pumpWidget(
+          buildScanner(const TriageLookupLoading('IMN-ERR-01')),
+        );
+        await tester.pumpWidget(
+          buildScanner(const TriageLookupError(message: 'Timeout')),
+        );
+        expect(find.byKey(const Key('active_camera_viewfinder')), findsNothing);
+      },
+    );
   });
 
   group('TriageSummaryCard rendering & actions', () {
@@ -504,6 +652,19 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Blood B'), findsOneWidget);
+      expect(
+        find.text('Scan & lookup complete · Aisyah Putri (IMN-2024-00042)'),
+        findsOneWidget,
+      );
+
+      // Compact layout order: scanner -> triage result -> recent children at bottom
+      final scannerY = tester.getTopLeft(find.byType(BarcodeScannerView)).dy;
+      final resultY = tester.getTopLeft(find.byType(TriageSummaryCard)).dy;
+      final recentY = tester
+          .getTopLeft(find.byType(RecentChildrenQuickPick))
+          .dy;
+      expect(scannerY, lessThan(resultY));
+      expect(resultY, lessThan(recentY));
     });
 
     testWidgets(

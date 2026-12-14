@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -57,6 +58,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         ? uri.pathSegments.last
         : trimmed;
 
+    // Sync the scanned ID into the manual input so the clinician sees what was scanned.
+    _manualController.text = idToLookup;
     ref.read(triageLookupProvider.notifier).lookup(idToLookup);
   }
 
@@ -68,6 +71,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     final triageState = ref.watch(triageLookupProvider);
+
+    ref.listen<TriageLookupState>(triageLookupProvider, (prev, next) {
+      if (prev is TriageLookupLoading && next is TriageLookupFound) {
+        HapticFeedback.lightImpact();
+      }
+    });
 
     return FScaffold(
       childPad: false,
@@ -155,10 +164,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             BarcodeScannerView(
               controller: _manualController,
               onBarcodeScanned: _onBarcodeScanned,
+              lookupState: triageState,
               customCameraBuilder: widget.customCameraBuilder,
               enableCameraOnSupportedPlatforms:
                   widget.enableCameraOnSupportedPlatforms,
             ),
+            const SizedBox(height: 20),
+            _buildTriageStateContent(context, triageState),
             const SizedBox(height: 20),
             RecentChildrenQuickPick(
               onSelectChild: (child) {
@@ -168,8 +180,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     .lookup(child.medicalRecordId);
               },
             ),
-            const SizedBox(height: 20),
-            _buildTriageStateContent(context, triageState),
           ],
         ),
       ),
@@ -203,6 +213,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           BarcodeScannerView(
                             controller: _manualController,
                             onBarcodeScanned: _onBarcodeScanned,
+                            lookupState: triageState,
                             customCameraBuilder: widget.customCameraBuilder,
                             enableCameraOnSupportedPlatforms:
                                 widget.enableCameraOnSupportedPlatforms,

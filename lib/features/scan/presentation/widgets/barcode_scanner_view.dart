@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../shared/providers/triage_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
 /// Callback signature when a barcode or QR code is detected or entered.
@@ -43,6 +44,7 @@ class BarcodeScannerView extends StatefulWidget {
   const BarcodeScannerView({
     super.key,
     required this.onBarcodeScanned,
+    this.lookupState = const TriageLookupIdle(),
     this.controller,
     this.initialManualId = '',
     this.enableCameraOnSupportedPlatforms = true,
@@ -52,6 +54,9 @@ class BarcodeScannerView extends StatefulWidget {
 
   /// Called when a code is scanned by camera or submitted via manual input.
   final BarcodeScannedCallback onBarcodeScanned;
+
+  /// Current triage lookup state used to display in-progress / completion feedback.
+  final TriageLookupState lookupState;
 
   /// Optional external controller so parent screens can sync or clear the input.
   final TextEditingController? controller;
@@ -102,6 +107,22 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
   }
 
   @override
+  void didUpdateWidget(covariant BarcodeScannerView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final wasLoading = oldWidget.lookupState is TriageLookupLoading;
+    final isCompleted =
+        widget.lookupState is TriageLookupFound ||
+        widget.lookupState is TriageLookupNotFound ||
+        widget.lookupState is TriageLookupError;
+    // Close the camera once a scan/lookup finishes (success or failure).
+    if (wasLoading && isCompleted && _cameraActive) {
+      _cameraController?.dispose();
+      _cameraController = null;
+      _cameraActive = false;
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // StatefulShellRoute.indexedStack disables TickerMode on inactive tabs.
@@ -140,14 +161,19 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
     super.dispose();
   }
 
+  bool get _isLoading => widget.lookupState is TriageLookupLoading;
+
   void _submitManual() {
+    if (_isLoading) return;
     widget.onBarcodeScanned(_textController.text.trim());
   }
 
   void _onDetect(BarcodeCapture capture) {
+    if (_isLoading) return;
     for (final barcode in capture.barcodes) {
       final rawValue = barcode.rawValue ?? barcode.displayValue;
       if (rawValue != null && rawValue.trim().isNotEmpty) {
+        HapticFeedback.mediumImpact();
         widget.onBarcodeScanned(rawValue.trim());
         break;
       }
@@ -275,6 +301,49 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                       ),
                     ),
                   ),
+                  // In-progress overlay when a scanned code is being looked up
+                  if (_isLoading)
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 12,
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: tokens.surfaceGlass,
+                            borderRadius: BorderRadius.circular(
+                              tokens.badgeRadius,
+                            ),
+                            border: Border.all(
+                              color: tokens.borderColor,
+                              width: tokens.borderWidth,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: FCircularProgress(size: .sm),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Code captured · Looking up...',
+                                style: theme.typography.body.xs.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.ink,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -327,20 +396,128 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                 height: 48,
                 child: FButton.icon(
                   key: const Key('scanner_manual_submit_button'),
-                  onPress: _submitManual,
+                  onPress: _isLoading ? null : _submitManual,
                   child: Semantics(
-                    label: 'Lookup Medical Record ID',
-                    child: Icon(
-                      FLucideIcons.search,
-                      size: 16,
-                      color: tokens.onPrimary,
-                    ),
+                    label: _isLoading
+                        ? 'Searching Medical Record ID'
+                        : 'Lookup Medical Record ID',
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: FCircularProgress(size: .sm),
+                          )
+                        : Icon(
+                            FLucideIcons.search,
+                            size: 16,
+                            color: tokens.onPrimary,
+                          ),
                   ),
                 ),
               ),
             ],
           ),
+          if (widget.lookupState is! TriageLookupIdle) ...[
+            const SizedBox(height: 12),
+            _ScannerStatusFeedback(lookupState: widget.lookupState),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Inline status strip showing whether a scan/search is in progress or complete.
+class _ScannerStatusFeedback extends StatelessWidget {
+  const _ScannerStatusFeedback({required this.lookupState});
+
+  final TriageLookupState lookupState;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final tokens = context.visualTokens;
+
+    final (
+      Color bg,
+      Color fg,
+      Widget leading,
+      String message,
+    ) = switch (lookupState) {
+      TriageLookupIdle() => (
+        tokens.surface,
+        tokens.ink,
+        const SizedBox.shrink(),
+        '',
+      ),
+      TriageLookupLoading(:final medicalRecordId) => (
+        tokens.skySoft,
+        tokens.skyText,
+        const SizedBox(
+          width: 16,
+          height: 16,
+          child: FCircularProgress(size: .sm),
+        ),
+        'Searching for $medicalRecordId...',
+      ),
+      TriageLookupFound(:final triage) => (
+        tokens.primarySoft,
+        tokens.primarySoftText,
+        Icon(
+          FLucideIcons.checkCircle2,
+          size: 16,
+          color: tokens.primarySoftText,
+        ),
+        'Scan & lookup complete · ${triage.name} (${triage.medicalRecordId})',
+      ),
+      TriageLookupNotFound(:final medicalRecordId) => (
+        tokens.ochreSoft,
+        tokens.warnText,
+        Icon(FLucideIcons.alertTriangle, size: 16, color: tokens.warnText),
+        'Lookup complete · No record for $medicalRecordId',
+      ),
+      TriageLookupError(:final message) => (
+        tokens.coralSoft,
+        tokens.crimson,
+        Icon(FLucideIcons.alertCircle, size: 16, color: tokens.crimson),
+        'Lookup failed · $message',
+      ),
+    };
+
+    if (lookupState is TriageLookupIdle) {
+      return const SizedBox.shrink();
+    }
+
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const Key('scanner_status_feedback'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(tokens.innerRadius),
+          border: Border.all(
+            color: tokens.borderColor,
+            width: tokens.borderWidth,
+          ),
+        ),
+        child: Row(
+          children: [
+            leading,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: theme.typography.body.xs.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
