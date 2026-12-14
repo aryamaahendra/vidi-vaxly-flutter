@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
+
 /// Central configuration for the application.
 ///
 /// Edit the values here to point to your backend.
@@ -86,4 +88,45 @@ class AppConfig {
   /// Network timeouts
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 10);
+
+  /// Validates that release builds do not ship with mock auth, cleartext HTTP,
+  /// or local/emulator loopback hosts.
+  static void validateForStartup({
+    bool isRelease = kReleaseMode,
+    String? baseUrl,
+    bool? mockAuth,
+  }) {
+    if (!isRelease) return;
+
+    final effectiveMockAuth = mockAuth ?? useMockAuth;
+    if (effectiveMockAuth) {
+      throw StateError(
+        'Release build misconfiguration: USE_MOCK_AUTH must not be enabled in release mode.',
+      );
+    }
+
+    final effectiveBaseUrl = (baseUrl ?? apiBaseUrl).trim();
+    final uri = Uri.tryParse(effectiveBaseUrl);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      throw StateError(
+        'Release build misconfiguration: API_BASE_URL ("$effectiveBaseUrl") is not a valid URL.',
+      );
+    }
+
+    if (uri.scheme.toLowerCase() != 'https') {
+      throw StateError(
+        'Release build misconfiguration: API_BASE_URL must use https:// in release mode (got "${uri.scheme}://").',
+      );
+    }
+
+    final host = uri.host.toLowerCase();
+    if (host == 'localhost' ||
+        host == '127.0.0.1' ||
+        host == '::1' ||
+        host == '10.0.2.2') {
+      throw StateError(
+        'Release build misconfiguration: API_BASE_URL must not point to local host "$host" in release mode.',
+      );
+    }
+  }
 }
