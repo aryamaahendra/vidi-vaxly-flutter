@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:my_app/core/auth/session_provider.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/features/scan/presentation/views/scan_screen.dart';
@@ -619,5 +620,68 @@ void main() {
         expect(find.text('Ready for Triage'), findsOneWidget);
       },
     );
+
+    testWidgets('scanner action buttons meet 48x48 minimum touch target', (
+      tester,
+    ) async {
+      final fakeRepo = FakeChildrenRepository(
+        triageResult: testTriage,
+        childrenList: testRecentChildren,
+      );
+
+      await tester.pumpWidget(
+        createTestWidget(
+          child: const ScanScreen(enableCameraOnSupportedPlatforms: false),
+          overrides: [
+            childrenRepositoryProvider.overrideWithValue(fakeRepo),
+            tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+            authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            sessionProvider.overrideWith(
+              () => TestSessionNotifier(
+                SessionAuthenticated(testUserWithFacility),
+              ),
+            ),
+          ],
+          width: 400,
+          height: 800,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final cameraBtnSize = tester.getSize(
+        find.byKey(const Key('scanner_camera_toggle_button')),
+      );
+      expect(cameraBtnSize.width, greaterThanOrEqualTo(48));
+      expect(cameraBtnSize.height, greaterThanOrEqualTo(48));
+
+      // Trigger a lookup so the "New Scan" reset button appears.
+      await tester.enterText(
+        find.byKey(const Key('scanner_manual_input_field')),
+        'IMN-2024-00042',
+      );
+      await tester.tap(find.byKey(const Key('scanner_manual_submit_button')));
+      await tester.pumpAndSettle();
+
+      final resetBtnSize = tester.getSize(
+        find.byKey(const Key('scan_screen_reset_appbar_button')),
+      );
+      expect(resetBtnSize.width, greaterThanOrEqualTo(48));
+      expect(resetBtnSize.height, greaterThanOrEqualTo(48));
+    });
+
+    test('cameraErrorMessageForCode maps error codes to distinct messages', () {
+      expect(
+        cameraErrorMessageForCode(MobileScannerErrorCode.permissionDenied),
+        contains('permission denied'),
+      );
+      expect(
+        cameraErrorMessageForCode(MobileScannerErrorCode.unsupported),
+        contains('unsupported'),
+      );
+      expect(
+        cameraErrorMessageForCode(MobileScannerErrorCode.genericError),
+        contains('failed to start'),
+      );
+    });
   });
 }

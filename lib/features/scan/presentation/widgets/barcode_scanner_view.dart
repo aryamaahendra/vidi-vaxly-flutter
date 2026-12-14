@@ -77,6 +77,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
   late final TextEditingController _textController;
   late final bool _ownsController;
   late final FocusNode _focusNode;
+  AppLifecycleListener? _lifecycleListener;
   MobileScannerController? _cameraController;
   late bool _cameraActive;
   String? _cameraError;
@@ -93,6 +94,20 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
     // Start camera active only when a custom test camera builder is injected;
     // otherwise wait for the clinician to tap "Use Camera" (matching ScannerPage).
     _cameraActive = widget.customCameraBuilder != null;
+
+    _lifecycleListener = AppLifecycleListener(
+      onInactive: _stopCamera,
+      onPause: _stopCamera,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // StatefulShellRoute.indexedStack disables TickerMode on inactive tabs.
+    if (!TickerMode.valuesOf(context).enabled) {
+      _stopCamera();
+    }
   }
 
   void _initCameraController() {
@@ -103,8 +118,20 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
     );
   }
 
+  void _stopCamera() {
+    if (!_cameraActive || widget.customCameraBuilder != null) return;
+    _cameraController?.dispose();
+    _cameraController = null;
+    if (mounted) {
+      setState(() {
+        _cameraActive = false;
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _lifecycleListener?.dispose();
     _cameraController?.dispose();
     if (_ownsController) {
       _textController.dispose();
@@ -226,7 +253,9 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                             _cameraController = null;
                             setState(() {
                               _cameraActive = false;
-                              _cameraError = 'Camera permission denied. Enter the Medical Record ID manually below.';
+                              _cameraError = cameraErrorMessageForCode(
+                                error.errorCode,
+                              );
                             });
                           }
                         });
@@ -336,7 +365,7 @@ class _ScannerCameraButton extends StatelessWidget {
       onPress: onPress,
       builder: (_, _, child) => child!,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 36),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: tokens.paper,
@@ -413,3 +442,17 @@ class _DashedRectPainter extends CustomPainter {
         oldDelegate.strokeWidth != strokeWidth;
   }
 }
+
+/// Maps [MobileScannerErrorCode] to an actionable clinician-facing fallback message.
+@visibleForTesting
+String cameraErrorMessageForCode(MobileScannerErrorCode code) => switch (code) {
+  MobileScannerErrorCode.permissionDenied =>
+    'Camera permission denied. Enter the Medical Record ID manually below.',
+  MobileScannerErrorCode.unsupported => 'Camera scanning is unsupported on this device. Enter the Medical Record ID manually below.',
+  MobileScannerErrorCode.controllerAlreadyInitialized ||
+  MobileScannerErrorCode.controllerDisposed ||
+  MobileScannerErrorCode.controllerUninitialized ||
+  MobileScannerErrorCode.controllerInitializing ||
+  MobileScannerErrorCode.controllerNotAttached ||
+  MobileScannerErrorCode.genericError => 'Camera failed to start. Try again or enter the Medical Record ID manually below.',
+};

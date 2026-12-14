@@ -104,7 +104,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             onPress: _resetScan,
             builder: (_, _, child) => child!,
             child: Container(
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: tokens.surface,
