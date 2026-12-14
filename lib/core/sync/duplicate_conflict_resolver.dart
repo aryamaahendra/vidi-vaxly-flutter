@@ -45,13 +45,41 @@ class DuplicateConflictResolver {
       }
 
       final wilayahMap = serverRecord['wilayah'] as Map<String, dynamic>?;
+      final serverClientId = serverRecord['clientId'] as String?;
+      final serverVersion = (serverRecord['version'] as num?)?.toInt();
+      final existingMatches =
+          await (db.select(db.cachedChildren)..where(
+                (t) =>
+                    t.serverId.equals(serverId) |
+                    t.localId.equals(serverId) |
+                    (serverClientId != null
+                        ? t.clientId.equals(serverClientId)
+                        : const Constant(false)),
+              ))
+              .get();
+      final existingChild =
+          existingMatches.where((r) => r.serverId == serverId).firstOrNull ??
+          existingMatches.where((r) => r.localId == serverId).firstOrNull ??
+          existingMatches.firstOrNull;
+      if (existingMatches.length > 1 && existingChild != null) {
+        final duplicateIds = existingMatches
+            .where((r) => r.localId != existingChild.localId)
+            .map((r) => r.localId)
+            .toList();
+        if (duplicateIds.isNotEmpty) {
+          await (db.delete(
+            db.cachedChildren,
+          )..where((t) => t.localId.isIn(duplicateIds))).go();
+        }
+      }
+
       await db
           .into(db.cachedChildren)
           .insertOnConflictUpdate(
             CachedChildrenCompanion.insert(
-              localId: serverId,
+              localId: existingChild?.localId ?? serverId,
               serverId: Value(serverId),
-              clientId: Value(serverRecord['clientId'] as String?),
+              clientId: Value(serverClientId ?? existingChild?.clientId),
               medicalRecordId: Value(
                 serverRecord['medicalRecordId'] as String?,
               ),
@@ -64,7 +92,7 @@ class DuplicateConflictResolver {
                 (serverRecord['wilayahId'] as String?) ??
                     (wilayahMap?['id'] as String?),
               ),
-              version: Value((serverRecord['version'] as num?)?.toInt() ?? 1),
+              version: Value(serverVersion ?? 1),
               isProvisional: const Value(false),
               rawJson: jsonEncode(serverRecord),
             ),
@@ -78,6 +106,15 @@ class DuplicateConflictResolver {
           final rawMap = ConflictResolver.decodeJsonMap(visit.rawJson);
           if (rawMap != null) {
             rawMap['childId'] = serverId;
+            final imms = rawMap['immunizations'];
+            if (imms is List) {
+              rawMap['immunizations'] = imms.map((e) {
+                if (e is Map<String, dynamic>) {
+                  return {...e, 'childId': serverId};
+                }
+                return e;
+              }).toList();
+            }
           }
           await (db.update(
             db.cachedVisits,
@@ -105,6 +142,9 @@ class DuplicateConflictResolver {
                 op,
                 targetServerId: Value(serverId),
                 targetClientId: const Value(null),
+                baseVersion: serverVersion != null
+                    ? Value(serverVersion)
+                    : const Value.absent(),
               ),
             );
             continue;
@@ -289,6 +329,7 @@ class DuplicateConflictResolver {
         }).toList();
       }
 
+      await _removeDosesFromCachedVisit(db, row, removedClientIds);
       await ConflictResolver.resubmitOutboxRow(db, row, payload: payload);
       await ConflictResolver.unblockDependentOps(db, row.userId);
     });
@@ -346,16 +387,74 @@ class DuplicateConflictResolver {
     });
   }
 
+  static Future<void> _removeDosesFromCachedVisit(
+    AppDatabase db,
+    SyncOutboxData row,
+    Set<String> removedClientIds,
+  ) async {
+    if (removedClientIds.isEmpty) return;
+    final visit =
+        await (db.select(db.cachedVisits)..where(
+              (t) =>
+                  (row.targetClientId != null
+                      ? t.clientId.equals(row.targetClientId!)
+                      : const Constant(false)) |
+                  (row.targetServerId != null
+                      ? t.serverId.equals(row.targetServerId!)
+                      : const Constant(false)),
+            ))
+            .getSingleOrNull();
+    if (visit == null) return;
+    final rawMap = ConflictResolver.decodeJsonMap(visit.rawJson);
+    if (rawMap == null) return;
+
+    final imms = rawMap['immunizations'];
+    if (imms is List) {
+      rawMap['immunizations'] = imms.where((e) {
+        if (e is Map<String, dynamic>) {
+          final id = e['id'] as String?;
+          final clientId = e['clientId'] as String?;
+          if ((id != null && removedClientIds.contains(id)) ||
+              (clientId != null && removedClientIds.contains(clientId))) {
+            return false;
+          }
+        }
+        return true;
+      }).toList();
+    }
+
+    final kipis = rawMap['kipiReports'];
+    if (kipis is List) {
+      rawMap['kipiReports'] = kipis.where((e) {
+        if (e is Map<String, dynamic>) {
+          final immRecordId = e['immunizationRecordId'] as String?;
+          final immClientId = e['immunizationClientId'] as String?;
+          if ((immRecordId != null && removedClientIds.contains(immRecordId)) ||
+              (immClientId != null && removedClientIds.contains(immClientId))) {
+            return false;
+          }
+        }
+        return true;
+      }).toList();
+    }
+
+    await (db.update(db.cachedVisits)
+          ..where((t) => t.localId.equals(visit.localId)))
+        .write(CachedVisitsCompanion(rawJson: Value(jsonEncode(rawMap))));
+  }
+
   static SyncOutboxCompanion _requeueIfDependencyFailed(
     SyncOutboxData op, {
     Value<String?> targetServerId = const Value.absent(),
     Value<String?> targetClientId = const Value.absent(),
+    Value<int?> baseVersion = const Value.absent(),
     Value<String> payloadJson = const Value.absent(),
   }) {
     final reset = op.status == OutboxStatus.dependencyFailed;
     return SyncOutboxCompanion(
       targetServerId: targetServerId,
       targetClientId: targetClientId,
+      baseVersion: baseVersion,
       payloadJson: payloadJson,
       status: reset ? const Value(OutboxStatus.pending) : const Value.absent(),
       errorCode: reset ? const Value(null) : const Value.absent(),

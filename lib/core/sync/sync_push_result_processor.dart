@@ -52,7 +52,8 @@ class SyncPushResultProcessor {
             status == OutboxStatus.rejected) {
           final error = res['error'] as Map<String, dynamic>?;
           final errorCode = error?['code'] as String?;
-          if (row.type == OutboxOpType.updateVisit &&
+          if ((row.type == OutboxOpType.updateVisit ||
+                  row.type == OutboxOpType.commitVisit) &&
               errorCode == SyncErrorCode.visitAlreadyCommitted) {
             await _reconcileAlreadyCommittedVisit(
               db,
@@ -236,15 +237,40 @@ class SyncPushResultProcessor {
             ..where((t) => t.targetClientId.equals(clientId)))
           .write(SyncOutboxCompanion(targetServerId: Value(serverId)));
 
-      await (db.update(db.cachedVisits)
-            ..where((t) => t.childClientId.equals(clientId)))
-          .write(CachedVisitsCompanion(childServerId: Value(serverId)));
+      final affectedVisits = await (db.select(
+        db.cachedVisits,
+      )..where((t) => t.childClientId.equals(clientId))).get();
+      for (final visit in affectedVisits) {
+        final visitRaw = _tryDecodeMap(visit.rawJson);
+        if (visitRaw != null) {
+          visitRaw['childId'] = serverId;
+          final imms = visitRaw['immunizations'];
+          if (imms is List) {
+            visitRaw['immunizations'] = imms.map((e) {
+              if (e is Map<String, dynamic>) {
+                return {...e, 'childId': serverId};
+              }
+              return e;
+            }).toList();
+          }
+        }
+        await (db.update(
+          db.cachedVisits,
+        )..where((t) => t.localId.equals(visit.localId))).write(
+          CachedVisitsCompanion(
+            childServerId: Value(serverId),
+            rawJson: visitRaw != null
+                ? Value(jsonEncode(visitRaw))
+                : const Value.absent(),
+          ),
+        );
+      }
 
       final queuedOps = await db.select(db.syncOutbox).get();
       for (final op in queuedOps) {
         if (op.operationId == row.operationId) continue;
-        final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
-        if (payload['childClientId'] == clientId) {
+        final payload = _tryDecodeMap(op.payloadJson);
+        if (payload != null && payload['childClientId'] == clientId) {
           payload.remove('childClientId');
           payload['childId'] = serverId;
           await (db.update(
@@ -254,6 +280,16 @@ class SyncPushResultProcessor {
           );
         }
       }
+    }
+
+    if (version != null) {
+      await _propagateBaseVersion(
+        db,
+        excludeOperationId: row.operationId,
+        targetClientId: clientId,
+        targetServerId: serverId ?? row.targetServerId,
+        version: version,
+      );
     }
   }
 
@@ -289,27 +325,54 @@ class SyncPushResultProcessor {
         rawMap['status'] = 'COMMITTED';
       }
 
-      if (immIdMap.isNotEmpty) {
+      if (serverId != null || immIdMap.isNotEmpty) {
         final imms = rawMap['immunizations'];
         if (imms is List) {
           rawMap['immunizations'] = imms.map((e) {
             if (e is Map<String, dynamic>) {
-              final oldId = e['id'] as String?;
-              if (oldId != null && immIdMap.containsKey(oldId)) {
-                return {...e, 'id': immIdMap[oldId]};
+              final updated = Map<String, dynamic>.from(e);
+              if (serverId != null) {
+                updated['visitId'] = serverId;
               }
+              final oldId = updated['id'] as String?;
+              if (oldId != null && immIdMap.containsKey(oldId)) {
+                updated['id'] = immIdMap[oldId];
+              }
+              return updated;
             }
             return e;
           }).toList();
+        }
+        final growth = rawMap['growthMeasurement'];
+        if (serverId != null && growth is Map<String, dynamic>) {
+          rawMap['growthMeasurement'] = {...growth, 'visitId': serverId};
         }
         final kipis = rawMap['kipiReports'];
         if (kipis is List) {
           rawMap['kipiReports'] = kipis.map((e) {
             if (e is Map<String, dynamic>) {
-              final oldImmId = e['immunizationRecordId'] as String?;
-              if (oldImmId != null && immIdMap.containsKey(oldImmId)) {
-                return {...e, 'immunizationRecordId': immIdMap[oldImmId]};
+              final updated = Map<String, dynamic>.from(e);
+              if (serverId != null) {
+                updated['visitId'] = serverId;
               }
+              final oldImmId = updated['immunizationRecordId'] as String?;
+              if (oldImmId != null && immIdMap.containsKey(oldImmId)) {
+                updated['immunizationRecordId'] = immIdMap[oldImmId];
+              }
+              final immRecord = updated['immunizationRecord'];
+              if (immRecord is Map<String, dynamic>) {
+                final recId = immRecord['id'] as String?;
+                final mappedId =
+                    (recId != null ? immIdMap[recId] : null) ??
+                    (oldImmId != null ? immIdMap[oldImmId] : null);
+                if (mappedId != null) {
+                  updated['immunizationRecord'] = {
+                    ...immRecord,
+                    'id': mappedId,
+                  };
+                }
+              }
+              return updated;
             }
             return e;
           }).toList();
@@ -380,5 +443,54 @@ class SyncPushResultProcessor {
         }
       }
     }
+
+    if (version != null) {
+      await _propagateBaseVersion(
+        db,
+        excludeOperationId: row.operationId,
+        targetClientId: clientId,
+        targetServerId: serverId ?? row.targetServerId,
+        version: version,
+      );
+    }
+  }
+
+  static Future<void> _propagateBaseVersion(
+    AppDatabase db, {
+    required String excludeOperationId,
+    required String? targetClientId,
+    required String? targetServerId,
+    required int version,
+  }) async {
+    if ((targetClientId == null || targetClientId.isEmpty) &&
+        (targetServerId == null || targetServerId.isEmpty)) {
+      return;
+    }
+    await (db.update(db.syncOutbox)..where(
+          (t) =>
+              t.operationId.equals(excludeOperationId).not() &
+              t.status.isIn(const [
+                OutboxStatus.pending,
+                OutboxStatus.dependencyFailed,
+                OutboxStatus.conflict,
+              ]) &
+              ((targetClientId != null && targetClientId.isNotEmpty
+                      ? t.targetClientId.equals(targetClientId)
+                      : const Constant(false)) |
+                  (targetServerId != null && targetServerId.isNotEmpty
+                      ? t.targetServerId.equals(targetServerId)
+                      : const Constant(false))),
+        ))
+        .write(SyncOutboxCompanion(baseVersion: Value(version)));
+  }
+
+  static Map<String, dynamic>? _tryDecodeMap(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {}
+    return null;
   }
 }

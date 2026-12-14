@@ -38,6 +38,7 @@ class ConflictResolver {
         payload: updatedPayload,
         baseVersion: serverVersion,
       );
+      await _propagateBaseVersion(db, row, serverVersion);
       await unblockDependentOps(db, row.userId);
     });
   }
@@ -62,6 +63,92 @@ class ConflictResolver {
       await (db.delete(
         db.syncOutbox,
       )..where((t) => t.seq.equals(row.seq))).go();
+      final serverVersion = (serverRecord?['version'] as num?)?.toInt();
+      if (serverVersion != null) {
+        await _propagateBaseVersion(db, row, serverVersion);
+      }
+      await unblockDependentOps(db, row.userId);
+    });
+  }
+
+  /// Discards any conflicted, rejected, or stuck outbox operation, cleans up
+  /// any provisional local record or restores `serverRecordJson` when present,
+  /// and unblocks eligible downstream operations.
+  static Future<void> discardOutboxOperation(
+    AppDatabase db, {
+    required String operationId,
+  }) async {
+    await db.transaction(() async {
+      final row = await requireOutboxRow(db, operationId);
+      await (db.delete(
+        db.syncOutbox,
+      )..where((t) => t.seq.equals(row.seq))).go();
+
+      if (row.type == OutboxOpType.createChild &&
+          row.targetClientId != null &&
+          row.targetClientId!.isNotEmpty) {
+        final childClientId = row.targetClientId!;
+        await (db.delete(db.cachedChildren)..where(
+              (t) =>
+                  (t.clientId.equals(childClientId) |
+                      t.localId.equals(childClientId)) &
+                  t.isProvisional.equals(true),
+            ))
+            .go();
+
+        final provisionalVisits =
+            await (db.select(db.cachedVisits)..where(
+                  (t) =>
+                      t.childClientId.equals(childClientId) &
+                      t.serverId.isNull(),
+                ))
+                .get();
+        final discardedVisitClientIds = provisionalVisits
+            .map((v) => v.clientId)
+            .whereType<String>()
+            .toSet();
+        if (provisionalVisits.isNotEmpty) {
+          await (db.delete(db.cachedVisits)..where(
+                (t) => t.localId.isIn(provisionalVisits.map((v) => v.localId)),
+              ))
+              .go();
+        }
+
+        await _rejectDependentOpsForDiscardedParent(
+          db,
+          userId: row.userId,
+          discardedChildClientId: childClientId,
+          discardedVisitClientIds: discardedVisitClientIds,
+        );
+      } else if (row.type == OutboxOpType.createVisit &&
+          row.targetClientId != null &&
+          row.targetClientId!.isNotEmpty) {
+        final visitClientId = row.targetClientId!;
+        await (db.delete(db.cachedVisits)..where(
+              (t) =>
+                  (t.clientId.equals(visitClientId) |
+                      t.localId.equals(visitClientId)) &
+                  t.serverId.isNull(),
+            ))
+            .go();
+
+        await _rejectDependentOpsForDiscardedParent(
+          db,
+          userId: row.userId,
+          discardedVisitClientIds: {visitClientId},
+        );
+      } else {
+        final serverRecord = decodeJsonMap(row.serverRecordJson);
+        if (serverRecord != null) {
+          if (row.type == OutboxOpType.updateChild) {
+            await _adoptServerChild(db, row, serverRecord);
+          } else if (row.type == OutboxOpType.updateVisit ||
+              row.type == OutboxOpType.commitVisit) {
+            await _adoptServerVisit(db, row, serverRecord);
+          }
+        }
+      }
+
       await unblockDependentOps(db, row.userId);
     });
   }
@@ -166,19 +253,160 @@ class ConflictResolver {
   }
 
   static Future<void> unblockDependentOps(AppDatabase db, String userId) async {
+    final blockingRows =
+        await (db.select(db.syncOutbox)..where(
+              (t) =>
+                  t.userId.equals(userId) &
+                  (t.status.equals(OutboxStatus.conflict) |
+                      t.status.equals(OutboxStatus.rejected)),
+            ))
+            .get();
+
+    final blockedIds = <String>{};
+    for (final row in blockingRows) {
+      if (row.targetClientId != null && row.targetClientId!.isNotEmpty) {
+        blockedIds.add(row.targetClientId!);
+      }
+      if (row.targetServerId != null && row.targetServerId!.isNotEmpty) {
+        blockedIds.add(row.targetServerId!);
+      }
+      final payload = decodeJsonMap(row.payloadJson);
+      if (payload != null) {
+        final childClientId = payload['childClientId'];
+        if (childClientId is String && childClientId.isNotEmpty) {
+          blockedIds.add(childClientId);
+        }
+        final visitClientId = payload['visitClientId'];
+        if (visitClientId is String && visitClientId.isNotEmpty) {
+          blockedIds.add(visitClientId);
+        }
+      }
+    }
+
+    final depRows =
+        await (db.select(db.syncOutbox)
+              ..where(
+                (t) =>
+                    t.userId.equals(userId) &
+                    t.status.equals(OutboxStatus.dependencyFailed),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.seq)]))
+            .get();
+
+    for (final dep in depRows) {
+      if (_referencesAnyId(dep, blockedIds)) {
+        if (dep.targetClientId != null && dep.targetClientId!.isNotEmpty) {
+          blockedIds.add(dep.targetClientId!);
+        }
+        if (dep.targetServerId != null && dep.targetServerId!.isNotEmpty) {
+          blockedIds.add(dep.targetServerId!);
+        }
+        continue;
+      }
+
+      await (db.update(
+        db.syncOutbox,
+      )..where((t) => t.seq.equals(dep.seq))).write(
+        const SyncOutboxCompanion(
+          status: Value(OutboxStatus.pending),
+          errorCode: Value(null),
+          errorMessage: Value(null),
+          nextRetryAt: Value(null),
+        ),
+      );
+    }
+  }
+
+  static bool _referencesAnyId(SyncOutboxData row, Set<String> ids) {
+    if (ids.isEmpty) return false;
+    if (row.targetClientId != null && ids.contains(row.targetClientId)) {
+      return true;
+    }
+    if (row.targetServerId != null && ids.contains(row.targetServerId)) {
+      return true;
+    }
+    final payload = decodeJsonMap(row.payloadJson);
+    if (payload == null) return false;
+    for (final key in const [
+      'childClientId',
+      'visitClientId',
+      'childId',
+      'visitId',
+    ]) {
+      final ref = payload[key];
+      if (ref is String && ids.contains(ref)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static Future<void> _propagateBaseVersion(
+    AppDatabase db,
+    SyncOutboxData sourceRow,
+    int version,
+  ) async {
+    final hasClientId =
+        sourceRow.targetClientId != null &&
+        sourceRow.targetClientId!.isNotEmpty;
+    final hasServerId =
+        sourceRow.targetServerId != null &&
+        sourceRow.targetServerId!.isNotEmpty;
+    if (!hasClientId && !hasServerId) return;
+
     await (db.update(db.syncOutbox)..where(
           (t) =>
-              t.userId.equals(userId) &
-              t.status.equals(OutboxStatus.dependencyFailed),
+              t.seq.equals(sourceRow.seq).not() &
+              t.status.isIn(const [
+                OutboxStatus.pending,
+                OutboxStatus.dependencyFailed,
+                OutboxStatus.conflict,
+              ]) &
+              ((hasClientId
+                      ? t.targetClientId.equals(sourceRow.targetClientId!)
+                      : const Constant(false)) |
+                  (hasServerId
+                      ? t.targetServerId.equals(sourceRow.targetServerId!)
+                      : const Constant(false))),
         ))
-        .write(
+        .write(SyncOutboxCompanion(baseVersion: Value(version)));
+  }
+
+  static Future<void> _rejectDependentOpsForDiscardedParent(
+    AppDatabase db, {
+    required String userId,
+    String? discardedChildClientId,
+    Set<String> discardedVisitClientIds = const {},
+  }) async {
+    final ids = <String>{
+      if (discardedChildClientId != null && discardedChildClientId.isNotEmpty)
+        discardedChildClientId,
+      ...discardedVisitClientIds,
+    };
+    if (ids.isEmpty) return;
+
+    final userOps =
+        await (db.select(db.syncOutbox)
+              ..where((t) => t.userId.equals(userId))
+              ..orderBy([(t) => OrderingTerm.asc(t.seq)]))
+            .get();
+    for (final op in userOps) {
+      if (_referencesAnyId(op, ids)) {
+        if (op.targetClientId != null && op.targetClientId!.isNotEmpty) {
+          ids.add(op.targetClientId!);
+        }
+        await (db.update(
+          db.syncOutbox,
+        )..where((t) => t.seq.equals(op.seq))).write(
           const SyncOutboxCompanion(
-            status: Value(OutboxStatus.pending),
-            errorCode: Value(null),
-            errorMessage: Value(null),
+            status: Value(OutboxStatus.rejected),
+            errorCode: Value('PARENT_DISCARDED'),
+            errorMessage: Value('Parent record creation was discarded'),
             nextRetryAt: Value(null),
           ),
         );
+      }
+    }
   }
 
   static Map<String, dynamic>? decodeJsonMap(String? raw) {
@@ -215,6 +443,15 @@ class ConflictResolver {
       final rawMap = decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
       rawMap.addAll(updatedPayload);
       rawMap['version'] = serverVersion;
+      final wilayahId = updatedPayload['wilayahId'] as String?;
+      if (wilayahId != null && wilayahId.isNotEmpty) {
+        final wilayah = await (db.select(
+          db.cachedWilayah,
+        )..where((t) => t.id.equals(wilayahId))).getSingleOrNull();
+        if (wilayah != null) {
+          rawMap['wilayah'] = {'id': wilayah.id, 'name': wilayah.name};
+        }
+      }
       final nextName =
           (updatedPayload['name'] as String?) ??
           (updatedPayload['fullName'] as String?) ??
@@ -225,9 +462,7 @@ class ConflictResolver {
         CachedChildrenCompanion(
           fullName: Value(nextName),
           nik: Value((updatedPayload['nik'] as String?) ?? existing.nik),
-          wilayahId: Value(
-            (updatedPayload['wilayahId'] as String?) ?? existing.wilayahId,
-          ),
+          wilayahId: Value(wilayahId ?? existing.wilayahId),
           version: Value(serverVersion),
           rawJson: Value(jsonEncode(rawMap)),
         ),
@@ -236,7 +471,16 @@ class ConflictResolver {
       final existing = await _findCachedVisit(db, row);
       if (existing == null) return;
       final rawMap = decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
-      rawMap.addAll(updatedPayload);
+      // Only merge scalar DTO-compatible fields; immunizations/growth/kipi in
+      // update_visit payloads are request input shapes, not full DTOs.
+      if (updatedPayload['visitDate'] is String) {
+        rawMap['visitDate'] = updatedPayload['visitDate'];
+      }
+      if (updatedPayload['clearTemperature'] == true) {
+        rawMap.remove('temperature');
+      } else if (updatedPayload.containsKey('temperature')) {
+        rawMap['temperature'] = updatedPayload['temperature'];
+      }
       rawMap['version'] = serverVersion;
       await (db.update(
         db.cachedVisits,
@@ -245,6 +489,21 @@ class ConflictResolver {
           visitDate: Value(
             (updatedPayload['visitDate'] as String?) ?? existing.visitDate,
           ),
+          version: Value(serverVersion),
+          rawJson: Value(jsonEncode(rawMap)),
+        ),
+      );
+    } else if (row.type == OutboxOpType.commitVisit) {
+      final existing = await _findCachedVisit(db, row);
+      if (existing == null) return;
+      final rawMap = decodeJsonMap(existing.rawJson) ?? <String, dynamic>{};
+      rawMap['status'] = 'COMMITTED';
+      rawMap['version'] = serverVersion;
+      await (db.update(
+        db.cachedVisits,
+      )..where((t) => t.localId.equals(existing.localId))).write(
+        CachedVisitsCompanion(
+          status: const Value('COMMITTED'),
           version: Value(serverVersion),
           rawJson: Value(jsonEncode(rawMap)),
         ),

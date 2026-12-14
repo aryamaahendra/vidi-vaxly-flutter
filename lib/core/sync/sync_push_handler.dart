@@ -52,8 +52,10 @@ class SyncPushHandler {
         ))
         .write(const SyncOutboxCompanion(status: Value(OutboxStatus.pending)));
 
+    final blockedIds = <String>{};
+
     while (true) {
-      final blockedClientIds = await _loadBlockedClientIds(db, userId);
+      blockedIds.addAll(await _loadBlockedIds(db, userId, now));
       final eligible = <SyncOutboxData>[];
       var exhausted = false;
 
@@ -79,10 +81,17 @@ class SyncPushHandler {
 
         for (final row in rows) {
           lastSeq = row.seq;
-          if (!_isBlockedByUpstream(row, blockedClientIds)) {
-            eligible.add(row);
-            if (eligible.length == pageLimit) break;
+          if (_isBlockedByUpstream(row, blockedIds)) {
+            if (row.targetClientId != null && row.targetClientId!.isNotEmpty) {
+              blockedIds.add(row.targetClientId!);
+            }
+            if (row.targetServerId != null && row.targetServerId!.isNotEmpty) {
+              blockedIds.add(row.targetServerId!);
+            }
+            continue;
           }
+          eligible.add(row);
+          if (eligible.length == pageLimit) break;
         }
 
         if (rows.length < pageLimit && eligible.length < pageLimit) {
@@ -95,19 +104,37 @@ class SyncPushHandler {
         break;
       }
 
-      final operations = eligible.map((row) {
-        final payload = jsonDecode(row.payloadJson) as Map<String, dynamic>;
-        return <String, dynamic>{
+      final validBatch = <SyncOutboxData>[];
+      final operations = <Map<String, dynamic>>[];
+      for (final row in eligible) {
+        final payload = _tryDecodePayload(row.payloadJson);
+        if (payload == null) {
+          await _markRowRejected(
+            db,
+            row.operationId,
+            errorCode: 'INVALID_PAYLOAD',
+            errorMessage: 'Corrupt local operation payload',
+          );
+          mutated = true;
+          continue;
+        }
+        validBatch.add(row);
+        operations.add(<String, dynamic>{
           'operationId': row.operationId,
           'type': row.type,
           if (row.targetClientId != null) 'clientId': row.targetClientId,
           if (row.targetServerId != null) 'targetId': row.targetServerId,
           if (row.baseVersion != null) 'baseVersion': row.baseVersion,
           'payload': payload,
-        };
-      }).toList();
+        });
+      }
 
-      await _markBatchStatus(db, eligible, OutboxStatus.inFlight);
+      if (validBatch.isEmpty) {
+        if (exhausted) break;
+        continue;
+      }
+
+      await _markBatchStatus(db, validBatch, OutboxStatus.inFlight);
       onBatchInFlight?.call();
 
       try {
@@ -122,7 +149,7 @@ class SyncPushHandler {
 
         final reconciled = await SyncPushResultProcessor.processResults(
           db,
-          eligible,
+          validBatch,
           results,
         );
         mutated = true;
@@ -133,14 +160,20 @@ class SyncPushHandler {
         }
       } on DioException catch (e) {
         final statusCode = e.response?.statusCode ?? 0;
-        if (isNetworkOrTimeoutError(e) || statusCode >= 500) {
-          await _scheduleBackoff(db, eligible);
+        if (isNetworkOrTimeoutError(e) ||
+            statusCode >= 500 ||
+            statusCode == 408 ||
+            statusCode == 429) {
+          await _scheduleBackoff(db, validBatch);
+        } else if (statusCode >= 400 && statusCode < 500 && statusCode != 401) {
+          final message = _extractDioErrorMessage(e, statusCode);
+          await _markBatchRejected(db, validBatch, message);
         } else {
-          await _markBatchStatus(db, eligible, OutboxStatus.pending);
+          await _markBatchStatus(db, validBatch, OutboxStatus.pending);
         }
         rethrow;
       } catch (_) {
-        await _markBatchStatus(db, eligible, OutboxStatus.pending);
+        await _markBatchStatus(db, validBatch, OutboxStatus.pending);
         rethrow;
       }
     }
@@ -161,45 +194,126 @@ class SyncPushHandler {
         .write(SyncOutboxCompanion(status: Value(status)));
   }
 
-  static Future<Set<String>> _loadBlockedClientIds(
+  static Future<void> _markRowRejected(
+    AppDatabase db,
+    String operationId, {
+    String? errorCode,
+    required String errorMessage,
+  }) async {
+    await (db.update(
+      db.syncOutbox,
+    )..where((t) => t.operationId.equals(operationId))).write(
+      SyncOutboxCompanion(
+        status: const Value(OutboxStatus.rejected),
+        errorCode: Value(errorCode),
+        errorMessage: Value(errorMessage),
+      ),
+    );
+  }
+
+  static Future<void> _markBatchRejected(
+    AppDatabase db,
+    List<SyncOutboxData> batch,
+    String errorMessage,
+  ) async {
+    final opIds = batch.map((r) => r.operationId).toList();
+    await (db.update(
+      db.syncOutbox,
+    )..where((t) => t.operationId.isIn(opIds))).write(
+      SyncOutboxCompanion(
+        status: const Value(OutboxStatus.rejected),
+        errorMessage: Value(errorMessage),
+      ),
+    );
+  }
+
+  static String _extractDioErrorMessage(DioException e, int statusCode) {
+    final data = e.response?.data;
+    if (data is Map<String, dynamic>) {
+      final nestedError = data['error'];
+      if (nestedError is Map<String, dynamic>) {
+        final msg = nestedError['message'] as String?;
+        if (msg != null && msg.isNotEmpty) return msg;
+      }
+      final msg = data['message'] as String?;
+      if (msg != null && msg.isNotEmpty) return msg;
+    }
+    return 'Server rejected operation (HTTP $statusCode)';
+  }
+
+  static Map<String, dynamic>? _tryDecodePayload(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<Set<String>> _loadBlockedIds(
     AppDatabase db,
     String userId,
+    DateTime now,
   ) async {
-    final conflictedRows =
+    final blockingRows =
         await (db.select(db.syncOutbox)..where(
               (t) =>
                   t.userId.equals(userId) &
-                  (t.status.equals(OutboxStatus.conflict) |
-                      t.status.equals(OutboxStatus.rejected)),
+                  (t.status.isIn(const [
+                        OutboxStatus.conflict,
+                        OutboxStatus.rejected,
+                        OutboxStatus.dependencyFailed,
+                      ]) |
+                      (t.status.equals(OutboxStatus.pending) &
+                          t.nextRetryAt.isNotNull() &
+                          t.nextRetryAt.isBiggerThanValue(now))),
             ))
             .get();
 
     final blocked = <String>{};
-    for (final row in conflictedRows) {
+    for (final row in blockingRows) {
       if (row.targetClientId != null && row.targetClientId!.isNotEmpty) {
         blocked.add(row.targetClientId!);
+      }
+      if (row.targetServerId != null && row.targetServerId!.isNotEmpty) {
+        blocked.add(row.targetServerId!);
+      }
+      final payload = _tryDecodePayload(row.payloadJson);
+      if (payload != null) {
+        final childClientId = payload['childClientId'];
+        if (childClientId is String && childClientId.isNotEmpty) {
+          blocked.add(childClientId);
+        }
+        final visitClientId = payload['visitClientId'];
+        if (visitClientId is String && visitClientId.isNotEmpty) {
+          blocked.add(visitClientId);
+        }
       }
     }
     return blocked;
   }
 
-  static bool _isBlockedByUpstream(
-    SyncOutboxData row,
-    Set<String> blockedClientIds,
-  ) {
-    if (blockedClientIds.isEmpty) return false;
-    if (row.targetClientId != null &&
-        blockedClientIds.contains(row.targetClientId)) {
+  static bool _isBlockedByUpstream(SyncOutboxData row, Set<String> blockedIds) {
+    if (blockedIds.isEmpty) return false;
+    if (row.targetClientId != null && blockedIds.contains(row.targetClientId)) {
       return true;
     }
-    final payload = jsonDecode(row.payloadJson) as Map<String, dynamic>;
-    final childClientId = payload['childClientId'] as String?;
-    if (childClientId != null && blockedClientIds.contains(childClientId)) {
+    if (row.targetServerId != null && blockedIds.contains(row.targetServerId)) {
       return true;
     }
-    final visitClientId = payload['visitClientId'] as String?;
-    if (visitClientId != null && blockedClientIds.contains(visitClientId)) {
-      return true;
+    final payload = _tryDecodePayload(row.payloadJson);
+    if (payload == null) return false;
+    for (final key in const [
+      'childClientId',
+      'visitClientId',
+      'childId',
+      'visitId',
+    ]) {
+      final ref = payload[key];
+      if (ref is String && blockedIds.contains(ref)) {
+        return true;
+      }
     }
     return false;
   }

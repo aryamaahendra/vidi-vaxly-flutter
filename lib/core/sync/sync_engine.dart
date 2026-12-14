@@ -21,6 +21,8 @@ import 'sync_state.dart';
 class SyncEngine extends Notifier<SyncEngineState> {
   static const Duration _resumeDebounce = Duration(seconds: 5);
   Future<void>? _inFlightSync;
+  bool _inFlightBootstrap = false;
+  bool _resyncRequested = false;
   DateTime? _lastResumeTrigger;
   int _noticeSeq = 0;
 
@@ -56,7 +58,18 @@ class SyncEngine extends Notifier<SyncEngineState> {
 
   /// Triggers an initial bootstrap pull (e.g. after login) when online.
   Future<void> triggerBootstrap() async {
-    await syncNow();
+    if (_inFlightSync != null) {
+      while (_inFlightSync != null) {
+        await _inFlightSync;
+      }
+      return;
+    }
+    _inFlightBootstrap = true;
+    try {
+      await syncNow();
+    } finally {
+      _inFlightBootstrap = false;
+    }
   }
 
   /// Debounced trigger for app foreground resume.
@@ -80,7 +93,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
         .where(
           (r) =>
               r.status == OutboxStatus.pending ||
-              r.status == OutboxStatus.inFlight,
+              r.status == OutboxStatus.inFlight ||
+              r.status == OutboxStatus.dependencyFailed,
         )
         .length;
     final conflicts = rows
@@ -97,15 +111,33 @@ class SyncEngine extends Notifier<SyncEngineState> {
   /// Triggers a manual or automatic push-then-pull sync.
   Future<void> syncNow() async {
     if (_inFlightSync != null) {
-      await _inFlightSync;
+      if (!_inFlightBootstrap) {
+        _resyncRequested = true;
+      }
+      while (_inFlightSync != null) {
+        await _inFlightSync;
+      }
       return;
     }
-    final future = _runSync();
+    final future = _runSyncLoop();
     _inFlightSync = future;
     try {
       await future;
     } finally {
       _inFlightSync = null;
+    }
+  }
+
+  Future<void> _runSyncLoop() async {
+    do {
+      _resyncRequested = false;
+      await _runSync();
+    } while (_resyncRequested && ref.mounted);
+  }
+
+  Future<void> _waitForInFlightSync() async {
+    while (_inFlightSync != null) {
+      await _inFlightSync;
     }
   }
 
@@ -193,6 +225,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
   /// Resets `dependency_failed` or backoff-delayed outbox items to `pending`
   /// and triggers an immediate sync.
   Future<void> retryOutbox() async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await (db.update(db.syncOutbox)..where(
           (t) =>
@@ -202,6 +236,7 @@ class SyncEngine extends Notifier<SyncEngineState> {
         .write(
           const SyncOutboxCompanion(
             status: Value(OutboxStatus.pending),
+            retryCount: Value(0),
             nextRetryAt: Value(null),
           ),
         );
@@ -216,6 +251,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
     required Map<String, dynamic> updatedPayload,
     required int serverVersion,
   }) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await ConflictResolver.resolveVersionConflictKeepMerged(
       db,
@@ -231,6 +268,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
   Future<void> resolveVersionConflictDiscardLocal({
     required String operationId,
   }) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await ConflictResolver.resolveVersionConflictDiscardLocal(
       db,
@@ -239,11 +278,22 @@ class SyncEngine extends Notifier<SyncEngineState> {
     await _afterConflictResolved();
   }
 
+  /// Discards any conflicted, rejected, or stuck outbox operation.
+  Future<void> discardOutboxOperation({required String operationId}) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
+    final db = ref.read(appDatabaseProvider);
+    await ConflictResolver.discardOutboxOperation(db, operationId: operationId);
+    await _afterConflictResolved();
+  }
+
   /// Resolves a `DUPLICATE_CHILD_NIK` by linking to the existing server Child
   /// and atomically rewiring queued downstream operations.
   Future<void> resolveDuplicateChildNikLinkExisting({
     required String operationId,
   }) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await ConflictResolver.resolveDuplicateChildNikLinkExisting(
       db,
@@ -258,6 +308,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
     required String operationId,
     required String newNik,
   }) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await ConflictResolver.resolveDuplicateChildNikEditNik(
       db,
@@ -272,6 +324,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
   Future<void> resolveDuplicateGuardianNikLinkExisting({
     required String operationId,
   }) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await ConflictResolver.resolveDuplicateGuardianNikLinkExisting(
       db,
@@ -286,6 +340,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
     required String operationId,
     required String newNik,
   }) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await ConflictResolver.resolveDuplicateGuardianNikEditNik(
       db,
@@ -301,6 +357,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
     required String operationId,
     required List<int> indicesToRemove,
   }) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await ConflictResolver.resolveDuplicateDoseRemove(
       db,
@@ -315,6 +373,8 @@ class SyncEngine extends Notifier<SyncEngineState> {
   Future<void> resolveDuplicateDoseOverride({
     required String operationId,
   }) async {
+    await _waitForInFlightSync();
+    if (!ref.mounted) return;
     final db = ref.read(appDatabaseProvider);
     await ConflictResolver.resolveDuplicateDoseOverride(
       db,
