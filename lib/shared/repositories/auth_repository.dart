@@ -42,6 +42,7 @@ class AuthRepository {
   Future<SignInResponse> login({
     required String email,
     required String password,
+    bool persistToken = true,
   }) async {
     String? savedToken;
     try {
@@ -57,18 +58,25 @@ class AuthRepository {
 
       final signInResponse = SignInResponse.fromJson(data);
       savedToken = signInResponse.token;
-      await tokenStorage.saveToken(savedToken);
+      if (persistToken) {
+        await tokenStorage.saveToken(savedToken);
+      }
 
       // Immediately hydrate user profile and facility assignments via /me
       // login() tears down the session itself on any failure, so skip the
       // validator's own logout (avoids a duplicate sign-out call).
-      final hydratedUser = await _fetchCurrentUser(revokeIfIneligible: false);
+      final hydratedUser = await _fetchCurrentUser(
+        revokeIfIneligible: false,
+        authorizationToken: persistToken ? null : savedToken,
+      );
       return SignInResponse(token: savedToken, user: hydratedUser);
     } catch (e) {
       if (savedToken != null) {
         // Always roll back, even on a real HTTP 403 from /me.
         await _bestEffortSignOut(savedToken);
-        await tokenStorage.clearToken();
+        if (persistToken) {
+          await tokenStorage.clearToken();
+        }
       }
       if (e is AppException) rethrow;
       if (e is DioException) throw _mapDioException(e);
@@ -84,10 +92,15 @@ class AuthRepository {
 
   Future<CurrentUser> _fetchCurrentUser({
     required bool revokeIfIneligible,
+    String? authorizationToken,
   }) async {
     try {
+      final options = authorizationToken != null
+          ? Options(headers: {'Authorization': 'Bearer $authorizationToken'})
+          : null;
       final response = await _requireApiClient.dio.get<Map<String, dynamic>>(
         AppConfig.authMeEndpoint,
+        options: options,
       );
 
       final data = response.data;
@@ -127,6 +140,12 @@ class AuthRepository {
   Future<void> logout() async {
     await _bestEffortSignOut();
     await tokenStorage.clearToken();
+  }
+
+  /// Best-effort server-side revocation for an in-memory [token] without
+  /// touching [tokenStorage].
+  Future<void> revokeSessionToken(String token) async {
+    await _bestEffortSignOut(token);
   }
 
   /// Check server health via `GET /api/health`.

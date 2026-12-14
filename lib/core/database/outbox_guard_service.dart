@@ -31,13 +31,22 @@ class OutboxGuardService {
     return database.getPendingOutboxCount();
   }
 
+  /// Returns the `userId` of the last local database owner, checking
+  /// `sync_outbox`, `sync_states`, and the cached user snapshot.
+  Future<String?> getLastOwnerUserId() async {
+    final dbOwner = await database.getOutboxOwnerUserId();
+    if (dbOwner != null) return dbOwner;
+    final snapshot = await tokenStorage.getUserSnapshot();
+    return snapshot?.id;
+  }
+
   /// Checks whether signing in as [newUserId] would collide with another user's
   /// non-empty Sync Outbox. Returns null if safe to proceed.
   Future<OutboxGuardConflict?> checkCrossUserConflict(String newUserId) async {
     final count = await database.getPendingOutboxCount();
     if (count == 0) return null;
 
-    final ownerUserId = await database.getOutboxOwnerUserId();
+    final ownerUserId = await getLastOwnerUserId();
     if (ownerUserId == null || ownerUserId == newUserId) return null;
 
     return OutboxGuardConflict(pendingCount: count, ownerUserId: ownerUserId);

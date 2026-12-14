@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import 'clinical_tables.dart';
@@ -99,6 +101,21 @@ class AppDatabase extends _$AppDatabase {
       for (final row in outboxRows) {
         if (row.targetClientId != null) protectedIds.add(row.targetClientId!);
         if (row.targetServerId != null) protectedIds.add(row.targetServerId!);
+        try {
+          final payload = jsonDecode(row.payloadJson);
+          if (payload is Map<String, dynamic>) {
+            final childId = payload['childId'];
+            if (childId is String && childId.isNotEmpty) {
+              protectedIds.add(childId);
+            }
+            final childClientId = payload['childClientId'];
+            if (childClientId is String && childClientId.isNotEmpty) {
+              protectedIds.add(childClientId);
+            }
+          }
+        } catch (_) {
+          // Ignore malformed JSON payloads when collecting protected IDs.
+        }
       }
 
       await delete(syncStates).go();

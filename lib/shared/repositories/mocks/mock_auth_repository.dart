@@ -78,6 +78,7 @@ class MockAuthRepository extends AuthRepository {
   Future<SignInResponse> login({
     required String email,
     required String password,
+    bool persistToken = true,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
 
@@ -119,7 +120,9 @@ class MockAuthRepository extends AuthRepository {
 
     const token = 'mock_better_auth_session_token_xyz';
 
-    await tokenStorage.saveToken(token);
+    if (persistToken) {
+      await tokenStorage.saveToken(token);
+    }
     return SignInResponse(token: token, user: user);
   }
 
@@ -141,6 +144,9 @@ class MockAuthRepository extends AuthRepository {
   Future<void> logout() async {
     await tokenStorage.clearToken();
   }
+
+  @override
+  Future<void> revokeSessionToken(String token) async {}
 
   @override
   Future<HealthResponse> getHealth() async {

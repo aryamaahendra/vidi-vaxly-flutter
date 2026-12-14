@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/session_provider.dart';
+import '../core/database/outbox_guard_service.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/children/presentation/views/child_detail_screen.dart';
 import '../features/children/presentation/views/children_screen.dart';
@@ -97,8 +98,7 @@ class SplashScreen extends ConsumerWidget {
                       FButton(
                         variant: FButtonVariant.outline,
                         size: FButtonSizeVariant.lg,
-                        onPress: () =>
-                            ref.read(sessionProvider.notifier).logout(),
+                        onPress: () => _handleBootErrorSignOut(context, ref),
                         prefix: const Icon(FLucideIcons.logOut, size: 18),
                         child: const Text('Sign Out'),
                       ),
@@ -147,6 +147,90 @@ class SplashScreen extends ConsumerWidget {
             ),
           ),
         },
+      ),
+    );
+  }
+
+  Future<void> _handleBootErrorSignOut(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    int pendingCount = 0;
+    OutboxGuardService? guard;
+    try {
+      final loadedGuard = ref.read(outboxGuardServiceProvider);
+      guard = loadedGuard;
+      pendingCount = await loadedGuard.getPendingOutboxCount();
+    } catch (_) {
+      // Fallback when local DB is unavailable (e.g. unmocked widget tests).
+      guard = null;
+    }
+    if (!context.mounted) return;
+
+    if (pendingCount == 0) {
+      if (guard != null) {
+        try {
+          await guard.discardAndClearLocalData();
+        } catch (_) {}
+      }
+      if (!context.mounted) return;
+      await ref.read(sessionProvider.notifier).logout();
+      return;
+    }
+
+    await showFDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext, style, animation) => PopScope(
+        canPop: false,
+        child: FDialog(
+          animation: animation,
+          builder: (dialogBodyContext, style) => Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Unsynced Records',
+                  style: dialogBodyContext.theme.typography.body.lg,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'You have $pendingCount unsynced '
+                  '${pendingCount == 1 ? 'record' : 'records'} in the Sync Outbox. '
+                  'Signing out now will permanently discard them.',
+                  style: dialogBodyContext.theme.typography.body.sm,
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () => Navigator.of(dialogContext).pop(),
+                      child: const Text('Cancel'),
+                    ),
+                    FButton(
+                      variant: FButtonVariant.destructive,
+                      onPress: () async {
+                        Navigator.of(dialogContext).pop();
+                        if (guard != null) {
+                          await guard.discardAndClearLocalData();
+                        }
+                        if (!context.mounted) return;
+                        await ref.read(sessionProvider.notifier).logout();
+                      },
+                      child: Text('Discard $pendingCount & Sign Out'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

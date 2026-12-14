@@ -63,22 +63,35 @@ class ConnectivityState {
 /// Manages hybrid connectivity state (`online`, `offlineAuto`, `offlineManual`).
 class ConnectivityNotifier extends Notifier<ConnectivityState> {
   StreamSubscription<bool>? _subscription;
+  Future<void>? _initialSyncFuture;
+  bool _hasReceivedStreamEvent = false;
+
+  /// Awaits the initial platform connectivity check so cold-start callers do
+  /// not observe the optimistic default before `isConnected()` resolves.
+  Future<void> ensureInitialized() => _initialSyncFuture ?? Future.value();
 
   @override
   ConnectivityState build() {
     final source = ref.watch(connectivitySourceProvider);
 
+    _hasReceivedStreamEvent = false;
     _subscription?.cancel();
-    _subscription = source.onConnectivityChanged.listen((connected) {
-      state = state.copyWith(isDeviceOnline: connected);
-    });
+    _subscription = source.onConnectivityChanged.listen(
+      (connected) {
+        _hasReceivedStreamEvent = true;
+        state = state.copyWith(isDeviceOnline: connected);
+      },
+      onError: (_) {
+        // Ignore transient platform stream errors; keep last known state.
+      },
+    );
     ref.onDispose(() {
       _subscription?.cancel();
       _subscription = null;
     });
 
     // Check initial connectivity asynchronously without blocking build().
-    unawaited(_syncInitialConnectivity(source));
+    _initialSyncFuture = _syncInitialConnectivity(source);
 
     return const ConnectivityState(
       isDeviceOnline: true,
@@ -88,13 +101,16 @@ class ConnectivityNotifier extends Notifier<ConnectivityState> {
 
   Future<void> _syncInitialConnectivity(ConnectivitySource source) async {
     try {
-      final connected = await source.isConnected();
-      if (!ref.mounted) return;
+      final connected = await source.isConnected().timeout(
+        const Duration(seconds: 2),
+      );
+      // Do not overwrite a newer stream event that arrived while awaiting.
+      if (!ref.mounted || _hasReceivedStreamEvent) return;
       if (state.isDeviceOnline != connected) {
         state = state.copyWith(isDeviceOnline: connected);
       }
     } catch (_) {
-      // Keep current state if platform check fails.
+      // Keep current state if platform check fails or times out.
     }
   }
 

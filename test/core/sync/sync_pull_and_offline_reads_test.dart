@@ -306,6 +306,9 @@ void main() {
 
     var resetSent = false;
     final adapter = _FakeHttpClientAdapter((options) async {
+      if (options.path.contains('/sync/push')) {
+        return _jsonResponse({'results': <dynamic>[]});
+      }
       if (!resetSent) {
         resetSent = true;
         return _jsonResponse({'resetRequired': true});

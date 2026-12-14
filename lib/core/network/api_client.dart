@@ -42,6 +42,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(
     tokenStorage: tokenStorage,
     onAuthFailed: () {
+      if (!ref.mounted) return;
       ref.read(sessionProvider.notifier).setUnauthenticated();
     },
   );

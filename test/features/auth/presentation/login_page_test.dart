@@ -1,9 +1,11 @@
+import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
+import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/utils/validators.dart';
 import 'package:my_app/shared/models/overdue.dart';
@@ -31,6 +33,7 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
+        databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
         tokenStorageProvider.overrideWithValue(tokenStorage),
         authRepositoryProvider.overrideWithValue(authRepository),
         if (childrenRepository != null)

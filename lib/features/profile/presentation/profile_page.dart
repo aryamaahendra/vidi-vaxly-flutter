@@ -162,23 +162,28 @@ class ProfilePage extends ConsumerWidget {
       context: context,
       builder: (dialogContext, style, animation) => FDialog(
         animation: animation,
-        builder: (context, style) => Padding(
+        builder: (dialogBodyContext, style) => Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Unsynced Records', style: context.theme.typography.body.lg),
+              Text(
+                'Unsynced Records',
+                style: dialogBodyContext.theme.typography.body.lg,
+              ),
               const SizedBox(height: 8),
               Text(
                 'You have $pendingCount unsynced '
                 '${pendingCount == 1 ? 'record' : 'records'} in the Sync Outbox. '
                 'Sync before signing out, or discard them to sign out now.',
-                style: context.theme.typography.body.sm,
+                style: dialogBodyContext.theme.typography.body.sm,
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   FButton(
                     variant: .outline,
@@ -188,7 +193,6 @@ class ProfilePage extends ConsumerWidget {
                     },
                     child: const Text('Sync First'),
                   ),
-                  const SizedBox(width: 8),
                   FButton(
                     variant: .destructive,
                     onPress: () async {

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -13,13 +14,14 @@ import 'database_key_storage.dart';
 const String encryptedDatabaseFileName = 'vaxly_offline.db';
 
 /// Opens a SQLCipher-encrypted [QueryExecutor] with automatic
-/// delete-and-recreate recovery if the database cannot be opened (e.g. key loss
-/// or file corruption).
+/// delete-and-recreate recovery if the database cannot be opened due to
+/// confirmed key loss or file corruption.
 QueryExecutor createEncryptedDatabaseExecutor({
   required DatabaseKeyStorage keyStorage,
   Future<Directory> Function()? directoryProvider,
   void Function()? setupSqlCipher,
   void Function()? onDatabaseRecreated,
+  @visibleForTesting bool verifySqlCipher = true,
 }) {
   return LazyDatabase(() async {
     final setupCipher = setupSqlCipher ?? _defaultSetupSqlCipher;
@@ -29,52 +31,127 @@ QueryExecutor createEncryptedDatabaseExecutor({
     final dbFile = File(p.join(dir.path, encryptedDatabaseFileName));
 
     var key = await keyStorage.getOrCreateKey();
+    _assertValidHexKey(key);
 
-    // If an existing database file cannot be opened with the current key,
-    // delete it and recreate cleanly with a fresh key.
+    // If an existing database file cannot be opened with the current key due to
+    // confirmed corruption/wrong key, delete it and recreate cleanly.
     if (await dbFile.exists()) {
-      final isReadable = await _canOpenWithKey(dbFile, key);
+      final isReadable = await _canOpenWithKey(
+        dbFile,
+        key,
+        verifySqlCipher: verifySqlCipher,
+      );
       if (!isReadable) {
         await _deleteDatabaseFiles(dbFile);
         key = await keyStorage.regenerateKey();
+        _assertValidHexKey(key);
         onDatabaseRecreated?.call();
       }
     }
 
-    return NativeDatabase.createInBackground(
+    return _openBackgroundDatabase(
       dbFile,
-      setup: (db) {
-        db.execute("PRAGMA key = '$key';");
-      },
+      key,
+      verifySqlCipher: verifySqlCipher,
     );
   });
+}
+
+void _assertValidHexKey(String key) {
+  if (!DatabaseKeyStorage.validHexKeyPattern.hasMatch(key)) {
+    throw ArgumentError.value(
+      key,
+      'key',
+      'SQLCipher key must be a 64-character hexadecimal string.',
+    );
+  }
+}
+
+void _applySqlCipherKey(
+  dynamic db,
+  String key, {
+  required bool verifySqlCipher,
+}) {
+  _assertValidHexKey(key);
+  db.execute('PRAGMA key = "x\'$key\'";');
+  if (verifySqlCipher) {
+    final result = db.select('PRAGMA cipher_version;');
+    final version = result.isNotEmpty
+        ? result.first.values.first?.toString().trim()
+        : null;
+    if (version == null || version.isEmpty) {
+      throw StateError(
+        'SQLCipher is not active (PRAGMA cipher_version returned empty). '
+        'Refusing to open clinical database in plaintext.',
+      );
+    }
+  }
+}
+
+/// Top-level helper so the `setup` closure only captures [key] (`String`) and
+/// [verifySqlCipher] (`bool`), and does not inherit the outer [LazyDatabase]
+/// closure context (which holds non-sendable Riverpod `Ref` / `dart:async` objects).
+QueryExecutor _openBackgroundDatabase(
+  File dbFile,
+  String key, {
+  required bool verifySqlCipher,
+}) {
+  return NativeDatabase.createInBackground(
+    dbFile,
+    setup: (db) {
+      _applySqlCipherKey(db, key, verifySqlCipher: verifySqlCipher);
+    },
+  );
 }
 
 void _defaultSetupSqlCipher() {
   // sqlcipher_flutter_libs bundles libsqlcipher.so on Android.
 }
 
-Future<bool> _canOpenWithKey(File dbFile, String key) async {
+bool _isConfirmedCorruptionOrWrongKeyError(Object error) {
+  if (error is SqliteException) {
+    // 26 == SQLITE_NOTADB (file is not a database / wrong SQLCipher key).
+    if (error.resultCode == 26 || (error.extendedResultCode & 0xFF) == 26) {
+      return true;
+    }
+    final msg = error.message.toLowerCase();
+    return msg.contains('file is not a database') ||
+        msg.contains('not a database') ||
+        msg.contains('hmac');
+  }
+  return false;
+}
+
+Future<bool> _canOpenWithKey(
+  File dbFile,
+  String key, {
+  required bool verifySqlCipher,
+}) async {
   NativeDatabase? probe;
   try {
     probe = NativeDatabase(
       dbFile,
       setup: (db) {
-        db.execute("PRAGMA key = '$key';");
+        _applySqlCipherKey(db, key, verifySqlCipher: verifySqlCipher);
       },
     );
     await probe.ensureOpen(_NoOpQueryExecutorUser());
     await probe.runSelect('SELECT count(*) FROM sqlite_master;', const []);
     return true;
-  } catch (_) {
-    return false;
+  } catch (e) {
+    // Only delete-and-recreate on confirmed corruption or wrong-key errors.
+    // Transient errors (SQLITE_BUSY, I/O, missing SQLCipher) must rethrow.
+    if (_isConfirmedCorruptionOrWrongKeyError(e)) {
+      return false;
+    }
+    rethrow;
   } finally {
     await probe?.close();
   }
 }
 
 Future<void> _deleteDatabaseFiles(File dbFile) async {
-  for (final suffix in const ['', '-wal', '-shm']) {
+  for (final suffix in const ['', '-wal', '-shm', '-journal']) {
     final file = File('${dbFile.path}$suffix');
     if (await file.exists()) {
       await file.delete();

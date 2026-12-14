@@ -51,11 +51,11 @@ final class SessionAuthenticated extends SessionState {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SessionAuthenticated &&
-          other.user.id == user.id &&
+          other.user == user &&
           other.isOfflineSession == isOfflineSession);
 
   @override
-  int get hashCode => Object.hash(runtimeType, user.id, isOfflineSession);
+  int get hashCode => Object.hash(runtimeType, user, isOfflineSession);
 }
 
 /// Transient network error during cold-start startup validation.
@@ -80,6 +80,7 @@ final class SessionBootError extends SessionState {
 /// Written by login, logout, startup check, and token expiration handlers.
 class SessionNotifier extends Notifier<SessionState> {
   Future<void>? _initFuture;
+  int _sessionEpoch = 0;
 
   /// Exposed future for testing and awaiting startup initialization.
   Future<void>? get initFuture => _initFuture;
@@ -104,10 +105,11 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 
   Future<void> _initSession() async {
+    final startEpoch = _sessionEpoch;
     final tokenStorage = ref.read(tokenStorageProvider);
     final hasToken = await tokenStorage.hasToken();
 
-    if (!ref.mounted) return;
+    if (!ref.mounted || _sessionEpoch != startEpoch) return;
 
     if (!hasToken) {
       state = const SessionUnauthenticated();
@@ -119,12 +121,16 @@ class SessionNotifier extends Notifier<SessionState> {
 
   /// Retries cold-start session validation against `/api/v1/auth/me`.
   Future<void> retryStartupCheck() async {
+    final startEpoch = _sessionEpoch;
     state = const SessionUnknown();
+
+    await ref.read(connectivityProvider.notifier).ensureInitialized();
+    if (!ref.mounted || _sessionEpoch != startEpoch) return;
 
     final isOnline = ref.read(connectivityProvider).isEffectivelyOnline;
     if (!isOnline) {
       final cachedUser = await ref.read(tokenStorageProvider).getUserSnapshot();
-      if (!ref.mounted) return;
+      if (!ref.mounted || _sessionEpoch != startEpoch) return;
       if (cachedUser != null) {
         state = SessionAuthenticated(cachedUser, isOfflineSession: true);
         return;
@@ -135,7 +141,7 @@ class SessionNotifier extends Notifier<SessionState> {
 
     try {
       final user = await ref.read(authRepositoryProvider).getCurrentUser();
-      if (!ref.mounted) return;
+      if (!ref.mounted || _sessionEpoch != startEpoch) return;
       await ref.read(tokenStorageProvider).saveUserSnapshot(user);
       if (!ref.mounted) return;
       state = SessionAuthenticated(user);
@@ -215,6 +221,7 @@ class SessionNotifier extends Notifier<SessionState> {
 
   /// Mark the session as authenticated with active user details.
   void setAuthenticated(CurrentUser user) {
+    _sessionEpoch++;
     ref.read(tokenStorageProvider).saveUserSnapshot(user);
     ref.read(syncPausedProvider.notifier).resume();
     state = SessionAuthenticated(user);
@@ -225,15 +232,21 @@ class SessionNotifier extends Notifier<SessionState> {
 
   /// Mark the session as unauthenticated when logged out or session expires.
   void setUnauthenticated() {
+    _sessionEpoch++;
     ref.read(syncPausedProvider.notifier).pause();
     state = const SessionUnauthenticated();
   }
 
-  /// Clears token storage, user snapshot, signs out best-effort, and marks session as unauthenticated.
+  /// Clears token storage, user snapshot, pauses sync, signs out best-effort,
+  /// and marks session as unauthenticated.
   Future<void> logout() async {
+    _sessionEpoch++;
     await _bestEffortSignOut();
-    await ref.read(tokenStorageProvider).clearUserSnapshot();
+    final tokenStorage = ref.read(tokenStorageProvider);
+    await tokenStorage.clearToken();
+    await tokenStorage.clearUserSnapshot();
     if (!ref.mounted) return;
+    ref.read(syncPausedProvider.notifier).pause();
     state = const SessionUnauthenticated();
   }
 

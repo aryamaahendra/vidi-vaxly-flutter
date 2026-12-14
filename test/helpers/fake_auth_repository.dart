@@ -47,6 +47,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<SignInResponse> login({
     required String email,
     required String password,
+    bool persistToken = true,
   }) async {
     if (shouldFailLogin) {
       throw AppException(errorMessage);
@@ -62,7 +63,9 @@ class FakeAuthRepository implements AuthRepository {
     }
 
     const token = 'fake_better_auth_token_123';
-    await tokenStorage.saveToken(token);
+    if (persistToken) {
+      await tokenStorage.saveToken(token);
+    }
     return SignInResponse(token: token, user: currentUser);
   }
 
@@ -102,6 +105,9 @@ class FakeAuthRepository implements AuthRepository {
     logoutCallCount++;
     await tokenStorage.clearToken();
   }
+
+  @override
+  Future<void> revokeSessionToken(String token) async {}
 
   @override
   Future<HealthResponse> getHealth() async {

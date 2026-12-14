@@ -10,9 +10,14 @@ import '../../../../shared/repositories/auth_repository.dart';
 /// Holds a pending cross-user login conflict when another user has unsynced
 /// records in `sync_outbox`.
 class PendingCrossUserLogin {
-  const PendingCrossUserLogin({required this.user, required this.conflict});
+  const PendingCrossUserLogin({
+    required this.user,
+    required this.token,
+    required this.conflict,
+  });
 
   final CurrentUser user;
+  final String token;
   final OutboxGuardConflict conflict;
 }
 
@@ -34,26 +39,43 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
     _pendingConflict = null;
 
     try {
+      // Do not persist the new user's token until cross-user outbox/DB checks pass.
       final response = await ref
           .read(authRepositoryProvider)
-          .login(email: email, password: password);
+          .login(email: email, password: password, persistToken: false);
 
       // Guard against disposed notifier after async network call
       if (!ref.mounted) return false;
 
-      final conflict = await ref
-          .read(outboxGuardServiceProvider)
-          .checkCrossUserConflict(response.user.id);
+      final guard = ref.read(outboxGuardServiceProvider);
+      final previousUserId = await guard.getLastOwnerUserId();
       if (!ref.mounted) return false;
 
-      if (conflict != null) {
-        _pendingConflict = PendingCrossUserLogin(
-          user: response.user,
-          conflict: conflict,
-        );
-        state = const AsyncData(null);
-        return false;
+      if (previousUserId != null && previousUserId != response.user.id) {
+        final pendingCount = await guard.getPendingOutboxCount();
+        if (!ref.mounted) return false;
+
+        if (pendingCount > 0) {
+          _pendingConflict = PendingCrossUserLogin(
+            user: response.user,
+            token: response.token,
+            conflict: OutboxGuardConflict(
+              pendingCount: pendingCount,
+              ownerUserId: previousUserId,
+            ),
+          );
+          state = const AsyncData(null);
+          return false;
+        }
+
+        // Different user with empty outbox: silently wipe previous user's
+        // cached clinical PII before persisting the new user's token.
+        await guard.discardAndClearLocalData();
+        if (!ref.mounted) return false;
       }
+
+      await ref.read(tokenStorageProvider).saveToken(response.token);
+      if (!ref.mounted) return false;
 
       // Update global session state to authenticated
       ref.read(sessionProvider.notifier).setAuthenticated(response.user);
@@ -73,17 +95,30 @@ class AuthNotifier extends Notifier<AsyncValue<void>> {
     final pending = _pendingConflict;
     if (pending == null) return;
     _pendingConflict = null;
+    state = const AsyncLoading();
 
-    await ref.read(outboxGuardServiceProvider).discardAndClearLocalData();
-    if (!ref.mounted) return;
-    ref.read(sessionProvider.notifier).setAuthenticated(pending.user);
+    try {
+      await ref.read(outboxGuardServiceProvider).discardAndClearLocalData();
+      if (!ref.mounted) return;
+      await ref.read(tokenStorageProvider).saveToken(pending.token);
+      if (!ref.mounted) return;
+      ref.read(sessionProvider.notifier).setAuthenticated(pending.user);
+      state = const AsyncData(null);
+    } catch (e, st) {
+      if (!ref.mounted) return;
+      final appException = e is AppException ? e : AppException(e.toString());
+      state = AsyncError(appException, st);
+    }
   }
 
-  /// Cancels the blocked cross-user login, clearing the new token while
-  /// preserving the previous user's outbox.
+  /// Cancels the blocked cross-user login, revoking the in-memory token
+  /// best-effort while preserving the previous user's local outbox.
   Future<void> cancelCrossUserLogin() async {
+    final pending = _pendingConflict;
     _pendingConflict = null;
-    await ref.read(tokenStorageProvider).clearToken();
+    if (pending != null) {
+      await ref.read(authRepositoryProvider).revokeSessionToken(pending.token);
+    }
   }
 }
 

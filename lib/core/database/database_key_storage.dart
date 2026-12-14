@@ -15,10 +15,13 @@ class DatabaseKeyStorage {
 
   static const String _dbKeyStorageKey = 'vaxly_sqlcipher_db_key_v1';
 
+  /// Strict 256-bit (64-character hex) pattern required for raw SQLCipher keys.
+  static final RegExp validHexKeyPattern = RegExp(r'^[0-9a-fA-F]{64}$');
+
   /// Returns the existing 256-bit hex key, or generates and persists a new one.
   Future<String> getOrCreateKey() async {
     final existing = await _storage.read(key: _dbKeyStorageKey);
-    if (existing != null && existing.length == 64) {
+    if (existing != null && validHexKeyPattern.hasMatch(existing)) {
       return existing;
     }
     final generated = _generate256BitHexKey();

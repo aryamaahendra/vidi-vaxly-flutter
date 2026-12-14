@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,7 +35,20 @@ class ConnectivityPlusSource implements ConnectivitySource {
   }
 }
 
+/// No-op [ConnectivitySource] used in `flutter test` when tests do not override
+/// [connectivitySourceProvider], avoiding platform channel / DBus hangs.
+class _TestDefaultConnectivitySource implements ConnectivitySource {
+  @override
+  Future<bool> isConnected() async => true;
+
+  @override
+  Stream<bool> get onConnectivityChanged => const Stream<bool>.empty();
+}
+
 /// Riverpod provider for [ConnectivitySource].
 final connectivitySourceProvider = Provider<ConnectivitySource>((ref) {
+  if (Platform.environment.containsKey('FLUTTER_TEST')) {
+    return _TestDefaultConnectivitySource();
+  }
   return ConnectivityPlusSource();
 });

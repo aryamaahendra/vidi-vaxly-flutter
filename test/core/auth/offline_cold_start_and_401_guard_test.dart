@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:my_app/core/database/database_executor.dart';
 import 'package:my_app/core/database/outbox_guard_service.dart';
 import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/core/storage/token_storage.dart';
+import 'package:my_app/core/sync/offline_read_helper.dart';
 import 'package:my_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:my_app/shared/models/auth_models.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
@@ -68,7 +71,12 @@ class _FakeAuthRepository extends AuthRepository {
   _FakeAuthRepository({required super.tokenStorage});
 
   Future<CurrentUser> Function()? onGetCurrentUser;
-  Future<SignInResponse> Function(String email, String password)? onLogin;
+  Future<SignInResponse> Function(
+    String email,
+    String password, {
+    bool persistToken,
+  })?
+  onLogin;
 
   @override
   Future<CurrentUser> getCurrentUser() async {
@@ -80,8 +88,11 @@ class _FakeAuthRepository extends AuthRepository {
   Future<SignInResponse> login({
     required String email,
     required String password,
+    bool persistToken = true,
   }) async {
-    if (onLogin != null) return onLogin!(email, password);
+    if (onLogin != null) {
+      return onLogin!(email, password, persistToken: persistToken);
+    }
     throw const AppException('Unconfigured');
   }
 
@@ -224,10 +235,13 @@ void main() {
     expect(await db.getPendingOutboxCount(), 1);
 
     // Re-authenticate as same user -> resumes sync, preserves operationId.
-    authRepository.onLogin = (email, password) async {
-      await tokenStorage.saveToken('tok-fresh');
-      return SignInResponse(token: 'tok-fresh', user: user1);
-    };
+    authRepository.onLogin =
+        (email, password, {bool persistToken = true}) async {
+          if (persistToken) {
+            await tokenStorage.saveToken('tok-fresh');
+          }
+          return SignInResponse(token: 'tok-fresh', user: user1);
+        };
     final ok = await container
         .read(authNotifierProvider.notifier)
         .login(email: user1.email, password: 'secret');
@@ -286,34 +300,218 @@ void main() {
           ),
         );
 
-    authRepository.onLogin = (email, password) async {
-      await tokenStorage.saveToken('tok-user2');
-      return SignInResponse(token: 'tok-user2', user: user2);
-    };
+    authRepository.onLogin =
+        (email, password, {bool persistToken = true}) async {
+          if (persistToken) {
+            await tokenStorage.saveToken('tok-user2');
+          }
+          return SignInResponse(token: 'tok-user2', user: user2);
+        };
 
     final container = makeContainer();
     container.read(sessionProvider);
     await container.read(sessionProvider.notifier).initFuture;
     final authNotifier = container.read(authNotifierProvider.notifier);
 
-    // Blocked login for user-2.
+    // Blocked login for user-2: User B's token must NOT be persisted yet.
     final ok = await authNotifier.login(email: user2.email, password: 'pw');
     expect(ok, isFalse);
+    expect(await tokenStorage.hasToken(), isFalse);
     expect(authNotifier.pendingConflict?.conflict.ownerUserId, 'user-1');
     expect(authNotifier.pendingConflict?.conflict.pendingCount, 1);
 
-    // Cancel preserves user-1's outbox and clears user-2's token.
+    // Cancel preserves user-1's outbox and leaves tokenStorage empty.
     await authNotifier.cancelCrossUserLogin();
     expect(await tokenStorage.hasToken(), isFalse);
     expect(await db.getPendingOutboxCount(), 1);
 
-    // Retry and confirm discard -> clears outbox and authenticates user-2.
+    // Retry and confirm discard -> clears outbox, saves token, and authenticates user-2.
     await authNotifier.login(email: user2.email, password: 'pw');
     await authNotifier.confirmDiscardAndLogin();
     expect(await db.getPendingOutboxCount(), 0);
+    expect(await tokenStorage.getToken(), 'tok-user2');
     expect(
       container.read(sessionProvider),
       SessionAuthenticated(user2, isOfflineSession: false),
     );
   });
+
+  test('cross-user login with empty outbox silently wipes previous user '
+      'cached data before persisting new token', () async {
+    final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
+    final user2 = _makeUser(id: 'user-2', email: 'staff2@vaxly.id');
+
+    // User 1 had a 401 (no token, but snapshot + sync_states + cachedChildren remain).
+    await tokenStorage.saveUserSnapshot(user1);
+    await db
+        .into(db.syncStates)
+        .insert(SyncStatesCompanion.insert(userId: 'user-1'));
+    await db
+        .into(db.cachedChildren)
+        .insert(
+          CachedChildrenCompanion.insert(
+            localId: 'child-1',
+            fullName: 'Budi',
+            rawJson: '{"id":"child-1"}',
+          ),
+        );
+
+    authRepository.onLogin =
+        (email, password, {bool persistToken = true}) async {
+          if (persistToken) {
+            await tokenStorage.saveToken('tok-user2');
+          }
+          return SignInResponse(token: 'tok-user2', user: user2);
+        };
+
+    final container = makeContainer();
+    container.read(sessionProvider);
+    await container.read(sessionProvider.notifier).initFuture;
+
+    final ok = await container
+        .read(authNotifierProvider.notifier)
+        .login(email: user2.email, password: 'pw');
+
+    expect(ok, isTrue);
+    expect(await tokenStorage.getToken(), 'tok-user2');
+    expect(await db.select(db.syncStates).get(), isEmpty);
+    expect(await db.select(db.cachedChildren).get(), isEmpty);
+    expect(
+      container.read(sessionProvider),
+      SessionAuthenticated(user2, isOfflineSession: false),
+    );
+  });
+
+  test('SessionNotifier.logout always clears token, snapshot, and pauses sync '
+      'even if server logout fails', () async {
+    final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
+    await tokenStorage.saveToken('tok-1');
+    await tokenStorage.saveUserSnapshot(user1);
+    authRepository.onGetCurrentUser = () async => user1;
+
+    final container = makeContainer();
+    container.read(sessionProvider);
+    await container.read(sessionProvider.notifier).initFuture;
+
+    await container.read(sessionProvider.notifier).logout();
+
+    expect(await tokenStorage.hasToken(), isFalse);
+    expect(await tokenStorage.getUserSnapshot(), isNull);
+    expect(container.read(syncPausedProvider), isTrue);
+    expect(container.read(sessionProvider), const SessionUnauthenticated());
+  });
+
+  test(
+    'SessionAuthenticated equality includes user profile and facilities',
+    () {
+      const userA = CurrentUser(
+        id: 'user-1',
+        name: 'Staff A',
+        email: 'a@vaxly.id',
+        role: UserRole.staff,
+        status: UserStatus.active,
+        facilities: [
+          AssignedFacility(
+            id: 'fac-1',
+            name: 'Posyandu A',
+            type: FacilityType.posyandu,
+          ),
+        ],
+      );
+      const userB = CurrentUser(
+        id: 'user-1',
+        name: 'Staff A Updated',
+        email: 'a@vaxly.id',
+        role: UserRole.staff,
+        status: UserStatus.active,
+        facilities: [
+          AssignedFacility(
+            id: 'fac-2',
+            name: 'Posyandu B',
+            type: FacilityType.posyandu,
+          ),
+        ],
+      );
+
+      expect(
+        const SessionAuthenticated(userA) == const SessionAuthenticated(userB),
+        isFalse,
+      );
+    },
+  );
+
+  test(
+    'SessionNotifier awaits initial connectivity check on cold start',
+    () async {
+      final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
+      await tokenStorage.saveToken('tok-1');
+      await tokenStorage.saveUserSnapshot(user1);
+
+      final delayedSource = _DelayedConnectivitySource(
+        connected: false,
+        delay: const Duration(milliseconds: 30),
+      );
+      addTearDown(delayedSource.dispose);
+
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          tokenStorageProvider.overrideWithValue(tokenStorage),
+          connectivitySourceProvider.overrideWithValue(delayedSource),
+          authRepositoryProvider.overrideWithValue(authRepository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container.read(sessionProvider);
+      await container.read(sessionProvider.notifier).initFuture;
+
+      expect(
+        container.read(sessionProvider),
+        SessionAuthenticated(user1, isOfflineSession: true),
+      );
+    },
+  );
+
+  test(
+    'isNetworkOrTimeoutError handles unknown DioException with SocketException',
+    () {
+      final options = RequestOptions(path: '/test');
+      final socketErr = DioException(
+        requestOptions: options,
+        type: DioExceptionType.unknown,
+        error: const SocketException('Network unreachable'),
+      );
+      final withResponse = DioException(
+        requestOptions: options,
+        type: DioExceptionType.unknown,
+        response: Response(requestOptions: options, statusCode: 500),
+        error: const SocketException('Reset'),
+      );
+
+      expect(isNetworkOrTimeoutError(socketErr), isTrue);
+      expect(isNetworkOrTimeoutError(withResponse), isFalse);
+    },
+  );
+}
+
+class _DelayedConnectivitySource implements ConnectivitySource {
+  _DelayedConnectivitySource({required this.connected, required this.delay});
+
+  final bool connected;
+  final Duration delay;
+  final _controller = StreamController<bool>.broadcast();
+
+  @override
+  Future<bool> isConnected() async {
+    await Future<void>.delayed(delay);
+    return connected;
+  }
+
+  @override
+  Stream<bool> get onConnectivityChanged => _controller.stream;
+
+  void dispose() {
+    _controller.close();
+  }
 }

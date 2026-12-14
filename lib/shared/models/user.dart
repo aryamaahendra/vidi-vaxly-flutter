@@ -89,6 +89,18 @@ class FacilityWilayahSummary {
     'name': name,
     if (level != null) 'level': level,
   };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FacilityWilayahSummary &&
+          id == other.id &&
+          code == other.code &&
+          name == other.name &&
+          level == other.level;
+
+  @override
+  int get hashCode => Object.hash(id, code, name, level);
 }
 
 /// Facility summary assigned to staff members.
@@ -148,6 +160,23 @@ class AssignedFacility {
     if (wilayah != null) 'wilayah': wilayah!.toJson(),
     'active': active,
   };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssignedFacility &&
+          id == other.id &&
+          name == other.name &&
+          type == other.type &&
+          address == other.address &&
+          code == other.code &&
+          wilayahId == other.wilayahId &&
+          wilayah == other.wilayah &&
+          active == other.active;
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, type, address, code, wilayahId, wilayah, active);
 }
 
 /// Authenticated user profile returned by `/api/v1/auth/me`.
@@ -210,4 +239,26 @@ class CurrentUser {
     'status': status.toWire(),
     'facilities': facilities.map((f) => f.toJson()).toList(),
   };
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CurrentUser ||
+        id != other.id ||
+        name != other.name ||
+        email != other.email ||
+        role != other.role ||
+        status != other.status ||
+        facilities.length != other.facilities.length) {
+      return false;
+    }
+    for (var i = 0; i < facilities.length; i++) {
+      if (facilities[i] != other.facilities[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, email, role, status, Object.hashAll(facilities));
 }

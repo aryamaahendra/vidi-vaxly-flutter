@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
@@ -9,10 +10,15 @@ import 'sync_constants.dart';
 
 /// Returns true when [e] is a network or timeout error eligible for offline fallback.
 bool isNetworkOrTimeoutError(DioException e) {
-  return e.type == DioExceptionType.connectionTimeout ||
+  if (e.type == DioExceptionType.connectionTimeout ||
       e.type == DioExceptionType.sendTimeout ||
       e.type == DioExceptionType.receiveTimeout ||
-      e.type == DioExceptionType.connectionError;
+      e.type == DioExceptionType.connectionError) {
+    return true;
+  }
+  return e.type == DioExceptionType.unknown &&
+      e.response == null &&
+      (e.error is SocketException || e.error is IOException);
 }
 
 /// Upserts a JSON-encoded payload into `read_cache` with the current timestamp.

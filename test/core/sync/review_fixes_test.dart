@@ -453,6 +453,7 @@ void main() {
       directoryProvider: () async => tempDir,
       setupSqlCipher: () {},
       onDatabaseRecreated: () => recreated = true,
+      verifySqlCipher: false,
     );
 
     final db = AppDatabase(executor);

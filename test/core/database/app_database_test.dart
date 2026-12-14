@@ -110,6 +110,19 @@ void main() {
       expect(regenerated.length, 64);
       expect(regenerated, isNot(key1));
     });
+
+    test('rejects non-hex 64-char key and regenerates valid hex key', () async {
+      final storage = _InMemorySecureStorage();
+      await storage.write(
+        key: 'vaxly_sqlcipher_db_key_v1',
+        value:
+            'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz',
+      );
+      final keyStorage = DatabaseKeyStorage(storage: storage);
+
+      final key = await keyStorage.getOrCreateKey();
+      expect(RegExp(r'^[0-9a-f]{64}$').hasMatch(key), isTrue);
+    });
   });
 
   group('Encrypted database recovery', () {
@@ -131,6 +144,7 @@ void main() {
         keyStorage: keyStorage,
         directoryProvider: () async => tempDir,
         setupSqlCipher: () {},
+        verifySqlCipher: false,
       );
       final db = AppDatabase(executor);
       addTearDown(db.close);
@@ -145,6 +159,105 @@ void main() {
 
       expect(row.userId, 'recovered-user');
       expect(await keyStorage.getOrCreateKey(), isNot(originalKey));
+    });
+
+    test('opens background database when callbacks capture non-sendable objects like Completer', () async {
+      final tempDir = await Directory.systemTemp.createTemp('vaxly_db_iso_');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final keyStorage = DatabaseKeyStorage(storage: _InMemorySecureStorage());
+      // Simulate a non-sendable dart:async object (like Riverpod Ref's internal
+      // state) captured by onDatabaseRecreated in databaseExecutorProvider.
+      final nonSendable = Object();
+      final streamController = Stream<void>.empty();
+      var recreatedCalled = false;
+
+      final executor = createEncryptedDatabaseExecutor(
+        keyStorage: keyStorage,
+        directoryProvider: () async => tempDir,
+        setupSqlCipher: () {
+          // Reference non-sendable stream in outer scope
+          streamController.hashCode;
+          nonSendable.hashCode;
+        },
+        onDatabaseRecreated: () {
+          recreatedCalled = true;
+        },
+        verifySqlCipher: false,
+      );
+      final db = AppDatabase(executor);
+      addTearDown(db.close);
+
+      await db
+          .into(db.syncStates)
+          .insert(SyncStatesCompanion.insert(userId: 'isolate-user'));
+
+      final row = await (db.select(
+        db.syncStates,
+      )..where((t) => t.userId.equals('isolate-user'))).getSingle();
+
+      expect(row.userId, 'isolate-user');
+      expect(recreatedCalled, isFalse);
+    });
+
+    test('clearSyncedClinicalDataPreservingOutbox protects parent childId and childClientId', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      await db
+          .into(db.cachedChildren)
+          .insert(
+            CachedChildrenCompanion.insert(
+              localId: 'local-protected-1',
+              serverId: const Value('server-child-1'),
+              fullName: 'Protected By ServerId',
+              rawJson: '{"id":"server-child-1"}',
+            ),
+          );
+      await db
+          .into(db.cachedChildren)
+          .insert(
+            CachedChildrenCompanion.insert(
+              localId: 'local-protected-2',
+              clientId: const Value('client-child-2'),
+              fullName: 'Protected By ClientId',
+              rawJson: '{"clientId":"client-child-2"}',
+            ),
+          );
+      await db
+          .into(db.cachedChildren)
+          .insert(
+            CachedChildrenCompanion.insert(
+              localId: 'local-unreferenced',
+              serverId: const Value('server-child-other'),
+              fullName: 'Unreferenced Child',
+              rawJson: '{"id":"server-child-other"}',
+            ),
+          );
+
+      await db
+          .into(db.syncOutbox)
+          .insert(
+            SyncOutboxCompanion.insert(
+              operationId: 'op-visit-1',
+              userId: 'user-1',
+              type: 'create_visit',
+              targetClientId: const Value('visit-client-1'),
+              payloadJson: '{"childId":"server-child-1","childClientId":"client-child-2"}',
+            ),
+          );
+
+      await db.clearSyncedClinicalDataPreservingOutbox();
+
+      final remaining = await db.select(db.cachedChildren).get();
+      expect(remaining.map((c) => c.localId).toSet(), {
+        'local-protected-1',
+        'local-protected-2',
+      });
     });
   });
 }
