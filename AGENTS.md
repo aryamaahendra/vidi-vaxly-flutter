@@ -4,13 +4,13 @@
 - Targets: **Android first, iOS second**. Linux desktop is used only as a fast local test runner during development.
 - Core: login, token storage, REST API.
 - Responsive layout (phone, tablet, wide test window), shared logic.
-- UI text hardcoded English. Register `FLocalizations` delegates for Forui built-in widget labels; no new `intl` or custom translation work without asking.
+- UI text supports **Bahasa Indonesia (`id`)** and **English (`en`)** via `flutter gen-l10n` (`lib/l10n/`) plus `FLocalizations` delegates for Forui built-in widget labels (`docs/adr/0007-ui-localization-gen-l10n.md`). Never mix languages in UI copy, and never translate clinical or administrative data (names, addresses, Wilayah/Facility/Vaccine/Reaction Type names, notes, IDs). Keep 100% ARB key parity between `app_en.arb` and `app_id.arb`.
 
 ## Hard constraints
 
 - **No new packages without asking.** Explain need first. Includes test and mock packages.
-- Stack: `forui` (touch theme + Lucide `FLucideIcons`), `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `google_fonts`, `flutter_svg`, `drift` + `sqlcipher_flutter_libs`, `connectivity_plus`. Material router is used strictly as an invisible platform root shell.
-- **No code generation** (`freezed`, `json_serializable`, `riverpod_generator`) — write plain Dart classes with `fromJson` / `toJson`. **Scoped exception:** `drift_dev` + `build_runner` is allowed strictly for the Drift local SQLite database layer (`docs/adr/0006-online-first-offline-sync-architecture.md`).
+- Stack: `forui` (touch theme + Lucide `FLucideIcons`), `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `google_fonts`, `flutter_svg`, `drift` + `sqlcipher_flutter_libs`, `connectivity_plus`, `flutter_localizations`, `intl`. Material router is used strictly as an invisible platform root shell.
+- **No code generation** (`freezed`, `json_serializable`, `riverpod_generator`) — write plain Dart classes with `fromJson` / `toJson`. **Scoped exceptions:** `drift_dev` + `build_runner` is allowed strictly for the Drift local SQLite database layer (`docs/adr/0006-online-first-offline-sync-architecture.md`), and `flutter gen-l10n` is allowed strictly for UI localization (`docs/adr/0007-ui-localization-gen-l10n.md`).
 - **No Clean Architecture layers** (no `domain/`, no use cases).
 - **Versions:** read `pubspec.yaml`, `pubspec.lock`. Code for those versions, not old memory. Unsure API exists? Check package docs or pub cache source.
 
