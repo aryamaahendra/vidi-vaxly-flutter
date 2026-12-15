@@ -130,9 +130,12 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Verify Splash screen with bootError details
+        // Verify Splash screen with localized bootError details
         expect(find.text('Connection Failed'), findsOneWidget);
-        expect(find.text('Unable to connect to server'), findsOneWidget);
+        expect(
+          find.text('Something went wrong. Please try again.'),
+          findsOneWidget,
+        );
         expect(find.text('Retry'), findsOneWidget);
         expect(find.text('Sign Out'), findsOneWidget);
 
@@ -236,9 +239,7 @@ void main() {
 
         // Verifies forbidden error banner is rendered
         expect(
-          find.text(
-            'Access restricted to active clinical staff and administrators.',
-          ),
+          find.text('You do not have permission to perform this action.'),
           findsOneWidget,
         );
       },

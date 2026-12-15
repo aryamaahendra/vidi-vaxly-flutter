@@ -4,6 +4,22 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/sync/sync_constants.dart';
+import '../../../../l10n/app_localizations.dart';
+
+/// Maps a coded sync outbox `errorCode` to a localized explanation without
+/// ever leaking raw server error prose into the UI.
+String localizeSyncErrorCode(String? errorCode, AppLocalizations l10n) {
+  return switch (errorCode) {
+    SyncErrorCode.versionConflict => l10n.syncErrorVersionConflict,
+    SyncErrorCode.duplicateChildNik => l10n.syncErrorDuplicateChildNik,
+    SyncErrorCode.duplicateGuardianNik => l10n.syncErrorDuplicateGuardianNik,
+    SyncErrorCode.duplicateImmunizationDose => l10n.syncErrorDuplicateDose,
+    SyncErrorCode.visitAlreadyCommitted => l10n.syncErrorVisitAlreadyCommitted,
+    'UPSTREAM_FAILED' => l10n.syncErrorUpstreamFailed,
+    _ => l10n.syncErrorGeneric,
+  };
+}
 
 /// Safely decodes a JSON object string into a mutable map.
 Map<String, dynamic> decodeConflictJsonMap(String? raw) {

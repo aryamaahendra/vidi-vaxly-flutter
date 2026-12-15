@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/session_provider.dart';
 import '../core/database/outbox_guard_service.dart';
+import '../core/l10n/error_localizer.dart';
 import '../core/l10n/l10n_extensions.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/children/presentation/views/child_detail_screen.dart';
@@ -43,7 +44,7 @@ class SplashScreen extends ConsumerWidget {
       childPad: false,
       child: SafeArea(
         child: switch (sessionState) {
-          SessionBootError(:final message) => Center(
+          SessionBootError(:final message, :final error) => Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: ContentConstraint(
@@ -81,7 +82,11 @@ class SplashScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        message,
+                        error != null
+                            ? localizeError(error, l10n)
+                            : (message == 'No internet connection'
+                                  ? l10n.errorNetwork
+                                  : l10n.errorGeneric),
                         style: typography.body.md.copyWith(
                           color: tokens.inkMuted,
                           height: 1.45,

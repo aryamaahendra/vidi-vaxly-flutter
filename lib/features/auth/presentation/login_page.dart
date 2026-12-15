@@ -4,7 +4,7 @@ import 'package:forui/forui.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/config/app_config.dart';
-import '../../../core/errors/app_exception.dart';
+import '../../../core/l10n/error_localizer.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
@@ -119,9 +119,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final isWide = context.isExpandedUp;
 
     final errorMessage = loginState.hasError
-        ? (loginState.error is AppException
-              ? (loginState.error as AppException).message
-              : loginState.error.toString())
+        ? localizeError(loginState.error!, context.l10n)
         : null;
 
     final formContent = _LoginFormSection(

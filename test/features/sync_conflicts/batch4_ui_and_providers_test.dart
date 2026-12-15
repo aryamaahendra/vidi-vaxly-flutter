@@ -285,7 +285,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('duplicate_child_link_button')));
         await tester.pumpAndSettle();
-        expect(find.text('Child link failed'), findsOneWidget);
+        expect(
+          find.text('Something went wrong. Please try again.'),
+          findsOneWidget,
+        );
 
         // Close dialog & test guardian dialog
         await tester.tap(find.text('Cancel'));
@@ -334,7 +337,10 @@ void main() {
           find.byKey(const Key('duplicate_guardian_link_button')),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Guardian link failed'), findsOneWidget);
+        expect(
+          find.text('Something went wrong. Please try again.'),
+          findsOneWidget,
+        );
       },
     );
 
@@ -378,7 +384,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('version_conflict_resubmit')));
         await tester.pumpAndSettle();
-        expect(find.text('Resolution failed on server'), findsOneWidget);
+        expect(
+          find.text('Something went wrong. Please try again.'),
+          findsOneWidget,
+        );
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
 
@@ -418,7 +427,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('duplicate_dose_remove_button')));
         await tester.pumpAndSettle();
-        expect(find.text('Dose removal failed'), findsOneWidget);
+        expect(
+          find.text('Something went wrong. Please try again.'),
+          findsOneWidget,
+        );
       },
     );
 

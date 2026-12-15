@@ -1798,4 +1798,339 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get visitSaveAsDraftButton => 'Simpan sebagai Draf';
+
+  @override
+  String get commonBack => 'Kembali';
+
+  @override
+  String get commonUnknown => 'Tidak Diketahui';
+
+  @override
+  String get shellVisitAlreadyCommittedDesc =>
+      'Kunjungan sudah difinalisasi di server. Perubahan draf lokal dibuang karena kunjungan yang sudah difinalisasi tidak dapat diubah.';
+
+  @override
+  String get syncConflictsTitle => 'Sinkronisasi & Konflik';
+
+  @override
+  String get syncConflictsRetryNow => 'Coba Lagi';
+
+  @override
+  String get syncConflictsSyncing => 'Menyinkronkan…';
+
+  @override
+  String get syncConflictsLoading => 'Memuat antrean sinkronisasi…';
+
+  @override
+  String get syncConflictsLoadErrorTitle =>
+      'Tidak dapat memuat antrean sinkronisasi';
+
+  @override
+  String get syncConflictsAllSyncedTitle => 'Semua Tersinkronisasi';
+
+  @override
+  String get syncConflictsAllSyncedSubtitle =>
+      'Tidak ada operasi tertunda atau konflik sinkronisasi dalam antrean.';
+
+  @override
+  String syncConflictsCountPending(int count) {
+    return '$count Menunggu';
+  }
+
+  @override
+  String syncConflictsCountSyncing(int count) {
+    return '$count Menyinkronkan';
+  }
+
+  @override
+  String syncConflictsCountDependency(int count) {
+    return '$count Menunggu Ketergantungan';
+  }
+
+  @override
+  String syncConflictsCountConflict(int count) {
+    return '$count Konflik';
+  }
+
+  @override
+  String get syncOutboxStatusSyncing => 'Menyinkronkan';
+
+  @override
+  String get syncOutboxStatusDependency => 'Menunggu Ketergantungan';
+
+  @override
+  String get syncOutboxStatusConflict => 'Konflik';
+
+  @override
+  String get syncOutboxStatusPending => 'Menunggu';
+
+  @override
+  String syncOutboxOpRegisterChild(String name) {
+    return 'Daftarkan Anak · $name';
+  }
+
+  @override
+  String syncOutboxOpUpdateChild(String name) {
+    return 'Perbarui Anak · $name';
+  }
+
+  @override
+  String get syncOutboxOpNewVisit => 'Kunjungan Baru';
+
+  @override
+  String get syncOutboxOpUpdateVisit => 'Perbarui Kunjungan';
+
+  @override
+  String get syncOutboxOpCommitVisit => 'Finalisasi Kunjungan';
+
+  @override
+  String get syncOutboxUnnamedChild => 'Tanpa Nama';
+
+  @override
+  String syncOutboxNikSubtitle(String nik) {
+    return 'NIK: $nik';
+  }
+
+  @override
+  String syncOutboxDateSubtitle(String date) {
+    return 'Tanggal: $date';
+  }
+
+  @override
+  String syncOutboxOpMeta(String opId, int seq) {
+    return 'Op $opId · urutan #$seq';
+  }
+
+  @override
+  String get syncOutboxDiscardLocalChange => 'Buang Perubahan Lokal';
+
+  @override
+  String get syncOutboxResolveConflict => 'Selesaikan Konflik';
+
+  @override
+  String get syncOutboxDiscardDialogTitle => 'Buang perubahan lokal ini?';
+
+  @override
+  String get syncOutboxDiscardDialogBody =>
+      'Operasi offline yang antre ini akan dihapus permanen dan tidak akan disinkronkan ke server.';
+
+  @override
+  String get syncOutboxDiscardConfirm => 'Buang';
+
+  @override
+  String get syncOutboxDiscardSuccessToast => 'Perubahan lokal dibuang.';
+
+  @override
+  String get syncErrorVersionConflict =>
+      'Data ini telah diperbarui di server. Tinjau perbedaan dan pilih nilai yang ingin dipertahankan.';
+
+  @override
+  String get syncErrorDuplicateChildNik =>
+      'Anak dengan NIK ini sudah terdaftar di server. Tautkan ke data yang ada atau perbarui NIK.';
+
+  @override
+  String get syncErrorDuplicateGuardianNik =>
+      'Wali dengan NIK ini sudah terdaftar di server. Tautkan ke profil yang ada atau perbarui NIK.';
+
+  @override
+  String get syncErrorDuplicateDose =>
+      'Dosis vaksin yang sama sudah tercatat di server. Hapus dosis duplikat atau timpa secara klinis.';
+
+  @override
+  String get syncErrorVisitAlreadyCommitted =>
+      'Kunjungan ini sudah difinalisasi di server.';
+
+  @override
+  String get syncErrorUpstreamFailed =>
+      'Menunggu operasi sebelumnya berhasil sebelum perubahan ini dapat disinkronkan.';
+
+  @override
+  String get syncErrorGeneric =>
+      'Operasi ini tidak dapat disinkronkan. Tinjau atau buang perubahan lokal.';
+
+  @override
+  String get syncVersionConflictTitle => 'Selesaikan Konflik Versi';
+
+  @override
+  String syncVersionConflictSubtitle(int serverVersion, int baseVersion) {
+    return 'Versi server $serverVersion lebih baru dari suntingan offline Anda (dasar v$baseVersion). Pilih nilai yang dipertahankan lalu kirim ulang.';
+  }
+
+  @override
+  String get syncVersionConflictServerVisitState => 'Status Kunjungan Server';
+
+  @override
+  String get syncVersionConflictKeepMine => 'Pertahankan Milik Saya';
+
+  @override
+  String get syncVersionConflictKeepServer => 'Pertahankan Server';
+
+  @override
+  String get syncVersionConflictServerLabel => 'Server';
+
+  @override
+  String get syncVersionConflictMineLabel => 'Milik Saya';
+
+  @override
+  String get syncVersionConflictMergedHint => 'Nilai gabungan';
+
+  @override
+  String get syncVersionConflictDiscardLocal => 'Buang Suntingan Lokal';
+
+  @override
+  String get syncVersionConflictResubmitting => 'Mengirim ulang…';
+
+  @override
+  String get syncVersionConflictKeepMineRetryCommit =>
+      'Pertahankan Milik Saya & Coba Finalisasi';
+
+  @override
+  String get syncVersionConflictSaveAndResubmit => 'Simpan & Kirim Ulang';
+
+  @override
+  String get syncDuplicateChildNikTitle => 'NIK Anak Duplikat';
+
+  @override
+  String get syncDuplicateChildNikSubtitle =>
+      'Anak dengan NIK ini sudah terdaftar di server. Tautkan ke anak yang ada atau perbaiki NIK.';
+
+  @override
+  String get syncDuplicateChildExistingTitle => 'Data Anak di Server';
+
+  @override
+  String get syncUnknownChild => 'Anak Tidak Diketahui';
+
+  @override
+  String get syncDuplicateChildConfirmCheckbox =>
+      'Saya mengonfirmasi ini anak yang sama dan ingin menautkan kunjungan antrean ke data yang ada';
+
+  @override
+  String get syncDuplicateChildLinkButton => 'Tautkan ke Anak yang Ada';
+
+  @override
+  String get syncDuplicateChildOrEditNik => 'Atau Ubah NIK Anak';
+
+  @override
+  String get syncDuplicateChildNikHint => 'NIK 16 digit';
+
+  @override
+  String get syncDuplicateChildEditNikButton => 'Ubah NIK & Kirim Ulang';
+
+  @override
+  String get syncDuplicateGuardianNikTitle => 'NIK Wali Duplikat';
+
+  @override
+  String get syncDuplicateGuardianNikSubtitle =>
+      'Profil wali dengan NIK ini sudah terdaftar. Tautkan wali yang ada atau perbaiki NIK.';
+
+  @override
+  String get syncDuplicateGuardianExistingTitle => 'Profil Wali di Server';
+
+  @override
+  String get syncDuplicateGuardianLinkButton => 'Tautkan Wali yang Ada';
+
+  @override
+  String get syncDuplicateGuardianOrEditNik => 'Atau Perbaiki NIK Wali';
+
+  @override
+  String get syncDuplicateGuardianNikHint => 'NIK wali 16 digit';
+
+  @override
+  String get syncDuplicateGuardianEditNikButton => 'Perbarui NIK & Kirim Ulang';
+
+  @override
+  String get syncDuplicateDoseTitle => 'Dosis Imunisasi Duplikat';
+
+  @override
+  String get syncDuplicateDoseSubtitle =>
+      'Server sudah mencatat dosis yang sama. Hapus dosis duplikat atau konfirmasi penimpaan klinis yang disengaja.';
+
+  @override
+  String get syncDuplicateDoseExistingTitle => 'Catatan Imunisasi yang Ada';
+
+  @override
+  String syncDuplicateDoseValue(String doseNumber) {
+    return 'Dosis $doseNumber';
+  }
+
+  @override
+  String get syncDuplicateDoseRemoveButton => 'Hapus Dosis Duplikat';
+
+  @override
+  String get syncDuplicateDoseOverrideButton => 'Timpa & Kirim Ulang';
+
+  @override
+  String get syncNikDigitsError => 'NIK harus tepat 16 digit.';
+
+  @override
+  String get syncFieldName => 'Nama';
+
+  @override
+  String get syncFieldFullName => 'Nama Lengkap';
+
+  @override
+  String get syncFieldNik => 'NIK';
+
+  @override
+  String get syncFieldMrn => 'No. Rekam Medis';
+
+  @override
+  String get syncFieldPlaceOfBirth => 'Tempat Lahir';
+
+  @override
+  String get syncFieldDateOfBirth => 'Tanggal Lahir';
+
+  @override
+  String get syncFieldSex => 'Jenis Kelamin';
+
+  @override
+  String get syncFieldBloodType => 'Golongan Darah';
+
+  @override
+  String get syncFieldDisability => 'Disabilitas';
+
+  @override
+  String get syncFieldContraindicationNotes => 'Catatan Kontraindikasi';
+
+  @override
+  String get syncFieldWilayah => 'Wilayah';
+
+  @override
+  String get syncFieldWilayahId => 'ID Wilayah';
+
+  @override
+  String get syncFieldVisitDate => 'Tanggal Kunjungan';
+
+  @override
+  String get syncFieldTemperature => 'Suhu (°C)';
+
+  @override
+  String get syncFieldDateEstimated => 'Tanggal Perkiraan';
+
+  @override
+  String get syncFieldStatus => 'Status';
+
+  @override
+  String get syncFieldVersion => 'Versi';
+
+  @override
+  String get syncFieldPhone => 'Telepon';
+
+  @override
+  String get syncFieldAddress => 'Alamat';
+
+  @override
+  String get syncFieldVaccine => 'Vaksin';
+
+  @override
+  String get syncFieldDose => 'Dosis';
+
+  @override
+  String get syncFieldDate => 'Tanggal';
+
+  @override
+  String get syncFieldFacility => 'Fasilitas';
+
+  @override
+  String get syncFieldVisitStatus => 'Status Kunjungan';
 }

@@ -926,5 +926,150 @@
   "visitKipiNotesLabel": "Clinical Notes (Optional)",
   "visitKipiNotesHint": "Describe onset, symptoms, or interventions taken...",
   "visitSaveAndCommitButton": "Save & Commit Visit",
-  "visitSaveAsDraftButton": "Save as Draft"
+  "visitSaveAsDraftButton": "Save as Draft",
+
+  "commonBack": "Back",
+  "commonUnknown": "Unknown",
+  "shellVisitAlreadyCommittedDesc": "Visit was already committed on the server. Local draft changes were discarded because committed visits are immutable.",
+
+  "syncConflictsTitle": "Sync & Conflicts",
+  "syncConflictsRetryNow": "Retry Now",
+  "syncConflictsSyncing": "Syncing…",
+  "syncConflictsLoading": "Loading sync queue…",
+  "syncConflictsLoadErrorTitle": "Could not load sync queue",
+  "syncConflictsAllSyncedTitle": "All Synced",
+  "syncConflictsAllSyncedSubtitle": "No pending operations or sync conflicts in the queue.",
+  "syncConflictsCountPending": "{count} Pending",
+  "@syncConflictsCountPending": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncConflictsCountSyncing": "{count} Syncing",
+  "@syncConflictsCountSyncing": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncConflictsCountDependency": "{count} Waiting on Dependency",
+  "@syncConflictsCountDependency": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncConflictsCountConflict": "{count} Conflict",
+  "@syncConflictsCountConflict": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncOutboxStatusSyncing": "Syncing",
+  "syncOutboxStatusDependency": "Waiting on Dependency",
+  "syncOutboxStatusConflict": "Conflict",
+  "syncOutboxStatusPending": "Pending",
+  "syncOutboxOpRegisterChild": "Register Child · {name}",
+  "@syncOutboxOpRegisterChild": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "syncOutboxOpUpdateChild": "Update Child · {name}",
+  "@syncOutboxOpUpdateChild": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "syncOutboxOpNewVisit": "New Visit",
+  "syncOutboxOpUpdateVisit": "Update Visit",
+  "syncOutboxOpCommitVisit": "Commit Visit",
+  "syncOutboxUnnamedChild": "Unnamed",
+  "syncOutboxNikSubtitle": "NIK: {nik}",
+  "@syncOutboxNikSubtitle": {
+    "placeholders": { "nik": { "type": "String" } }
+  },
+  "syncOutboxDateSubtitle": "Date: {date}",
+  "@syncOutboxDateSubtitle": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "syncOutboxOpMeta": "Op {opId} · seq #{seq}",
+  "@syncOutboxOpMeta": {
+    "placeholders": {
+      "opId": { "type": "String" },
+      "seq": { "type": "int" }
+    }
+  },
+  "syncOutboxDiscardLocalChange": "Discard Local Change",
+  "syncOutboxResolveConflict": "Resolve Conflict",
+  "syncOutboxDiscardDialogTitle": "Discard this local change?",
+  "syncOutboxDiscardDialogBody": "This queued offline operation will be permanently removed and will not be synced to the server.",
+  "syncOutboxDiscardConfirm": "Discard",
+  "syncOutboxDiscardSuccessToast": "Local change discarded.",
+  "syncErrorVersionConflict": "This record was updated on the server. Review the differences and choose which values to keep.",
+  "syncErrorDuplicateChildNik": "A child with this NIK already exists on the server. Link the existing record or update the NIK.",
+  "syncErrorDuplicateGuardianNik": "A guardian with this NIK already exists on the server. Link the existing profile or update the NIK.",
+  "syncErrorDuplicateDose": "A matching vaccine dose is already recorded on the server. Remove the duplicate or override it.",
+  "syncErrorVisitAlreadyCommitted": "This visit was already committed on the server.",
+  "syncErrorUpstreamFailed": "Waiting for an earlier queued operation to succeed before this change can sync.",
+  "syncErrorGeneric": "This operation could not be synced. Review or discard the local change.",
+
+  "syncVersionConflictTitle": "Resolve Version Conflict",
+  "syncVersionConflictSubtitle": "Server version {serverVersion} is newer than your offline edit (base v{baseVersion}). Choose values to keep and resubmit.",
+  "@syncVersionConflictSubtitle": {
+    "placeholders": {
+      "serverVersion": { "type": "int" },
+      "baseVersion": { "type": "int" }
+    }
+  },
+  "syncVersionConflictServerVisitState": "Server Visit State",
+  "syncVersionConflictKeepMine": "Keep Mine",
+  "syncVersionConflictKeepServer": "Keep Server",
+  "syncVersionConflictServerLabel": "Server",
+  "syncVersionConflictMineLabel": "Mine",
+  "syncVersionConflictMergedHint": "Merged value",
+  "syncVersionConflictDiscardLocal": "Discard Local Edit",
+  "syncVersionConflictResubmitting": "Resubmitting…",
+  "syncVersionConflictKeepMineRetryCommit": "Keep Mine & Retry Commit",
+  "syncVersionConflictSaveAndResubmit": "Save & Resubmit",
+
+  "syncDuplicateChildNikTitle": "Duplicate Child NIK",
+  "syncDuplicateChildNikSubtitle": "A child with this NIK already exists on the server. Link to the existing child or correct the NIK.",
+  "syncDuplicateChildExistingTitle": "Existing Server Child",
+  "syncUnknownChild": "Unknown Child",
+  "syncDuplicateChildConfirmCheckbox": "I confirm this is the same child and want to link queued visits to the existing record",
+  "syncDuplicateChildLinkButton": "Link to Existing Child",
+  "syncDuplicateChildOrEditNik": "Or Edit Child NIK",
+  "syncDuplicateChildNikHint": "16-digit NIK",
+  "syncDuplicateChildEditNikButton": "Edit NIK & Resubmit",
+
+  "syncDuplicateGuardianNikTitle": "Duplicate Guardian NIK",
+  "syncDuplicateGuardianNikSubtitle": "A guardian profile with this NIK already exists. Link the existing guardian or correct the NIK.",
+  "syncDuplicateGuardianExistingTitle": "Existing Guardian Profile",
+  "syncDuplicateGuardianLinkButton": "Link Existing Guardian",
+  "syncDuplicateGuardianOrEditNik": "Or Correct Guardian NIK",
+  "syncDuplicateGuardianNikHint": "16-digit guardian NIK",
+  "syncDuplicateGuardianEditNikButton": "Update NIK & Resubmit",
+
+  "syncDuplicateDoseTitle": "Duplicate Immunization Dose",
+  "syncDuplicateDoseSubtitle": "The server already has a matching dose recorded. Remove the duplicate dose or confirm a clinically intentional override.",
+  "syncDuplicateDoseExistingTitle": "Existing Immunization Records",
+  "syncDuplicateDoseValue": "Dose {doseNumber}",
+  "@syncDuplicateDoseValue": {
+    "placeholders": { "doseNumber": { "type": "String" } }
+  },
+  "syncDuplicateDoseRemoveButton": "Remove Duplicate Dose",
+  "syncDuplicateDoseOverrideButton": "Override & Resubmit",
+
+  "syncNikDigitsError": "NIK must be exactly 16 digits.",
+  "syncFieldName": "Name",
+  "syncFieldFullName": "Full Name",
+  "syncFieldNik": "NIK",
+  "syncFieldMrn": "MRN",
+  "syncFieldPlaceOfBirth": "Place of Birth",
+  "syncFieldDateOfBirth": "Date of Birth",
+  "syncFieldSex": "Sex",
+  "syncFieldBloodType": "Blood Type",
+  "syncFieldDisability": "Disability",
+  "syncFieldContraindicationNotes": "Contraindication Notes",
+  "syncFieldWilayah": "Wilayah",
+  "syncFieldWilayahId": "Wilayah ID",
+  "syncFieldVisitDate": "Visit Date",
+  "syncFieldTemperature": "Temperature (°C)",
+  "syncFieldDateEstimated": "Date Estimated",
+  "syncFieldStatus": "Status",
+  "syncFieldVersion": "Version",
+  "syncFieldPhone": "Phone",
+  "syncFieldAddress": "Address",
+  "syncFieldVaccine": "Vaccine",
+  "syncFieldDose": "Dose",
+  "syncFieldDate": "Date",
+  "syncFieldFacility": "Facility",
+  "syncFieldVisitStatus": "Visit Status"
 }

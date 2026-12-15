@@ -4,8 +4,10 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/sync/sync_engine.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import 'conflict_dialog_helpers.dart';
 
@@ -69,20 +71,20 @@ class _VersionConflictDialogBodyState
   bool _submitting = false;
   String? _errorMessage;
 
-  static const _fieldLabels = <String, String>{
-    'name': 'Full Name',
-    'fullName': 'Full Name',
-    'nik': 'NIK',
-    'placeOfBirth': 'Place of Birth',
-    'dateOfBirth': 'Date of Birth',
-    'sex': 'Sex',
-    'bloodType': 'Blood Type',
-    'disability': 'Disability',
-    'contraindicationNotes': 'Contraindication Notes',
-    'wilayahId': 'Wilayah ID',
-    'visitDate': 'Visit Date',
-    'temperature': 'Temperature (°C)',
-    'isDateEstimated': 'Date Estimated',
+  String _fieldLabel(String key, AppLocalizations l10n) => switch (key) {
+    'name' || 'fullName' => l10n.syncFieldFullName,
+    'nik' => l10n.syncFieldNik,
+    'placeOfBirth' => l10n.syncFieldPlaceOfBirth,
+    'dateOfBirth' => l10n.syncFieldDateOfBirth,
+    'sex' => l10n.syncFieldSex,
+    'bloodType' => l10n.syncFieldBloodType,
+    'disability' => l10n.syncFieldDisability,
+    'contraindicationNotes' => l10n.syncFieldContraindicationNotes,
+    'wilayahId' => l10n.syncFieldWilayahId,
+    'visitDate' => l10n.syncFieldVisitDate,
+    'temperature' => l10n.syncFieldTemperature,
+    'isDateEstimated' => l10n.syncFieldDateEstimated,
+    _ => key,
   };
 
   @override
@@ -116,7 +118,7 @@ class _VersionConflictDialogBodyState
       specs.add(
         _EditableFieldSpec(
           key: key,
-          label: _fieldLabels[key] ?? key,
+          label: key,
           localValue: val?.toString() ?? '',
           serverValue: serverVal?.toString() ?? '',
           isNumeric: val is num || serverVal is num,
@@ -182,9 +184,7 @@ class _VersionConflictDialogBodyState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Failed to resolve conflict. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) {
@@ -209,9 +209,7 @@ class _VersionConflictDialogBodyState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Failed to discard local change. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) {
@@ -232,6 +230,7 @@ class _VersionConflictDialogBodyState
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
 
     return FDialog(
@@ -259,12 +258,15 @@ class _VersionConflictDialogBodyState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Resolve Version Conflict',
+                          l10n.syncVersionConflictTitle,
                           style: style.titleTextStyle,
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Server version $_serverVersion is newer than your offline edit (base v${widget.item.baseVersion ?? 1}). Choose values to keep and resubmit.',
+                          l10n.syncVersionConflictSubtitle(
+                            _serverVersion,
+                            widget.item.baseVersion ?? 1,
+                          ),
                           style: style.bodyTextStyle,
                         ),
                       ],
@@ -293,7 +295,7 @@ class _VersionConflictDialogBodyState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Server Visit State',
+                        l10n.syncVersionConflictServerVisitState,
                         style: AppTheme.displayTextStyle(
                           context,
                           fontSize: typography.body.md.fontSize,
@@ -301,19 +303,20 @@ class _VersionConflictDialogBodyState
                       ),
                       const SizedBox(height: 6),
                       ConflictMetadataRow(
-                        label: 'Status',
+                        label: l10n.syncFieldStatus,
                         value:
-                            (_serverRecord['status'] as String?) ?? 'Unknown',
+                            (_serverRecord['status'] as String?) ??
+                            l10n.commonUnknown,
                         mono: true,
                       ),
                       ConflictMetadataRow(
-                        label: 'Version',
+                        label: l10n.syncFieldVersion,
                         value: 'v$_serverVersion',
                         mono: true,
                       ),
                       if (_serverRecord['visitDate'] != null)
                         ConflictMetadataRow(
-                          label: 'Visit Date',
+                          label: l10n.syncFieldVisitDate,
                           value: '${_serverRecord['visitDate']}',
                           mono: true,
                         ),
@@ -330,13 +333,13 @@ class _VersionConflictDialogBodyState
                       key: const Key('version_conflict_keep_mine'),
                       variant: FButtonVariant.outline,
                       onPress: _submitting ? null : _applyAllMine,
-                      child: const Text('Keep Mine'),
+                      child: Text(l10n.syncVersionConflictKeepMine),
                     ),
                     FButton(
                       key: const Key('version_conflict_keep_server'),
                       variant: FButtonVariant.outline,
                       onPress: _submitting ? null : _applyAllServer,
-                      child: const Text('Keep Server'),
+                      child: Text(l10n.syncVersionConflictKeepServer),
                     ),
                   ],
                 ),
@@ -353,7 +356,7 @@ class _VersionConflictDialogBodyState
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          field.label,
+                          _fieldLabel(field.key, l10n),
                           style: typography.body.sm.copyWith(
                             fontWeight: FontWeight.w600,
                             color: tokens.ink,
@@ -361,14 +364,14 @@ class _VersionConflictDialogBodyState
                         ),
                         const SizedBox(height: 6),
                         ConflictMetadataRow(
-                          label: 'Server',
+                          label: l10n.syncVersionConflictServerLabel,
                           value: field.serverValue.isEmpty
                               ? '—'
                               : field.serverValue,
                           mono: true,
                         ),
                         ConflictMetadataRow(
-                          label: 'Mine',
+                          label: l10n.syncVersionConflictMineLabel,
                           value: field.localValue.isEmpty
                               ? '—'
                               : field.localValue,
@@ -380,7 +383,7 @@ class _VersionConflictDialogBodyState
                           control: FTextFieldControl.managed(
                             controller: field.controller,
                           ),
-                          hint: 'Merged value',
+                          hint: l10n.syncVersionConflictMergedHint,
                         ),
                       ],
                     ),
@@ -397,23 +400,23 @@ class _VersionConflictDialogBodyState
                   FButton(
                     variant: FButtonVariant.outline,
                     onPress: _submitting ? null : widget.onClose,
-                    child: const Text('Cancel'),
+                    child: Text(l10n.commonCancel),
                   ),
                   FButton(
                     key: const Key('version_conflict_discard_local'),
                     variant: FButtonVariant.outline,
                     onPress: _submitting ? null : _discardLocal,
-                    child: const Text('Discard Local Edit'),
+                    child: Text(l10n.syncVersionConflictDiscardLocal),
                   ),
                   FButton(
                     key: const Key('version_conflict_resubmit'),
                     onPress: _submitting ? null : _submitMerged,
                     child: Text(
                       _submitting
-                          ? 'Resubmitting…'
+                          ? l10n.syncVersionConflictResubmitting
                           : (widget.item.type == 'commit_visit'
-                                ? 'Keep Mine & Retry Commit'
-                                : 'Save & Resubmit'),
+                                ? l10n.syncVersionConflictKeepMineRetryCommit
+                                : l10n.syncVersionConflictSaveAndResubmit),
                     ),
                   ),
                 ],

@@ -83,7 +83,7 @@ class AppShell extends ConsumerWidget {
         showFToast(
           context: context,
           title: Text(context.l10n.shellVisitAlreadyCommitted),
-          description: Text(next.message),
+          description: Text(context.l10n.shellVisitAlreadyCommittedDesc),
         );
       }
     });

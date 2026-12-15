@@ -1850,4 +1850,338 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitSaveAsDraftButton => 'Save as Draft';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonUnknown => 'Unknown';
+
+  @override
+  String get shellVisitAlreadyCommittedDesc =>
+      'Visit was already committed on the server. Local draft changes were discarded because committed visits are immutable.';
+
+  @override
+  String get syncConflictsTitle => 'Sync & Conflicts';
+
+  @override
+  String get syncConflictsRetryNow => 'Retry Now';
+
+  @override
+  String get syncConflictsSyncing => 'Syncing…';
+
+  @override
+  String get syncConflictsLoading => 'Loading sync queue…';
+
+  @override
+  String get syncConflictsLoadErrorTitle => 'Could not load sync queue';
+
+  @override
+  String get syncConflictsAllSyncedTitle => 'All Synced';
+
+  @override
+  String get syncConflictsAllSyncedSubtitle =>
+      'No pending operations or sync conflicts in the queue.';
+
+  @override
+  String syncConflictsCountPending(int count) {
+    return '$count Pending';
+  }
+
+  @override
+  String syncConflictsCountSyncing(int count) {
+    return '$count Syncing';
+  }
+
+  @override
+  String syncConflictsCountDependency(int count) {
+    return '$count Waiting on Dependency';
+  }
+
+  @override
+  String syncConflictsCountConflict(int count) {
+    return '$count Conflict';
+  }
+
+  @override
+  String get syncOutboxStatusSyncing => 'Syncing';
+
+  @override
+  String get syncOutboxStatusDependency => 'Waiting on Dependency';
+
+  @override
+  String get syncOutboxStatusConflict => 'Conflict';
+
+  @override
+  String get syncOutboxStatusPending => 'Pending';
+
+  @override
+  String syncOutboxOpRegisterChild(String name) {
+    return 'Register Child · $name';
+  }
+
+  @override
+  String syncOutboxOpUpdateChild(String name) {
+    return 'Update Child · $name';
+  }
+
+  @override
+  String get syncOutboxOpNewVisit => 'New Visit';
+
+  @override
+  String get syncOutboxOpUpdateVisit => 'Update Visit';
+
+  @override
+  String get syncOutboxOpCommitVisit => 'Commit Visit';
+
+  @override
+  String get syncOutboxUnnamedChild => 'Unnamed';
+
+  @override
+  String syncOutboxNikSubtitle(String nik) {
+    return 'NIK: $nik';
+  }
+
+  @override
+  String syncOutboxDateSubtitle(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String syncOutboxOpMeta(String opId, int seq) {
+    return 'Op $opId · seq #$seq';
+  }
+
+  @override
+  String get syncOutboxDiscardLocalChange => 'Discard Local Change';
+
+  @override
+  String get syncOutboxResolveConflict => 'Resolve Conflict';
+
+  @override
+  String get syncOutboxDiscardDialogTitle => 'Discard this local change?';
+
+  @override
+  String get syncOutboxDiscardDialogBody =>
+      'This queued offline operation will be permanently removed and will not be synced to the server.';
+
+  @override
+  String get syncOutboxDiscardConfirm => 'Discard';
+
+  @override
+  String get syncOutboxDiscardSuccessToast => 'Local change discarded.';
+
+  @override
+  String get syncErrorVersionConflict =>
+      'This record was updated on the server. Review the differences and choose which values to keep.';
+
+  @override
+  String get syncErrorDuplicateChildNik =>
+      'A child with this NIK already exists on the server. Link the existing record or update the NIK.';
+
+  @override
+  String get syncErrorDuplicateGuardianNik =>
+      'A guardian with this NIK already exists on the server. Link the existing profile or update the NIK.';
+
+  @override
+  String get syncErrorDuplicateDose =>
+      'A matching vaccine dose is already recorded on the server. Remove the duplicate or override it.';
+
+  @override
+  String get syncErrorVisitAlreadyCommitted =>
+      'This visit was already committed on the server.';
+
+  @override
+  String get syncErrorUpstreamFailed =>
+      'Waiting for an earlier queued operation to succeed before this change can sync.';
+
+  @override
+  String get syncErrorGeneric =>
+      'This operation could not be synced. Review or discard the local change.';
+
+  @override
+  String get syncVersionConflictTitle => 'Resolve Version Conflict';
+
+  @override
+  String syncVersionConflictSubtitle(int serverVersion, int baseVersion) {
+    return 'Server version $serverVersion is newer than your offline edit (base v$baseVersion). Choose values to keep and resubmit.';
+  }
+
+  @override
+  String get syncVersionConflictServerVisitState => 'Server Visit State';
+
+  @override
+  String get syncVersionConflictKeepMine => 'Keep Mine';
+
+  @override
+  String get syncVersionConflictKeepServer => 'Keep Server';
+
+  @override
+  String get syncVersionConflictServerLabel => 'Server';
+
+  @override
+  String get syncVersionConflictMineLabel => 'Mine';
+
+  @override
+  String get syncVersionConflictMergedHint => 'Merged value';
+
+  @override
+  String get syncVersionConflictDiscardLocal => 'Discard Local Edit';
+
+  @override
+  String get syncVersionConflictResubmitting => 'Resubmitting…';
+
+  @override
+  String get syncVersionConflictKeepMineRetryCommit =>
+      'Keep Mine & Retry Commit';
+
+  @override
+  String get syncVersionConflictSaveAndResubmit => 'Save & Resubmit';
+
+  @override
+  String get syncDuplicateChildNikTitle => 'Duplicate Child NIK';
+
+  @override
+  String get syncDuplicateChildNikSubtitle =>
+      'A child with this NIK already exists on the server. Link to the existing child or correct the NIK.';
+
+  @override
+  String get syncDuplicateChildExistingTitle => 'Existing Server Child';
+
+  @override
+  String get syncUnknownChild => 'Unknown Child';
+
+  @override
+  String get syncDuplicateChildConfirmCheckbox =>
+      'I confirm this is the same child and want to link queued visits to the existing record';
+
+  @override
+  String get syncDuplicateChildLinkButton => 'Link to Existing Child';
+
+  @override
+  String get syncDuplicateChildOrEditNik => 'Or Edit Child NIK';
+
+  @override
+  String get syncDuplicateChildNikHint => '16-digit NIK';
+
+  @override
+  String get syncDuplicateChildEditNikButton => 'Edit NIK & Resubmit';
+
+  @override
+  String get syncDuplicateGuardianNikTitle => 'Duplicate Guardian NIK';
+
+  @override
+  String get syncDuplicateGuardianNikSubtitle =>
+      'A guardian profile with this NIK already exists. Link the existing guardian or correct the NIK.';
+
+  @override
+  String get syncDuplicateGuardianExistingTitle => 'Existing Guardian Profile';
+
+  @override
+  String get syncDuplicateGuardianLinkButton => 'Link Existing Guardian';
+
+  @override
+  String get syncDuplicateGuardianOrEditNik => 'Or Correct Guardian NIK';
+
+  @override
+  String get syncDuplicateGuardianNikHint => '16-digit guardian NIK';
+
+  @override
+  String get syncDuplicateGuardianEditNikButton => 'Update NIK & Resubmit';
+
+  @override
+  String get syncDuplicateDoseTitle => 'Duplicate Immunization Dose';
+
+  @override
+  String get syncDuplicateDoseSubtitle =>
+      'The server already has a matching dose recorded. Remove the duplicate dose or confirm a clinically intentional override.';
+
+  @override
+  String get syncDuplicateDoseExistingTitle => 'Existing Immunization Records';
+
+  @override
+  String syncDuplicateDoseValue(String doseNumber) {
+    return 'Dose $doseNumber';
+  }
+
+  @override
+  String get syncDuplicateDoseRemoveButton => 'Remove Duplicate Dose';
+
+  @override
+  String get syncDuplicateDoseOverrideButton => 'Override & Resubmit';
+
+  @override
+  String get syncNikDigitsError => 'NIK must be exactly 16 digits.';
+
+  @override
+  String get syncFieldName => 'Name';
+
+  @override
+  String get syncFieldFullName => 'Full Name';
+
+  @override
+  String get syncFieldNik => 'NIK';
+
+  @override
+  String get syncFieldMrn => 'MRN';
+
+  @override
+  String get syncFieldPlaceOfBirth => 'Place of Birth';
+
+  @override
+  String get syncFieldDateOfBirth => 'Date of Birth';
+
+  @override
+  String get syncFieldSex => 'Sex';
+
+  @override
+  String get syncFieldBloodType => 'Blood Type';
+
+  @override
+  String get syncFieldDisability => 'Disability';
+
+  @override
+  String get syncFieldContraindicationNotes => 'Contraindication Notes';
+
+  @override
+  String get syncFieldWilayah => 'Wilayah';
+
+  @override
+  String get syncFieldWilayahId => 'Wilayah ID';
+
+  @override
+  String get syncFieldVisitDate => 'Visit Date';
+
+  @override
+  String get syncFieldTemperature => 'Temperature (°C)';
+
+  @override
+  String get syncFieldDateEstimated => 'Date Estimated';
+
+  @override
+  String get syncFieldStatus => 'Status';
+
+  @override
+  String get syncFieldVersion => 'Version';
+
+  @override
+  String get syncFieldPhone => 'Phone';
+
+  @override
+  String get syncFieldAddress => 'Address';
+
+  @override
+  String get syncFieldVaccine => 'Vaccine';
+
+  @override
+  String get syncFieldDose => 'Dose';
+
+  @override
+  String get syncFieldDate => 'Date';
+
+  @override
+  String get syncFieldFacility => 'Facility';
+
+  @override
+  String get syncFieldVisitStatus => 'Visit Status';
 }

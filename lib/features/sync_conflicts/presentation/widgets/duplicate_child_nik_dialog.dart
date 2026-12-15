@@ -4,7 +4,8 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import 'conflict_dialog_helpers.dart';
@@ -81,9 +82,7 @@ class _DuplicateChildNikDialogBodyState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Failed to link existing child. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -93,7 +92,7 @@ class _DuplicateChildNikDialogBodyState
   Future<void> _editNikAndResubmit() async {
     final trimmedNik = _nikController.text.trim();
     if (!RegExp(r'^\d{16}$').hasMatch(trimmedNik)) {
-      setState(() => _errorMessage = 'NIK must be exactly 16 digits.');
+      setState(() => _errorMessage = context.l10n.syncNikDigitsError);
       return;
     }
     setState(() {
@@ -112,9 +111,7 @@ class _DuplicateChildNikDialogBodyState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Failed to update NIK. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -125,12 +122,13 @@ class _DuplicateChildNikDialogBodyState
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
 
     final existingName =
         (_serverRecord['fullName'] as String?) ??
         (_serverRecord['name'] as String?) ??
-        'Unknown Child';
+        l10n.syncUnknownChild;
     final existingDob = (_serverRecord['dateOfBirth'] as String?) ?? '—';
     final wilayahMap = _serverRecord['wilayah'] as Map<String, dynamic>?;
     final existingWilayah =
@@ -162,12 +160,12 @@ class _DuplicateChildNikDialogBodyState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Duplicate Child NIK',
+                          l10n.syncDuplicateChildNikTitle,
                           style: style.titleTextStyle,
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'A child with this NIK already exists on the server. Link to the existing child or correct the NIK.',
+                          l10n.syncDuplicateChildNikSubtitle,
                           style: style.bodyTextStyle,
                         ),
                       ],
@@ -195,31 +193,34 @@ class _DuplicateChildNikDialogBodyState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Existing Server Child',
+                      l10n.syncDuplicateChildExistingTitle,
                       style: AppTheme.displayTextStyle(
                         context,
                         fontSize: typography.body.md.fontSize,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    ConflictMetadataRow(label: 'Name', value: existingName),
                     ConflictMetadataRow(
-                      label: 'Date of Birth',
+                      label: l10n.syncFieldName,
+                      value: existingName,
+                    ),
+                    ConflictMetadataRow(
+                      label: l10n.syncFieldDateOfBirth,
                       value: existingDob,
                       mono: true,
                     ),
                     ConflictMetadataRow(
-                      label: 'Wilayah',
+                      label: l10n.syncFieldWilayah,
                       value: existingWilayah,
                     ),
                     ConflictMetadataRow(
-                      label: 'NIK',
+                      label: l10n.syncFieldNik,
                       value: existingNik,
                       mono: true,
                     ),
                     if (existingMrn.isNotEmpty)
                       ConflictMetadataRow(
-                        label: 'MRN',
+                        label: l10n.syncFieldMrn,
                         value: existingMrn,
                         mono: true,
                       ),
@@ -229,9 +230,7 @@ class _DuplicateChildNikDialogBodyState
               const SizedBox(height: 16),
               FCheckbox(
                 key: const Key('duplicate_child_confirm_checkbox'),
-                label: const Text(
-                  'I confirm this is the same child and want to link queued visits to the existing record',
-                ),
+                label: Text(l10n.syncDuplicateChildConfirmCheckbox),
                 value: _confirmedIdentity,
                 onChange: (value) => setState(() => _confirmedIdentity = value),
               ),
@@ -241,13 +240,13 @@ class _DuplicateChildNikDialogBodyState
                 onPress: (!_confirmedIdentity || _submitting)
                     ? null
                     : _linkExisting,
-                child: const Text('Link to Existing Child'),
+                child: Text(l10n.syncDuplicateChildLinkButton),
               ),
               const SizedBox(height: 16),
               Container(height: 1, color: tokens.divider),
               const SizedBox(height: 16),
               Text(
-                'Or Edit Child NIK',
+                l10n.syncDuplicateChildOrEditNik,
                 style: typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: tokens.ink,
@@ -257,7 +256,7 @@ class _DuplicateChildNikDialogBodyState
               FTextField(
                 key: const Key('duplicate_child_nik_input'),
                 control: FTextFieldControl.managed(controller: _nikController),
-                hint: '16-digit NIK',
+                hint: l10n.syncDuplicateChildNikHint,
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -268,13 +267,13 @@ class _DuplicateChildNikDialogBodyState
                   FButton(
                     variant: FButtonVariant.outline,
                     onPress: _submitting ? null : widget.onClose,
-                    child: const Text('Cancel'),
+                    child: Text(l10n.commonCancel),
                   ),
                   FButton(
                     key: const Key('duplicate_child_edit_nik_button'),
                     variant: FButtonVariant.outline,
                     onPress: _submitting ? null : _editNikAndResubmit,
-                    child: const Text('Edit NIK & Resubmit'),
+                    child: Text(l10n.syncDuplicateChildEditNikButton),
                   ),
                 ],
               ),

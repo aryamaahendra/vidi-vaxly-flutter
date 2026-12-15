@@ -4,7 +4,8 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import 'conflict_dialog_helpers.dart';
@@ -104,9 +105,7 @@ class _DuplicateDoseDialogBodyState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Failed to remove duplicate dose. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -127,9 +126,7 @@ class _DuplicateDoseDialogBodyState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Failed to override duplicate dose. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -139,6 +136,7 @@ class _DuplicateDoseDialogBodyState
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
 
     return FDialog(
@@ -162,12 +160,12 @@ class _DuplicateDoseDialogBodyState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Duplicate Immunization Dose',
+                          l10n.syncDuplicateDoseTitle,
                           style: style.titleTextStyle,
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'The server already has a matching dose recorded. Remove the duplicate dose or confirm a clinically intentional override.',
+                          l10n.syncDuplicateDoseSubtitle,
                           style: style.bodyTextStyle,
                         ),
                       ],
@@ -186,7 +184,7 @@ class _DuplicateDoseDialogBodyState
               ],
               if (_existingImmunizations.isNotEmpty) ...[
                 Text(
-                  'Existing Immunization Records',
+                  l10n.syncDuplicateDoseExistingTitle,
                   style: AppTheme.displayTextStyle(
                     context,
                     fontSize: context.theme.typography.body.md.fontSize,
@@ -205,21 +203,23 @@ class _DuplicateDoseDialogBodyState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ConflictMetadataRow(
-                          label: 'Vaccine',
+                          label: l10n.syncFieldVaccine,
                           value:
                               (record['vaccineName'] as String?) ??
                               (record['vaccineNameSnapshot'] as String?) ??
                               (record['vaccineCode'] as String?) ??
                               (record['vaccineId'] as String?) ??
-                              'Unknown',
+                              l10n.commonUnknown,
                         ),
                         ConflictMetadataRow(
-                          label: 'Dose',
-                          value: 'Dose ${record['doseNumber'] ?? '?'}',
+                          label: l10n.syncFieldDose,
+                          value: l10n.syncDuplicateDoseValue(
+                            '${record['doseNumber'] ?? '?'}',
+                          ),
                           mono: true,
                         ),
                         ConflictMetadataRow(
-                          label: 'Date',
+                          label: l10n.syncFieldDate,
                           value:
                               (record['administeredAt'] as String?) ??
                               (record['visitDate'] as String?) ??
@@ -227,7 +227,7 @@ class _DuplicateDoseDialogBodyState
                           mono: true,
                         ),
                         ConflictMetadataRow(
-                          label: 'Facility',
+                          label: l10n.syncFieldFacility,
                           value:
                               (record['facilityName'] as String?) ??
                               ((record['facility']
@@ -236,7 +236,7 @@ class _DuplicateDoseDialogBodyState
                               '—',
                         ),
                         ConflictMetadataRow(
-                          label: 'Visit Status',
+                          label: l10n.syncFieldVisitStatus,
                           value:
                               (record['visitStatus'] as String?) ??
                               (record['status'] as String?) ??
@@ -258,18 +258,18 @@ class _DuplicateDoseDialogBodyState
                   FButton(
                     variant: FButtonVariant.outline,
                     onPress: _submitting ? null : widget.onClose,
-                    child: const Text('Cancel'),
+                    child: Text(l10n.commonCancel),
                   ),
                   FButton(
                     key: const Key('duplicate_dose_remove_button'),
                     variant: FButtonVariant.outline,
                     onPress: _submitting ? null : _removeDuplicateDose,
-                    child: const Text('Remove Duplicate Dose'),
+                    child: Text(l10n.syncDuplicateDoseRemoveButton),
                   ),
                   FButton(
                     key: const Key('duplicate_dose_override_button'),
                     onPress: _submitting ? null : _overrideDuplicate,
-                    child: const Text('Override & Resubmit'),
+                    child: Text(l10n.syncDuplicateDoseOverrideButton),
                   ),
                 ],
               ),

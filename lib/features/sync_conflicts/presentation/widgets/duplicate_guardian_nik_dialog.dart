@@ -4,7 +4,8 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import 'conflict_dialog_helpers.dart';
@@ -83,9 +84,7 @@ class _DuplicateGuardianNikDialogBodyState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Failed to link existing guardian. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -95,7 +94,7 @@ class _DuplicateGuardianNikDialogBodyState
   Future<void> _editNikAndResubmit() async {
     final trimmedNik = _nikController.text.trim();
     if (!RegExp(r'^\d{16}$').hasMatch(trimmedNik)) {
-      setState(() => _errorMessage = 'NIK must be exactly 16 digits.');
+      setState(() => _errorMessage = context.l10n.syncNikDigitsError);
       return;
     }
     setState(() {
@@ -114,9 +113,7 @@ class _DuplicateGuardianNikDialogBodyState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Failed to update guardian NIK. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -127,9 +124,11 @@ class _DuplicateGuardianNikDialogBodyState
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
 
-    final existingName = (_serverRecord['name'] as String?) ?? 'Unknown';
+    final existingName =
+        (_serverRecord['name'] as String?) ?? l10n.commonUnknown;
     final existingNik = (_serverRecord['nik'] as String?) ?? '—';
     final existingPhone = (_serverRecord['phone'] as String?) ?? '—';
     final existingAddress = (_serverRecord['address'] as String?) ?? '—';
@@ -160,12 +159,12 @@ class _DuplicateGuardianNikDialogBodyState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Duplicate Guardian NIK',
+                          l10n.syncDuplicateGuardianNikTitle,
                           style: style.titleTextStyle,
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'A guardian profile with this NIK already exists. Link the existing guardian or correct the NIK.',
+                          l10n.syncDuplicateGuardianNikSubtitle,
                           style: style.bodyTextStyle,
                         ),
                       ],
@@ -193,30 +192,33 @@ class _DuplicateGuardianNikDialogBodyState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Existing Guardian Profile',
+                      l10n.syncDuplicateGuardianExistingTitle,
                       style: AppTheme.displayTextStyle(
                         context,
                         fontSize: typography.body.md.fontSize,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    ConflictMetadataRow(label: 'Name', value: existingName),
                     ConflictMetadataRow(
-                      label: 'NIK',
+                      label: l10n.syncFieldName,
+                      value: existingName,
+                    ),
+                    ConflictMetadataRow(
+                      label: l10n.syncFieldNik,
                       value: existingNik,
                       mono: true,
                     ),
                     ConflictMetadataRow(
-                      label: 'Phone',
+                      label: l10n.syncFieldPhone,
                       value: existingPhone,
                       mono: true,
                     ),
                     ConflictMetadataRow(
-                      label: 'Address',
+                      label: l10n.syncFieldAddress,
                       value: existingAddress,
                     ),
                     ConflictMetadataRow(
-                      label: 'Wilayah',
+                      label: l10n.syncFieldWilayah,
                       value: existingWilayah,
                     ),
                   ],
@@ -226,9 +228,9 @@ class _DuplicateGuardianNikDialogBodyState
               FButton(
                 key: const Key('duplicate_guardian_link_button'),
                 onPress: _submitting ? null : _linkExistingGuardian,
-                child: const Flexible(
+                child: Flexible(
                   child: Text(
-                    'Link Existing Guardian',
+                    l10n.syncDuplicateGuardianLinkButton,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -237,7 +239,7 @@ class _DuplicateGuardianNikDialogBodyState
               Container(height: 1, color: tokens.divider),
               const SizedBox(height: 16),
               Text(
-                'Or Correct Guardian NIK',
+                l10n.syncDuplicateGuardianOrEditNik,
                 style: typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: tokens.ink,
@@ -247,7 +249,7 @@ class _DuplicateGuardianNikDialogBodyState
               FTextField(
                 key: const Key('duplicate_guardian_nik_input'),
                 control: FTextFieldControl.managed(controller: _nikController),
-                hint: '16-digit guardian NIK',
+                hint: l10n.syncDuplicateGuardianNikHint,
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -258,13 +260,13 @@ class _DuplicateGuardianNikDialogBodyState
                   FButton(
                     variant: FButtonVariant.outline,
                     onPress: _submitting ? null : widget.onClose,
-                    child: const Text('Cancel'),
+                    child: Text(l10n.commonCancel),
                   ),
                   FButton(
                     key: const Key('duplicate_guardian_edit_nik_button'),
                     variant: FButtonVariant.outline,
                     onPress: _submitting ? null : _editNikAndResubmit,
-                    child: const Text('Update NIK & Resubmit'),
+                    child: Text(l10n.syncDuplicateGuardianEditNikButton),
                   ),
                 ],
               ),

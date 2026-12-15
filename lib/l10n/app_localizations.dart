@@ -3215,6 +3215,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save as Draft'**
   String get visitSaveAsDraftButton;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @commonUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get commonUnknown;
+
+  /// No description provided for @shellVisitAlreadyCommittedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit was already committed on the server. Local draft changes were discarded because committed visits are immutable.'**
+  String get shellVisitAlreadyCommittedDesc;
+
+  /// No description provided for @syncConflictsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync & Conflicts'**
+  String get syncConflictsTitle;
+
+  /// No description provided for @syncConflictsRetryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry Now'**
+  String get syncConflictsRetryNow;
+
+  /// No description provided for @syncConflictsSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncConflictsSyncing;
+
+  /// No description provided for @syncConflictsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading sync queue…'**
+  String get syncConflictsLoading;
+
+  /// No description provided for @syncConflictsLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load sync queue'**
+  String get syncConflictsLoadErrorTitle;
+
+  /// No description provided for @syncConflictsAllSyncedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All Synced'**
+  String get syncConflictsAllSyncedTitle;
+
+  /// No description provided for @syncConflictsAllSyncedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending operations or sync conflicts in the queue.'**
+  String get syncConflictsAllSyncedSubtitle;
+
+  /// No description provided for @syncConflictsCountPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Pending'**
+  String syncConflictsCountPending(int count);
+
+  /// No description provided for @syncConflictsCountSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Syncing'**
+  String syncConflictsCountSyncing(int count);
+
+  /// No description provided for @syncConflictsCountDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Waiting on Dependency'**
+  String syncConflictsCountDependency(int count);
+
+  /// No description provided for @syncConflictsCountConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Conflict'**
+  String syncConflictsCountConflict(int count);
+
+  /// No description provided for @syncOutboxStatusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing'**
+  String get syncOutboxStatusSyncing;
+
+  /// No description provided for @syncOutboxStatusDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on Dependency'**
+  String get syncOutboxStatusDependency;
+
+  /// No description provided for @syncOutboxStatusConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflict'**
+  String get syncOutboxStatusConflict;
+
+  /// No description provided for @syncOutboxStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get syncOutboxStatusPending;
+
+  /// No description provided for @syncOutboxOpRegisterChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Child · {name}'**
+  String syncOutboxOpRegisterChild(String name);
+
+  /// No description provided for @syncOutboxOpUpdateChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Child · {name}'**
+  String syncOutboxOpUpdateChild(String name);
+
+  /// No description provided for @syncOutboxOpNewVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'New Visit'**
+  String get syncOutboxOpNewVisit;
+
+  /// No description provided for @syncOutboxOpUpdateVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Visit'**
+  String get syncOutboxOpUpdateVisit;
+
+  /// No description provided for @syncOutboxOpCommitVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit Visit'**
+  String get syncOutboxOpCommitVisit;
+
+  /// No description provided for @syncOutboxUnnamedChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed'**
+  String get syncOutboxUnnamedChild;
+
+  /// No description provided for @syncOutboxNikSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'NIK: {nik}'**
+  String syncOutboxNikSubtitle(String nik);
+
+  /// No description provided for @syncOutboxDateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String syncOutboxDateSubtitle(String date);
+
+  /// No description provided for @syncOutboxOpMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Op {opId} · seq #{seq}'**
+  String syncOutboxOpMeta(String opId, int seq);
+
+  /// No description provided for @syncOutboxDiscardLocalChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Local Change'**
+  String get syncOutboxDiscardLocalChange;
+
+  /// No description provided for @syncOutboxResolveConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve Conflict'**
+  String get syncOutboxResolveConflict;
+
+  /// No description provided for @syncOutboxDiscardDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this local change?'**
+  String get syncOutboxDiscardDialogTitle;
+
+  /// No description provided for @syncOutboxDiscardDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This queued offline operation will be permanently removed and will not be synced to the server.'**
+  String get syncOutboxDiscardDialogBody;
+
+  /// No description provided for @syncOutboxDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get syncOutboxDiscardConfirm;
+
+  /// No description provided for @syncOutboxDiscardSuccessToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Local change discarded.'**
+  String get syncOutboxDiscardSuccessToast;
+
+  /// No description provided for @syncErrorVersionConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This record was updated on the server. Review the differences and choose which values to keep.'**
+  String get syncErrorVersionConflict;
+
+  /// No description provided for @syncErrorDuplicateChildNik.
+  ///
+  /// In en, this message translates to:
+  /// **'A child with this NIK already exists on the server. Link the existing record or update the NIK.'**
+  String get syncErrorDuplicateChildNik;
+
+  /// No description provided for @syncErrorDuplicateGuardianNik.
+  ///
+  /// In en, this message translates to:
+  /// **'A guardian with this NIK already exists on the server. Link the existing profile or update the NIK.'**
+  String get syncErrorDuplicateGuardianNik;
+
+  /// No description provided for @syncErrorDuplicateDose.
+  ///
+  /// In en, this message translates to:
+  /// **'A matching vaccine dose is already recorded on the server. Remove the duplicate or override it.'**
+  String get syncErrorDuplicateDose;
+
+  /// No description provided for @syncErrorVisitAlreadyCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'This visit was already committed on the server.'**
+  String get syncErrorVisitAlreadyCommitted;
+
+  /// No description provided for @syncErrorUpstreamFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an earlier queued operation to succeed before this change can sync.'**
+  String get syncErrorUpstreamFailed;
+
+  /// No description provided for @syncErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'This operation could not be synced. Review or discard the local change.'**
+  String get syncErrorGeneric;
+
+  /// No description provided for @syncVersionConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve Version Conflict'**
+  String get syncVersionConflictTitle;
+
+  /// No description provided for @syncVersionConflictSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server version {serverVersion} is newer than your offline edit (base v{baseVersion}). Choose values to keep and resubmit.'**
+  String syncVersionConflictSubtitle(int serverVersion, int baseVersion);
+
+  /// No description provided for @syncVersionConflictServerVisitState.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Visit State'**
+  String get syncVersionConflictServerVisitState;
+
+  /// No description provided for @syncVersionConflictKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Mine'**
+  String get syncVersionConflictKeepMine;
+
+  /// No description provided for @syncVersionConflictKeepServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Server'**
+  String get syncVersionConflictKeepServer;
+
+  /// No description provided for @syncVersionConflictServerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get syncVersionConflictServerLabel;
+
+  /// No description provided for @syncVersionConflictMineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get syncVersionConflictMineLabel;
+
+  /// No description provided for @syncVersionConflictMergedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged value'**
+  String get syncVersionConflictMergedHint;
+
+  /// No description provided for @syncVersionConflictDiscardLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Local Edit'**
+  String get syncVersionConflictDiscardLocal;
+
+  /// No description provided for @syncVersionConflictResubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmitting…'**
+  String get syncVersionConflictResubmitting;
+
+  /// No description provided for @syncVersionConflictKeepMineRetryCommit.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Mine & Retry Commit'**
+  String get syncVersionConflictKeepMineRetryCommit;
+
+  /// No description provided for @syncVersionConflictSaveAndResubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Resubmit'**
+  String get syncVersionConflictSaveAndResubmit;
+
+  /// No description provided for @syncDuplicateChildNikTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate Child NIK'**
+  String get syncDuplicateChildNikTitle;
+
+  /// No description provided for @syncDuplicateChildNikSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A child with this NIK already exists on the server. Link to the existing child or correct the NIK.'**
+  String get syncDuplicateChildNikSubtitle;
+
+  /// No description provided for @syncDuplicateChildExistingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing Server Child'**
+  String get syncDuplicateChildExistingTitle;
+
+  /// No description provided for @syncUnknownChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Child'**
+  String get syncUnknownChild;
+
+  /// No description provided for @syncDuplicateChildConfirmCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm this is the same child and want to link queued visits to the existing record'**
+  String get syncDuplicateChildConfirmCheckbox;
+
+  /// No description provided for @syncDuplicateChildLinkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to Existing Child'**
+  String get syncDuplicateChildLinkButton;
+
+  /// No description provided for @syncDuplicateChildOrEditNik.
+  ///
+  /// In en, this message translates to:
+  /// **'Or Edit Child NIK'**
+  String get syncDuplicateChildOrEditNik;
+
+  /// No description provided for @syncDuplicateChildNikHint.
+  ///
+  /// In en, this message translates to:
+  /// **'16-digit NIK'**
+  String get syncDuplicateChildNikHint;
+
+  /// No description provided for @syncDuplicateChildEditNikButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit NIK & Resubmit'**
+  String get syncDuplicateChildEditNikButton;
+
+  /// No description provided for @syncDuplicateGuardianNikTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate Guardian NIK'**
+  String get syncDuplicateGuardianNikTitle;
+
+  /// No description provided for @syncDuplicateGuardianNikSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A guardian profile with this NIK already exists. Link the existing guardian or correct the NIK.'**
+  String get syncDuplicateGuardianNikSubtitle;
+
+  /// No description provided for @syncDuplicateGuardianExistingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing Guardian Profile'**
+  String get syncDuplicateGuardianExistingTitle;
+
+  /// No description provided for @syncDuplicateGuardianLinkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Existing Guardian'**
+  String get syncDuplicateGuardianLinkButton;
+
+  /// No description provided for @syncDuplicateGuardianOrEditNik.
+  ///
+  /// In en, this message translates to:
+  /// **'Or Correct Guardian NIK'**
+  String get syncDuplicateGuardianOrEditNik;
+
+  /// No description provided for @syncDuplicateGuardianNikHint.
+  ///
+  /// In en, this message translates to:
+  /// **'16-digit guardian NIK'**
+  String get syncDuplicateGuardianNikHint;
+
+  /// No description provided for @syncDuplicateGuardianEditNikButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update NIK & Resubmit'**
+  String get syncDuplicateGuardianEditNikButton;
+
+  /// No description provided for @syncDuplicateDoseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate Immunization Dose'**
+  String get syncDuplicateDoseTitle;
+
+  /// No description provided for @syncDuplicateDoseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The server already has a matching dose recorded. Remove the duplicate dose or confirm a clinically intentional override.'**
+  String get syncDuplicateDoseSubtitle;
+
+  /// No description provided for @syncDuplicateDoseExistingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing Immunization Records'**
+  String get syncDuplicateDoseExistingTitle;
+
+  /// No description provided for @syncDuplicateDoseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose {doseNumber}'**
+  String syncDuplicateDoseValue(String doseNumber);
+
+  /// No description provided for @syncDuplicateDoseRemoveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Duplicate Dose'**
+  String get syncDuplicateDoseRemoveButton;
+
+  /// No description provided for @syncDuplicateDoseOverrideButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Override & Resubmit'**
+  String get syncDuplicateDoseOverrideButton;
+
+  /// No description provided for @syncNikDigitsError.
+  ///
+  /// In en, this message translates to:
+  /// **'NIK must be exactly 16 digits.'**
+  String get syncNikDigitsError;
+
+  /// No description provided for @syncFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get syncFieldName;
+
+  /// No description provided for @syncFieldFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get syncFieldFullName;
+
+  /// No description provided for @syncFieldNik.
+  ///
+  /// In en, this message translates to:
+  /// **'NIK'**
+  String get syncFieldNik;
+
+  /// No description provided for @syncFieldMrn.
+  ///
+  /// In en, this message translates to:
+  /// **'MRN'**
+  String get syncFieldMrn;
+
+  /// No description provided for @syncFieldPlaceOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Place of Birth'**
+  String get syncFieldPlaceOfBirth;
+
+  /// No description provided for @syncFieldDateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get syncFieldDateOfBirth;
+
+  /// No description provided for @syncFieldSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get syncFieldSex;
+
+  /// No description provided for @syncFieldBloodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Type'**
+  String get syncFieldBloodType;
+
+  /// No description provided for @syncFieldDisability.
+  ///
+  /// In en, this message translates to:
+  /// **'Disability'**
+  String get syncFieldDisability;
+
+  /// No description provided for @syncFieldContraindicationNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Contraindication Notes'**
+  String get syncFieldContraindicationNotes;
+
+  /// No description provided for @syncFieldWilayah.
+  ///
+  /// In en, this message translates to:
+  /// **'Wilayah'**
+  String get syncFieldWilayah;
+
+  /// No description provided for @syncFieldWilayahId.
+  ///
+  /// In en, this message translates to:
+  /// **'Wilayah ID'**
+  String get syncFieldWilayahId;
+
+  /// No description provided for @syncFieldVisitDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Date'**
+  String get syncFieldVisitDate;
+
+  /// No description provided for @syncFieldTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature (°C)'**
+  String get syncFieldTemperature;
+
+  /// No description provided for @syncFieldDateEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Estimated'**
+  String get syncFieldDateEstimated;
+
+  /// No description provided for @syncFieldStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get syncFieldStatus;
+
+  /// No description provided for @syncFieldVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get syncFieldVersion;
+
+  /// No description provided for @syncFieldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get syncFieldPhone;
+
+  /// No description provided for @syncFieldAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get syncFieldAddress;
+
+  /// No description provided for @syncFieldVaccine.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine'**
+  String get syncFieldVaccine;
+
+  /// No description provided for @syncFieldDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get syncFieldDose;
+
+  /// No description provided for @syncFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get syncFieldDate;
+
+  /// No description provided for @syncFieldFacility.
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get syncFieldFacility;
+
+  /// No description provided for @syncFieldVisitStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Status'**
+  String get syncFieldVisitStatus;
 }
 
 class _AppLocalizationsDelegate

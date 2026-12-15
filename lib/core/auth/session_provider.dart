@@ -62,9 +62,10 @@ final class SessionAuthenticated extends SessionState {
 ///
 /// Preserves stored token so user can retry or sign out.
 final class SessionBootError extends SessionState {
-  const SessionBootError(this.message);
+  const SessionBootError(this.message, {this.error});
 
   final String message;
+  final Object? error;
 
   @override
   bool operator ==(Object other) =>
@@ -135,7 +136,13 @@ class SessionNotifier extends Notifier<SessionState> {
         state = SessionAuthenticated(cachedUser, isOfflineSession: true);
         return;
       }
-      state = const SessionBootError('No internet connection');
+      state = const SessionBootError(
+        'No internet connection',
+        error: AppException(
+          'No internet connection',
+          code: AppErrorCode.networkError,
+        ),
+      );
       return;
     }
 
@@ -175,7 +182,7 @@ class SessionNotifier extends Notifier<SessionState> {
         if (cachedUser != null) {
           state = SessionAuthenticated(cachedUser, isOfflineSession: true);
         } else {
-          state = SessionBootError(e.message);
+          state = SessionBootError(e.message, error: e);
         }
       }
     } catch (e) {
@@ -185,7 +192,7 @@ class SessionNotifier extends Notifier<SessionState> {
       if (cachedUser != null) {
         state = SessionAuthenticated(cachedUser, isOfflineSession: true);
       } else {
-        state = SessionBootError(e.toString());
+        state = SessionBootError(e.toString(), error: e);
       }
     }
   }

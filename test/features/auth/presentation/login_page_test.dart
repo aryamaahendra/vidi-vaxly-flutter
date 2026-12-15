@@ -123,7 +123,10 @@ void main() {
         await tester.tap(find.text('Sign In'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Invalid email or password'), findsOneWidget);
+        expect(
+          find.text('Something went wrong. Please try again.'),
+          findsOneWidget,
+        );
         expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
         expect(await tokenStorage.hasToken(), isFalse);
       },
