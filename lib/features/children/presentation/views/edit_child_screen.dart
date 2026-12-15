@@ -9,6 +9,9 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/update_child_request.dart';
@@ -118,7 +121,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
     if (_dateOfBirth == null) {
       setState(() {
-        _errorMessage = 'Date of birth is required.';
+        _errorMessage = context.l10n.childFormDobRequired;
       });
       return;
     }
@@ -128,8 +131,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
     if (selectedLeafId == null || selectedLeafId.isEmpty) {
       setState(() {
-        _errorMessage =
-            'Select a leaf Desa / Kelurahan for child domicile Wilayah.';
+        _errorMessage = context.l10n.childFormDomicileRequired;
       });
       return;
     }
@@ -172,8 +174,8 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         context: context,
         title: Text(
           isQueuedOffline
-              ? 'Saved changes for ${updated.name} to Sync Outbox.'
-              : 'Updated child details for ${updated.name}.',
+              ? context.l10n.editChildSavedOutbox(updated.name)
+              : context.l10n.editChildUpdatedSuccess(updated.name),
         ),
         icon: const Icon(FLucideIcons.check),
       );
@@ -192,7 +194,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         }
       }
       setState(() {
-        _errorMessage = e is AppException ? e.message : e.toString();
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) {
@@ -223,14 +225,14 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       if (!mounted) return;
       showFToast(
         context: context,
-        title: Text('Saved changes for ${updated.name} to Sync Outbox.'),
+        title: Text(context.l10n.editChildSavedOutbox(updated.name)),
         icon: const Icon(FLucideIcons.check),
       );
       _onBack();
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException ? e.message : e.toString();
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) {
@@ -269,15 +271,17 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         context.push('/children/${triage.id}');
       } else {
         setState(() {
-          _errorMessage =
-              'The existing child record ($medicalRecordId) could not be opened. Please verify the record or try again.';
+          _errorMessage = context.l10n.childFormOpenExistingFailed(
+            medicalRecordId,
+          );
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage =
-            'The existing child record ($medicalRecordId) could not be opened. Please check your connection and try again.';
+        _errorMessage = context.l10n.childFormOpenExistingFailed(
+          medicalRecordId,
+        );
       });
     } finally {
       if (mounted) {
@@ -292,6 +296,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final detailAsync = ref.watch(childDetailProvider(widget.childId));
 
     return FScaffold(
@@ -313,7 +318,10 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _FormHeaderRow(title: 'Child Not Found', onBack: _onBack),
+                  _FormHeaderRow(
+                    title: l10n.childDetailNotFoundTitle,
+                    onBack: _onBack,
+                  ),
                   const SizedBox(height: 16),
                   AppSurfaceCard(
                     padding: const EdgeInsets.all(20),
@@ -326,7 +334,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Failed to load child record',
+                          l10n.editChildLoadError,
                           style: AppTheme.displayTextStyle(
                             context,
                             fontSize: 16,
@@ -334,9 +342,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          error is AppException
-                              ? error.message
-                              : error.toString(),
+                          localizeError(error, l10n),
                           textAlign: TextAlign.center,
                           style: typography.body.sm.copyWith(
                             color: tokens.inkMuted,
@@ -349,7 +355,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                             childDetailProvider(widget.childId),
                           ),
                           prefix: const Icon(FLucideIcons.refreshCw, size: 16),
-                          child: const Text('Retry'),
+                          child: Text(l10n.commonRetry),
                         ),
                       ],
                     ),
@@ -377,7 +383,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _FormHeaderRow(
-                        title: 'Edit Child Details',
+                        title: l10n.editChildTitle,
                         subtitle: child.medicalRecordId,
                         onBack: _onBack,
                       ),
@@ -450,7 +456,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                             ? const FCircularProgress()
                             : const Icon(FLucideIcons.check, size: 16),
                         child: Text(
-                          _isSubmitting ? 'Saving...' : 'Save Changes',
+                          _isSubmitting
+                              ? l10n.editChildSaving
+                              : l10n.editChildSaveChanges,
                         ),
                       ),
                     ],
@@ -483,7 +491,7 @@ class _FormHeaderRow extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: 'Cancel and go back',
+          label: context.l10n.childFormCancelGoBack,
           child: FTappable(
             onPress: onBack,
             builder: (_, _, child) => child!,
@@ -558,6 +566,7 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return AppSurfaceCard(
       padding: const EdgeInsets.all(16),
@@ -565,7 +574,7 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Child Demographics',
+            l10n.childFormDemographicsSection,
             style: AppTheme.displayTextStyle(
               context,
               fontSize: 15,
@@ -577,11 +586,11 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
           FTextFormField(
             key: const Key('edit_child_full_name_field'),
             control: FTextFieldControl.managed(controller: nameController),
-            label: const Text('Full Name *'),
-            hint: 'Child full name',
+            label: Text(l10n.childFormFullNameLabel),
+            hint: l10n.childFormFullNameHint,
             textInputAction: TextInputAction.next,
             validator: (v) => v == null || v.trim().isEmpty
-                ? 'Child full name is required.'
+                ? l10n.childFormFullNameRequired
                 : null,
           ),
           const SizedBox(height: 14),
@@ -592,14 +601,14 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
               final nikField = FTextFormField(
                 key: const Key('edit_child_nik_field'),
                 control: FTextFieldControl.managed(controller: nikController),
-                label: const Text('NIK (16 digits)'),
-                hint: 'Optional',
+                label: Text(l10n.childFormNikLabel),
+                hint: l10n.childFormOptionalHint,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.next,
                 validator: (v) {
                   final text = v?.trim() ?? '';
                   if (text.isNotEmpty && !RegExp(r'^\d{16}$').hasMatch(text)) {
-                    return 'NIK must be 16 digits';
+                    return l10n.validatorNikInvalid;
                   }
                   return null;
                 },
@@ -607,7 +616,7 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
 
               final dobField = AppDatePickerField(
                 key: const Key('edit_child_dob_picker'),
-                label: 'Date of Birth *',
+                label: l10n.childFormDobLabel,
                 value: dateOfBirth,
                 onChanged: onDateOfBirthChanged,
               );
@@ -631,7 +640,7 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
           const SizedBox(height: 14),
 
           Text(
-            'Sex *',
+            l10n.childFormSexLabel,
             style: typography.body.xs.copyWith(
               color: tokens.ink,
               fontWeight: FontWeight.w600,
@@ -639,9 +648,15 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           AppSegmentedControl<ChildSex>(
-            options: const [
-              AppSegmentOption(value: ChildSex.male, label: 'Male'),
-              AppSegmentOption(value: ChildSex.female, label: 'Female'),
+            options: [
+              AppSegmentOption(
+                value: ChildSex.male,
+                label: ChildSex.male.localizedLabel(l10n),
+              ),
+              AppSegmentOption(
+                value: ChildSex.female,
+                label: ChildSex.female.localizedLabel(l10n),
+              ),
             ],
             selected: sex,
             onChanged: onSexChanged,
@@ -654,21 +669,21 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
               final pobField = FTextFormField(
                 key: const Key('edit_child_pob_field'),
                 control: FTextFieldControl.managed(controller: pobController),
-                label: const Text('Place of Birth'),
-                hint: 'Optional',
+                label: Text(l10n.childFormPlaceOfBirthLabel),
+                hint: l10n.childFormOptionalHint,
                 textInputAction: TextInputAction.next,
               );
 
               final bloodField = FSelect<ChildBloodType?>(
-                key: const Key('edit_child_blood_dropdown'),
-                label: const Text('Blood Type'),
-                hint: 'Unknown',
+                key: ValueKey('edit_child_blood_dropdown_${l10n.localeName}'),
+                label: Text(l10n.childFormBloodTypeLabel),
+                hint: l10n.childFormBloodTypeUnknown,
                 control: FSelectControl.lifted(
                   value: bloodType,
                   onChange: onBloodTypeChanged,
                 ),
-                items: const {
-                  'Unknown': null,
+                items: {
+                  l10n.childFormBloodTypeUnknown: null,
                   'A': ChildBloodType.a,
                   'B': ChildBloodType.b,
                   'AB': ChildBloodType.ab,
@@ -699,8 +714,8 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
             control: FTextFieldControl.managed(
               controller: disabilitiesController,
             ),
-            label: const Text('Disability / Special Care Notes'),
-            hint: 'Optional special care or disability notes',
+            label: Text(l10n.childFormDisabilityLabel),
+            hint: l10n.childFormDisabilityHint,
             maxLines: 2,
             textInputAction: TextInputAction.next,
           ),
@@ -711,8 +726,8 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
             control: FTextFieldControl.managed(
               controller: contraindicationsController,
             ),
-            label: const Text('Contraindication Notes'),
-            hint: 'Optional clinical contraindications',
+            label: Text(l10n.childFormContraindicationsLabel),
+            hint: l10n.childFormContraindicationsHint,
             maxLines: 2,
           ),
           const SizedBox(height: 14),
@@ -722,7 +737,7 @@ class _DemographicsAndWilayahCard extends StatelessWidget {
           CascadingWilayahPicker(
             scope: 'edit_child_domicile',
             keyPrefix: 'edit_child_wilayah_picker_',
-            labelText: 'Child Domicile Wilayah *',
+            labelText: l10n.childFormDomicileLabel,
             onChanged: onWilayahChanged,
           ),
         ],
@@ -747,6 +762,7 @@ class _DuplicateNikDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     return FDialog(
       key: const Key('duplicate_child_nik_dialog'),
       animation: animation,
@@ -769,10 +785,13 @@ class _DuplicateNikDialog extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Duplicate Child NIK', style: style.titleTextStyle),
+                      Text(
+                        l10n.childFormDuplicateNikTitle,
+                        style: style.titleTextStyle,
+                      ),
                       const SizedBox(height: 6),
                       Text(
-                        'This NIK is already registered ($medicalRecordId).',
+                        l10n.childFormDuplicateNikBody(medicalRecordId),
                         style: style.bodyTextStyle,
                       ),
                     ],
@@ -789,7 +808,7 @@ class _DuplicateNikDialog extends StatelessWidget {
                   onPress: onOpenExisting,
                   child: Flexible(
                     child: Text(
-                      'Open Existing Child ($medicalRecordId)',
+                      l10n.childFormOpenExistingChild(medicalRecordId),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -798,7 +817,7 @@ class _DuplicateNikDialog extends StatelessWidget {
                 FButton(
                   variant: FButtonVariant.outline,
                   onPress: onClose,
-                  child: const Text('Cancel'),
+                  child: Text(l10n.commonCancel),
                 ),
               ],
             ),

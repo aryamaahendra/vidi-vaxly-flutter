@@ -6,9 +6,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/children_providers.dart';
-import '../widgets/kms_card.dart';
 
 /// High-contrast, distraction-free view for physical scanning at health posts/clinics.
 /// Route: `/children/:id/kms`
@@ -25,6 +27,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
 
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     return FScaffold(
       childPad: false,
@@ -41,7 +44,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
             },
           ),
         ],
-        title: const Text('KMS Card Scanner View'),
+        title: Text(l10n.kmsScannerTitle),
       ),
       child: SafeArea(
         child: childDetailAsync.when(
@@ -81,9 +84,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
                             );
                             showFToast(
                               context: context,
-                              title: const Text(
-                                'Copied Medical Record ID to clipboard',
-                              ),
+                              title: Text(l10n.kmsCopiedMrid),
                               duration: const Duration(seconds: 2),
                             );
                           },
@@ -121,7 +122,11 @@ class FullscreenKmsScreen extends ConsumerWidget {
 
                       const SizedBox(height: 12),
                       Text(
-                        'DOB: ${KmsCard.formatDate(child.dateOfBirth)} (${KmsCard.formatAge(child.dateOfBirth)}) • ${child.wilayah.name}',
+                        l10n.kmsScannerDobMeta(
+                          formatUtcDate(child.dateOfBirth, l10n: l10n),
+                          formatChildAge(child.dateOfBirth, l10n: l10n),
+                          child.wilayah.name,
+                        ),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.mutedForeground,
@@ -152,7 +157,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
                         child: Column(
                           children: [
                             Text(
-                              'QR CODE',
+                              l10n.kmsQrCodeHeader,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -206,7 +211,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
                         child: Column(
                           children: [
                             Text(
-                              'CODE 128 BARCODE',
+                              l10n.kmsBarcodeHeader,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -250,8 +255,16 @@ class FullscreenKmsScreen extends ConsumerWidget {
                 context.theme.icons.circleAlert(context),
                 const SizedBox(height: 12),
                 Text(
-                  'Failed to load KMS card',
+                  l10n.kmsLoadError,
                   style: typography.body.md.copyWith(color: colors.error),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  localizeError(err, l10n),
+                  textAlign: TextAlign.center,
+                  style: typography.body.xs.copyWith(
+                    color: colors.mutedForeground,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 FButton(
@@ -260,7 +273,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
                     ref.invalidate(childBarcodeSvgProvider(childId));
                     ref.invalidate(childQrCodeSvgProvider(childId));
                   },
-                  child: const Text('Retry'),
+                  child: Text(l10n.commonRetry),
                 ),
               ],
             ),

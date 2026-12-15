@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../shared/models/child_guardian.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_list_item.dart';
 import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/status_badge.dart';
@@ -14,32 +16,11 @@ class ChildTableRow extends StatelessWidget {
   final ChildListItem child;
   final VoidCallback onTap;
 
-  String _formatAge(DateTime dob) {
-    final now = DateTime.now();
-    int months = (now.year - dob.year) * 12 + now.month - dob.month;
-    if (now.day < dob.day) months--;
-    if (months < 0) months = 0;
-
-    final years = months ~/ 12;
-    final remainingMonths = months % 12;
-
-    if (years == 0) {
-      return '$remainingMonths mo';
-    } else if (remainingMonths == 0) {
-      return '$years yr';
-    } else {
-      return '$years yr $remainingMonths mo';
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final primaryGuardian = child.guardians.firstOrNull;
 
     return FTappable(
@@ -76,7 +57,7 @@ class ChildTableRow extends StatelessWidget {
                         ),
                         Text(
                           child.isProvisional
-                              ? 'Provisional · Pending Sync'
+                              ? l10n.childCardProvisionalSync
                               : child.medicalRecordId,
                           style: AppTheme.monoTextStyle(
                             context,
@@ -97,7 +78,7 @@ class ChildTableRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _formatDate(child.dateOfBirth),
+                    formatUtcDate(child.dateOfBirth, l10n: l10n),
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 12,
@@ -105,7 +86,7 @@ class ChildTableRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    _formatAge(child.dateOfBirth),
+                    formatChildAge(child.dateOfBirth, l10n: l10n),
                     style: typography.body.xs3.copyWith(color: tokens.inkMuted),
                   ),
                 ],
@@ -115,7 +96,7 @@ class ChildTableRow extends StatelessWidget {
             SizedBox(
               width: 70,
               child: Text(
-                child.sex == ChildSex.male ? 'Male' : 'Female',
+                child.sex.localizedLabel(l10n),
                 style: typography.body.xs2,
               ),
             ),
@@ -133,7 +114,7 @@ class ChildTableRow extends StatelessWidget {
               flex: 2,
               child: Text(
                 primaryGuardian != null
-                    ? '${primaryGuardian.name} (${primaryGuardian.relationshipType.toWire().toLowerCase()})'
+                    ? '${primaryGuardian.name} (${primaryGuardian.relationshipType.localizedLabel(l10n)})'
                     : '-',
                 style: typography.body.xs2,
                 overflow: TextOverflow.ellipsis,
@@ -156,7 +137,9 @@ class ChildTableRow extends StatelessWidget {
                     ),
                   if (child.lastVisitDate != null)
                     Text(
-                      'Visit: ${_formatDate(child.lastVisitDate!)}',
+                      l10n.childrenRowVisitPrefix(
+                        formatUtcDate(child.lastVisitDate!, l10n: l10n),
+                      ),
                       style: AppTheme.monoTextStyle(
                         context,
                         fontSize: 11,
@@ -171,7 +154,7 @@ class ChildTableRow extends StatelessWidget {
             ),
             // Status Badge
             SizedBox(
-              width: 155,
+              width: 170,
               child: child.immunizationStatus != null
                   ? StatusBadge.fromStatus(
                       child.immunizationStatus!.childOverallStatus,

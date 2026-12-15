@@ -149,7 +149,7 @@ void main() {
     expect(find.text('Mild peanut allergy'), findsOneWidget);
     expect(find.text('Jun 15, 2023'), findsOneWidget);
 
-    expect(find.text('Child Domicile Wilayah *'), findsOneWidget);
+    expect(find.text('Child Domicile Region *'), findsOneWidget);
   });
 
   testWidgets('Saves demographic edits and invokes updateChild', (
@@ -289,9 +289,7 @@ void main() {
       // Verify guidance banner is displayed
       expect(find.byKey(const Key('edit_child_error_banner')), findsOneWidget);
       expect(
-        find.text(
-          "You can only edit children registered in your facility's Wilayah or who have visited your facility. Record a visit first or ask an Admin.",
-        ),
+        find.text('You do not have permission to perform this action.'),
         findsOneWidget,
       );
 

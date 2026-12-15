@@ -10,6 +10,9 @@ import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_guardian_input.dart';
 import '../../../../shared/models/child_registration_result.dart';
@@ -152,7 +155,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
 
       if (_dateOfBirth == null) {
         setState(() {
-          _errorMessage = 'Date of birth is required.';
+          _errorMessage = context.l10n.childFormDobRequired;
         });
         return;
       }
@@ -163,8 +166,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
       if (!childWilayahState.isComplete ||
           childWilayahState.leafWilayahId == null) {
         setState(() {
-          _errorMessage =
-              'Child domicile village/ward (Desa/Kelurahan) is required.';
+          _errorMessage = context.l10n.childFormDomicileRequired;
         });
         return;
       }
@@ -177,8 +179,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
         if (!guardianWilayahState.isComplete ||
             guardianWilayahState.leafWilayahId == null) {
           setState(() {
-            _errorMessage =
-                'Guardian domicile village/ward (Desa/Kelurahan) is required.';
+            _errorMessage = context.l10n.childFormGuardianDomicileRequired;
           });
           return;
         }
@@ -247,8 +248,11 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
             context: context,
             title: Text(
               isQueuedOffline
-                  ? 'Saved ${child.name} to Sync Outbox.'
-                  : 'Registered ${child.name} (${child.medicalRecordId}).',
+                  ? context.l10n.childFormSavedOutbox(child.name)
+                  : context.l10n.childFormRegisteredSuccess(
+                      child.name,
+                      child.medicalRecordId,
+                    ),
             ),
             icon: const Icon(FLucideIcons.check),
           );
@@ -274,9 +278,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e is AppException
-            ? e.message
-            : 'Something went wrong. Please try again.';
+        _errorMessage = localizeError(e, context.l10n);
       });
     } finally {
       if (mounted) {
@@ -330,12 +332,12 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Existing Guardian Found',
+                            context.l10n.childFormExistingGuardianTitle,
                             style: style.titleTextStyle,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'A guardian with this NIK already exists. Link this child to the existing guardian profile?',
+                            context.l10n.childFormExistingGuardianBody,
                             style: style.bodyTextStyle,
                           ),
                         ],
@@ -353,14 +355,14 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         Navigator.of(dialogContext).pop();
                         _submit(linkExistingGuardianId: guardianProfileId);
                       },
-                      child: const Text('Link to Existing Guardian'),
+                      child: Text(context.l10n.childFormLinkExistingGuardian),
                     ),
                     const SizedBox(height: 8),
                     FButton(
                       key: const Key('guardian_conflict_cancel_button'),
                       variant: FButtonVariant.outline,
                       onPress: () => Navigator.of(dialogContext).pop(),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.commonCancel),
                     ),
                   ],
                 ),
@@ -403,12 +405,14 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Duplicate Child NIK',
+                            context.l10n.childFormDuplicateNikTitle,
                             style: style.titleTextStyle,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'This NIK is already registered ($medicalRecordId).',
+                            context.l10n.childFormDuplicateNikBody(
+                              medicalRecordId,
+                            ),
                             style: style.bodyTextStyle,
                           ),
                         ],
@@ -428,7 +432,9 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                       },
                       child: Flexible(
                         child: Text(
-                          'Open Existing Child ($medicalRecordId)',
+                          context.l10n.childFormOpenExistingChild(
+                            medicalRecordId,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -437,7 +443,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                     FButton(
                       variant: FButtonVariant.outline,
                       onPress: () => Navigator.of(dialogContext).pop(),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.commonCancel),
                     ),
                   ],
                 ),
@@ -464,15 +470,17 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
         context.push('/children/${triage.id}');
       } else {
         setState(() {
-          _errorMessage =
-              'The existing child record ($medicalRecordId) could not be opened. Please verify the record or try again.';
+          _errorMessage = context.l10n.childFormOpenExistingFailed(
+            medicalRecordId,
+          );
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage =
-            'The existing child record ($medicalRecordId) could not be opened. Please check your connection and try again.';
+        _errorMessage = context.l10n.childFormOpenExistingFailed(
+          medicalRecordId,
+        );
       });
     } finally {
       if (mounted) {
@@ -487,6 +495,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return FScaffold(
       childPad: false,
@@ -510,7 +519,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                     children: [
                       Semantics(
                         button: true,
-                        label: 'Cancel and go back',
+                        label: l10n.childFormCancelGoBack,
                         child: FTappable(
                           onPress: _onBack,
                           builder: (_, _, child) => child!,
@@ -531,7 +540,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Register Child',
+                          l10n.homeQuickActionRegisterChild,
                           overflow: TextOverflow.ellipsis,
                           style: AppTheme.displayTextStyle(
                             context,
@@ -560,7 +569,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Child Demographics',
+                          l10n.childFormDemographicsSection,
                           style: AppTheme.displayTextStyle(
                             context,
                             fontSize: 15,
@@ -574,11 +583,11 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                           control: FTextFieldControl.managed(
                             controller: _childNameController,
                           ),
-                          label: const Text('Full Name *'),
-                          hint: 'Child full name',
+                          label: Text(l10n.childFormFullNameLabel),
+                          hint: l10n.childFormFullNameHint,
                           textInputAction: TextInputAction.next,
                           validator: (v) => v == null || v.trim().isEmpty
-                              ? 'Child full name is required.'
+                              ? l10n.childFormFullNameRequired
                               : null,
                         ),
                         const SizedBox(height: 14),
@@ -591,22 +600,22 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               control: FTextFieldControl.managed(
                                 controller: _childNikController,
                               ),
-                              label: const Text('NIK (16 digits)'),
-                              hint: 'Optional',
+                              label: Text(l10n.childFormNikLabel),
+                              hint: l10n.childFormOptionalHint,
                               keyboardType: TextInputType.number,
                               textInputAction: TextInputAction.next,
                               validator: (v) {
                                 final text = v?.trim() ?? '';
                                 if (text.isNotEmpty &&
                                     !RegExp(r'^\d{16}$').hasMatch(text)) {
-                                  return 'NIK must be 16 digits';
+                                  return l10n.validatorNikInvalid;
                                 }
                                 return null;
                               },
                             );
                             final dobField = AppDatePickerField(
                               key: const Key('child_dob_picker'),
-                              label: 'Date of Birth *',
+                              label: l10n.childFormDobLabel,
                               value: _dateOfBirth,
                               onChanged: (picked) {
                                 setState(() {
@@ -644,7 +653,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         const SizedBox(height: 14),
 
                         Text(
-                          'Sex *',
+                          l10n.childFormSexLabel,
                           style: typography.body.xs.copyWith(
                             color: tokens.ink,
                             fontWeight: FontWeight.w600,
@@ -652,14 +661,14 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         ),
                         const SizedBox(height: 6),
                         AppSegmentedControl<ChildSex>(
-                          options: const [
+                          options: [
                             AppSegmentOption(
                               value: ChildSex.male,
-                              label: 'Male',
+                              label: ChildSex.male.localizedLabel(l10n),
                             ),
                             AppSegmentOption(
                               value: ChildSex.female,
-                              label: 'Female',
+                              label: ChildSex.female.localizedLabel(l10n),
                             ),
                           ],
                           selected: _sex,
@@ -675,22 +684,24 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               control: FTextFieldControl.managed(
                                 controller: _placeOfBirthController,
                               ),
-                              label: const Text('Place of Birth'),
-                              hint: 'Optional',
+                              label: Text(l10n.childFormPlaceOfBirthLabel),
+                              hint: l10n.childFormOptionalHint,
                               textInputAction: TextInputAction.next,
                             );
 
                             final bloodField = FSelect<ChildBloodType?>(
-                              key: const Key('child_blood_type_dropdown'),
-                              label: const Text('Blood Type'),
-                              hint: 'Unknown',
+                              key: ValueKey(
+                                'child_blood_type_dropdown_${l10n.localeName}',
+                              ),
+                              label: Text(l10n.childFormBloodTypeLabel),
+                              hint: l10n.childFormBloodTypeUnknown,
                               control: FSelectControl.lifted(
                                 value: _bloodType,
                                 onChange: (val) =>
                                     setState(() => _bloodType = val),
                               ),
-                              items: const {
-                                'Unknown': null,
+                              items: {
+                                l10n.childFormBloodTypeUnknown: null,
                                 'A': ChildBloodType.a,
                                 'B': ChildBloodType.b,
                                 'AB': ChildBloodType.ab,
@@ -725,8 +736,8 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                           control: FTextFieldControl.managed(
                             controller: _disabilitiesController,
                           ),
-                          label: const Text('Disability / Special Care Notes'),
-                          hint: 'Optional special care or disability notes',
+                          label: Text(l10n.childFormDisabilityLabel),
+                          hint: l10n.childFormDisabilityHint,
                           maxLines: 2,
                           textInputAction: TextInputAction.next,
                         ),
@@ -737,8 +748,8 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                           control: FTextFieldControl.managed(
                             controller: _contraindicationsController,
                           ),
-                          label: const Text('Contraindication Notes'),
-                          hint: 'Optional clinical contraindications',
+                          label: Text(l10n.childFormContraindicationsLabel),
+                          hint: l10n.childFormContraindicationsHint,
                           maxLines: 2,
                         ),
                         const SizedBox(height: 14),
@@ -748,7 +759,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         CascadingWilayahPicker(
                           scope: 'child_domicile',
                           keyPrefix: 'child_wilayah_picker_',
-                          labelText: 'Child Domicile Wilayah *',
+                          labelText: l10n.childFormDomicileLabel,
                           onChanged: (wilayah) {
                             _childWilayahId = wilayah?.id;
                           },
@@ -765,7 +776,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Primary Guardian',
+                          l10n.childFormGuardianSection,
                           style: AppTheme.displayTextStyle(
                             context,
                             fontSize: 15,
@@ -775,8 +786,10 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         const SizedBox(height: 14),
 
                         FSelect<ChildRelationshipType>(
-                          key: const Key('guardian_relationship_dropdown'),
-                          label: const Text('Relationship'),
+                          key: ValueKey(
+                            'guardian_relationship_dropdown_${l10n.localeName}',
+                          ),
+                          label: Text(l10n.childFormGuardianRelationship),
                           control: FSelectControl.lifted(
                             value: _guardianRelationship,
                             onChange: (val) {
@@ -785,12 +798,9 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               }
                             },
                           ),
-                          items: const {
-                            'Mother': ChildRelationshipType.mother,
-                            'Father': ChildRelationshipType.father,
-                            'Guardian': ChildRelationshipType.guardian,
-                            'Grandmother': ChildRelationshipType.grandmother,
-                            'Grandfather': ChildRelationshipType.grandfather,
+                          items: {
+                            for (final r in ChildRelationshipType.values)
+                              r.localizedLabel(l10n): r,
                           },
                         ),
                         const SizedBox(height: 14),
@@ -800,11 +810,11 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                           control: FTextFieldControl.managed(
                             controller: _guardianNameController,
                           ),
-                          label: const Text('Guardian Full Name'),
-                          hint: 'Guardian name',
+                          label: Text(l10n.childFormGuardianFullNameLabel),
+                          hint: l10n.childFormGuardianFullNameHint,
                           textInputAction: TextInputAction.next,
                           validator: (v) => v == null || v.trim().isEmpty
-                              ? 'Guardian full name is required.'
+                              ? l10n.childFormGuardianFullNameRequired
                               : null,
                         ),
                         const SizedBox(height: 14),
@@ -817,17 +827,17 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               control: FTextFieldControl.managed(
                                 controller: _guardianNikController,
                               ),
-                              label: const Text('Guardian NIK'),
-                              hint: '16 digits',
+                              label: Text(l10n.childFormGuardianNikLabel),
+                              hint: l10n.childFormGuardianNikHint,
                               keyboardType: TextInputType.number,
                               textInputAction: TextInputAction.next,
                               validator: (v) {
                                 final text = v?.trim() ?? '';
                                 if (text.isEmpty) {
-                                  return 'Guardian NIK is required.';
+                                  return l10n.childFormGuardianNikRequired;
                                 }
                                 if (!RegExp(r'^\d{16}$').hasMatch(text)) {
-                                  return 'NIK must be 16 digits';
+                                  return l10n.validatorNikInvalid;
                                 }
                                 return null;
                               },
@@ -838,12 +848,12 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               control: FTextFieldControl.managed(
                                 controller: _guardianPhoneController,
                               ),
-                              label: const Text('Phone Number'),
+                              label: Text(l10n.childFormGuardianPhoneLabel),
                               hint: '0812-xxxx-xxxx',
                               keyboardType: TextInputType.phone,
                               textInputAction: TextInputAction.next,
                               validator: (v) => v == null || v.trim().isEmpty
-                                  ? 'Phone number is required.'
+                                  ? l10n.childFormGuardianPhoneRequired
                                   : null,
                             );
 
@@ -874,15 +884,15 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                           control: FTextFieldControl.managed(
                             controller: _guardianAddressController,
                           ),
-                          label: const Text('Street Address'),
-                          hint: 'Optional street address',
+                          label: Text(l10n.childFormGuardianAddressLabel),
+                          hint: l10n.childFormGuardianAddressHint,
                           maxLines: 2,
                         ),
                         const SizedBox(height: 14),
 
                         FCheckbox(
                           key: const Key('same_wilayah_checkbox'),
-                          label: const Text('Guardian Wilayah same as child'),
+                          label: Text(l10n.childFormSameWilayahLabel),
                           value: _sameWilayahAsChild,
                           onChange: (val) =>
                               setState(() => _sameWilayahAsChild = val),
@@ -895,7 +905,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                           CascadingWilayahPicker(
                             scope: 'guardian_domicile',
                             keyPrefix: 'guardian_wilayah_picker_',
-                            labelText: 'Guardian Domicile Wilayah',
+                            labelText: l10n.childFormGuardianDomicileLabel,
                             onChanged: (wilayah) {
                               _guardianWilayahId = wilayah?.id;
                             },
@@ -932,7 +942,9 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         ? const FCircularProgress()
                         : const Icon(FLucideIcons.check, size: 16),
                     child: Text(
-                      _isSubmitting ? 'Registering...' : 'Register Child',
+                      _isSubmitting
+                          ? l10n.childFormRegistering
+                          : l10n.homeQuickActionRegisterChild,
                     ),
                   ),
                 ],

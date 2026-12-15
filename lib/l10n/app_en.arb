@@ -552,5 +552,216 @@
   "overdueEmptyFilteredMessage": "Clear or broaden your outreach filters to view overdue children.",
   "overdueEmptyInScopeTitle": "No overdue children in scope",
   "overdueEmptyInScopeMessage": "All children in your scope are up to date.",
-  "overdueErrorTitle": "Failed to load overdue roster"
+  "overdueErrorTitle": "Failed to load overdue roster",
+
+  "childrenSearchHint": "Search name, NIK, or MRID...",
+  "childrenToggleFilters": "Toggle filters",
+  "childrenShowingCount": "Showing {shown} of {total} children",
+  "@childrenShowingCount": {
+    "placeholders": {
+      "shown": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "childrenColNameMrid": "Child Name / MRID",
+  "childrenColDobAge": "DOB / Age",
+  "childrenColSex": "Sex",
+  "childrenColWilayah": "Region",
+  "childrenColPrimaryGuardian": "Primary Guardian",
+  "childrenColGrowthVisit": "Growth / Visit",
+  "childrenColStatus": "Status",
+  "childrenErrorTitle": "Failed to load children roster",
+  "childrenEmptyTitle": "No children found",
+  "childrenEmptyMessage": "Adjust active filters or register a new child.",
+  "childrenRowVisitPrefix": "Visit: {date}",
+  "@childrenRowVisitPrefix": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+
+  "childDetailTitle": "Child Clinical Detail",
+  "childDetailNotFoundTitle": "Child Not Found",
+  "childDetailErrorTitle": "Failed to load child clinical profile",
+  "childDetailBackToRoster": "Back to Roster",
+  "childDetailBack": "Back",
+  "childDetailEdit": "Edit",
+  "childDetailEditSemantics": "Edit {name}",
+  "@childDetailEditSemantics": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "childDetailVisit": "Visit",
+  "childDetailRecordVisitSemantics": "Record visit for {name}",
+  "@childDetailRecordVisitSemantics": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "childDetailContraindications": "Clinical Contraindications",
+  "childDetailSpecialCare": "Special Care / Disability",
+
+  "childDemoDateOfBirth": "Date of Birth",
+  "childDemoSexBloodType": "Sex & Blood Type",
+  "childDemoDomicileWilayah": "Domicile Region",
+  "childDemoRecordStatus": "Record Status",
+  "childDemoPlaceOfBirth": "Place of Birth",
+  "childDemoNik": "NIK",
+
+  "kmsCardTitle": "KMS Identification Card",
+  "kmsFullscreenButton": "Fullscreen KMS",
+  "kmsCopiedMrid": "Copied Medical Record ID to clipboard",
+  "kmsBarcodeUnavailable": "Barcode unavailable",
+  "kmsScannerTitle": "KMS Card Scanner View",
+  "kmsScannerDobMeta": "DOB: {dob} ({age}) • {wilayah}",
+  "@kmsScannerDobMeta": {
+    "placeholders": {
+      "dob": { "type": "String" },
+      "age": { "type": "String" },
+      "wilayah": { "type": "String" }
+    }
+  },
+  "kmsQrCodeHeader": "QR CODE",
+  "kmsBarcodeHeader": "CODE 128 BARCODE",
+  "kmsLoadError": "Failed to load KMS card",
+
+  "guardiansSectionTitle": "Guardians",
+  "guardiansEmpty": "No guardians linked.",
+  "guardiansCopiedPhone": "Copied phone: {phone}",
+  "@guardiansCopiedPhone": {
+    "placeholders": { "phone": { "type": "String" } }
+  },
+
+  "immunizationScheduleTitle": "Immunization Schedule",
+  "immunizationOverduePrefix": "Overdue: ",
+  "immunizationNextDuePrefix": "Next due: ",
+  "immunizationEmptySchedules": "No vaccine schedules registered for child.",
+  "immunizationOfflineUnavailable": "Immunization eligibility is available when online",
+  "immunizationLoadError": "Failed to load immunization status",
+  "immunizationDoseLabel": "Dose {number}",
+  "@immunizationDoseLabel": {
+    "placeholders": { "number": { "type": "int" } }
+  },
+
+  "growthCardTitle": "Growth Trend & History",
+  "growthRecordsCount": "{count} records",
+  "@growthRecordsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "growthEmptyMessage": "No growth measurements recorded yet.",
+  "growthLoadError": "Failed to load growth measurements",
+  "growthWeightLabel": "Weight (kg)",
+  "growthHeightLabel": "Height (cm)",
+  "growthTableColDate": "Date",
+  "growthTableColAge": "Age",
+  "growthTableColWeight": "Weight",
+  "growthTableColHeight": "Height",
+  "growthTableColHeadCirc": "Head Circ.",
+  "growthTableColWeightDelta": "Weight Δ",
+  "growthTableColHeightDelta": "Height Δ",
+
+  "visitTimelineTitle": "Visit Timeline",
+  "visitTimelineCount": "{count} visits",
+  "@visitTimelineCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "visitTimelineEmpty": "No visits recorded yet.",
+  "visitTimelineLoadError": "Failed to load visits",
+  "visitCommitDialogTitle": "Commit Clinical Visit?",
+  "visitCommitDialogBody": "Once committed, this clinical visit becomes permanent and can no longer be edited.",
+  "visitCommitButton": "Commit Visit",
+  "visitCommittingButton": "Committing…",
+  "visitEditDraftButton": "Edit Draft",
+  "visitCommitQueuedToast": "Visit commit queued in Sync Outbox.",
+  "visitCommittedToast": "Visit committed and immunization status updated.",
+  "visitEstimatedBadge": "(Est.)",
+  "visitRecordedBy": "By {name}",
+  "@visitRecordedBy": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "visitVaccinesPrefix": "Vaccines: {list}",
+  "@visitVaccinesPrefix": {
+    "placeholders": { "list": { "type": "String" } }
+  },
+  "visitGrowthPrefix": "Growth: {list}",
+  "@visitGrowthPrefix": {
+    "placeholders": { "list": { "type": "String" } }
+  },
+  "visitKipiReportsCount": "KIPI Reports ({count})",
+  "@visitKipiReportsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "childFormCancelGoBack": "Cancel and go back",
+  "childFormDemographicsSection": "Child Demographics",
+  "childFormFullNameLabel": "Full Name *",
+  "childFormFullNameHint": "Child full name",
+  "childFormFullNameRequired": "Child full name is required.",
+  "childFormNikLabel": "NIK (16 digits)",
+  "childFormOptionalHint": "Optional",
+  "childFormDobLabel": "Date of Birth *",
+  "childFormDobRequired": "Date of birth is required.",
+  "childFormSexLabel": "Sex *",
+  "childFormPlaceOfBirthLabel": "Place of Birth",
+  "childFormBloodTypeLabel": "Blood Type",
+  "childFormBloodTypeUnknown": "Unknown",
+  "childFormDisabilityLabel": "Disability / Special Care Notes",
+  "childFormDisabilityHint": "Optional special care or disability notes",
+  "childFormContraindicationsLabel": "Contraindication Notes",
+  "childFormContraindicationsHint": "Optional clinical contraindications",
+  "childFormDomicileLabel": "Child Domicile Region *",
+  "childFormDomicileRequired": "Child domicile village/ward (Desa/Kelurahan) is required.",
+  "childFormGuardianSection": "Primary Guardian",
+  "childFormGuardianRelationship": "Relationship",
+  "childFormGuardianFullNameLabel": "Guardian Full Name",
+  "childFormGuardianFullNameHint": "Guardian name",
+  "childFormGuardianFullNameRequired": "Guardian full name is required.",
+  "childFormGuardianNikLabel": "Guardian NIK",
+  "childFormGuardianNikHint": "16 digits",
+  "childFormGuardianNikRequired": "Guardian NIK is required.",
+  "childFormGuardianPhoneLabel": "Phone Number",
+  "childFormGuardianPhoneRequired": "Phone number is required.",
+  "childFormGuardianAddressLabel": "Street Address",
+  "childFormGuardianAddressHint": "Optional street address",
+  "childFormSameWilayahLabel": "Guardian region same as child",
+  "childFormGuardianDomicileLabel": "Guardian Domicile Region",
+  "childFormGuardianDomicileRequired": "Guardian domicile village/ward (Desa/Kelurahan) is required.",
+  "childFormRegistering": "Registering...",
+  "childFormSavedOutbox": "Saved {name} to Sync Outbox.",
+  "@childFormSavedOutbox": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "childFormRegisteredSuccess": "Registered {name} ({mrid}).",
+  "@childFormRegisteredSuccess": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "mrid": { "type": "String" }
+    }
+  },
+  "childFormExistingGuardianTitle": "Existing Guardian Found",
+  "childFormExistingGuardianBody": "A guardian with this NIK already exists. Link this child to the existing guardian profile?",
+  "childFormLinkExistingGuardian": "Link to Existing Guardian",
+  "childFormDuplicateNikTitle": "Duplicate Child NIK",
+  "childFormDuplicateNikBody": "This NIK is already registered ({mrid}).",
+  "@childFormDuplicateNikBody": {
+    "placeholders": { "mrid": { "type": "String" } }
+  },
+  "childFormOpenExistingChild": "Open Existing Child ({mrid})",
+  "@childFormOpenExistingChild": {
+    "placeholders": { "mrid": { "type": "String" } }
+  },
+  "childFormOpenExistingFailed": "The existing child record ({mrid}) could not be opened. Please verify the record or try again.",
+  "@childFormOpenExistingFailed": {
+    "placeholders": { "mrid": { "type": "String" } }
+  },
+
+  "editChildTitle": "Edit Child Details",
+  "editChildLoadError": "Failed to load child record",
+  "editChildSavedOutbox": "Saved changes for {name} to Sync Outbox.",
+  "@editChildSavedOutbox": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "editChildUpdatedSuccess": "Updated child details for {name}.",
+  "@editChildUpdatedSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "editChildSaving": "Saving...",
+  "editChildSaveChanges": "Save Changes"
 }

@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/visit_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import 'growth_trend_chart.dart';
-import 'kms_card.dart';
 
 /// Growth Trend & History card matching ChildDetailPage.tsx:
 /// Header with record count, trend chart, and divider-separated chronological list with deltas.
@@ -26,6 +27,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final growthHistoryAsync = ref.watch(childGrowthHistoryProvider(child.id));
 
     return AppSurfaceCard(
@@ -41,7 +43,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Growth Trend & History',
+                      l10n.growthCardTitle,
                       style: AppTheme.displayTextStyle(
                         context,
                         fontSize: 16,
@@ -50,7 +52,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${points.length} records',
+                    l10n.growthRecordsCount(points.length),
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 12,
@@ -62,7 +64,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
               const SizedBox(height: 12),
               if (points.isEmpty)
                 Text(
-                  'No growth measurements recorded yet.',
+                  l10n.growthEmptyMessage,
                   style: typography.body.xs.copyWith(color: tokens.inkMuted),
                 )
               else ...[
@@ -97,7 +99,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
                 Icon(FLucideIcons.alertCircle, color: tokens.crimson),
                 const SizedBox(height: 8),
                 Text(
-                  'Failed to load growth measurements',
+                  l10n.growthLoadError,
                   style: typography.body.sm.copyWith(color: tokens.crimson),
                 ),
               ],
@@ -141,7 +143,7 @@ class _GrowthHistoryRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  KmsCard.formatDate(point.visitDate),
+                  formatUtcDate(point.visitDate, l10n: context.l10n),
                   style: monoStyle.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),

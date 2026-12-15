@@ -1021,4 +1021,442 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overdueErrorTitle => 'Failed to load overdue roster';
+
+  @override
+  String get childrenSearchHint => 'Search name, NIK, or MRID...';
+
+  @override
+  String get childrenToggleFilters => 'Toggle filters';
+
+  @override
+  String childrenShowingCount(int shown, int total) {
+    return 'Showing $shown of $total children';
+  }
+
+  @override
+  String get childrenColNameMrid => 'Child Name / MRID';
+
+  @override
+  String get childrenColDobAge => 'DOB / Age';
+
+  @override
+  String get childrenColSex => 'Sex';
+
+  @override
+  String get childrenColWilayah => 'Region';
+
+  @override
+  String get childrenColPrimaryGuardian => 'Primary Guardian';
+
+  @override
+  String get childrenColGrowthVisit => 'Growth / Visit';
+
+  @override
+  String get childrenColStatus => 'Status';
+
+  @override
+  String get childrenErrorTitle => 'Failed to load children roster';
+
+  @override
+  String get childrenEmptyTitle => 'No children found';
+
+  @override
+  String get childrenEmptyMessage =>
+      'Adjust active filters or register a new child.';
+
+  @override
+  String childrenRowVisitPrefix(String date) {
+    return 'Visit: $date';
+  }
+
+  @override
+  String get childDetailTitle => 'Child Clinical Detail';
+
+  @override
+  String get childDetailNotFoundTitle => 'Child Not Found';
+
+  @override
+  String get childDetailErrorTitle => 'Failed to load child clinical profile';
+
+  @override
+  String get childDetailBackToRoster => 'Back to Roster';
+
+  @override
+  String get childDetailBack => 'Back';
+
+  @override
+  String get childDetailEdit => 'Edit';
+
+  @override
+  String childDetailEditSemantics(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get childDetailVisit => 'Visit';
+
+  @override
+  String childDetailRecordVisitSemantics(String name) {
+    return 'Record visit for $name';
+  }
+
+  @override
+  String get childDetailContraindications => 'Clinical Contraindications';
+
+  @override
+  String get childDetailSpecialCare => 'Special Care / Disability';
+
+  @override
+  String get childDemoDateOfBirth => 'Date of Birth';
+
+  @override
+  String get childDemoSexBloodType => 'Sex & Blood Type';
+
+  @override
+  String get childDemoDomicileWilayah => 'Domicile Region';
+
+  @override
+  String get childDemoRecordStatus => 'Record Status';
+
+  @override
+  String get childDemoPlaceOfBirth => 'Place of Birth';
+
+  @override
+  String get childDemoNik => 'NIK';
+
+  @override
+  String get kmsCardTitle => 'KMS Identification Card';
+
+  @override
+  String get kmsFullscreenButton => 'Fullscreen KMS';
+
+  @override
+  String get kmsCopiedMrid => 'Copied Medical Record ID to clipboard';
+
+  @override
+  String get kmsBarcodeUnavailable => 'Barcode unavailable';
+
+  @override
+  String get kmsScannerTitle => 'KMS Card Scanner View';
+
+  @override
+  String kmsScannerDobMeta(String dob, String age, String wilayah) {
+    return 'DOB: $dob ($age) • $wilayah';
+  }
+
+  @override
+  String get kmsQrCodeHeader => 'QR CODE';
+
+  @override
+  String get kmsBarcodeHeader => 'CODE 128 BARCODE';
+
+  @override
+  String get kmsLoadError => 'Failed to load KMS card';
+
+  @override
+  String get guardiansSectionTitle => 'Guardians';
+
+  @override
+  String get guardiansEmpty => 'No guardians linked.';
+
+  @override
+  String guardiansCopiedPhone(String phone) {
+    return 'Copied phone: $phone';
+  }
+
+  @override
+  String get immunizationScheduleTitle => 'Immunization Schedule';
+
+  @override
+  String get immunizationOverduePrefix => 'Overdue: ';
+
+  @override
+  String get immunizationNextDuePrefix => 'Next due: ';
+
+  @override
+  String get immunizationEmptySchedules =>
+      'No vaccine schedules registered for child.';
+
+  @override
+  String get immunizationOfflineUnavailable =>
+      'Immunization eligibility is available when online';
+
+  @override
+  String get immunizationLoadError => 'Failed to load immunization status';
+
+  @override
+  String immunizationDoseLabel(int number) {
+    return 'Dose $number';
+  }
+
+  @override
+  String get growthCardTitle => 'Growth Trend & History';
+
+  @override
+  String growthRecordsCount(int count) {
+    return '$count records';
+  }
+
+  @override
+  String get growthEmptyMessage => 'No growth measurements recorded yet.';
+
+  @override
+  String get growthLoadError => 'Failed to load growth measurements';
+
+  @override
+  String get growthWeightLabel => 'Weight (kg)';
+
+  @override
+  String get growthHeightLabel => 'Height (cm)';
+
+  @override
+  String get growthTableColDate => 'Date';
+
+  @override
+  String get growthTableColAge => 'Age';
+
+  @override
+  String get growthTableColWeight => 'Weight';
+
+  @override
+  String get growthTableColHeight => 'Height';
+
+  @override
+  String get growthTableColHeadCirc => 'Head Circ.';
+
+  @override
+  String get growthTableColWeightDelta => 'Weight Δ';
+
+  @override
+  String get growthTableColHeightDelta => 'Height Δ';
+
+  @override
+  String get visitTimelineTitle => 'Visit Timeline';
+
+  @override
+  String visitTimelineCount(int count) {
+    return '$count visits';
+  }
+
+  @override
+  String get visitTimelineEmpty => 'No visits recorded yet.';
+
+  @override
+  String get visitTimelineLoadError => 'Failed to load visits';
+
+  @override
+  String get visitCommitDialogTitle => 'Commit Clinical Visit?';
+
+  @override
+  String get visitCommitDialogBody =>
+      'Once committed, this clinical visit becomes permanent and can no longer be edited.';
+
+  @override
+  String get visitCommitButton => 'Commit Visit';
+
+  @override
+  String get visitCommittingButton => 'Committing…';
+
+  @override
+  String get visitEditDraftButton => 'Edit Draft';
+
+  @override
+  String get visitCommitQueuedToast => 'Visit commit queued in Sync Outbox.';
+
+  @override
+  String get visitCommittedToast =>
+      'Visit committed and immunization status updated.';
+
+  @override
+  String get visitEstimatedBadge => '(Est.)';
+
+  @override
+  String visitRecordedBy(String name) {
+    return 'By $name';
+  }
+
+  @override
+  String visitVaccinesPrefix(String list) {
+    return 'Vaccines: $list';
+  }
+
+  @override
+  String visitGrowthPrefix(String list) {
+    return 'Growth: $list';
+  }
+
+  @override
+  String visitKipiReportsCount(int count) {
+    return 'KIPI Reports ($count)';
+  }
+
+  @override
+  String get childFormCancelGoBack => 'Cancel and go back';
+
+  @override
+  String get childFormDemographicsSection => 'Child Demographics';
+
+  @override
+  String get childFormFullNameLabel => 'Full Name *';
+
+  @override
+  String get childFormFullNameHint => 'Child full name';
+
+  @override
+  String get childFormFullNameRequired => 'Child full name is required.';
+
+  @override
+  String get childFormNikLabel => 'NIK (16 digits)';
+
+  @override
+  String get childFormOptionalHint => 'Optional';
+
+  @override
+  String get childFormDobLabel => 'Date of Birth *';
+
+  @override
+  String get childFormDobRequired => 'Date of birth is required.';
+
+  @override
+  String get childFormSexLabel => 'Sex *';
+
+  @override
+  String get childFormPlaceOfBirthLabel => 'Place of Birth';
+
+  @override
+  String get childFormBloodTypeLabel => 'Blood Type';
+
+  @override
+  String get childFormBloodTypeUnknown => 'Unknown';
+
+  @override
+  String get childFormDisabilityLabel => 'Disability / Special Care Notes';
+
+  @override
+  String get childFormDisabilityHint =>
+      'Optional special care or disability notes';
+
+  @override
+  String get childFormContraindicationsLabel => 'Contraindication Notes';
+
+  @override
+  String get childFormContraindicationsHint =>
+      'Optional clinical contraindications';
+
+  @override
+  String get childFormDomicileLabel => 'Child Domicile Region *';
+
+  @override
+  String get childFormDomicileRequired =>
+      'Child domicile village/ward (Desa/Kelurahan) is required.';
+
+  @override
+  String get childFormGuardianSection => 'Primary Guardian';
+
+  @override
+  String get childFormGuardianRelationship => 'Relationship';
+
+  @override
+  String get childFormGuardianFullNameLabel => 'Guardian Full Name';
+
+  @override
+  String get childFormGuardianFullNameHint => 'Guardian name';
+
+  @override
+  String get childFormGuardianFullNameRequired =>
+      'Guardian full name is required.';
+
+  @override
+  String get childFormGuardianNikLabel => 'Guardian NIK';
+
+  @override
+  String get childFormGuardianNikHint => '16 digits';
+
+  @override
+  String get childFormGuardianNikRequired => 'Guardian NIK is required.';
+
+  @override
+  String get childFormGuardianPhoneLabel => 'Phone Number';
+
+  @override
+  String get childFormGuardianPhoneRequired => 'Phone number is required.';
+
+  @override
+  String get childFormGuardianAddressLabel => 'Street Address';
+
+  @override
+  String get childFormGuardianAddressHint => 'Optional street address';
+
+  @override
+  String get childFormSameWilayahLabel => 'Guardian region same as child';
+
+  @override
+  String get childFormGuardianDomicileLabel => 'Guardian Domicile Region';
+
+  @override
+  String get childFormGuardianDomicileRequired =>
+      'Guardian domicile village/ward (Desa/Kelurahan) is required.';
+
+  @override
+  String get childFormRegistering => 'Registering...';
+
+  @override
+  String childFormSavedOutbox(String name) {
+    return 'Saved $name to Sync Outbox.';
+  }
+
+  @override
+  String childFormRegisteredSuccess(String name, String mrid) {
+    return 'Registered $name ($mrid).';
+  }
+
+  @override
+  String get childFormExistingGuardianTitle => 'Existing Guardian Found';
+
+  @override
+  String get childFormExistingGuardianBody =>
+      'A guardian with this NIK already exists. Link this child to the existing guardian profile?';
+
+  @override
+  String get childFormLinkExistingGuardian => 'Link to Existing Guardian';
+
+  @override
+  String get childFormDuplicateNikTitle => 'Duplicate Child NIK';
+
+  @override
+  String childFormDuplicateNikBody(String mrid) {
+    return 'This NIK is already registered ($mrid).';
+  }
+
+  @override
+  String childFormOpenExistingChild(String mrid) {
+    return 'Open Existing Child ($mrid)';
+  }
+
+  @override
+  String childFormOpenExistingFailed(String mrid) {
+    return 'The existing child record ($mrid) could not be opened. Please verify the record or try again.';
+  }
+
+  @override
+  String get editChildTitle => 'Edit Child Details';
+
+  @override
+  String get editChildLoadError => 'Failed to load child record';
+
+  @override
+  String editChildSavedOutbox(String name) {
+    return 'Saved changes for $name to Sync Outbox.';
+  }
+
+  @override
+  String editChildUpdatedSuccess(String name) {
+    return 'Updated child details for $name.';
+  }
+
+  @override
+  String get editChildSaving => 'Saving...';
+
+  @override
+  String get editChildSaveChanges => 'Save Changes';
 }

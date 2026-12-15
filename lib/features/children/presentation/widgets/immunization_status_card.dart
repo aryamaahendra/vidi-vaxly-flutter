@@ -5,6 +5,8 @@ import 'package:forui/forui.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -17,17 +19,11 @@ class ImmunizationStatusCard extends ConsumerWidget {
 
   final String childId;
 
-  static String _formatDate(DateTime date) {
-    final year = date.year.toString().padLeft(4, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '$year-$month-$day';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final isOnline = ref.watch(connectivityProvider).isEffectivelyOnline;
     final statusAsync = ref.watch(
       immunizationStatusProvider(ImmunizationStatusQuery(childId: childId)),
@@ -52,7 +48,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Immunization Schedule',
+                      l10n.immunizationScheduleTitle,
                       style: AppTheme.displayTextStyle(
                         context,
                         fontSize: 16,
@@ -106,7 +102,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                       style: typography.body.xs,
                       children: [
                         TextSpan(
-                          text: 'Overdue: ',
+                          text: l10n.immunizationOverduePrefix,
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: tokens.crimson,
@@ -116,7 +112,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                           text: status.overdueDoses
                               .map(
                                 (d) =>
-                                    '${d.vaccineName} #${d.doseNumber} (${_formatDate(d.dueDate)})',
+                                    '${d.vaccineName} #${d.doseNumber} (${formatUtcDate(d.dueDate, l10n: l10n)})',
                               )
                               .join(', '),
                           style: TextStyle(
@@ -138,7 +134,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                     style: typography.body.xs,
                     children: [
                       TextSpan(
-                        text: 'Next due: ',
+                        text: l10n.immunizationNextDuePrefix,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: tokens.ink,
@@ -148,7 +144,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                         text: status.nextDueDoses
                             .map(
                               (d) =>
-                                  '${d.vaccineName} #${d.doseNumber} (${_formatDate(d.dueDate)})',
+                                  '${d.vaccineName} #${d.doseNumber} (${formatUtcDate(d.dueDate, l10n: l10n)})',
                             )
                             .join(' · '),
                         style: TextStyle(color: tokens.inkMuted),
@@ -165,7 +161,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
-                    'No vaccine schedules registered for child.',
+                    l10n.immunizationEmptySchedules,
                     style: typography.body.xs.copyWith(color: tokens.inkMuted),
                   ),
                 )
@@ -205,8 +201,8 @@ class ImmunizationStatusCard extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     isOfflineUnavailable
-                        ? 'Immunization eligibility is available when online'
-                        : 'Failed to load immunization status',
+                        ? l10n.immunizationOfflineUnavailable
+                        : l10n.immunizationLoadError,
                     textAlign: TextAlign.center,
                     style: typography.body.sm.copyWith(
                       color: isOfflineUnavailable
@@ -222,7 +218,7 @@ class ImmunizationStatusCard extends ConsumerWidget {
                         ImmunizationStatusQuery(childId: childId),
                       ),
                     ),
-                    child: const Text('Retry'),
+                    child: Text(l10n.commonRetry),
                   ),
                 ],
               ),
@@ -316,7 +312,7 @@ class _DosePill extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Dose ${dose.doseNumber}',
+              context.l10n.immunizationDoseLabel(dose.doseNumber),
               overflow: TextOverflow.ellipsis,
               style: typography.body.xs2.copyWith(
                 fontWeight: FontWeight.w600,

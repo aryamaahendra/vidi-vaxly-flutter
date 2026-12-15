@@ -1751,6 +1751,780 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to load overdue roster'**
   String get overdueErrorTitle;
+
+  /// No description provided for @childrenSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, NIK, or MRID...'**
+  String get childrenSearchHint;
+
+  /// No description provided for @childrenToggleFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle filters'**
+  String get childrenToggleFilters;
+
+  /// No description provided for @childrenShowingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {shown} of {total} children'**
+  String childrenShowingCount(int shown, int total);
+
+  /// No description provided for @childrenColNameMrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Name / MRID'**
+  String get childrenColNameMrid;
+
+  /// No description provided for @childrenColDobAge.
+  ///
+  /// In en, this message translates to:
+  /// **'DOB / Age'**
+  String get childrenColDobAge;
+
+  /// No description provided for @childrenColSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get childrenColSex;
+
+  /// No description provided for @childrenColWilayah.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get childrenColWilayah;
+
+  /// No description provided for @childrenColPrimaryGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Guardian'**
+  String get childrenColPrimaryGuardian;
+
+  /// No description provided for @childrenColGrowthVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth / Visit'**
+  String get childrenColGrowthVisit;
+
+  /// No description provided for @childrenColStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get childrenColStatus;
+
+  /// No description provided for @childrenErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load children roster'**
+  String get childrenErrorTitle;
+
+  /// No description provided for @childrenEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No children found'**
+  String get childrenEmptyTitle;
+
+  /// No description provided for @childrenEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust active filters or register a new child.'**
+  String get childrenEmptyMessage;
+
+  /// No description provided for @childrenRowVisitPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit: {date}'**
+  String childrenRowVisitPrefix(String date);
+
+  /// No description provided for @childDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Clinical Detail'**
+  String get childDetailTitle;
+
+  /// No description provided for @childDetailNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Not Found'**
+  String get childDetailNotFoundTitle;
+
+  /// No description provided for @childDetailErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load child clinical profile'**
+  String get childDetailErrorTitle;
+
+  /// No description provided for @childDetailBackToRoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Roster'**
+  String get childDetailBackToRoster;
+
+  /// No description provided for @childDetailBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get childDetailBack;
+
+  /// No description provided for @childDetailEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get childDetailEdit;
+
+  /// No description provided for @childDetailEditSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String childDetailEditSemantics(String name);
+
+  /// No description provided for @childDetailVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit'**
+  String get childDetailVisit;
+
+  /// No description provided for @childDetailRecordVisitSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Record visit for {name}'**
+  String childDetailRecordVisitSemantics(String name);
+
+  /// No description provided for @childDetailContraindications.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Contraindications'**
+  String get childDetailContraindications;
+
+  /// No description provided for @childDetailSpecialCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Special Care / Disability'**
+  String get childDetailSpecialCare;
+
+  /// No description provided for @childDemoDateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get childDemoDateOfBirth;
+
+  /// No description provided for @childDemoSexBloodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex & Blood Type'**
+  String get childDemoSexBloodType;
+
+  /// No description provided for @childDemoDomicileWilayah.
+  ///
+  /// In en, this message translates to:
+  /// **'Domicile Region'**
+  String get childDemoDomicileWilayah;
+
+  /// No description provided for @childDemoRecordStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Status'**
+  String get childDemoRecordStatus;
+
+  /// No description provided for @childDemoPlaceOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Place of Birth'**
+  String get childDemoPlaceOfBirth;
+
+  /// No description provided for @childDemoNik.
+  ///
+  /// In en, this message translates to:
+  /// **'NIK'**
+  String get childDemoNik;
+
+  /// No description provided for @kmsCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KMS Identification Card'**
+  String get kmsCardTitle;
+
+  /// No description provided for @kmsFullscreenButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Fullscreen KMS'**
+  String get kmsFullscreenButton;
+
+  /// No description provided for @kmsCopiedMrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied Medical Record ID to clipboard'**
+  String get kmsCopiedMrid;
+
+  /// No description provided for @kmsBarcodeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode unavailable'**
+  String get kmsBarcodeUnavailable;
+
+  /// No description provided for @kmsScannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KMS Card Scanner View'**
+  String get kmsScannerTitle;
+
+  /// No description provided for @kmsScannerDobMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'DOB: {dob} ({age}) • {wilayah}'**
+  String kmsScannerDobMeta(String dob, String age, String wilayah);
+
+  /// No description provided for @kmsQrCodeHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'QR CODE'**
+  String get kmsQrCodeHeader;
+
+  /// No description provided for @kmsBarcodeHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'CODE 128 BARCODE'**
+  String get kmsBarcodeHeader;
+
+  /// No description provided for @kmsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load KMS card'**
+  String get kmsLoadError;
+
+  /// No description provided for @guardiansSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardians'**
+  String get guardiansSectionTitle;
+
+  /// No description provided for @guardiansEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No guardians linked.'**
+  String get guardiansEmpty;
+
+  /// No description provided for @guardiansCopiedPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied phone: {phone}'**
+  String guardiansCopiedPhone(String phone);
+
+  /// No description provided for @immunizationScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Immunization Schedule'**
+  String get immunizationScheduleTitle;
+
+  /// No description provided for @immunizationOverduePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue: '**
+  String get immunizationOverduePrefix;
+
+  /// No description provided for @immunizationNextDuePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due: '**
+  String get immunizationNextDuePrefix;
+
+  /// No description provided for @immunizationEmptySchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'No vaccine schedules registered for child.'**
+  String get immunizationEmptySchedules;
+
+  /// No description provided for @immunizationOfflineUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Immunization eligibility is available when online'**
+  String get immunizationOfflineUnavailable;
+
+  /// No description provided for @immunizationLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load immunization status'**
+  String get immunizationLoadError;
+
+  /// No description provided for @immunizationDoseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose {number}'**
+  String immunizationDoseLabel(int number);
+
+  /// No description provided for @growthCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth Trend & History'**
+  String get growthCardTitle;
+
+  /// No description provided for @growthRecordsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} records'**
+  String growthRecordsCount(int count);
+
+  /// No description provided for @growthEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No growth measurements recorded yet.'**
+  String get growthEmptyMessage;
+
+  /// No description provided for @growthLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load growth measurements'**
+  String get growthLoadError;
+
+  /// No description provided for @growthWeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get growthWeightLabel;
+
+  /// No description provided for @growthHeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get growthHeightLabel;
+
+  /// No description provided for @growthTableColDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get growthTableColDate;
+
+  /// No description provided for @growthTableColAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get growthTableColAge;
+
+  /// No description provided for @growthTableColWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get growthTableColWeight;
+
+  /// No description provided for @growthTableColHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get growthTableColHeight;
+
+  /// No description provided for @growthTableColHeadCirc.
+  ///
+  /// In en, this message translates to:
+  /// **'Head Circ.'**
+  String get growthTableColHeadCirc;
+
+  /// No description provided for @growthTableColWeightDelta.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight Δ'**
+  String get growthTableColWeightDelta;
+
+  /// No description provided for @growthTableColHeightDelta.
+  ///
+  /// In en, this message translates to:
+  /// **'Height Δ'**
+  String get growthTableColHeightDelta;
+
+  /// No description provided for @visitTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Timeline'**
+  String get visitTimelineTitle;
+
+  /// No description provided for @visitTimelineCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} visits'**
+  String visitTimelineCount(int count);
+
+  /// No description provided for @visitTimelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits recorded yet.'**
+  String get visitTimelineEmpty;
+
+  /// No description provided for @visitTimelineLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load visits'**
+  String get visitTimelineLoadError;
+
+  /// No description provided for @visitCommitDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit Clinical Visit?'**
+  String get visitCommitDialogTitle;
+
+  /// No description provided for @visitCommitDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once committed, this clinical visit becomes permanent and can no longer be edited.'**
+  String get visitCommitDialogBody;
+
+  /// No description provided for @visitCommitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit Visit'**
+  String get visitCommitButton;
+
+  /// No description provided for @visitCommittingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Committing…'**
+  String get visitCommittingButton;
+
+  /// No description provided for @visitEditDraftButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Draft'**
+  String get visitEditDraftButton;
+
+  /// No description provided for @visitCommitQueuedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit commit queued in Sync Outbox.'**
+  String get visitCommitQueuedToast;
+
+  /// No description provided for @visitCommittedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit committed and immunization status updated.'**
+  String get visitCommittedToast;
+
+  /// No description provided for @visitEstimatedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'(Est.)'**
+  String get visitEstimatedBadge;
+
+  /// No description provided for @visitRecordedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {name}'**
+  String visitRecordedBy(String name);
+
+  /// No description provided for @visitVaccinesPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccines: {list}'**
+  String visitVaccinesPrefix(String list);
+
+  /// No description provided for @visitGrowthPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth: {list}'**
+  String visitGrowthPrefix(String list);
+
+  /// No description provided for @visitKipiReportsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'KIPI Reports ({count})'**
+  String visitKipiReportsCount(int count);
+
+  /// No description provided for @childFormCancelGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and go back'**
+  String get childFormCancelGoBack;
+
+  /// No description provided for @childFormDemographicsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Demographics'**
+  String get childFormDemographicsSection;
+
+  /// No description provided for @childFormFullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name *'**
+  String get childFormFullNameLabel;
+
+  /// No description provided for @childFormFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Child full name'**
+  String get childFormFullNameHint;
+
+  /// No description provided for @childFormFullNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Child full name is required.'**
+  String get childFormFullNameRequired;
+
+  /// No description provided for @childFormNikLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'NIK (16 digits)'**
+  String get childFormNikLabel;
+
+  /// No description provided for @childFormOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get childFormOptionalHint;
+
+  /// No description provided for @childFormDobLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth *'**
+  String get childFormDobLabel;
+
+  /// No description provided for @childFormDobRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth is required.'**
+  String get childFormDobRequired;
+
+  /// No description provided for @childFormSexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex *'**
+  String get childFormSexLabel;
+
+  /// No description provided for @childFormPlaceOfBirthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place of Birth'**
+  String get childFormPlaceOfBirthLabel;
+
+  /// No description provided for @childFormBloodTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Type'**
+  String get childFormBloodTypeLabel;
+
+  /// No description provided for @childFormBloodTypeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get childFormBloodTypeUnknown;
+
+  /// No description provided for @childFormDisabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Disability / Special Care Notes'**
+  String get childFormDisabilityLabel;
+
+  /// No description provided for @childFormDisabilityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional special care or disability notes'**
+  String get childFormDisabilityHint;
+
+  /// No description provided for @childFormContraindicationsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contraindication Notes'**
+  String get childFormContraindicationsLabel;
+
+  /// No description provided for @childFormContraindicationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional clinical contraindications'**
+  String get childFormContraindicationsHint;
+
+  /// No description provided for @childFormDomicileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Domicile Region *'**
+  String get childFormDomicileLabel;
+
+  /// No description provided for @childFormDomicileRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Child domicile village/ward (Desa/Kelurahan) is required.'**
+  String get childFormDomicileRequired;
+
+  /// No description provided for @childFormGuardianSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Guardian'**
+  String get childFormGuardianSection;
+
+  /// No description provided for @childFormGuardianRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
+  String get childFormGuardianRelationship;
+
+  /// No description provided for @childFormGuardianFullNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian Full Name'**
+  String get childFormGuardianFullNameLabel;
+
+  /// No description provided for @childFormGuardianFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian name'**
+  String get childFormGuardianFullNameHint;
+
+  /// No description provided for @childFormGuardianFullNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian full name is required.'**
+  String get childFormGuardianFullNameRequired;
+
+  /// No description provided for @childFormGuardianNikLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian NIK'**
+  String get childFormGuardianNikLabel;
+
+  /// No description provided for @childFormGuardianNikHint.
+  ///
+  /// In en, this message translates to:
+  /// **'16 digits'**
+  String get childFormGuardianNikHint;
+
+  /// No description provided for @childFormGuardianNikRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian NIK is required.'**
+  String get childFormGuardianNikRequired;
+
+  /// No description provided for @childFormGuardianPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get childFormGuardianPhoneLabel;
+
+  /// No description provided for @childFormGuardianPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number is required.'**
+  String get childFormGuardianPhoneRequired;
+
+  /// No description provided for @childFormGuardianAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Street Address'**
+  String get childFormGuardianAddressLabel;
+
+  /// No description provided for @childFormGuardianAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional street address'**
+  String get childFormGuardianAddressHint;
+
+  /// No description provided for @childFormSameWilayahLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian region same as child'**
+  String get childFormSameWilayahLabel;
+
+  /// No description provided for @childFormGuardianDomicileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian Domicile Region'**
+  String get childFormGuardianDomicileLabel;
+
+  /// No description provided for @childFormGuardianDomicileRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian domicile village/ward (Desa/Kelurahan) is required.'**
+  String get childFormGuardianDomicileRequired;
+
+  /// No description provided for @childFormRegistering.
+  ///
+  /// In en, this message translates to:
+  /// **'Registering...'**
+  String get childFormRegistering;
+
+  /// No description provided for @childFormSavedOutbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name} to Sync Outbox.'**
+  String childFormSavedOutbox(String name);
+
+  /// No description provided for @childFormRegisteredSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered {name} ({mrid}).'**
+  String childFormRegisteredSuccess(String name, String mrid);
+
+  /// No description provided for @childFormExistingGuardianTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing Guardian Found'**
+  String get childFormExistingGuardianTitle;
+
+  /// No description provided for @childFormExistingGuardianBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A guardian with this NIK already exists. Link this child to the existing guardian profile?'**
+  String get childFormExistingGuardianBody;
+
+  /// No description provided for @childFormLinkExistingGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to Existing Guardian'**
+  String get childFormLinkExistingGuardian;
+
+  /// No description provided for @childFormDuplicateNikTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate Child NIK'**
+  String get childFormDuplicateNikTitle;
+
+  /// No description provided for @childFormDuplicateNikBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This NIK is already registered ({mrid}).'**
+  String childFormDuplicateNikBody(String mrid);
+
+  /// No description provided for @childFormOpenExistingChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Existing Child ({mrid})'**
+  String childFormOpenExistingChild(String mrid);
+
+  /// No description provided for @childFormOpenExistingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The existing child record ({mrid}) could not be opened. Please verify the record or try again.'**
+  String childFormOpenExistingFailed(String mrid);
+
+  /// No description provided for @editChildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Child Details'**
+  String get editChildTitle;
+
+  /// No description provided for @editChildLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load child record'**
+  String get editChildLoadError;
+
+  /// No description provided for @editChildSavedOutbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved changes for {name} to Sync Outbox.'**
+  String editChildSavedOutbox(String name);
+
+  /// No description provided for @editChildUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated child details for {name}.'**
+  String editChildUpdatedSuccess(String name);
+
+  /// No description provided for @editChildSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get editChildSaving;
+
+  /// No description provided for @editChildSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get editChildSaveChanges;
 }
 
 class _AppLocalizationsDelegate

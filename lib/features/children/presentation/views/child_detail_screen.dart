@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/breakpoints.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
@@ -39,9 +41,7 @@ class ChildDetailScreen extends ConsumerWidget {
     if (myFacilities.isEmpty) {
       showFToast(
         context: context,
-        title: const Text(
-          'Cannot record visit: your staff account has 0 assigned facilities.',
-        ),
+        title: Text(context.l10n.cannotRecordVisitNoFacilities),
         variant: .destructive,
       );
       return;
@@ -53,6 +53,7 @@ class ChildDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final childDetailAsync = ref.watch(childDetailProvider(childId));
 
     return FScaffold(
@@ -101,7 +102,7 @@ class ChildDetailScreen extends ConsumerWidget {
                       _BackIconButton(onPress: () => _onBack(context)),
                       const SizedBox(width: 8),
                       Text(
-                        'Child Not Found',
+                        l10n.childDetailNotFoundTitle,
                         style: AppTheme.displayTextStyle(context, fontSize: 18),
                       ),
                     ],
@@ -118,10 +119,18 @@ class ChildDetailScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Failed to load child clinical profile',
+                          l10n.childDetailErrorTitle,
                           style: typography.body.sm.copyWith(
                             fontWeight: FontWeight.w600,
                             color: tokens.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          localizeError(err, l10n),
+                          textAlign: TextAlign.center,
+                          style: typography.body.xs.copyWith(
+                            color: tokens.inkMuted,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -133,12 +142,12 @@ class ChildDetailScreen extends ConsumerWidget {
                             FButton(
                               variant: .outline,
                               onPress: () => _onBack(context),
-                              child: const Text('Back to Roster'),
+                              child: Text(l10n.childDetailBackToRoster),
                             ),
                             FButton(
                               onPress: () =>
                                   ref.invalidate(childDetailProvider(childId)),
-                              child: const Text('Retry'),
+                              child: Text(l10n.commonRetry),
                             ),
                           ],
                         ),
@@ -165,7 +174,7 @@ class _BackIconButton extends StatelessWidget {
     final tokens = context.visualTokens;
     return Semantics(
       button: true,
-      label: 'Back',
+      label: context.l10n.childDetailBack,
       child: FTappable(
         key: const Key('child_detail_back_button'),
         onPress: onPress,
@@ -200,6 +209,7 @@ class _DetailHeaderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     return Row(
       children: [
@@ -207,7 +217,7 @@ class _DetailHeaderRow extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            'Child Clinical Detail',
+            l10n.childDetailTitle,
             overflow: TextOverflow.ellipsis,
             style: AppTheme.displayTextStyle(
               context,
@@ -219,7 +229,7 @@ class _DetailHeaderRow extends StatelessWidget {
         const SizedBox(width: 8),
         Semantics(
           button: true,
-          label: 'Edit $childName',
+          label: l10n.childDetailEditSemantics(childName),
           child: FTappable(
             key: const Key('child_detail_edit_button'),
             onPress: onEdit,
@@ -241,7 +251,7 @@ class _DetailHeaderRow extends StatelessWidget {
                   Icon(FLucideIcons.edit3, size: 14, color: tokens.ink),
                   const SizedBox(width: 4),
                   Text(
-                    'Edit',
+                    l10n.childDetailEdit,
                     style: typography.body.xs.copyWith(
                       fontWeight: FontWeight.w600,
                       color: tokens.ink,
@@ -255,7 +265,7 @@ class _DetailHeaderRow extends StatelessWidget {
         const SizedBox(width: 6),
         Semantics(
           button: true,
-          label: 'Record visit for $childName',
+          label: l10n.childDetailRecordVisitSemantics(childName),
           child: FTappable(
             key: const Key('child_detail_record_visit_button'),
             onPress: onVisit,
@@ -281,7 +291,7 @@ class _DetailHeaderRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'Visit',
+                    l10n.childDetailVisit,
                     style: typography.body.xs.copyWith(
                       fontWeight: FontWeight.w700,
                       color: tokens.onPrimary,
@@ -314,7 +324,7 @@ class _ChildDetailContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildAlertBanners(),
+        _buildAlertBanners(context),
         ResponsiveBuilder(
           compact: Column(
             key: const Key('child_detail_stacked_layout'),
@@ -371,7 +381,8 @@ class _ChildDetailContent extends StatelessWidget {
     );
   }
 
-  Widget _buildAlertBanners() {
+  Widget _buildAlertBanners(BuildContext context) {
+    final l10n = context.l10n;
     final hasContraindications =
         child.contraindicationNotes != null &&
         child.contraindicationNotes!.trim().isNotEmpty;
@@ -391,7 +402,7 @@ class _ChildDetailContent extends StatelessWidget {
               key: const Key('contraindication_alert_banner'),
               tone: AppAlertTone.danger,
               icon: FLucideIcons.alertTriangle,
-              title: 'Clinical Contraindications',
+              title: l10n.childDetailContraindications,
               message: child.contraindicationNotes!,
             ),
           if (hasContraindications && hasDisability) const SizedBox(height: 12),
@@ -400,7 +411,7 @@ class _ChildDetailContent extends StatelessWidget {
               key: const Key('disability_alert_banner'),
               tone: AppAlertTone.warning,
               icon: FLucideIcons.alertCircle,
-              title: 'Special Care / Disability',
+              title: l10n.childDetailSpecialCare,
               message: child.disability!,
             ),
         ],

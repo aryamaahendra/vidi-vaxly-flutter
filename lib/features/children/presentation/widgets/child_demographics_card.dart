@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_detail.dart';
-import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import 'kms_card.dart';
 
 /// Demographics summary card matching ChildDetailPage.tsx:
 /// MRID + Name + Overall Status on top, followed by a 2-column metadata grid.
@@ -17,24 +18,17 @@ class ChildDemographicsCard extends ConsumerWidget {
 
   final ChildDetail child;
 
-  static String _formatOverallStatus(ChildOverallStatus status) {
-    return switch (status) {
-      ChildOverallStatus.upToDate => 'Up to Date',
-      ChildOverallStatus.overdue => 'Overdue',
-      ChildOverallStatus.completeForAge => 'Complete for Age',
-    };
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final statusAsync = ref.watch(
       immunizationStatusProvider(ImmunizationStatusQuery(childId: child.id)),
     );
     final overallStatus = statusAsync.value?.childOverallStatus;
 
-    final sexLabel = child.sex == ChildSex.male ? 'Male' : 'Female';
+    final sexLabel = child.sex.localizedLabel(l10n);
     final bloodLabel = child.bloodType != null
         ? ' · ${child.bloodType!.toWire()}'
         : '';
@@ -53,7 +47,7 @@ class ChildDemographicsCard extends ConsumerWidget {
                   children: [
                     Text(
                       child.isProvisional
-                          ? 'Provisional · Pending Sync'
+                          ? l10n.childCardProvisionalSync
                           : child.medicalRecordId,
                       style: AppTheme.monoTextStyle(
                         context,
@@ -77,7 +71,7 @@ class ChildDemographicsCard extends ConsumerWidget {
               if (overallStatus != null) ...[
                 const SizedBox(width: 12),
                 Text(
-                  _formatOverallStatus(overallStatus),
+                  overallStatus.localizedLabel(l10n),
                   style: typography.body.xs.copyWith(
                     fontWeight: FontWeight.w700,
                     color: overallStatus == ChildOverallStatus.overdue
@@ -96,16 +90,16 @@ class ChildDemographicsCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: _MetaItem(
-                  label: 'Date of Birth',
+                  label: l10n.childDemoDateOfBirth,
                   value:
-                      '${KmsCard.formatDate(child.dateOfBirth)} (${KmsCard.formatAge(child.dateOfBirth)})',
+                      '${formatUtcDate(child.dateOfBirth, l10n: l10n)} (${formatChildAge(child.dateOfBirth, l10n: l10n)})',
                   isMono: true,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _MetaItem(
-                  label: 'Sex & Blood Type',
+                  label: l10n.childDemoSexBloodType,
                   value: '$sexLabel$bloodLabel',
                 ),
               ),
@@ -120,7 +114,7 @@ class ChildDemographicsCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _MetaItem(
-                      label: 'Domicile Wilayah',
+                      label: l10n.childDemoDomicileWilayah,
                       value: child.wilayah.name,
                     ),
                     if (child.wilayah.code != null &&
@@ -139,19 +133,28 @@ class ChildDemographicsCard extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _MetaItem(
-                  label: 'Record Status',
-                  value: child.active ? 'Active' : 'Inactive',
+                  label: l10n.childDemoRecordStatus,
+                  value: child.active
+                      ? l10n.userStatusActive
+                      : l10n.userStatusInactive,
                 ),
               ),
             ],
           ),
           if (child.nik != null && child.nik!.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _MetaItem(label: 'NIK', value: child.nik!, isMono: true),
+            _MetaItem(
+              label: l10n.childDemoNik,
+              value: child.nik!,
+              isMono: true,
+            ),
           ],
           if (child.placeOfBirth != null && child.placeOfBirth!.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _MetaItem(label: 'Place of Birth', value: child.placeOfBirth!),
+            _MetaItem(
+              label: l10n.childDemoPlaceOfBirth,
+              value: child.placeOfBirth!,
+            ),
           ],
         ],
       ),

@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../providers/children_providers.dart';
@@ -47,7 +48,7 @@ class KmsCard extends ConsumerWidget {
     Clipboard.setData(ClipboardData(text: child.medicalRecordId));
     showFToast(
       context: context,
-      title: const Text('Copied Medical Record ID to clipboard'),
+      title: Text(context.l10n.kmsCopiedMrid),
       duration: const Duration(seconds: 2),
     );
   }
@@ -56,6 +57,7 @@ class KmsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final barcodeAsync = ref.watch(childBarcodeSvgProvider(child.id));
     final qrCodeAsync = ref.watch(childQrCodeSvgProvider(child.id));
 
@@ -68,7 +70,7 @@ class KmsCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'KMS Identification Card',
+                  l10n.kmsCardTitle,
                   style: AppTheme.displayTextStyle(
                     context,
                     fontSize: 16,
@@ -106,7 +108,7 @@ class KmsCard extends ConsumerWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Fullscreen KMS',
+                          l10n.kmsFullscreenButton,
                           style: typography.body.xs.copyWith(
                             fontWeight: FontWeight.w700,
                             color: tokens.warnText,
@@ -238,7 +240,7 @@ class KmsCard extends ConsumerWidget {
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
-                                'Barcode unavailable',
+                                l10n.kmsBarcodeUnavailable,
                                 overflow: TextOverflow.ellipsis,
                                 style: typography.body.xs.copyWith(
                                   color: tokens.crimson,

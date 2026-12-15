@@ -138,7 +138,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Default: same wilayah is checked -> no second picker
-      expect(find.text('Guardian Domicile Wilayah'), findsNothing);
+      expect(find.text('Guardian Domicile Region'), findsNothing);
 
       // Uncheck "Same Wilayah as Child"
       await tester.ensureVisible(
@@ -148,7 +148,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Second picker appears
-      expect(find.text('Guardian Domicile Wilayah'), findsOneWidget);
+      expect(find.text('Guardian Domicile Region'), findsOneWidget);
       expect(
         find.byKey(const Key('guardian_wilayah_picker_provinsi')),
         findsOneWidget,

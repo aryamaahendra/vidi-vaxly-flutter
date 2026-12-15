@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/facility.dart';
 import '../../../../shared/models/immunization_status.dart';
@@ -58,6 +60,7 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final filter = ref.watch(childrenFilterProvider);
     final filterNotifier = ref.read(childrenFilterProvider.notifier);
     final facilities = ref.watch(myFacilitiesProvider).value ?? const [];
@@ -93,7 +96,7 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
               Expanded(
                 child: _ChildrenSearchField(
                   controller: widget.searchController,
-                  hintText: 'Search name, NIK, or MRID...',
+                  hintText: l10n.childrenSearchHint,
                   onSubmitted: (val) {
                     final q = val.trim();
                     filterNotifier.setSearch(q.isEmpty ? null : q);
@@ -155,7 +158,7 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Wilayah',
+                  l10n.overdueFilterWilayah,
                   style: typography.body.xs3.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -182,7 +185,10 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
               if (widget.totalCount != null)
                 Flexible(
                   child: Text(
-                    'Showing ${widget.shownCount ?? 0} of ${widget.totalCount} children',
+                    l10n.childrenShowingCount(
+                      widget.shownCount ?? 0,
+                      widget.totalCount!,
+                    ),
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 12,
@@ -206,7 +212,7 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
                           Icon(FLucideIcons.x, size: 14, color: tokens.ink),
                           const SizedBox(width: 4),
                           Text(
-                            'Clear Filters',
+                            l10n.commonClearFilters,
                             style: typography.body.xs2.copyWith(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -273,7 +279,8 @@ class _ChildrenSearchField extends StatelessWidget {
           ),
           suffixBuilder: hasText
               ? (context, style, variants) => FTooltip(
-                  tipBuilder: (context, _) => const Text('Clear search'),
+                  tipBuilder: (context, _) =>
+                      Text(context.l10n.commonClearSearch),
                   child: FButton.icon(
                     key: const Key('children_search_clear_button'),
                     variant: .ghost,
@@ -308,15 +315,16 @@ class _FilterToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final bg = active ? tokens.ochreSoft : tokens.surface;
     final fg = active ? tokens.warnText : tokens.ink;
 
     return FTooltip(
-      tipBuilder: (context, _) => const Text('Toggle filters'),
+      tipBuilder: (context, _) => Text(l10n.childrenToggleFilters),
       child: Semantics(
         button: true,
         toggled: expanded,
-        label: 'Toggle filters',
+        label: l10n.childrenToggleFilters,
         child: FTappable(
           onPress: onTap,
           child: Container(
@@ -350,12 +358,13 @@ class _RegisterChildButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return FTooltip(
-      tipBuilder: (context, _) => const Text('Register Child'),
+      tipBuilder: (context, _) => Text(l10n.homeQuickActionRegisterChild),
       child: Semantics(
         button: true,
-        label: 'Register Child',
+        label: l10n.homeQuickActionRegisterChild,
         child: FTappable(
           onPress: onTap,
           child: Container(
@@ -398,18 +407,23 @@ class _StatusSegmentedTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     final tabs = <(ChildOverallStatus?, String, Key)>[
-      (null, 'All', const Key('status_tab_all')),
-      (ChildOverallStatus.overdue, 'Overdue', const Key('status_tab_overdue')),
+      (null, l10n.scheduleStatusAll, const Key('status_tab_all')),
+      (
+        ChildOverallStatus.overdue,
+        l10n.immunizationStatusOverdue,
+        const Key('status_tab_overdue'),
+      ),
       (
         ChildOverallStatus.upToDate,
-        'Up to Date',
+        l10n.immunizationStatusUpToDate,
         const Key('status_tab_up_to_date'),
       ),
       (
         ChildOverallStatus.completeForAge,
-        'Complete',
+        l10n.immunizationStatusCompleteShort,
         const Key('status_tab_complete'),
       ),
     ];
@@ -510,13 +524,14 @@ class _SexDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final value = selectedSex?.toWire() ?? _allValue;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Sex',
+          l10n.overdueFilterSex,
           style: typography.body.xs3.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -525,7 +540,7 @@ class _SexDropdown extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         FSelect<String>(
-          key: ValueKey('children_filter_sex_$value'),
+          key: ValueKey('children_filter_sex_${value}_${l10n.localeName}'),
           control: FSelectControl.managed(
             initial: value,
             onChange: (val) {
@@ -536,11 +551,11 @@ class _SexDropdown extends StatelessWidget {
               }
             },
           ),
-          hint: 'All',
+          hint: l10n.scheduleStatusAll,
           items: {
-            'All': _allValue,
-            'Male': ChildSex.male.toWire(),
-            'Female': ChildSex.female.toWire(),
+            l10n.scheduleStatusAll: _allValue,
+            ChildSex.male.localizedLabel(l10n): ChildSex.male.toWire(),
+            ChildSex.female.localizedLabel(l10n): ChildSex.female.toWire(),
           },
         ),
       ],
@@ -565,6 +580,7 @@ class _FacilityDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
     final safeValue = facilities.any((f) => f.id == selectedFacilityId)
         ? selectedFacilityId!
         : _allValue;
@@ -573,7 +589,7 @@ class _FacilityDropdown extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Facility',
+          l10n.overdueFilterFacility,
           style: typography.body.xs3.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -582,15 +598,17 @@ class _FacilityDropdown extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         FSelect<String>(
-          key: ValueKey('children_filter_facility_$safeValue'),
+          key: ValueKey(
+            'children_filter_facility_${safeValue}_${l10n.localeName}',
+          ),
           control: FSelectControl.managed(
             initial: safeValue,
             onChange: (val) =>
                 onChanged(val == null || val == _allValue ? null : val),
           ),
-          hint: 'All Assigned',
+          hint: l10n.overdueFilterAllAssigned,
           items: {
-            'All Assigned': _allValue,
+            l10n.overdueFilterAllAssigned: _allValue,
             for (final f in facilities) f.name: f.id,
           },
         ),

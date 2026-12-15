@@ -4,6 +4,8 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/paginated_children.dart';
 import '../../../../shared/providers/reference_providers.dart';
@@ -191,6 +193,7 @@ class _ExpandedRosterLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPadding),
@@ -247,55 +250,69 @@ class _ExpandedRosterLayout extends StatelessWidget {
                           width: tokens.borderWidth,
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Expanded(
                             flex: 3,
                             child: Text(
-                              'Child Name / MRID',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              l10n.childrenColNameMrid,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           Expanded(
                             flex: 2,
                             child: Text(
-                              'DOB / Age',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              l10n.childrenColDobAge,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           SizedBox(
                             width: 70,
                             child: Text(
-                              'Sex',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              l10n.childrenColSex,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           Expanded(
                             flex: 2,
                             child: Text(
-                              'Wilayah',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              l10n.childrenColWilayah,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           Expanded(
                             flex: 2,
                             child: Text(
-                              'Primary Guardian',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              l10n.childrenColPrimaryGuardian,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           Expanded(
                             flex: 2,
                             child: Text(
-                              'Growth / Visit',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              l10n.childrenColGrowthVisit,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           SizedBox(
-                            width: 155,
+                            width: 170,
                             child: Text(
-                              'Status',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              l10n.childrenColStatus,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -348,6 +365,7 @@ class _ChildrenErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AppSurfaceCard(
       key: const Key('children_roster_error'),
       padding: const EdgeInsets.all(24),
@@ -358,13 +376,13 @@ class _ChildrenErrorState extends StatelessWidget {
           Icon(FLucideIcons.circleAlert, size: 40, color: tokens.crimson),
           const SizedBox(height: 12),
           Text(
-            'Failed to load children roster',
+            l10n.childrenErrorTitle,
             textAlign: TextAlign.center,
             style: AppTheme.displayTextStyle(context, fontSize: 16),
           ),
           const SizedBox(height: 6),
           Text(
-            error.toString(),
+            localizeError(error, l10n),
             textAlign: TextAlign.center,
             style: typography.body.xs2.copyWith(color: tokens.inkMuted),
           ),
@@ -373,7 +391,7 @@ class _ChildrenErrorState extends StatelessWidget {
             key: const Key('children_roster_retry_button'),
             prefix: const Icon(FLucideIcons.refreshCw, size: 16),
             onPress: onRetry,
-            child: const Text('Retry'),
+            child: Text(l10n.commonRetry),
           ),
         ],
       ),
@@ -394,6 +412,7 @@ class _ChildrenEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return AppSurfaceCard(
       key: const Key('children_roster_empty'),
@@ -403,7 +422,7 @@ class _ChildrenEmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'No children found',
+            l10n.childrenEmptyTitle,
             textAlign: TextAlign.center,
             style: typography.body.sm.copyWith(
               fontWeight: FontWeight.w600,
@@ -412,7 +431,7 @@ class _ChildrenEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Adjust active filters or register a new child.',
+            l10n.childrenEmptyMessage,
             textAlign: TextAlign.center,
             style: typography.body.xs2.copyWith(color: tokens.inkMuted),
           ),
@@ -427,12 +446,12 @@ class _ChildrenEmptyState extends StatelessWidget {
                   key: const Key('empty_state_clear_filters_button'),
                   variant: .outline,
                   onPress: onClearFilters,
-                  child: const Text('Clear Filters'),
+                  child: Text(l10n.commonClearFilters),
                 ),
               FButton(
                 key: const Key('empty_state_register_child_button'),
                 onPress: () => context.push('/children/new'),
-                child: const Text('Register Child'),
+                child: Text(l10n.homeQuickActionRegisterChild),
               ),
             ],
           ),

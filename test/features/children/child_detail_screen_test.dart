@@ -584,7 +584,7 @@ void main() {
 
         expect(
           find.text(
-            'Cannot record visit: your staff account has 0 assigned facilities.',
+            'Cannot record visit: staff account has 0 assigned facilities.',
           ),
           findsOneWidget,
         );

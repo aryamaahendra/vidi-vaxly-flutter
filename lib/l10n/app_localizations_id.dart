@@ -964,4 +964,444 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get overdueErrorTitle => 'Gagal memuat daftar terlambat';
+
+  @override
+  String get childrenSearchHint => 'Cari nama, NIK, atau MRID...';
+
+  @override
+  String get childrenToggleFilters => 'Tampilkan/sembunyikan filter';
+
+  @override
+  String childrenShowingCount(int shown, int total) {
+    return 'Menampilkan $shown dari $total anak';
+  }
+
+  @override
+  String get childrenColNameMrid => 'Nama Anak / MRID';
+
+  @override
+  String get childrenColDobAge => 'Tgl Lahir / Usia';
+
+  @override
+  String get childrenColSex => 'Jenis Kelamin';
+
+  @override
+  String get childrenColWilayah => 'Wilayah';
+
+  @override
+  String get childrenColPrimaryGuardian => 'Wali Utama';
+
+  @override
+  String get childrenColGrowthVisit => 'Pertumbuhan / Kunjungan';
+
+  @override
+  String get childrenColStatus => 'Status';
+
+  @override
+  String get childrenErrorTitle => 'Gagal memuat daftar anak';
+
+  @override
+  String get childrenEmptyTitle => 'Tidak ada anak ditemukan';
+
+  @override
+  String get childrenEmptyMessage =>
+      'Sesuaikan filter aktif atau daftarkan anak baru.';
+
+  @override
+  String childrenRowVisitPrefix(String date) {
+    return 'Kunjungan: $date';
+  }
+
+  @override
+  String get childDetailTitle => 'Detail Klinis Anak';
+
+  @override
+  String get childDetailNotFoundTitle => 'Anak Tidak Ditemukan';
+
+  @override
+  String get childDetailErrorTitle => 'Gagal memuat profil klinis anak';
+
+  @override
+  String get childDetailBackToRoster => 'Kembali ke Daftar';
+
+  @override
+  String get childDetailBack => 'Kembali';
+
+  @override
+  String get childDetailEdit => 'Ubah';
+
+  @override
+  String childDetailEditSemantics(String name) {
+    return 'Ubah $name';
+  }
+
+  @override
+  String get childDetailVisit => 'Kunjungan';
+
+  @override
+  String childDetailRecordVisitSemantics(String name) {
+    return 'Catat kunjungan untuk $name';
+  }
+
+  @override
+  String get childDetailContraindications => 'Kontraindikasi Klinis';
+
+  @override
+  String get childDetailSpecialCare => 'Perawatan Khusus / Disabilitas';
+
+  @override
+  String get childDemoDateOfBirth => 'Tanggal Lahir';
+
+  @override
+  String get childDemoSexBloodType => 'Jenis Kelamin & Gol. Darah';
+
+  @override
+  String get childDemoDomicileWilayah => 'Wilayah Domisili';
+
+  @override
+  String get childDemoRecordStatus => 'Status Catatan';
+
+  @override
+  String get childDemoPlaceOfBirth => 'Tempat Lahir';
+
+  @override
+  String get childDemoNik => 'NIK';
+
+  @override
+  String get kmsCardTitle => 'Kartu Identitas KMS';
+
+  @override
+  String get kmsFullscreenButton => 'Layar Penuh KMS';
+
+  @override
+  String get kmsCopiedMrid => 'Medical Record ID disalin ke papan klip';
+
+  @override
+  String get kmsBarcodeUnavailable => 'Barcode tidak tersedia';
+
+  @override
+  String get kmsScannerTitle => 'Tampilan Pemindai Kartu KMS';
+
+  @override
+  String kmsScannerDobMeta(String dob, String age, String wilayah) {
+    return 'Tgl Lahir: $dob ($age) • $wilayah';
+  }
+
+  @override
+  String get kmsQrCodeHeader => 'KODE QR';
+
+  @override
+  String get kmsBarcodeHeader => 'BARCODE CODE 128';
+
+  @override
+  String get kmsLoadError => 'Gagal memuat kartu KMS';
+
+  @override
+  String get guardiansSectionTitle => 'Wali';
+
+  @override
+  String get guardiansEmpty => 'Belum ada wali tertaut.';
+
+  @override
+  String guardiansCopiedPhone(String phone) {
+    return 'Nomor telepon disalin: $phone';
+  }
+
+  @override
+  String get immunizationScheduleTitle => 'Jadwal Imunisasi';
+
+  @override
+  String get immunizationOverduePrefix => 'Terlambat: ';
+
+  @override
+  String get immunizationNextDuePrefix => 'Jatuh tempo berikutnya: ';
+
+  @override
+  String get immunizationEmptySchedules =>
+      'Belum ada jadwal vaksin terdaftar untuk anak.';
+
+  @override
+  String get immunizationOfflineUnavailable =>
+      'Kelayakan imunisasi tersedia saat daring';
+
+  @override
+  String get immunizationLoadError => 'Gagal memuat status imunisasi';
+
+  @override
+  String immunizationDoseLabel(int number) {
+    return 'Dosis $number';
+  }
+
+  @override
+  String get growthCardTitle => 'Tren & Riwayat Pertumbuhan';
+
+  @override
+  String growthRecordsCount(int count) {
+    return '$count catatan';
+  }
+
+  @override
+  String get growthEmptyMessage => 'Belum ada pengukuran pertumbuhan tercatat.';
+
+  @override
+  String get growthLoadError => 'Gagal memuat pengukuran pertumbuhan';
+
+  @override
+  String get growthWeightLabel => 'Berat (kg)';
+
+  @override
+  String get growthHeightLabel => 'Tinggi (cm)';
+
+  @override
+  String get growthTableColDate => 'Tanggal';
+
+  @override
+  String get growthTableColAge => 'Usia';
+
+  @override
+  String get growthTableColWeight => 'Berat';
+
+  @override
+  String get growthTableColHeight => 'Tinggi';
+
+  @override
+  String get growthTableColHeadCirc => 'Lingkar Kepala';
+
+  @override
+  String get growthTableColWeightDelta => 'Δ Berat';
+
+  @override
+  String get growthTableColHeightDelta => 'Δ Tinggi';
+
+  @override
+  String get visitTimelineTitle => 'Linimasa Kunjungan';
+
+  @override
+  String visitTimelineCount(int count) {
+    return '$count kunjungan';
+  }
+
+  @override
+  String get visitTimelineEmpty => 'Belum ada kunjungan tercatat.';
+
+  @override
+  String get visitTimelineLoadError => 'Gagal memuat kunjungan';
+
+  @override
+  String get visitCommitDialogTitle => 'Finalisasi Kunjungan Klinis?';
+
+  @override
+  String get visitCommitDialogBody =>
+      'Setelah difinalisasi, kunjungan klinis ini menjadi permanen dan tidak dapat diubah lagi.';
+
+  @override
+  String get visitCommitButton => 'Finalisasi Kunjungan';
+
+  @override
+  String get visitCommittingButton => 'Memfinalisasi…';
+
+  @override
+  String get visitEditDraftButton => 'Ubah Draf';
+
+  @override
+  String get visitCommitQueuedToast =>
+      'Finalisasi kunjungan masuk antrean Sinkronisasi.';
+
+  @override
+  String get visitCommittedToast =>
+      'Kunjungan difinalisasi dan status imunisasi diperbarui.';
+
+  @override
+  String get visitEstimatedBadge => '(Perkiraan)';
+
+  @override
+  String visitRecordedBy(String name) {
+    return 'Oleh $name';
+  }
+
+  @override
+  String visitVaccinesPrefix(String list) {
+    return 'Vaksin: $list';
+  }
+
+  @override
+  String visitGrowthPrefix(String list) {
+    return 'Pertumbuhan: $list';
+  }
+
+  @override
+  String visitKipiReportsCount(int count) {
+    return 'Laporan KIPI ($count)';
+  }
+
+  @override
+  String get childFormCancelGoBack => 'Batal dan kembali';
+
+  @override
+  String get childFormDemographicsSection => 'Demografi Anak';
+
+  @override
+  String get childFormFullNameLabel => 'Nama Lengkap *';
+
+  @override
+  String get childFormFullNameHint => 'Nama lengkap anak';
+
+  @override
+  String get childFormFullNameRequired => 'Nama lengkap anak wajib diisi.';
+
+  @override
+  String get childFormNikLabel => 'NIK (16 digit)';
+
+  @override
+  String get childFormOptionalHint => 'Opsional';
+
+  @override
+  String get childFormDobLabel => 'Tanggal Lahir *';
+
+  @override
+  String get childFormDobRequired => 'Tanggal lahir wajib diisi.';
+
+  @override
+  String get childFormSexLabel => 'Jenis Kelamin *';
+
+  @override
+  String get childFormPlaceOfBirthLabel => 'Tempat Lahir';
+
+  @override
+  String get childFormBloodTypeLabel => 'Golongan Darah';
+
+  @override
+  String get childFormBloodTypeUnknown => 'Tidak Diketahui';
+
+  @override
+  String get childFormDisabilityLabel =>
+      'Catatan Disabilitas / Perawatan Khusus';
+
+  @override
+  String get childFormDisabilityHint =>
+      'Catatan disabilitas atau perawatan khusus (opsional)';
+
+  @override
+  String get childFormContraindicationsLabel => 'Catatan Kontraindikasi';
+
+  @override
+  String get childFormContraindicationsHint =>
+      'Kontraindikasi klinis (opsional)';
+
+  @override
+  String get childFormDomicileLabel => 'Wilayah Domisili Anak *';
+
+  @override
+  String get childFormDomicileRequired =>
+      'Desa/Kelurahan domisili anak wajib dipilih.';
+
+  @override
+  String get childFormGuardianSection => 'Wali Utama';
+
+  @override
+  String get childFormGuardianRelationship => 'Hubungan';
+
+  @override
+  String get childFormGuardianFullNameLabel => 'Nama Lengkap Wali';
+
+  @override
+  String get childFormGuardianFullNameHint => 'Nama wali';
+
+  @override
+  String get childFormGuardianFullNameRequired =>
+      'Nama lengkap wali wajib diisi.';
+
+  @override
+  String get childFormGuardianNikLabel => 'NIK Wali';
+
+  @override
+  String get childFormGuardianNikHint => '16 digit';
+
+  @override
+  String get childFormGuardianNikRequired => 'NIK wali wajib diisi.';
+
+  @override
+  String get childFormGuardianPhoneLabel => 'Nomor Telepon';
+
+  @override
+  String get childFormGuardianPhoneRequired => 'Nomor telepon wajib diisi.';
+
+  @override
+  String get childFormGuardianAddressLabel => 'Alamat Jalan';
+
+  @override
+  String get childFormGuardianAddressHint => 'Alamat jalan (opsional)';
+
+  @override
+  String get childFormSameWilayahLabel => 'Wilayah wali sama dengan anak';
+
+  @override
+  String get childFormGuardianDomicileLabel => 'Wilayah Domisili Wali';
+
+  @override
+  String get childFormGuardianDomicileRequired =>
+      'Desa/Kelurahan domisili wali wajib dipilih.';
+
+  @override
+  String get childFormRegistering => 'Mendaftarkan...';
+
+  @override
+  String childFormSavedOutbox(String name) {
+    return 'Menyimpan $name ke Antrean Sinkronisasi.';
+  }
+
+  @override
+  String childFormRegisteredSuccess(String name, String mrid) {
+    return 'Berhasil mendaftarkan $name ($mrid).';
+  }
+
+  @override
+  String get childFormExistingGuardianTitle => 'Wali Sudah Terdaftar';
+
+  @override
+  String get childFormExistingGuardianBody =>
+      'Wali dengan NIK ini sudah ada. Tautkan anak ini ke profil wali yang sudah ada?';
+
+  @override
+  String get childFormLinkExistingGuardian => 'Tautkan ke Wali yang Ada';
+
+  @override
+  String get childFormDuplicateNikTitle => 'NIK Anak Duplikat';
+
+  @override
+  String childFormDuplicateNikBody(String mrid) {
+    return 'NIK ini sudah terdaftar ($mrid).';
+  }
+
+  @override
+  String childFormOpenExistingChild(String mrid) {
+    return 'Buka Data Anak ($mrid)';
+  }
+
+  @override
+  String childFormOpenExistingFailed(String mrid) {
+    return 'Data anak ($mrid) tidak dapat dibuka. Silakan periksa data atau coba lagi.';
+  }
+
+  @override
+  String get editChildTitle => 'Ubah Detail Anak';
+
+  @override
+  String get editChildLoadError => 'Gagal memuat data anak';
+
+  @override
+  String editChildSavedOutbox(String name) {
+    return 'Menyimpan perubahan untuk $name ke Antrean Sinkronisasi.';
+  }
+
+  @override
+  String editChildUpdatedSuccess(String name) {
+    return 'Detail anak untuk $name diperbarui.';
+  }
+
+  @override
+  String get editChildSaving => 'Menyimpan...';
+
+  @override
+  String get editChildSaveChanges => 'Simpan Perubahan';
 }

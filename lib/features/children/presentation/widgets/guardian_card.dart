@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -14,21 +16,11 @@ class GuardianCard extends StatelessWidget {
 
   final ChildDetail child;
 
-  static String _formatRelationship(ChildRelationshipType type) {
-    return switch (type) {
-      ChildRelationshipType.mother => 'Mother',
-      ChildRelationshipType.father => 'Father',
-      ChildRelationshipType.guardian => 'Guardian',
-      ChildRelationshipType.grandmother => 'Grandmother',
-      ChildRelationshipType.grandfather => 'Grandfather',
-    };
-  }
-
   void _copyPhone(BuildContext context, String phone) {
     Clipboard.setData(ClipboardData(text: phone));
     showFToast(
       context: context,
-      title: Text('Copied phone: $phone'),
+      title: Text(context.l10n.guardiansCopiedPhone(phone)),
       duration: const Duration(seconds: 2),
     );
   }
@@ -37,13 +29,14 @@ class GuardianCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final guardians = child.guardians;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Guardians',
+          l10n.guardiansSectionTitle,
           style: AppTheme.displayTextStyle(
             context,
             fontSize: 16,
@@ -55,7 +48,7 @@ class GuardianCard extends StatelessWidget {
           AppSurfaceCard(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'No guardians linked.',
+              l10n.guardiansEmpty,
               style: typography.body.xs.copyWith(color: tokens.inkMuted),
             ),
           )
@@ -69,9 +62,8 @@ class GuardianCard extends StatelessWidget {
                   if (i > 0) Container(height: 1, color: tokens.divider),
                   _GuardianRow(
                     guardian: guardians[i],
-                    relationshipLabel: _formatRelationship(
-                      guardians[i].relationshipType,
-                    ),
+                    relationshipLabel: guardians[i].relationshipType
+                        .localizedLabel(l10n),
                     onCopyPhone: guardians[i].phone != null
                         ? () => _copyPhone(context, guardians[i].phone!)
                         : null,

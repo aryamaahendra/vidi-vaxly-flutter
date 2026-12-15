@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:my_app/app/theme.dart';
-import 'package:my_app/features/children/presentation/widgets/kms_card.dart';
+import 'package:my_app/core/l10n/l10n_extensions.dart';
+import 'package:my_app/core/utils/date_utils.dart';
 import 'package:my_app/shared/providers/visit_providers.dart';
 
 /// Compact, horizontally scrollable Forui-styled table displaying growth
@@ -20,12 +21,13 @@ class GrowthHistoryTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     if (points.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Text(
-          'No growth measurements recorded yet.',
+          l10n.growthEmptyMessage,
           style: typography.body.xs.copyWith(color: colors.mutedForeground),
         ),
       );
@@ -58,13 +60,41 @@ class GrowthHistoryTable extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  _HeaderCell('Date', width: 96, style: headerStyle),
-                  _HeaderCell('Age', width: 76, style: headerStyle),
-                  _HeaderCell('Weight', width: 76, style: headerStyle),
-                  _HeaderCell('Height', width: 76, style: headerStyle),
-                  _HeaderCell('Head Circ.', width: 84, style: headerStyle),
-                  _HeaderCell('Weight Δ', width: 80, style: headerStyle),
-                  _HeaderCell('Height Δ', width: 80, style: headerStyle),
+                  _HeaderCell(
+                    l10n.growthTableColDate,
+                    width: 96,
+                    style: headerStyle,
+                  ),
+                  _HeaderCell(
+                    l10n.growthTableColAge,
+                    width: 76,
+                    style: headerStyle,
+                  ),
+                  _HeaderCell(
+                    l10n.growthTableColWeight,
+                    width: 76,
+                    style: headerStyle,
+                  ),
+                  _HeaderCell(
+                    l10n.growthTableColHeight,
+                    width: 76,
+                    style: headerStyle,
+                  ),
+                  _HeaderCell(
+                    l10n.growthTableColHeadCirc,
+                    width: 84,
+                    style: headerStyle,
+                  ),
+                  _HeaderCell(
+                    l10n.growthTableColWeightDelta,
+                    width: 80,
+                    style: headerStyle,
+                  ),
+                  _HeaderCell(
+                    l10n.growthTableColHeightDelta,
+                    width: 80,
+                    style: headerStyle,
+                  ),
                 ],
               ),
             ),
@@ -84,12 +114,12 @@ class GrowthHistoryTable extends StatelessWidget {
                     child: Row(
                       children: [
                         _DataCell(
-                          KmsCard.formatDate(p.visitDate),
+                          formatUtcDate(p.visitDate, l10n: l10n),
                           width: 96,
                           style: monoStyle,
                         ),
                         _DataCell(
-                          KmsCard.formatAge(dateOfBirth),
+                          formatChildAge(dateOfBirth, l10n: l10n),
                           width: 76,
                           style: bodyStyle,
                         ),

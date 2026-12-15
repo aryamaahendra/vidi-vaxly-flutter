@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/growth_measurement.dart';
 
 /// Zero-package CustomPainter that graphs weight-for-age and/or height-for-age.
@@ -273,7 +274,7 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
             ),
             const SizedBox(height: 8),
             Text(
-              'No growth measurements recorded yet',
+              context.l10n.growthEmptyMessage,
               style: typography.body.sm.copyWith(color: colors.mutedForeground),
             ),
           ],
@@ -314,7 +315,7 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
                 }
                 setState(() => _showWeight = !_showWeight);
               },
-              child: const Text('Weight (kg)'),
+              child: Text(context.l10n.growthWeightLabel),
             ),
             FButton(
               key: const Key('growth_chart_toggle_height'),
@@ -335,7 +336,7 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
                 }
                 setState(() => _showHeight = !_showHeight);
               },
-              child: const Text('Height (cm)'),
+              child: Text(context.l10n.growthHeightLabel),
             ),
           ],
         ),

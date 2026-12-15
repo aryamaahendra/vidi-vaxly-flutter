@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../../../shared/providers/reference_providers.dart';
@@ -13,7 +16,6 @@ import '../../../../shared/providers/visit_providers.dart';
 import '../../../../shared/widgets/ambiguous_write_timeout_dialog.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../providers/children_providers.dart';
-import 'kms_card.dart';
 
 /// Chronological Visit Timeline matching ChildDetailPage.tsx:
 /// External header with visit count, individual visit cards (ochreSoft for drafts),
@@ -32,6 +34,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
 
   Future<void> _confirmAndCommitDraft(Visit visit) async {
     if (_committingVisitId != null) return;
+    final l10n = context.l10n;
     final confirmed = await showFDialog<bool>(
       context: context,
       builder: (ctx, style, animation) => FDialog(
@@ -43,10 +46,13 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Commit Clinical Visit?', style: dialogStyle.titleTextStyle),
+              Text(
+                l10n.visitCommitDialogTitle,
+                style: dialogStyle.titleTextStyle,
+              ),
               const SizedBox(height: 8),
               Text(
-                'Once committed, this clinical visit becomes permanent and can no longer be edited.',
+                l10n.visitCommitDialogBody,
                 style: dialogStyle.bodyTextStyle,
               ),
               const SizedBox(height: 20),
@@ -56,7 +62,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
                     child: FButton(
                       variant: .outline,
                       onPress: () => Navigator.of(ctx).pop(false),
-                      child: const Text('Cancel'),
+                      child: Text(l10n.commonCancel),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -64,7 +70,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
                     child: FButton(
                       key: const Key('confirm_commit_draft_button'),
                       onPress: () => Navigator.of(ctx).pop(true),
-                      child: const Text('Commit Visit'),
+                      child: Text(l10n.visitCommitButton),
                     ),
                   ),
                 ],
@@ -113,8 +119,8 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
         context: context,
         title: Text(
           isOfflineQueued
-              ? 'Visit commit queued in Sync Outbox.'
-              : 'Visit committed and immunization status updated.',
+              ? context.l10n.visitCommitQueuedToast
+              : context.l10n.visitCommittedToast,
         ),
       );
     } on AmbiguousWriteTimeoutException {
@@ -123,7 +129,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
       if (mounted) {
         showFToast(
           context: context,
-          title: Text('Failed to commit visit draft: $e'),
+          title: Text(localizeError(e, context.l10n)),
           variant: .destructive,
         );
       }
@@ -146,6 +152,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final visitsAsync = ref.watch(childVisitsProvider(widget.child.id));
     final visitCount = visitsAsync.value?.length ?? 0;
 
@@ -156,7 +163,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
           children: [
             Expanded(
               child: Text(
-                'Visit Timeline',
+                l10n.visitTimelineTitle,
                 style: AppTheme.displayTextStyle(
                   context,
                   fontSize: 16,
@@ -165,7 +172,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
               ),
             ),
             Text(
-              '$visitCount visits',
+              l10n.visitTimelineCount(visitCount),
               style: AppTheme.monoTextStyle(
                 context,
                 fontSize: 12,
@@ -181,7 +188,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
               return AppSurfaceCard(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  'No visits recorded yet.',
+                  l10n.visitTimelineEmpty,
                   textAlign: TextAlign.center,
                   style: typography.body.xs.copyWith(color: tokens.inkMuted),
                 ),
@@ -219,7 +226,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
                 Icon(FLucideIcons.alertCircle, color: tokens.crimson),
                 const SizedBox(height: 8),
                 Text(
-                  'Failed to load visits',
+                  l10n.visitTimelineLoadError,
                   style: typography.body.sm.copyWith(color: tokens.crimson),
                 ),
                 const SizedBox(height: 8),
@@ -227,7 +234,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
                   variant: .ghost,
                   onPress: () =>
                       ref.invalidate(childVisitsProvider(widget.child.id)),
-                  child: const Text('Retry'),
+                  child: Text(l10n.commonRetry),
                 ),
               ],
             ),
@@ -255,6 +262,7 @@ class _VisitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final isDraft = !visit.isCommitted;
 
     return AppSurfaceCard(
@@ -272,7 +280,7 @@ class _VisitCard extends StatelessWidget {
                 child: Row(
                   children: [
                     Text(
-                      KmsCard.formatDate(visit.visitDate),
+                      formatUtcDate(visit.visitDate, l10n: l10n),
                       style: AppTheme.monoTextStyle(
                         context,
                         fontSize: 12,
@@ -283,7 +291,7 @@ class _VisitCard extends StatelessWidget {
                     if (visit.isDateEstimated) ...[
                       const SizedBox(width: 4),
                       Text(
-                        '(Est.)',
+                        l10n.visitEstimatedBadge,
                         style: typography.body.xs2.copyWith(
                           color: tokens.inkMuted,
                         ),
@@ -293,7 +301,7 @@ class _VisitCard extends StatelessWidget {
                 ),
               ),
               Text(
-                isDraft ? 'DRAFT' : 'COMMITTED',
+                isDraft ? l10n.visitStatusDraft : l10n.visitStatusCommitted,
                 style: typography.body.xs.copyWith(
                   fontWeight: FontWeight.w700,
                   color: isDraft ? tokens.warnText : tokens.tealDeep,
@@ -321,7 +329,7 @@ class _VisitCard extends StatelessWidget {
                 style: typography.body.xs.copyWith(color: tokens.inkMuted),
               ),
               Text(
-                'By ${visit.recordedBy.name}',
+                l10n.visitRecordedBy(visit.recordedBy.name),
                 style: typography.body.xs.copyWith(color: tokens.inkMuted),
               ),
               if (visit.temperature != null) ...[
@@ -344,7 +352,14 @@ class _VisitCard extends StatelessWidget {
           if (visit.immunizations.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'Vaccines: ${visit.immunizations.map((i) => '${i.vaccineNameSnapshot} #${i.doseNumber}${i.lotBatch != null && i.lotBatch!.isNotEmpty ? ' (${i.lotBatch})' : ''}').join(', ')}',
+              l10n.visitVaccinesPrefix(
+                visit.immunizations
+                    .map(
+                      (i) =>
+                          '${i.vaccineNameSnapshot} #${i.doseNumber}${i.lotBatch != null && i.lotBatch!.isNotEmpty ? ' (${i.lotBatch})' : ''}',
+                    )
+                    .join(', '),
+              ),
               style: typography.body.xs.copyWith(
                 fontWeight: FontWeight.w600,
                 color: tokens.tealDeep,
@@ -355,7 +370,14 @@ class _VisitCard extends StatelessWidget {
           if (visit.growthMeasurement != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Growth: ${['${visit.growthMeasurement!.weightKg.toStringAsFixed(1)} kg', '${visit.growthMeasurement!.heightCm.toStringAsFixed(1)} cm', if (visit.growthMeasurement!.headCircumferenceCm != null) 'HC ${visit.growthMeasurement!.headCircumferenceCm!.toStringAsFixed(1)} cm'].join(' · ')}',
+              l10n.visitGrowthPrefix(
+                [
+                  '${visit.growthMeasurement!.weightKg.toStringAsFixed(1)} kg',
+                  '${visit.growthMeasurement!.heightCm.toStringAsFixed(1)} cm',
+                  if (visit.growthMeasurement!.headCircumferenceCm != null)
+                    'HC ${visit.growthMeasurement!.headCircumferenceCm!.toStringAsFixed(1)} cm',
+                ].join(' · '),
+              ),
               style: AppTheme.monoTextStyle(
                 context,
                 fontSize: 12,
@@ -377,7 +399,7 @@ class _VisitCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'KIPI Reports (${visit.kipiReports.length})',
+                    l10n.visitKipiReportsCount(visit.kipiReports.length),
                     style: typography.body.xs.copyWith(
                       fontWeight: FontWeight.w700,
                       color: tokens.crimson,
@@ -434,7 +456,7 @@ class _VisitCard extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        'Edit Draft',
+                        l10n.visitEditDraftButton,
                         style: typography.body.xs.copyWith(
                           fontWeight: FontWeight.w600,
                           color: tokens.ink,
@@ -467,7 +489,9 @@ class _VisitCard extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        isCommitting ? 'Committing…' : 'Commit Visit',
+                        isCommitting
+                            ? l10n.visitCommittingButton
+                            : l10n.visitCommitButton,
                         style: typography.body.xs.copyWith(
                           fontWeight: FontWeight.w700,
                           color: tokens.onPrimary,

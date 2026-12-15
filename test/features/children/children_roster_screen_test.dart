@@ -408,7 +408,7 @@ void main() {
     );
     expect(find.text('Sex'), findsOneWidget);
     expect(find.text('Facility'), findsOneWidget);
-    expect(find.text('Wilayah'), findsOneWidget);
+    expect(find.text('Region'), findsOneWidget);
   });
 
   testWidgets(
