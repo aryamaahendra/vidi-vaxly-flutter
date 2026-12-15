@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../app/theme.dart';
-import '../models/child_guardian.dart';
+import '../../core/l10n/l10n_extensions.dart';
+import '../../core/utils/date_utils.dart';
+import '../l10n/enum_localizer.dart';
 import '../models/child_list_item.dart';
 import '../models/immunization_status.dart';
 import 'app_surface_card.dart';
@@ -13,24 +15,6 @@ class ChildCard extends StatelessWidget {
 
   final ChildListItem child;
   final VoidCallback onTap;
-
-  String _formatAge(DateTime dob) {
-    final now = DateTime.now();
-    int months = (now.year - dob.year) * 12 + now.month - dob.month;
-    if (now.day < dob.day) months--;
-    if (months < 0) months = 0;
-
-    final years = months ~/ 12;
-    final remainingMonths = months % 12;
-
-    if (years == 0) {
-      return '$remainingMonths mo';
-    } else if (remainingMonths == 0) {
-      return '$years yr';
-    } else {
-      return '$years yr $remainingMonths mo';
-    }
-  }
 
   String _formatDate(DateTime date) {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -48,18 +32,14 @@ class ChildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final clinicalColors = context.theme.extension<ClinicalStatusColors>();
     final primaryGuardian = child.guardians.firstOrNull;
     final status = _parsedStatus();
 
-    final statusLabel = switch (status) {
-      ChildOverallStatus.overdue => 'Overdue',
-      ChildOverallStatus.completeForAge => 'Complete',
-      ChildOverallStatus.upToDate => 'Up to Date',
-      null => null,
-    };
+    final statusLabel = status?.localizedShortLabel(l10n);
 
     final statusColor = switch (status) {
       ChildOverallStatus.overdue => clinicalColors.overdue,
@@ -74,10 +54,10 @@ class ChildCard extends StatelessWidget {
         : '—';
 
     final weightText = child.latestGrowthMeasurement != null
-        ? '${child.latestGrowthMeasurement!.weightKg} kg'
+        ? formatWeightKg(child.latestGrowthMeasurement!.weightKg)
         : '—';
 
-    final sexShort = child.sex == ChildSex.female ? 'F' : 'M';
+    final sexShort = child.sex.localizedShortLabel(l10n);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -95,7 +75,7 @@ class ChildCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     child.isProvisional
-                        ? 'Provisional · Pending Sync'
+                        ? l10n.childCardProvisionalSync
                         : child.medicalRecordId,
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.monoTextStyle(
@@ -156,14 +136,15 @@ class ChildCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _MetricCell(
-                        label: 'Age & Sex',
-                        value: '${_formatAge(child.dateOfBirth)} · $sexShort',
+                        label: l10n.childCardAgeAndSex,
+                        value:
+                            '${formatChildAge(child.dateOfBirth, l10n: l10n)} · $sexShort',
                       ),
                     ),
                     _MetricDivider(color: tokens.divider),
                     Expanded(
                       child: _MetricCell(
-                        label: 'Doses',
+                        label: l10n.childCardDoses,
                         value: dosesText,
                         mono: true,
                       ),
@@ -171,7 +152,7 @@ class ChildCard extends StatelessWidget {
                     _MetricDivider(color: tokens.divider),
                     Expanded(
                       child: _MetricCell(
-                        label: 'Weight',
+                        label: l10n.childCardWeight,
                         value: weightText,
                         mono: true,
                       ),
@@ -187,7 +168,7 @@ class ChildCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${child.wilayah.name} · ${primaryGuardian?.name ?? 'No guardian'}',
+                    '${child.wilayah.name} · ${primaryGuardian?.name ?? l10n.childCardNoGuardian}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: typography.body.xs3.copyWith(
@@ -200,7 +181,7 @@ class ChildCard extends StatelessWidget {
                 Text(
                   child.lastVisitDate != null
                       ? _formatDate(child.lastVisitDate!)
-                      : 'No visits',
+                      : l10n.childCardNoVisits,
                   style: AppTheme.monoTextStyle(
                     context,
                     fontSize: 11,

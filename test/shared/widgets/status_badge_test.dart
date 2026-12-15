@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 
@@ -33,6 +34,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('COMMITTED'), findsOneWidget);
       expect(find.byType(FBadge), findsOneWidget);
+    });
+
+    testWidgets('localizes coded statuses in Bahasa Indonesia (id)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          locale: const Locale('id'),
+          child: Column(
+            children: [
+              StatusBadge.fromStatus('up_to_date'),
+              StatusBadge.fromStatus('overdue'),
+              StatusBadge.fromStatus('COMMITTED'),
+              StatusBadge.fromStatus('UNCOMMITTED'),
+              StatusBadge.fromStatus('STAFF'),
+              StatusBadge.fromStatus('TODAY'),
+              StatusBadge.fromStatus('SERVED'),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sesuai Jadwal'), findsOneWidget);
+      expect(find.text('Terlambat'), findsOneWidget);
+      expect(find.text('TERCATAT'), findsOneWidget);
+      expect(find.text('BELUM FINAL'), findsOneWidget);
+      expect(find.text('STAF'), findsOneWidget);
+      expect(find.text('Hari Ini'), findsOneWidget);
+      expect(find.text('Terlayani'), findsOneWidget);
     });
   });
 }

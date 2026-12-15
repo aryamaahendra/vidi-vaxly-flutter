@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../app/theme.dart';
+import '../../core/l10n/l10n_extensions.dart';
+import '../../l10n/app_localizations.dart';
 export '../../app/theme.dart' show ClinicalStatusColors;
 
 /// Helper extension to easily access [ClinicalStatusColors] from [BuildContext].
@@ -54,140 +56,147 @@ class StatusBadge extends StatelessWidget {
     required this.type,
     this.icon,
     this.compact = false,
-  });
+  }) : _statusKey = null;
+
+  const StatusBadge._fromKey({
+    required String this._statusKey,
+    required this.type,
+    this.icon,
+    this.compact = false,
+  }) : label = '';
 
   /// Factory constructors for convenient domain status mappings
   factory StatusBadge.fromStatus(String status, {bool compact = false}) {
     final normalized = status.trim().toLowerCase();
     return switch (normalized) {
-      'up_to_date' || 'uptodate' => StatusBadge(
-        label: 'Up to Date',
+      'up_to_date' || 'uptodate' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.upToDate,
         icon: FLucideIcons.checkCircle,
         compact: compact,
       ),
-      'complete_for_age' || 'complete' => StatusBadge(
-        label: 'Complete for Age',
+      'complete_for_age' || 'complete' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.completeForAge,
         icon: FLucideIcons.badgeCheck,
         compact: compact,
       ),
-      'overdue' => StatusBadge(
-        label: 'Overdue',
+      'overdue' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.overdue,
         icon: FLucideIcons.alertCircle,
         compact: compact,
       ),
-      'due_soon' || 'due' => StatusBadge(
-        label: 'Due Soon',
+      'due_soon' || 'due' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.dueSoon,
         icon: FLucideIcons.clock,
         compact: compact,
       ),
-      'not_yet_due' => StatusBadge(
-        label: 'Not Yet Due',
+      'not_yet_due' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.notYetDue,
         icon: FLucideIcons.hourglass,
         compact: compact,
       ),
-      'administered' => StatusBadge(
-        label: 'Administered',
+      'administered' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.administered,
         icon: FLucideIcons.checkCheck,
         compact: compact,
       ),
-      'administered_off_schedule' => StatusBadge(
-        label: 'Off Schedule',
+      'administered_off_schedule' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.administeredOffSchedule,
         icon: FLucideIcons.refreshCw,
         compact: compact,
       ),
-      'committed' => StatusBadge(
-        label: 'COMMITTED',
+      'committed' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.committed,
         icon: FLucideIcons.lock,
         compact: compact,
       ),
-      'uncommitted' => StatusBadge(
-        label: 'UNCOMMITTED',
+      'uncommitted' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.uncommitted,
         icon: FLucideIcons.fileEdit,
         compact: compact,
       ),
-      'draft' => StatusBadge(
-        label: 'DRAFT',
+      'draft' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.draft,
         icon: FLucideIcons.fileEdit,
         compact: compact,
       ),
-      'staff' => StatusBadge(
-        label: 'STAFF',
+      'staff' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.staff,
         icon: FLucideIcons.userCheck,
         compact: compact,
       ),
-      'admin' => StatusBadge(
-        label: 'ADMIN',
+      'admin' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.admin,
         icon: FLucideIcons.shieldCheck,
         compact: compact,
       ),
-      'active' => StatusBadge(
-        label: 'Active',
+      'active' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.active,
         icon: FLucideIcons.check,
         compact: compact,
       ),
-      'inactive' => StatusBadge(
-        label: 'Inactive',
+      'inactive' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.inactive,
         icon: FLucideIcons.pauseCircle,
         compact: compact,
       ),
-      'suspended' => StatusBadge(
-        label: 'Suspended',
+      'suspended' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.suspended,
         icon: FLucideIcons.ban,
         compact: compact,
       ),
-      'today' => StatusBadge(
-        label: 'Today',
+      'today' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.scheduleToday,
         icon: FLucideIcons.calendarCheck,
         compact: compact,
       ),
-      'upcoming' => StatusBadge(
-        label: 'Upcoming',
+      'upcoming' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.scheduleUpcoming,
         icon: FLucideIcons.calendar,
         compact: compact,
       ),
-      'completed' => StatusBadge(
-        label: 'Completed',
+      'completed' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.scheduleCompleted,
         icon: FLucideIcons.checkCircle2,
         compact: compact,
       ),
-      'pending' => StatusBadge(
-        label: 'Pending',
+      'pending' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.dueSoon,
         icon: FLucideIcons.hourglass,
         compact: compact,
       ),
-      'partial' => StatusBadge(
-        label: 'Partial',
+      'partial' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.uncommitted,
         icon: FLucideIcons.refreshCw,
         compact: compact,
       ),
-      'served' => StatusBadge(
-        label: 'Served',
+      'served' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.completeForAge,
         icon: FLucideIcons.checkCircle,
         compact: compact,
       ),
-      'due_on_date' => StatusBadge(
-        label: 'Due On Date',
+      'due_on_date' => StatusBadge._fromKey(
+        statusKey: normalized,
         type: StatusBadgeType.dueSoon,
         icon: FLucideIcons.calendar,
         compact: compact,
@@ -201,12 +210,45 @@ class StatusBadge extends StatelessWidget {
   }
 
   final String label;
+  final String? _statusKey;
   final StatusBadgeType type;
   final IconData? icon;
   final bool compact;
 
+  String _resolveLabel(AppLocalizations l10n) {
+    final key = _statusKey;
+    if (key == null) return label;
+    return switch (key) {
+      'up_to_date' || 'uptodate' => l10n.immunizationStatusUpToDate,
+      'complete_for_age' || 'complete' => l10n.immunizationStatusCompleteForAge,
+      'overdue' => l10n.immunizationStatusOverdue,
+      'due_soon' || 'due' => l10n.immunizationStatusDueSoon,
+      'not_yet_due' => l10n.immunizationStatusNotYetDue,
+      'administered' => l10n.immunizationStatusAdministered,
+      'administered_off_schedule' => l10n.immunizationStatusOffSchedule,
+      'committed' => l10n.visitStatusCommitted,
+      'uncommitted' => l10n.visitStatusUncommitted,
+      'draft' => l10n.visitStatusDraft,
+      'staff' => l10n.roleStaff,
+      'admin' => l10n.roleAdmin,
+      'active' => l10n.userStatusActive,
+      'inactive' => l10n.userStatusInactive,
+      'suspended' => l10n.userStatusSuspended,
+      'today' => l10n.scheduleStatusToday,
+      'upcoming' => l10n.scheduleStatusUpcoming,
+      'completed' => l10n.scheduleStatusCompleted,
+      'pending' => l10n.eligibleChildStatusPending,
+      'partial' => l10n.eligibleChildStatusPartial,
+      'served' => l10n.eligibleChildStatusServed,
+      'due_on_date' => l10n.immunizationStatusDueOnDate,
+      _ => label,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final resolvedLabel = _resolveLabel(l10n);
     final tokens = context.visualTokens;
     final clinicalColors = context.clinicalColors;
 
@@ -265,7 +307,7 @@ class StatusBadge extends StatelessWidget {
           SizedBox(width: compact ? 4 : 6),
         ],
         Text(
-          label,
+          resolvedLabel,
           style: context.theme.typography.body.xs3.copyWith(
             color: foreground,
             fontWeight: FontWeight.w600,
@@ -276,7 +318,7 @@ class StatusBadge extends StatelessWidget {
     );
 
     return Semantics(
-      label: 'Status: $label',
+      label: l10n.statusBadgeSemantics(resolvedLabel),
       child: FBadge(
         style: .delta(
           decoration: .value(

@@ -104,6 +104,17 @@
       }
     }
   },
+  "validatorRequired": "This field is required",
+  "validatorFieldRequired": "{fieldName} is required",
+  "@validatorFieldRequired": {
+    "placeholders": {
+      "fieldName": {
+        "type": "String"
+      }
+    }
+  },
+  "validatorNikInvalid": "NIK must be 16 digits",
+  "validatorPositiveNumber": "Enter a valid positive number",
 
   "profileFacilitiesCountLabel": "Facilities",
   "profileRoleLabel": "Role",
@@ -122,5 +133,191 @@
   "profileNoFacilitiesTitle": "No Assigned Facilities",
   "profileNoFacilitiesMessage": "No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.",
   "facilityStatusActive": "Active",
-  "facilityStatusInactive": "Inactive"
+  "facilityStatusInactive": "Inactive",
+
+  "errorAmbiguousWriteTimeout": "The server took too long to respond. Retry now or save to the Sync Outbox to avoid creating a duplicate.",
+  "errorValidation": "Please check the entered information and try again.",
+  "errorNotFound": "The requested record could not be found.",
+  "errorConflict": "This record conflicts with existing data.",
+  "errorUnauthorized": "Your session has expired or your credentials are invalid. Please sign in again.",
+  "errorForbidden": "You do not have permission to perform this action.",
+  "errorInternal": "A server error occurred. Please try again later.",
+  "errorNetwork": "No internet connection. Please check your network and try again.",
+  "errorGeneric": "Something went wrong. Please try again.",
+
+  "dateMonthJanShort": "Jan",
+  "dateMonthFebShort": "Feb",
+  "dateMonthMarShort": "Mar",
+  "dateMonthAprShort": "Apr",
+  "dateMonthMayShort": "May",
+  "dateMonthJunShort": "Jun",
+  "dateMonthJulShort": "Jul",
+  "dateMonthAugShort": "Aug",
+  "dateMonthSepShort": "Sep",
+  "dateMonthOctShort": "Oct",
+  "dateMonthNovShort": "Nov",
+  "dateMonthDecShort": "Dec",
+
+  "ageMonthsShort": "{months} mo",
+  "@ageMonthsShort": {
+    "placeholders": {
+      "months": { "type": "int" }
+    }
+  },
+  "ageYearsShort": "{years} yr",
+  "@ageYearsShort": {
+    "placeholders": {
+      "years": { "type": "int" }
+    }
+  },
+  "ageYearsMonthsShort": "{years} yr {months} mo",
+  "@ageYearsMonthsShort": {
+    "placeholders": {
+      "years": { "type": "int" },
+      "months": { "type": "int" }
+    }
+  },
+  "ageMonthsFull": "{months, plural, =1{1 month} other{{months} months}}",
+  "@ageMonthsFull": {
+    "placeholders": {
+      "months": { "type": "int" }
+    }
+  },
+  "ageYearsFull": "{years, plural, =1{1 year} other{{years} years}}",
+  "@ageYearsFull": {
+    "placeholders": {
+      "years": { "type": "int" }
+    }
+  },
+  "ageYearsMonthsFull": "{yearsLabel} {monthsLabel}",
+  "@ageYearsMonthsFull": {
+    "placeholders": {
+      "yearsLabel": { "type": "String" },
+      "monthsLabel": { "type": "String" }
+    }
+  },
+  "overdueDaysDuration": "{days}d overdue",
+  "@overdueDaysDuration": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "overdueDaysShort": "{days}d",
+  "@overdueDaysShort": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+
+  "roleAdmin": "ADMIN",
+  "roleStaff": "STAFF",
+  "roleGuardian": "Guardian",
+
+  "userStatusActive": "Active",
+  "userStatusInactive": "Inactive",
+  "userStatusSuspended": "Suspended",
+
+  "facilityTypePosyandu": "Posyandu",
+  "facilityTypePuskesmas": "Puskesmas",
+
+  "visitStatusCommitted": "COMMITTED",
+  "visitStatusUncommitted": "UNCOMMITTED",
+  "visitStatusDraft": "DRAFT",
+
+  "immunizationStatusUpToDate": "Up to Date",
+  "immunizationStatusCompleteForAge": "Complete for Age",
+  "immunizationStatusCompleteShort": "Complete",
+  "immunizationStatusOverdue": "Overdue",
+  "immunizationStatusDueSoon": "Due Soon",
+  "immunizationStatusDueOnDate": "Due On Date",
+  "immunizationStatusNotYetDue": "Not Yet Due",
+  "immunizationStatusAdministered": "Administered",
+  "immunizationStatusOffSchedule": "Off Schedule",
+
+  "scheduleStatusAll": "All",
+  "scheduleStatusToday": "Today",
+  "scheduleStatusUpcoming": "Upcoming",
+  "scheduleStatusCompleted": "Completed",
+
+  "eligibleChildStatusPending": "Pending",
+  "eligibleChildStatusPartial": "Partial",
+  "eligibleChildStatusServed": "Served",
+
+  "relationshipMother": "Mother",
+  "relationshipFather": "Father",
+  "relationshipGuardian": "Guardian",
+  "relationshipGrandmother": "Grandmother",
+  "relationshipGrandfather": "Grandfather",
+
+  "sexMale": "Male",
+  "sexFemale": "Female",
+  "sexMaleShort": "M",
+  "sexFemaleShort": "F",
+
+  "wilayahLevelProvinsi": "Province",
+  "wilayahLevelKabupatenKota": "Regency / City",
+  "wilayahLevelKecamatan": "District",
+  "wilayahLevelDesaKelurahan": "Village / Ward",
+
+  "overdueRangeUnder1Month": "Under 1 month",
+  "overdueRange1To3Months": "1–3 months",
+  "overdueRangeOver3Months": "Over 3 months",
+
+  "walkInLabel": "Walk-in",
+
+  "statusBadgeSemantics": "Status: {label}",
+  "@statusBadgeSemantics": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+
+  "childCardProvisionalSync": "Provisional · Pending Sync",
+  "childCardAgeAndSex": "Age & Sex",
+  "childCardDoses": "Doses",
+  "childCardWeight": "Weight",
+  "childCardNoGuardian": "No guardian",
+  "childCardNoVisits": "No visits",
+
+  "overdueCardDosesLabel": "Overdue doses: ",
+  "overdueCardRecordVisit": "Record Visit",
+  "overdueCardChildDetail": "Child Detail",
+  "overdueCardCopiedPhone": "Copied {phone}",
+  "@overdueCardCopiedPhone": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "overdueCardCopyPhoneSemantics": "Copy {phone}",
+  "@overdueCardCopyPhoneSemantics": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+
+  "wilayahSelectProvince": "Select province",
+  "wilayahSelectKabupatenKota": "Select regency or city",
+  "wilayahSelectKecamatan": "Select district",
+  "wilayahVillageRequiredLabel": "Village / Ward (Required)",
+  "wilayahSelectDesaKelurahan": "Select a village or ward",
+
+  "paginationTotalItems": "{count} total",
+  "@paginationTotalItems": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "paginationPreviousPage": "Previous page",
+  "paginationNextPage": "Next page",
+  "paginationPerPage": "{size} / page",
+  "@paginationPerPage": {
+    "placeholders": {
+      "size": { "type": "int" }
+    }
+  },
+
+  "timeoutDialogTitle": "Connection Timed Out",
+  "timeoutDialogSaveToOutbox": "Save to Sync Outbox",
+
+  "datePickerClearDate": "Clear date"
 }

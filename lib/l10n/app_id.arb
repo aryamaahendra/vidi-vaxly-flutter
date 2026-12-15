@@ -52,6 +52,10 @@
   "validatorEmailInvalid": "Masukkan alamat email yang valid",
   "validatorPasswordRequired": "Masukkan kata sandi Anda",
   "validatorPasswordMinLength": "Kata sandi minimal {minLength} karakter",
+  "validatorRequired": "Bidang ini wajib diisi",
+  "validatorFieldRequired": "{fieldName} wajib diisi",
+  "validatorNikInvalid": "NIK harus 16 digit angka",
+  "validatorPositiveNumber": "Masukkan angka positif yang valid",
 
   "profileFacilitiesCountLabel": "Fasilitas",
   "profileRoleLabel": "Peran",
@@ -63,5 +67,124 @@
   "profileNoFacilitiesTitle": "Belum Ada Fasilitas Ditugaskan",
   "profileNoFacilitiesMessage": "Belum ada fasilitas yang ditugaskan. Hubungi administrator untuk menugaskan Posyandu atau Puskesmas.",
   "facilityStatusActive": "Aktif",
-  "facilityStatusInactive": "Nonaktif"
+  "facilityStatusInactive": "Nonaktif",
+
+  "errorAmbiguousWriteTimeout": "Server terlalu lama merespons. Coba lagi sekarang atau simpan ke Antrean Sinkronisasi untuk menghindari data ganda.",
+  "errorValidation": "Periksa kembali data yang dimasukkan lalu coba lagi.",
+  "errorNotFound": "Data yang diminta tidak ditemukan.",
+  "errorConflict": "Data ini bertentangan dengan data yang sudah ada.",
+  "errorUnauthorized": "Sesi Anda telah berakhir atau kredensial tidak valid. Silakan masuk kembali.",
+  "errorForbidden": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+  "errorInternal": "Terjadi kesalahan pada server. Silakan coba lagi nanti.",
+  "errorNetwork": "Tidak ada koneksi internet. Periksa jaringan Anda lalu coba lagi.",
+  "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
+
+  "dateMonthJanShort": "Jan",
+  "dateMonthFebShort": "Feb",
+  "dateMonthMarShort": "Mar",
+  "dateMonthAprShort": "Apr",
+  "dateMonthMayShort": "Mei",
+  "dateMonthJunShort": "Jun",
+  "dateMonthJulShort": "Jul",
+  "dateMonthAugShort": "Agu",
+  "dateMonthSepShort": "Sep",
+  "dateMonthOctShort": "Okt",
+  "dateMonthNovShort": "Nov",
+  "dateMonthDecShort": "Des",
+
+  "ageMonthsShort": "{months} bln",
+  "ageYearsShort": "{years} thn",
+  "ageYearsMonthsShort": "{years} thn {months} bln",
+  "ageMonthsFull": "{months} bulan",
+  "ageYearsFull": "{years} tahun",
+  "ageYearsMonthsFull": "{yearsLabel} {monthsLabel}",
+  "overdueDaysDuration": "{days}h terlambat",
+  "overdueDaysShort": "{days}h",
+
+  "roleAdmin": "ADMIN",
+  "roleStaff": "STAF",
+  "roleGuardian": "Wali",
+
+  "userStatusActive": "Aktif",
+  "userStatusInactive": "Nonaktif",
+  "userStatusSuspended": "Ditangguhkan",
+
+  "facilityTypePosyandu": "Posyandu",
+  "facilityTypePuskesmas": "Puskesmas",
+
+  "visitStatusCommitted": "TERCATAT",
+  "visitStatusUncommitted": "BELUM FINAL",
+  "visitStatusDraft": "DRAF",
+
+  "immunizationStatusUpToDate": "Sesuai Jadwal",
+  "immunizationStatusCompleteForAge": "Lengkap Sesuai Usia",
+  "immunizationStatusCompleteShort": "Lengkap",
+  "immunizationStatusOverdue": "Terlambat",
+  "immunizationStatusDueSoon": "Segera Jatuh Tempo",
+  "immunizationStatusDueOnDate": "Jatuh Tempo Hari Ini",
+  "immunizationStatusNotYetDue": "Belum Jatuh Tempo",
+  "immunizationStatusAdministered": "Sudah Diberikan",
+  "immunizationStatusOffSchedule": "Di Luar Jadwal",
+
+  "scheduleStatusAll": "Semua",
+  "scheduleStatusToday": "Hari Ini",
+  "scheduleStatusUpcoming": "Akan Datang",
+  "scheduleStatusCompleted": "Selesai",
+
+  "eligibleChildStatusPending": "Menunggu",
+  "eligibleChildStatusPartial": "Sebagian",
+  "eligibleChildStatusServed": "Terlayani",
+
+  "relationshipMother": "Ibu",
+  "relationshipFather": "Ayah",
+  "relationshipGuardian": "Wali",
+  "relationshipGrandmother": "Nenek",
+  "relationshipGrandfather": "Kakek",
+
+  "sexMale": "Laki-laki",
+  "sexFemale": "Perempuan",
+  "sexMaleShort": "L",
+  "sexFemaleShort": "P",
+
+  "wilayahLevelProvinsi": "Provinsi",
+  "wilayahLevelKabupatenKota": "Kabupaten / Kota",
+  "wilayahLevelKecamatan": "Kecamatan",
+  "wilayahLevelDesaKelurahan": "Desa / Kelurahan",
+
+  "overdueRangeUnder1Month": "Kurang dari 1 bulan",
+  "overdueRange1To3Months": "1–3 bulan",
+  "overdueRangeOver3Months": "Lebih dari 3 bulan",
+
+  "walkInLabel": "Luar Wilayah",
+
+  "statusBadgeSemantics": "Status: {label}",
+
+  "childCardProvisionalSync": "Sementara · Menunggu Sinkronisasi",
+  "childCardAgeAndSex": "Usia & JK",
+  "childCardDoses": "Dosis",
+  "childCardWeight": "Berat",
+  "childCardNoGuardian": "Tanpa wali",
+  "childCardNoVisits": "Belum ada kunjungan",
+
+  "overdueCardDosesLabel": "Dosis terlambat: ",
+  "overdueCardRecordVisit": "Catat Kunjungan",
+  "overdueCardChildDetail": "Detail Anak",
+  "overdueCardCopiedPhone": "Disalin {phone}",
+  "overdueCardCopyPhoneSemantics": "Salin {phone}",
+
+  "wilayahSelectProvince": "Pilih provinsi",
+  "wilayahSelectKabupatenKota": "Pilih kabupaten atau kota",
+  "wilayahSelectKecamatan": "Pilih kecamatan",
+  "wilayahVillageRequiredLabel": "Desa / Kelurahan (Wajib)",
+  "wilayahSelectDesaKelurahan": "Pilih desa atau kelurahan",
+
+  "paginationTotalItems": "{count} total",
+  "paginationPreviousPage": "Halaman sebelumnya",
+  "paginationNextPage": "Halaman berikutnya",
+  "paginationPerPage": "{size} / hal",
+
+  "timeoutDialogTitle": "Koneksi Terputus",
+  "timeoutDialogSaveToOutbox": "Simpan ke Antrean Sinkronisasi",
+
+  "datePickerClearDate": "Hapus tanggal"
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../../core/l10n/l10n_extensions.dart';
+
 /// Touch-friendly date picker field built on Forui's [FDateField.calendar].
 ///
 /// Wraps [FDateField.calendar] with a clear action when a date is selected so
@@ -57,7 +59,7 @@ class AppDatePickerField extends StatelessWidget {
                     vertical: 12,
                   ),
                   child: Text(
-                    'Clear date',
+                    context.l10n.datePickerClearDate,
                     style: typography.body.xs.copyWith(
                       color: colors.mutedForeground,
                       fontWeight: FontWeight.w500,

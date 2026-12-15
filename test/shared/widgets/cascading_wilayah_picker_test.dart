@@ -115,4 +115,40 @@ void main() {
       expect(find.text('KABOBONA'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'CascadingWilayahPicker localizes tier labels and hints in id while preserving Wilayah names',
+    (tester) async {
+      final fakeWilayahRepo = FakeWilayahRepository();
+
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          locale: const Locale('id'),
+          overrides: [
+            wilayahRepositoryProvider.overrideWithValue(fakeWilayahRepo),
+          ],
+          child: const SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: CascadingWilayahPicker(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Provinsi'), findsOneWidget);
+      expect(find.text('Pilih provinsi'), findsOneWidget);
+      expect(find.text('Kabupaten / Kota'), findsOneWidget);
+      expect(find.text('Pilih kabupaten atau kota'), findsOneWidget);
+      expect(find.text('Kecamatan'), findsOneWidget);
+      expect(find.text('Pilih kecamatan'), findsOneWidget);
+      expect(find.text('Desa / Kelurahan (Wajib)'), findsOneWidget);
+      expect(find.text('Pilih desa atau kelurahan'), findsNWidgets(2));
+
+      await tester.tap(find.byKey(const Key('wilayah_picker_provinsi')));
+      await tester.pumpAndSettle();
+      expect(find.text('SULAWESI TENGAH'), findsOneWidget);
+    },
+  );
 }

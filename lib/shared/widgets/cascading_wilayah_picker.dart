@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
+import '../../core/l10n/l10n_extensions.dart';
+import '../l10n/enum_localizer.dart';
 import '../models/wilayah.dart';
 import '../providers/reference_providers.dart';
 
@@ -41,6 +43,7 @@ class CascadingWilayahPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final effectiveProvider =
         provider ??
         (scope != null ? wilayahCascadeFamily(scope!) : wilayahCascadeProvider);
@@ -68,8 +71,8 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 1. Provinsi Select
         _WilayahLevelSelect(
           key: Key('${prefix}provinsi'),
-          label: 'Province',
-          hint: 'Select province',
+          label: WilayahLevel.provinsi.localizedLabel(l10n),
+          hint: l10n.wilayahSelectProvince,
           value: state.selectedProvinsi,
           items: state.provinsiList,
           enabled: enabled,
@@ -83,8 +86,8 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 2. Kabupaten / Kota Select
         _WilayahLevelSelect(
           key: Key('${prefix}kabupaten_kota'),
-          label: 'Regency / City',
-          hint: 'Select regency or city',
+          label: WilayahLevel.kabupatenKota.localizedLabel(l10n),
+          hint: l10n.wilayahSelectKabupatenKota,
           value: state.selectedKabupatenKota,
           items: state.kabupatenKotaList,
           enabled: enabled && state.selectedProvinsi != null,
@@ -98,8 +101,8 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 3. Kecamatan Select
         _WilayahLevelSelect(
           key: Key('${prefix}kecamatan'),
-          label: 'District',
-          hint: 'Select district',
+          label: WilayahLevel.kecamatan.localizedLabel(l10n),
+          hint: l10n.wilayahSelectKecamatan,
           value: state.selectedKecamatan,
           items: state.kecamatanList,
           enabled: enabled && state.selectedKabupatenKota != null,
@@ -113,9 +116,9 @@ class CascadingWilayahPicker extends ConsumerWidget {
         // 4. Desa / Kelurahan Select (Leaf Level)
         _WilayahLevelSelect(
           key: Key('${prefix}desa_kelurahan'),
-          label: 'Village / Ward (Required)',
-          hint: 'Select a village or ward',
-          description: 'Select a village or ward',
+          label: l10n.wilayahVillageRequiredLabel,
+          hint: l10n.wilayahSelectDesaKelurahan,
+          description: l10n.wilayahSelectDesaKelurahan,
           value: state.selectedDesaKelurahan,
           items: state.desaKelurahanList,
           enabled: enabled && state.selectedKecamatan != null,

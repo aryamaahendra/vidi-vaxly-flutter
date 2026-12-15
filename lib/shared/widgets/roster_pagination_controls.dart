@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../core/l10n/l10n_extensions.dart';
 
 const double _kStepperControlHeight = 48;
 
@@ -37,6 +38,7 @@ class RosterPaginationControls extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
     final safeTotalPages = totalPages < 1 ? 1 : totalPages;
     final safePage = currentPage.clamp(1, safeTotalPages);
@@ -65,7 +67,7 @@ class RosterPaginationControls extends StatelessWidget {
           else
             Flexible(
               child: Text(
-                '$totalItems total',
+                l10n.paginationTotalItems(totalItems),
                 overflow: TextOverflow.ellipsis,
                 style: AppTheme.monoTextStyle(
                   context,
@@ -165,6 +167,7 @@ class _MinimalPillStepperState extends State<_MinimalPillStepper> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
     final radius = BorderRadius.circular(tokens.buttonRadius);
     final isEditable = widget.totalPages > 1;
@@ -188,7 +191,7 @@ class _MinimalPillStepperState extends State<_MinimalPillStepper> {
               _PillStepperIconButton(
                 key: Key('${widget.keyPrefix}_pagination_prev_button'),
                 icon: FLucideIcons.chevronLeft,
-                tooltip: 'Previous page',
+                tooltip: l10n.paginationPreviousPage,
                 onPressed: widget.onPrevious,
               ),
               Container(width: 1, color: tokens.divider),
@@ -259,7 +262,7 @@ class _MinimalPillStepperState extends State<_MinimalPillStepper> {
               _PillStepperIconButton(
                 key: Key('${widget.keyPrefix}_pagination_next_button'),
                 icon: FLucideIcons.chevronRight,
-                tooltip: 'Next page',
+                tooltip: l10n.paginationNextPage,
                 onPressed: widget.onNext,
               ),
             ],
@@ -333,6 +336,7 @@ class _PageSizeDropdownButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
 
     return FPopoverMenu.tiles(
@@ -342,7 +346,7 @@ class _PageSizeDropdownButton extends StatelessWidget {
           children: _resolvedPageSizes
               .map(
                 (size) => FTile(
-                  title: Text('$size / page'),
+                  title: Text(l10n.paginationPerPage(size)),
                   onPress: () => onPageSizeChanged(size),
                 ),
               )
@@ -370,7 +374,7 @@ class _PageSizeDropdownButton extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  '$pageSize / page',
+                  l10n.paginationPerPage(pageSize),
                   overflow: TextOverflow.ellipsis,
                   style: AppTheme.monoTextStyle(
                     context,

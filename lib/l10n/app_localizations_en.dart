@@ -197,6 +197,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get validatorRequired => 'This field is required';
+
+  @override
+  String validatorFieldRequired(String fieldName) {
+    return '$fieldName is required';
+  }
+
+  @override
+  String get validatorNikInvalid => 'NIK must be 16 digits';
+
+  @override
+  String get validatorPositiveNumber => 'Enter a valid positive number';
+
+  @override
   String get profileFacilitiesCountLabel => 'Facilities';
 
   @override
@@ -238,4 +252,339 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get facilityStatusInactive => 'Inactive';
+
+  @override
+  String get errorAmbiguousWriteTimeout =>
+      'The server took too long to respond. Retry now or save to the Sync Outbox to avoid creating a duplicate.';
+
+  @override
+  String get errorValidation =>
+      'Please check the entered information and try again.';
+
+  @override
+  String get errorNotFound => 'The requested record could not be found.';
+
+  @override
+  String get errorConflict => 'This record conflicts with existing data.';
+
+  @override
+  String get errorUnauthorized =>
+      'Your session has expired or your credentials are invalid. Please sign in again.';
+
+  @override
+  String get errorForbidden =>
+      'You do not have permission to perform this action.';
+
+  @override
+  String get errorInternal =>
+      'A server error occurred. Please try again later.';
+
+  @override
+  String get errorNetwork =>
+      'No internet connection. Please check your network and try again.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get dateMonthJanShort => 'Jan';
+
+  @override
+  String get dateMonthFebShort => 'Feb';
+
+  @override
+  String get dateMonthMarShort => 'Mar';
+
+  @override
+  String get dateMonthAprShort => 'Apr';
+
+  @override
+  String get dateMonthMayShort => 'May';
+
+  @override
+  String get dateMonthJunShort => 'Jun';
+
+  @override
+  String get dateMonthJulShort => 'Jul';
+
+  @override
+  String get dateMonthAugShort => 'Aug';
+
+  @override
+  String get dateMonthSepShort => 'Sep';
+
+  @override
+  String get dateMonthOctShort => 'Oct';
+
+  @override
+  String get dateMonthNovShort => 'Nov';
+
+  @override
+  String get dateMonthDecShort => 'Dec';
+
+  @override
+  String ageMonthsShort(int months) {
+    return '$months mo';
+  }
+
+  @override
+  String ageYearsShort(int years) {
+    return '$years yr';
+  }
+
+  @override
+  String ageYearsMonthsShort(int years, int months) {
+    return '$years yr $months mo';
+  }
+
+  @override
+  String ageMonthsFull(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ageYearsFull(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ageYearsMonthsFull(String yearsLabel, String monthsLabel) {
+    return '$yearsLabel $monthsLabel';
+  }
+
+  @override
+  String overdueDaysDuration(int days) {
+    return '${days}d overdue';
+  }
+
+  @override
+  String overdueDaysShort(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String get roleAdmin => 'ADMIN';
+
+  @override
+  String get roleStaff => 'STAFF';
+
+  @override
+  String get roleGuardian => 'Guardian';
+
+  @override
+  String get userStatusActive => 'Active';
+
+  @override
+  String get userStatusInactive => 'Inactive';
+
+  @override
+  String get userStatusSuspended => 'Suspended';
+
+  @override
+  String get facilityTypePosyandu => 'Posyandu';
+
+  @override
+  String get facilityTypePuskesmas => 'Puskesmas';
+
+  @override
+  String get visitStatusCommitted => 'COMMITTED';
+
+  @override
+  String get visitStatusUncommitted => 'UNCOMMITTED';
+
+  @override
+  String get visitStatusDraft => 'DRAFT';
+
+  @override
+  String get immunizationStatusUpToDate => 'Up to Date';
+
+  @override
+  String get immunizationStatusCompleteForAge => 'Complete for Age';
+
+  @override
+  String get immunizationStatusCompleteShort => 'Complete';
+
+  @override
+  String get immunizationStatusOverdue => 'Overdue';
+
+  @override
+  String get immunizationStatusDueSoon => 'Due Soon';
+
+  @override
+  String get immunizationStatusDueOnDate => 'Due On Date';
+
+  @override
+  String get immunizationStatusNotYetDue => 'Not Yet Due';
+
+  @override
+  String get immunizationStatusAdministered => 'Administered';
+
+  @override
+  String get immunizationStatusOffSchedule => 'Off Schedule';
+
+  @override
+  String get scheduleStatusAll => 'All';
+
+  @override
+  String get scheduleStatusToday => 'Today';
+
+  @override
+  String get scheduleStatusUpcoming => 'Upcoming';
+
+  @override
+  String get scheduleStatusCompleted => 'Completed';
+
+  @override
+  String get eligibleChildStatusPending => 'Pending';
+
+  @override
+  String get eligibleChildStatusPartial => 'Partial';
+
+  @override
+  String get eligibleChildStatusServed => 'Served';
+
+  @override
+  String get relationshipMother => 'Mother';
+
+  @override
+  String get relationshipFather => 'Father';
+
+  @override
+  String get relationshipGuardian => 'Guardian';
+
+  @override
+  String get relationshipGrandmother => 'Grandmother';
+
+  @override
+  String get relationshipGrandfather => 'Grandfather';
+
+  @override
+  String get sexMale => 'Male';
+
+  @override
+  String get sexFemale => 'Female';
+
+  @override
+  String get sexMaleShort => 'M';
+
+  @override
+  String get sexFemaleShort => 'F';
+
+  @override
+  String get wilayahLevelProvinsi => 'Province';
+
+  @override
+  String get wilayahLevelKabupatenKota => 'Regency / City';
+
+  @override
+  String get wilayahLevelKecamatan => 'District';
+
+  @override
+  String get wilayahLevelDesaKelurahan => 'Village / Ward';
+
+  @override
+  String get overdueRangeUnder1Month => 'Under 1 month';
+
+  @override
+  String get overdueRange1To3Months => '1–3 months';
+
+  @override
+  String get overdueRangeOver3Months => 'Over 3 months';
+
+  @override
+  String get walkInLabel => 'Walk-in';
+
+  @override
+  String statusBadgeSemantics(String label) {
+    return 'Status: $label';
+  }
+
+  @override
+  String get childCardProvisionalSync => 'Provisional · Pending Sync';
+
+  @override
+  String get childCardAgeAndSex => 'Age & Sex';
+
+  @override
+  String get childCardDoses => 'Doses';
+
+  @override
+  String get childCardWeight => 'Weight';
+
+  @override
+  String get childCardNoGuardian => 'No guardian';
+
+  @override
+  String get childCardNoVisits => 'No visits';
+
+  @override
+  String get overdueCardDosesLabel => 'Overdue doses: ';
+
+  @override
+  String get overdueCardRecordVisit => 'Record Visit';
+
+  @override
+  String get overdueCardChildDetail => 'Child Detail';
+
+  @override
+  String overdueCardCopiedPhone(String phone) {
+    return 'Copied $phone';
+  }
+
+  @override
+  String overdueCardCopyPhoneSemantics(String phone) {
+    return 'Copy $phone';
+  }
+
+  @override
+  String get wilayahSelectProvince => 'Select province';
+
+  @override
+  String get wilayahSelectKabupatenKota => 'Select regency or city';
+
+  @override
+  String get wilayahSelectKecamatan => 'Select district';
+
+  @override
+  String get wilayahVillageRequiredLabel => 'Village / Ward (Required)';
+
+  @override
+  String get wilayahSelectDesaKelurahan => 'Select a village or ward';
+
+  @override
+  String paginationTotalItems(int count) {
+    return '$count total';
+  }
+
+  @override
+  String get paginationPreviousPage => 'Previous page';
+
+  @override
+  String get paginationNextPage => 'Next page';
+
+  @override
+  String paginationPerPage(int size) {
+    return '$size / page';
+  }
+
+  @override
+  String get timeoutDialogTitle => 'Connection Timed Out';
+
+  @override
+  String get timeoutDialogSaveToOutbox => 'Save to Sync Outbox';
+
+  @override
+  String get datePickerClearDate => 'Clear date';
 }

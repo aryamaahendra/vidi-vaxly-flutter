@@ -3,7 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../app/theme.dart';
-import '../models/child_guardian.dart';
+import '../../core/l10n/l10n_extensions.dart';
+import '../../core/utils/date_utils.dart';
+import '../l10n/enum_localizer.dart';
 import '../models/overdue.dart';
 import 'app_surface_card.dart';
 
@@ -20,29 +22,12 @@ class OverdueCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onRecordVisit;
 
-  String _formatAge(DateTime dob) {
-    final now = DateTime.now();
-    int months = (now.year - dob.year) * 12 + now.month - dob.month;
-    if (now.day < dob.day) months--;
-    if (months < 0) months = 0;
-
-    final years = months ~/ 12;
-    final remainingMonths = months % 12;
-
-    if (years == 0) {
-      return '$remainingMonths mo';
-    } else if (remainingMonths == 0) {
-      return '$years yr';
-    } else {
-      return '$years yr $remainingMonths mo';
-    }
-  }
-
   void _copyPhoneNumber(BuildContext context, String phone) {
+    final l10n = context.l10n;
     Clipboard.setData(ClipboardData(text: phone));
     showFToast(
       context: context,
-      title: Text('Copied $phone'),
+      title: Text(l10n.overdueCardCopiedPhone(phone)),
       icon: const Icon(FLucideIcons.check),
       duration: const Duration(seconds: 2),
     );
@@ -50,6 +35,7 @@ class OverdueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = context.theme;
     final tokens = context.visualTokens;
 
@@ -62,7 +48,7 @@ class OverdueCard extends StatelessWidget {
     final dosesText = child.overdueDoses
         .map((d) {
           final daysSuffix = d.daysOverdue != null
-              ? ' (${d.daysOverdue}d)'
+              ? ' (${formatOverdueDaysShort(d.daysOverdue!, l10n: l10n)})'
               : '';
           return '${d.vaccineName} ${d.doseNumber}$daysSuffix';
         })
@@ -116,7 +102,7 @@ class OverdueCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              _formatAge(child.dateOfBirth),
+                              formatChildAge(child.dateOfBirth, l10n: l10n),
                               style: theme.typography.body.xs.copyWith(
                                 color: tokens.inkMuted,
                               ),
@@ -128,7 +114,7 @@ class OverdueCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              child.sex == ChildSex.male ? 'Male' : 'Female',
+                              child.sex.localizedLabel(l10n),
                               style: theme.typography.body.xs.copyWith(
                                 color: tokens.inkMuted,
                               ),
@@ -150,7 +136,7 @@ class OverdueCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    '${child.daysOverdue}d overdue',
+                    formatOverdueDuration(child.daysOverdue, l10n: l10n),
                     key: Key('overdue_badge_${child.id}'),
                     style: AppTheme.monoTextStyle(
                       context,
@@ -177,7 +163,7 @@ class OverdueCard extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: 'Overdue doses: ',
+                        text: l10n.overdueCardDosesLabel,
                         style: theme.typography.body.xs.copyWith(
                           fontWeight: FontWeight.w600,
                           color: tokens.ink,
@@ -225,7 +211,7 @@ class OverdueCard extends StatelessWidget {
                 Expanded(
                   child: _CardActionButton(
                     key: Key('record_visit_${child.id}'),
-                    label: 'Record Visit',
+                    label: l10n.overdueCardRecordVisit,
                     leadingIcon: FLucideIcons.stethoscope,
                     isPrimary: true,
                     onTap: onRecordVisit,
@@ -235,7 +221,7 @@ class OverdueCard extends StatelessWidget {
                 Expanded(
                   child: _CardActionButton(
                     key: Key('child_detail_${child.id}'),
-                    label: 'Child Detail',
+                    label: l10n.overdueCardChildDetail,
                     trailingIcon: FLucideIcons.chevronRight,
                     isPrimary: false,
                     onTap: onTap,
@@ -263,13 +249,14 @@ class _GuardianRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = context.theme;
     final tokens = context.visualTokens;
     final hasRelationship =
         guardian.relationship != null &&
         guardian.relationship!.trim().isNotEmpty;
     final label = hasRelationship
-        ? '${guardian.name} (${guardian.relationship})'
+        ? '${guardian.name} (${localizeGuardianRelationship(guardian.relationship!, l10n)})'
         : guardian.name;
     final phone = guardian.phone?.trim();
     final hasPhone = phone != null && phone.isNotEmpty;
@@ -288,7 +275,7 @@ class _GuardianRow extends StatelessWidget {
           const SizedBox(width: 8),
           Semantics(
             button: true,
-            label: 'Copy $phone',
+            label: l10n.overdueCardCopyPhoneSemantics(phone),
             child: FTappable(
               key: copyButtonKey,
               onPress: () => onCopyPhone(phone),

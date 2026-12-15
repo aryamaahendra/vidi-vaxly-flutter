@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../../core/l10n/l10n_extensions.dart';
+
 /// Prompts Staff when a direct online write times out mid-flight, offering an
 /// explicit choice between retrying immediately or saving to the Sync Outbox.
 Future<void> showAmbiguousWriteTimeoutDialog(
@@ -8,6 +10,7 @@ Future<void> showAmbiguousWriteTimeoutDialog(
   required VoidCallback onSaveToOutbox,
   required VoidCallback onRetry,
 }) {
+  final l10n = context.l10n;
   return showFDialog<void>(
     context: context,
     builder: (dialogContext, style, animation) => FDialog(
@@ -19,14 +22,12 @@ Future<void> showAmbiguousWriteTimeoutDialog(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Connection Timed Out',
+              l10n.timeoutDialogTitle,
               style: DefaultTextStyle.of(context).style
                   .copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'The server took too long to respond. Retry now or save to the Sync Outbox to avoid creating a duplicate.',
-            ),
+            Text(l10n.errorAmbiguousWriteTimeout),
             const SizedBox(height: 16),
             Wrap(
               alignment: WrapAlignment.end,
@@ -37,7 +38,7 @@ Future<void> showAmbiguousWriteTimeoutDialog(
                   key: const Key('ambiguous_timeout_cancel_button'),
                   variant: FButtonVariant.outline,
                   onPress: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(l10n.commonCancel),
                 ),
                 FButton(
                   key: const Key('ambiguous_timeout_save_outbox_button'),
@@ -46,7 +47,7 @@ Future<void> showAmbiguousWriteTimeoutDialog(
                     Navigator.of(dialogContext).pop();
                     onSaveToOutbox();
                   },
-                  child: const Text('Save to Sync Outbox'),
+                  child: Text(l10n.timeoutDialogSaveToOutbox),
                 ),
                 FButton(
                   key: const Key('ambiguous_timeout_retry_button'),
@@ -54,7 +55,7 @@ Future<void> showAmbiguousWriteTimeoutDialog(
                     Navigator.of(dialogContext).pop();
                     onRetry();
                   },
-                  child: const Text('Retry'),
+                  child: Text(l10n.commonRetry),
                 ),
               ],
             ),

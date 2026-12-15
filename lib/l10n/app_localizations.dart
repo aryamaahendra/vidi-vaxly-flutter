@@ -374,6 +374,30 @@ abstract class AppLocalizations {
   /// **'Password must be at least {minLength} characters'**
   String validatorPasswordMinLength(int minLength);
 
+  /// No description provided for @validatorRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get validatorRequired;
+
+  /// No description provided for @validatorFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{fieldName} is required'**
+  String validatorFieldRequired(String fieldName);
+
+  /// No description provided for @validatorNikInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'NIK must be 16 digits'**
+  String get validatorNikInvalid;
+
+  /// No description provided for @validatorPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid positive number'**
+  String get validatorPositiveNumber;
+
   /// No description provided for @profileFacilitiesCountLabel.
   ///
   /// In en, this message translates to:
@@ -439,6 +463,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inactive'**
   String get facilityStatusInactive;
+
+  /// No description provided for @errorAmbiguousWriteTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to respond. Retry now or save to the Sync Outbox to avoid creating a duplicate.'**
+  String get errorAmbiguousWriteTimeout;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the entered information and try again.'**
+  String get errorValidation;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested record could not be found.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This record conflicts with existing data.'**
+  String get errorConflict;
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired or your credentials are invalid. Please sign in again.'**
+  String get errorUnauthorized;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to perform this action.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'A server error occurred. Please try again later.'**
+  String get errorInternal;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please check your network and try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @dateMonthJanShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Jan'**
+  String get dateMonthJanShort;
+
+  /// No description provided for @dateMonthFebShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Feb'**
+  String get dateMonthFebShort;
+
+  /// No description provided for @dateMonthMarShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mar'**
+  String get dateMonthMarShort;
+
+  /// No description provided for @dateMonthAprShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Apr'**
+  String get dateMonthAprShort;
+
+  /// No description provided for @dateMonthMayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get dateMonthMayShort;
+
+  /// No description provided for @dateMonthJunShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Jun'**
+  String get dateMonthJunShort;
+
+  /// No description provided for @dateMonthJulShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Jul'**
+  String get dateMonthJulShort;
+
+  /// No description provided for @dateMonthAugShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Aug'**
+  String get dateMonthAugShort;
+
+  /// No description provided for @dateMonthSepShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sep'**
+  String get dateMonthSepShort;
+
+  /// No description provided for @dateMonthOctShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Oct'**
+  String get dateMonthOctShort;
+
+  /// No description provided for @dateMonthNovShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Nov'**
+  String get dateMonthNovShort;
+
+  /// No description provided for @dateMonthDecShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Dec'**
+  String get dateMonthDecShort;
+
+  /// No description provided for @ageMonthsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{months} mo'**
+  String ageMonthsShort(int months);
+
+  /// No description provided for @ageYearsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{years} yr'**
+  String ageYearsShort(int years);
+
+  /// No description provided for @ageYearsMonthsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{years} yr {months} mo'**
+  String ageYearsMonthsShort(int years, int months);
+
+  /// No description provided for @ageMonthsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{months, plural, =1{1 month} other{{months} months}}'**
+  String ageMonthsFull(int months);
+
+  /// No description provided for @ageYearsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 year} other{{years} years}}'**
+  String ageYearsFull(int years);
+
+  /// No description provided for @ageYearsMonthsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{yearsLabel} {monthsLabel}'**
+  String ageYearsMonthsFull(String yearsLabel, String monthsLabel);
+
+  /// No description provided for @overdueDaysDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d overdue'**
+  String overdueDaysDuration(int days);
+
+  /// No description provided for @overdueDaysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String overdueDaysShort(int days);
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'ADMIN'**
+  String get roleAdmin;
+
+  /// No description provided for @roleStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'STAFF'**
+  String get roleStaff;
+
+  /// No description provided for @roleGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian'**
+  String get roleGuardian;
+
+  /// No description provided for @userStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get userStatusActive;
+
+  /// No description provided for @userStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get userStatusInactive;
+
+  /// No description provided for @userStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get userStatusSuspended;
+
+  /// No description provided for @facilityTypePosyandu.
+  ///
+  /// In en, this message translates to:
+  /// **'Posyandu'**
+  String get facilityTypePosyandu;
+
+  /// No description provided for @facilityTypePuskesmas.
+  ///
+  /// In en, this message translates to:
+  /// **'Puskesmas'**
+  String get facilityTypePuskesmas;
+
+  /// No description provided for @visitStatusCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'COMMITTED'**
+  String get visitStatusCommitted;
+
+  /// No description provided for @visitStatusUncommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'UNCOMMITTED'**
+  String get visitStatusUncommitted;
+
+  /// No description provided for @visitStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT'**
+  String get visitStatusDraft;
+
+  /// No description provided for @immunizationStatusUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to Date'**
+  String get immunizationStatusUpToDate;
+
+  /// No description provided for @immunizationStatusCompleteForAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete for Age'**
+  String get immunizationStatusCompleteForAge;
+
+  /// No description provided for @immunizationStatusCompleteShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get immunizationStatusCompleteShort;
+
+  /// No description provided for @immunizationStatusOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get immunizationStatusOverdue;
+
+  /// No description provided for @immunizationStatusDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Soon'**
+  String get immunizationStatusDueSoon;
+
+  /// No description provided for @immunizationStatusDueOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due On Date'**
+  String get immunizationStatusDueOnDate;
+
+  /// No description provided for @immunizationStatusNotYetDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Yet Due'**
+  String get immunizationStatusNotYetDue;
+
+  /// No description provided for @immunizationStatusAdministered.
+  ///
+  /// In en, this message translates to:
+  /// **'Administered'**
+  String get immunizationStatusAdministered;
+
+  /// No description provided for @immunizationStatusOffSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Off Schedule'**
+  String get immunizationStatusOffSchedule;
+
+  /// No description provided for @scheduleStatusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get scheduleStatusAll;
+
+  /// No description provided for @scheduleStatusToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get scheduleStatusToday;
+
+  /// No description provided for @scheduleStatusUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get scheduleStatusUpcoming;
+
+  /// No description provided for @scheduleStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get scheduleStatusCompleted;
+
+  /// No description provided for @eligibleChildStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get eligibleChildStatusPending;
+
+  /// No description provided for @eligibleChildStatusPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get eligibleChildStatusPartial;
+
+  /// No description provided for @eligibleChildStatusServed.
+  ///
+  /// In en, this message translates to:
+  /// **'Served'**
+  String get eligibleChildStatusServed;
+
+  /// No description provided for @relationshipMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get relationshipMother;
+
+  /// No description provided for @relationshipFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get relationshipFather;
+
+  /// No description provided for @relationshipGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian'**
+  String get relationshipGuardian;
+
+  /// No description provided for @relationshipGrandmother.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandmother'**
+  String get relationshipGrandmother;
+
+  /// No description provided for @relationshipGrandfather.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather'**
+  String get relationshipGrandfather;
+
+  /// No description provided for @sexMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get sexMale;
+
+  /// No description provided for @sexFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get sexFemale;
+
+  /// No description provided for @sexMaleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get sexMaleShort;
+
+  /// No description provided for @sexFemaleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'F'**
+  String get sexFemaleShort;
+
+  /// No description provided for @wilayahLevelProvinsi.
+  ///
+  /// In en, this message translates to:
+  /// **'Province'**
+  String get wilayahLevelProvinsi;
+
+  /// No description provided for @wilayahLevelKabupatenKota.
+  ///
+  /// In en, this message translates to:
+  /// **'Regency / City'**
+  String get wilayahLevelKabupatenKota;
+
+  /// No description provided for @wilayahLevelKecamatan.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get wilayahLevelKecamatan;
+
+  /// No description provided for @wilayahLevelDesaKelurahan.
+  ///
+  /// In en, this message translates to:
+  /// **'Village / Ward'**
+  String get wilayahLevelDesaKelurahan;
+
+  /// No description provided for @overdueRangeUnder1Month.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 1 month'**
+  String get overdueRangeUnder1Month;
+
+  /// No description provided for @overdueRange1To3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'1–3 months'**
+  String get overdueRange1To3Months;
+
+  /// No description provided for @overdueRangeOver3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 3 months'**
+  String get overdueRangeOver3Months;
+
+  /// No description provided for @walkInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in'**
+  String get walkInLabel;
+
+  /// No description provided for @statusBadgeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {label}'**
+  String statusBadgeSemantics(String label);
+
+  /// No description provided for @childCardProvisionalSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional · Pending Sync'**
+  String get childCardProvisionalSync;
+
+  /// No description provided for @childCardAgeAndSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Age & Sex'**
+  String get childCardAgeAndSex;
+
+  /// No description provided for @childCardDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses'**
+  String get childCardDoses;
+
+  /// No description provided for @childCardWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get childCardWeight;
+
+  /// No description provided for @childCardNoGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'No guardian'**
+  String get childCardNoGuardian;
+
+  /// No description provided for @childCardNoVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits'**
+  String get childCardNoVisits;
+
+  /// No description provided for @overdueCardDosesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue doses: '**
+  String get overdueCardDosesLabel;
+
+  /// No description provided for @overdueCardRecordVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Visit'**
+  String get overdueCardRecordVisit;
+
+  /// No description provided for @overdueCardChildDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Detail'**
+  String get overdueCardChildDetail;
+
+  /// No description provided for @overdueCardCopiedPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {phone}'**
+  String overdueCardCopiedPhone(String phone);
+
+  /// No description provided for @overdueCardCopyPhoneSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {phone}'**
+  String overdueCardCopyPhoneSemantics(String phone);
+
+  /// No description provided for @wilayahSelectProvince.
+  ///
+  /// In en, this message translates to:
+  /// **'Select province'**
+  String get wilayahSelectProvince;
+
+  /// No description provided for @wilayahSelectKabupatenKota.
+  ///
+  /// In en, this message translates to:
+  /// **'Select regency or city'**
+  String get wilayahSelectKabupatenKota;
+
+  /// No description provided for @wilayahSelectKecamatan.
+  ///
+  /// In en, this message translates to:
+  /// **'Select district'**
+  String get wilayahSelectKecamatan;
+
+  /// No description provided for @wilayahVillageRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Village / Ward (Required)'**
+  String get wilayahVillageRequiredLabel;
+
+  /// No description provided for @wilayahSelectDesaKelurahan.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a village or ward'**
+  String get wilayahSelectDesaKelurahan;
+
+  /// No description provided for @paginationTotalItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} total'**
+  String paginationTotalItems(int count);
+
+  /// No description provided for @paginationPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get paginationPreviousPage;
+
+  /// No description provided for @paginationNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get paginationNextPage;
+
+  /// No description provided for @paginationPerPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} / page'**
+  String paginationPerPage(int size);
+
+  /// No description provided for @timeoutDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Timed Out'**
+  String get timeoutDialogTitle;
+
+  /// No description provided for @timeoutDialogSaveToOutbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Sync Outbox'**
+  String get timeoutDialogSaveToOutbox;
+
+  /// No description provided for @datePickerClearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get datePickerClearDate;
 }
 
 class _AppLocalizationsDelegate
