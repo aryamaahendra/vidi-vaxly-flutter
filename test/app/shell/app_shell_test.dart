@@ -12,6 +12,7 @@ Widget _buildShellApp({
   required double width,
   int overdueCount = 0,
   EdgeInsets viewInsets = EdgeInsets.zero,
+  Locale? locale,
   Widget? homeChild,
 }) {
   final router = GoRouter(
@@ -39,6 +40,7 @@ Widget _buildShellApp({
   );
 
   return ForuiTestWrapper(
+    locale: locale,
     overrides: [overdueBadgeCountProvider.overrideWith((ref) => overdueCount)],
     child: MediaQuery(
       data: MediaQueryData(size: Size(width, 800), viewInsets: viewInsets),
@@ -159,6 +161,22 @@ void main() {
         expect(bodyRect.height, 500);
         // Floating dock stays at the bottom (behind the keyboard), not pushed above 500.
         expect(dockRect.bottom, 800);
+      },
+    );
+
+    testWidgets(
+      '700px renders localized Indonesian sidebar labels when locale is id',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildShellApp(width: 700, locale: const Locale('id')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Beranda'), findsOneWidget);
+        expect(find.text('Pindai'), findsOneWidget);
+        expect(find.text('Anak'), findsOneWidget);
+        expect(find.text('Terlambat'), findsOneWidget);
+        expect(find.text('Profil'), findsOneWidget);
       },
     );
   });

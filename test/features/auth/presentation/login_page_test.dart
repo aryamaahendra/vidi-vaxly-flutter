@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:my_app/app/app.dart';
 import 'package:my_app/core/database/database_executor.dart';
+import 'package:my_app/core/l10n/locale_provider.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/utils/validators.dart';
 import 'package:my_app/shared/models/overdue.dart';
@@ -33,6 +34,7 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
+        deviceLocaleProvider.overrideWithValue(const Locale('en')),
         databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
         tokenStorageProvider.overrideWithValue(tokenStorage),
         authRepositoryProvider.overrideWithValue(authRepository),
@@ -298,6 +300,56 @@ void main() {
           expect(find.text('Sign In'), findsOneWidget);
           expect(tester.takeException(), isNull);
         }
+      },
+    );
+
+    testWidgets(
+      'LanguageSwitcher switches Login UI and validation messages live between English and Bahasa Indonesia',
+      (WidgetTester tester) async {
+        final tokenStorage = FakeTokenStorage();
+        final authRepository = FakeAuthRepository(tokenStorage: tokenStorage);
+
+        await tester.pumpWidget(
+          buildApp(tokenStorage: tokenStorage, authRepository: authRepository),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Bahasa Indonesia'), findsOneWidget);
+        expect(find.text('English'), findsOneWidget);
+        expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
+        expect(find.text('Email Address'), findsOneWidget);
+        expect(find.text('Password'), findsOneWidget);
+        expect(find.text('Sign In'), findsOneWidget);
+
+        // Switch live to Bahasa Indonesia.
+        await tester.tap(find.text('Bahasa Indonesia'));
+        await tester.pumpAndSettle();
+
+        // Native switcher labels stay unchanged.
+        expect(find.text('Bahasa Indonesia'), findsOneWidget);
+        expect(find.text('English'), findsOneWidget);
+
+        // Login UI updates immediately without restart.
+        expect(
+          find.text('Selamat datang kembali,\nTenaga Kesehatan.'),
+          findsOneWidget,
+        );
+        expect(find.text('Alamat Email'), findsOneWidget);
+        expect(find.text('Kata Sandi'), findsOneWidget);
+        expect(find.text('Masuk'), findsOneWidget);
+
+        // Trigger validation in Bahasa Indonesia.
+        await tester.tap(find.text('Masuk'));
+        await tester.pumpAndSettle();
+        expect(find.text('Masukkan email Anda'), findsOneWidget);
+        expect(find.text('Masukkan kata sandi Anda'), findsOneWidget);
+
+        // Switch live back to English.
+        await tester.tap(find.text('English'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
+        expect(find.text('Sign In'), findsOneWidget);
       },
     );
   });

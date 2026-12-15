@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import '../../../app/theme.dart';
 import '../../../core/auth/session_provider.dart';
 import '../../../core/database/outbox_guard_service.dart';
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/sync/sync_engine.dart';
 import '../../../core/theme/appearance_provider.dart';
 import '../../../core/utils/breakpoints.dart';
@@ -13,6 +14,7 @@ import '../../../shared/widgets/app_alert_banner.dart';
 import '../../../shared/widgets/app_surface_card.dart';
 import '../../../shared/widgets/content_constraint.dart';
 import '../../../shared/widgets/initials_avatar.dart';
+import '../../../shared/widgets/language_switcher.dart';
 import 'widgets/facility_card.dart';
 
 /// Clinical Profile screen displaying user identity dossier, theme toggle,
@@ -31,6 +33,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final user = ref.watch(currentUserProvider);
 
     if (user == null) {
@@ -45,6 +48,26 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _ProfileIdentityCard(user: user),
+        const SizedBox(height: 16),
+
+        // Language Section
+        AppSurfaceCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.commonLanguage,
+                style: typography.body.xs.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: tokens.inkMuted,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const LanguageSwitcher(),
+            ],
+          ),
+        ),
         const SizedBox(height: 20),
 
         // Assigned Facilities Section
@@ -53,14 +76,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           children: [
             Expanded(
               child: Text(
-                'Assigned Facilities',
+                l10n.profileAssignedFacilitiesTitle,
                 overflow: TextOverflow.ellipsis,
                 style: AppTheme.displayTextStyle(context, fontSize: 16),
               ),
             ),
             const SizedBox(width: 8),
             Text(
-              '${user.facilities.length} units',
+              l10n.profileFacilityUnitCount(user.facilities.length),
               style: AppTheme.monoTextStyle(
                 context,
                 fontSize: 12,
@@ -72,10 +95,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         const SizedBox(height: 10),
 
         if (user.facilities.isEmpty)
-          const AppAlertBanner(
+          AppAlertBanner(
             tone: AppAlertTone.warning,
-            title: 'No Assigned Facilities',
-            message: 'No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.',
+            title: l10n.profileNoFacilitiesTitle,
+            message: l10n.profileNoFacilitiesMessage,
           )
         else
           ...List.generate(user.facilities.length, (index) {
@@ -131,7 +154,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             ),
             prefix: const Icon(FLucideIcons.logOut, size: 16),
             onPress: _isSigningOut ? null : _handleSignOut,
-            child: const Text('Sign Out'),
+            child: Text(l10n.commonSignOut),
           ),
         ),
       ],
@@ -180,14 +203,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Unsynced Records',
+                  dialogBodyContext.l10n.outboxUnsyncedTitle,
                   style: dialogBodyContext.theme.typography.body.lg,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'You have $pendingCount unsynced '
-                  '${pendingCount == 1 ? 'record' : 'records'} in the Sync Outbox. '
-                  'Sync before signing out, or discard them to sign out now.',
+                  dialogBodyContext.l10n.outboxProfileDiscardPrompt(
+                    pendingCount,
+                  ),
                   style: dialogBodyContext.theme.typography.body.sm,
                 ),
                 const SizedBox(height: 16),
@@ -202,7 +225,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         Navigator.of(dialogContext).pop();
                         await ref.read(syncEngineProvider.notifier).syncNow();
                       },
-                      child: const Text('Sync First'),
+                      child: Text(dialogBodyContext.l10n.outboxSyncFirst),
                     ),
                     FButton(
                       variant: .destructive,
@@ -212,7 +235,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         if (!mounted) return;
                         await ref.read(sessionProvider.notifier).logout();
                       },
-                      child: Text('Discard $pendingCount & Sign Out'),
+                      child: Text(
+                        dialogBodyContext.l10n.outboxDiscardAndSignOut(
+                          pendingCount,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -310,7 +337,7 @@ class _ProfileIdentityCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Facilities',
+                          context.l10n.profileFacilitiesCountLabel,
                           style: typography.body.xs3.copyWith(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -343,7 +370,7 @@ class _ProfileIdentityCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Role',
+                          context.l10n.profileRoleLabel,
                           style: typography.body.xs3.copyWith(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -386,9 +413,10 @@ class _ThemeGridCell extends ConsumerWidget {
     final typography = context.theme.typography;
     final isDark = appearance.isDark;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final l10n = context.l10n;
     final semanticLabel = isDark
-        ? 'Switch to Sage Botanical light theme'
-        : 'Switch to Obsidian Violet dark theme';
+        ? l10n.profileSwitchToLightTheme
+        : l10n.profileSwitchToDarkTheme;
 
     return Semantics(
       button: true,
@@ -413,7 +441,7 @@ class _ThemeGridCell extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Theme',
+                  l10n.profileThemeLabel,
                   style: typography.body.xs3.copyWith(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,

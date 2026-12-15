@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/session_provider.dart';
 import '../core/database/outbox_guard_service.dart';
+import '../core/l10n/l10n_extensions.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/children/presentation/views/child_detail_screen.dart';
 import '../features/children/presentation/views/children_screen.dart';
@@ -36,6 +37,7 @@ class SplashScreen extends ConsumerWidget {
     final sessionState = ref.watch(sessionProvider);
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return FScaffold(
       childPad: false,
@@ -74,7 +76,7 @@ class SplashScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 18),
                       Text(
-                        'Connection Failed',
+                        l10n.splashConnectionFailed,
                         style: AppTheme.displayTextStyle(context, fontSize: 22),
                       ),
                       const SizedBox(height: 8),
@@ -92,7 +94,7 @@ class SplashScreen extends ConsumerWidget {
                             .read(sessionProvider.notifier)
                             .retryStartupCheck(),
                         prefix: const Icon(FLucideIcons.refreshCw, size: 18),
-                        child: const Text('Retry'),
+                        child: Text(l10n.commonRetry),
                       ),
                       const SizedBox(height: 10),
                       FButton(
@@ -100,7 +102,7 @@ class SplashScreen extends ConsumerWidget {
                         size: FButtonSizeVariant.lg,
                         onPress: () => _handleBootErrorSignOut(context, ref),
                         prefix: const Icon(FLucideIcons.logOut, size: 18),
-                        child: const Text('Sign Out'),
+                        child: Text(l10n.commonSignOut),
                       ),
                     ],
                   ),
@@ -133,7 +135,7 @@ class SplashScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Verifying clinical session...',
+                    l10n.splashVerifyingSession,
                     style: typography.body.sm.copyWith(color: tokens.inkMuted),
                   ),
                   const SizedBox(height: 24),
@@ -192,14 +194,14 @@ class SplashScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Unsynced Records',
+                  dialogBodyContext.l10n.outboxUnsyncedTitle,
                   style: dialogBodyContext.theme.typography.body.lg,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'You have $pendingCount unsynced '
-                  '${pendingCount == 1 ? 'record' : 'records'} in the Sync Outbox. '
-                  'Signing out now will permanently discard them.',
+                  dialogBodyContext.l10n.outboxSplashDiscardPrompt(
+                    pendingCount,
+                  ),
                   style: dialogBodyContext.theme.typography.body.sm,
                 ),
                 const SizedBox(height: 16),
@@ -211,7 +213,7 @@ class SplashScreen extends ConsumerWidget {
                     FButton(
                       variant: FButtonVariant.outline,
                       onPress: () => Navigator.of(dialogContext).pop(),
-                      child: const Text('Cancel'),
+                      child: Text(dialogBodyContext.l10n.commonCancel),
                     ),
                     FButton(
                       variant: FButtonVariant.destructive,
@@ -223,7 +225,11 @@ class SplashScreen extends ConsumerWidget {
                         if (!context.mounted) return;
                         await ref.read(sessionProvider.notifier).logout();
                       },
-                      child: Text('Discard $pendingCount & Sign Out'),
+                      child: Text(
+                        dialogBodyContext.l10n.outboxDiscardAndSignOut(
+                          pendingCount,
+                        ),
+                      ),
                     ),
                   ],
                 ),

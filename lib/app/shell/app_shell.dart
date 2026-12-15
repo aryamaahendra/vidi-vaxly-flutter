@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/l10n/l10n_extensions.dart';
 import '../../core/sync/sync_engine.dart';
 import '../../core/sync/sync_state.dart';
 import '../../core/theme/app_visual_tokens.dart';
 import '../../core/utils/breakpoints.dart';
+import '../../l10n/app_localizations.dart';
 import '../../shared/providers/overdue_badge_provider.dart';
 import '../../shared/widgets/brand_mark.dart';
 
@@ -21,6 +23,18 @@ class AppDestination {
   final String label;
   final IconData icon;
   final String route;
+
+  /// Returns the localized navigation label for this destination.
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (route) {
+      '/home' => l10n.navDashboard,
+      '/scan' => l10n.navScanner,
+      '/children' => l10n.navChildren,
+      '/overdue' => l10n.navOverdue,
+      '/profile' => l10n.navProfile,
+      _ => label,
+    };
+  }
 }
 
 /// The single source of truth for the 5 clinical app destinations.
@@ -68,7 +82,7 @@ class AppShell extends ConsumerWidget {
       if (next != null && next.id != prev?.id && context.mounted) {
         showFToast(
           context: context,
-          title: const Text('Visit Already Committed'),
+          title: Text(context.l10n.shellVisitAlreadyCommitted),
           description: Text(next.message),
         );
       }
@@ -136,7 +150,7 @@ class AppShell extends ConsumerWidget {
                         ? overdueCount
                         : 0,
                   ),
-                  label: Text(appDestinations[i].label),
+                  label: Text(appDestinations[i].localizedLabel(context.l10n)),
                   selected: currentIndex == i,
                   onPress: () => _onDestinationSelected(i),
                 ),
@@ -230,7 +244,7 @@ class _FloatingDockItem extends StatelessWidget {
     final colors = context.theme.colors;
 
     return Semantics(
-      label: destination.label,
+      label: destination.localizedLabel(context.l10n),
       button: true,
       selected: selected,
       child: FTappable(
@@ -321,9 +335,8 @@ class _SyncConflictBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
-    final label = conflictCount == 1
-        ? '1 sync conflict requires review'
-        : '$conflictCount sync conflicts require review';
+    final l10n = context.l10n;
+    final label = l10n.shellSyncConflictsBanner(conflictCount);
 
     return Semantics(
       liveRegion: true,
@@ -356,7 +369,7 @@ class _SyncConflictBanner extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Review',
+                l10n.shellSyncConflictsReview,
                 style: typography.body.sm.copyWith(
                   color: tokens.crimson,
                   fontWeight: FontWeight.w700,

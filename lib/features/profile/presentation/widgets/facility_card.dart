@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
@@ -56,7 +57,9 @@ class FacilityCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                facility.active ? 'Active' : 'Inactive',
+                facility.active
+                    ? context.l10n.facilityStatusActive
+                    : context.l10n.facilityStatusInactive,
                 style: typography.body.xs3.copyWith(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,

@@ -314,7 +314,7 @@ void main() {
 
         // Verify facility section header & dossier card
         expect(find.text('Assigned Facilities'), findsOneWidget);
-        expect(find.text('1 units'), findsOneWidget);
+        expect(find.text('1 unit'), findsOneWidget);
         expect(find.text('POS-001'), findsOneWidget);
         expect(find.text('Active'), findsOneWidget);
         expect(find.text('Posyandu Mawar 1'), findsOneWidget);

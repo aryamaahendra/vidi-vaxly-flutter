@@ -1,0 +1,126 @@
+{
+  "@@locale": "en",
+  "appTitle": "Vidi-Vaxly Clinical",
+
+  "navDashboard": "Dashboard",
+  "navScanner": "Scanner",
+  "navChildren": "Children",
+  "navOverdue": "Overdue",
+  "navProfile": "Profile",
+
+  "shellVisitAlreadyCommitted": "Visit Already Committed",
+  "shellSyncConflictsBanner": "{count, plural, =1{1 sync conflict requires review} other{{count} sync conflicts require review}}",
+  "@shellSyncConflictsBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shellSyncConflictsReview": "Review",
+
+  "commonCancel": "Cancel",
+  "commonRetry": "Retry",
+  "commonSignOut": "Sign Out",
+  "commonLanguage": "Language",
+
+  "splashConnectionFailed": "Connection Failed",
+  "splashVerifyingSession": "Verifying clinical session...",
+  "outboxUnsyncedTitle": "Unsynced Records",
+  "outboxSplashDiscardPrompt": "{count, plural, =1{You have 1 unsynced record in the Sync Outbox. Signing out now will permanently discard it.} other{You have {count} unsynced records in the Sync Outbox. Signing out now will permanently discard them.}}",
+  "@outboxSplashDiscardPrompt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outboxDiscardAndSignOut": "Discard {count} & Sign Out",
+  "@outboxDiscardAndSignOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outboxProfileDiscardPrompt": "{count, plural, =1{You have 1 unsynced record in the Sync Outbox. Sync before signing out, or discard it to sign out now.} other{You have {count} unsynced records in the Sync Outbox. Sync before signing out, or discard them to sign out now.}}",
+  "@outboxProfileDiscardPrompt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outboxSyncFirst": "Sync First",
+
+  "loginWelcomeTitle": "Welcome back,\nClinician.",
+  "loginMetaNetworkLabel": "NETWORK",
+  "loginMetaAccessLabel": "ACCESS",
+  "loginMetaAccessValue": "STAFF ONLY",
+  "loginEditorialSubtitle": "Access assigned Posyandu caseloads, digital KMS growth records, and immunization schedules.",
+  "loginFeatureCaseloadsTitle": "Catchment Caseloads",
+  "loginFeatureCaseloadsSubtitle": "Track due & overdue child immunizations.",
+  "loginFeatureKmsTitle": "Digital KMS Charts",
+  "loginFeatureKmsSubtitle": "Record visits, weights, and growth milestones.",
+  "loginFeatureQrTitle": "Instant QR Triage",
+  "loginFeatureQrSubtitle": "Scan child cards directly at the clinic desk.",
+  "loginFormTitle": "Account Sign In",
+  "loginFormSubtitle": "Use your district-issued staff email and password.",
+  "loginEmailLabel": "Email Address",
+  "loginPasswordLabel": "Password",
+  "loginSignInButton": "Sign In",
+  "loginDemoModeTitle": "Demo Mode Active",
+  "loginDemoModeMessage": "Mock authentication is enabled.\nDefault: kader.melati@vidi-vaxly.local",
+  "loginAuthorizedOnly": "Authorized district & Posyandu personnel only.",
+  "loginCrossUserTitle": "Unsynced Records From Another Account",
+  "loginCrossUserMessage": "{count, plural, =1{Another Staff account has 1 unsynced record in the Sync Outbox. Sign in as the original user to sync them, or discard it to continue as {email}.} other{Another Staff account has {count} unsynced records in the Sync Outbox. Sign in as the original user to sync them, or discard them to continue as {email}.}}",
+  "@loginCrossUserMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "loginCrossUserDiscardContinue": "Discard {count} & Continue",
+  "@loginCrossUserDiscardContinue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "validatorEmailRequired": "Please enter your email",
+  "validatorEmailInvalid": "Please enter a valid email address",
+  "validatorPasswordRequired": "Please enter your password",
+  "validatorPasswordMinLength": "Password must be at least {minLength} characters",
+  "@validatorPasswordMinLength": {
+    "placeholders": {
+      "minLength": {
+        "type": "int"
+      }
+    }
+  },
+
+  "profileFacilitiesCountLabel": "Facilities",
+  "profileRoleLabel": "Role",
+  "profileThemeLabel": "Theme",
+  "profileSwitchToLightTheme": "Switch to Sage Botanical light theme",
+  "profileSwitchToDarkTheme": "Switch to Obsidian Violet dark theme",
+  "profileAssignedFacilitiesTitle": "Assigned Facilities",
+  "profileFacilityUnitCount": "{count, plural, =1{1 unit} other{{count} units}}",
+  "@profileFacilityUnitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNoFacilitiesTitle": "No Assigned Facilities",
+  "profileNoFacilitiesMessage": "No facilities assigned yet. Please contact an administrator to assign a Posyandu or Puskesmas.",
+  "facilityStatusActive": "Active",
+  "facilityStatusInactive": "Inactive"
+}

@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n/locale_provider.dart';
 import '../core/sync/sync_engine.dart';
 import '../core/theme/appearance_provider.dart';
+import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -41,6 +43,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final appearance = ref.watch(appearanceProvider);
+    final locale = ref.watch(localeProvider);
     final foruiTheme = AppTheme.buildForui(appearance.colorTheme);
 
     return MaterialApp.router(
@@ -49,8 +52,12 @@ class _MyAppState extends ConsumerState<MyApp> {
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         scrollbars: false,
       ),
-      localizationsDelegates: FLocalizations.localizationsDelegates,
-      supportedLocales: FLocalizations.supportedLocales,
+      locale: locale,
+      localizationsDelegates: const [
+        ...AppLocalizations.localizationsDelegates,
+        ...FLocalizations.localizationsDelegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: foruiTheme.toApproximateMaterialTheme(),
       themeAnimationDuration: const Duration(milliseconds: 180),
       builder: (context, child) => FTheme(

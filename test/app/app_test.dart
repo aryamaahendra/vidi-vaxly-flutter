@@ -6,8 +6,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:my_app/app/app.dart';
 import 'package:my_app/app/theme.dart';
+import 'package:my_app/core/l10n/locale_provider.dart';
 import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/core/theme/appearance_provider.dart';
+import 'package:my_app/l10n/app_localizations.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 
 import '../helpers/fake_auth_repository.dart';
@@ -64,6 +66,42 @@ void main() {
           darkTheme.extension<ClinicalStatusColors>().overdue,
           AppVisualTokens.resolve(ColorThemeId.obsidian).crimson,
         );
+      },
+    );
+
+    testWidgets(
+      'updates both AppLocalizations and FLocalizations live when localeProvider changes',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              deviceLocaleProvider.overrideWithValue(const Locale('en')),
+              authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+              tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+            ],
+            child: const MyApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final navigatorFinder = find.byType(Navigator);
+        final context = tester.element(navigatorFinder.first);
+
+        expect(AppLocalizations.of(context)?.localeName, 'en');
+        expect(FLocalizations.of(context)?.localeName, 'en');
+
+        final container = ProviderScope.containerOf(context);
+        container.read(localeProvider.notifier).setLocale(const Locale('id'));
+        await tester.pumpAndSettle();
+
+        expect(AppLocalizations.of(context)?.localeName, 'id');
+        expect(FLocalizations.of(context)?.localeName, 'id');
+
+        container.read(localeProvider.notifier).setLocale(const Locale('en'));
+        await tester.pumpAndSettle();
+
+        expect(AppLocalizations.of(context)?.localeName, 'en');
+        expect(FLocalizations.of(context)?.localeName, 'en');
       },
     );
   });

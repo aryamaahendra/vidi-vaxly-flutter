@@ -5,11 +5,13 @@ import 'package:forui/forui.dart';
 import '../../../app/theme.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_alert_banner.dart';
 import '../../../shared/widgets/app_surface_card.dart';
 import '../../../shared/widgets/content_constraint.dart';
+import '../../../shared/widgets/language_switcher.dart';
 import 'providers/auth_providers.dart';
 import 'widgets/app_button.dart';
 import 'widgets/app_text_field.dart';
@@ -63,15 +65,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Unsynced Records From Another Account',
+                    dialogBodyContext.l10n.loginCrossUserTitle,
                     style: dialogBodyContext.theme.typography.body.lg,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Another Staff account has $count unsynced '
-                    '${count == 1 ? 'record' : 'records'} in the Sync Outbox. '
-                    'Sign in as the original user to sync them, or discard them to '
-                    'continue as ${pending.user.email}.',
+                    dialogBodyContext.l10n.loginCrossUserMessage(
+                      count,
+                      pending.user.email,
+                    ),
                     style: dialogBodyContext.theme.typography.body.sm,
                   ),
                   const SizedBox(height: 16),
@@ -86,7 +88,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           Navigator.of(dialogContext).pop();
                           await notifier.cancelCrossUserLogin();
                         },
-                        child: const Text('Cancel'),
+                        child: Text(dialogBodyContext.l10n.commonCancel),
                       ),
                       FButton(
                         variant: .destructive,
@@ -94,7 +96,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           Navigator.of(dialogContext).pop();
                           await notifier.confirmDiscardAndLogin();
                         },
-                        child: Text('Discard $count & Continue'),
+                        child: Text(
+                          dialogBodyContext.l10n.loginCrossUserDiscardContinue(
+                            count,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -135,8 +141,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: ContentConstraint(
               maxWidth: isWide ? 920 : 440,
-              child: isWide
-                  ? Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    alignment: isWide
+                        ? Alignment.centerRight
+                        : Alignment.center,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: const LanguageSwitcher(),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  if (isWide)
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Expanded(flex: 5, child: _EditorialPanel()),
@@ -147,14 +167,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                       ],
                     )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const _CompactEditorialHeader(),
-                        const SizedBox(height: 20),
-                        formContent,
-                      ],
-                    ),
+                  else ...[
+                    const _CompactEditorialHeader(),
+                    const SizedBox(height: 20),
+                    formContent,
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -170,12 +189,13 @@ class _CompactEditorialHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Welcome back,\nClinician.',
+          l10n.loginWelcomeTitle,
           style: AppTheme.displayTextStyle(
             context,
             fontSize: typography.display.xl2.fontSize,
@@ -184,15 +204,21 @@ class _CompactEditorialHeader extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Container(height: 1, color: tokens.divider),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Row(
             children: [
               Expanded(
-                child: _DossierMetaItem(label: 'NETWORK', value: 'POSYANDU'),
+                child: _DossierMetaItem(
+                  label: l10n.loginMetaNetworkLabel,
+                  value: 'POSYANDU',
+                ),
               ),
               Expanded(
-                child: _DossierMetaItem(label: 'ACCESS', value: 'STAFF ONLY'),
+                child: _DossierMetaItem(
+                  label: l10n.loginMetaAccessLabel,
+                  value: l10n.loginMetaAccessValue,
+                ),
               ),
             ],
           ),
@@ -210,6 +236,7 @@ class _EditorialPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     return AppSurfaceCard(
       color: tokens.paperAlt,
@@ -218,7 +245,7 @@ class _EditorialPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Welcome back,\nClinician.',
+            l10n.loginWelcomeTitle,
             style: AppTheme.displayTextStyle(
               context,
               fontSize: typography.display.xl2.fontSize,
@@ -227,7 +254,7 @@ class _EditorialPanel extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'Access assigned Posyandu caseloads, digital KMS growth records, and immunization schedules.',
+            l10n.loginEditorialSubtitle,
             style: typography.body.sm.copyWith(
               color: tokens.inkMuted,
               height: 1.5,
@@ -236,22 +263,22 @@ class _EditorialPanel extends StatelessWidget {
           const SizedBox(height: 20),
           Container(height: 1, color: tokens.divider),
           const SizedBox(height: 16),
-          const _FeatureRow(
+          _FeatureRow(
             icon: FLucideIcons.users,
-            title: 'Catchment Caseloads',
-            subtitle: 'Track due & overdue child immunizations.',
+            title: l10n.loginFeatureCaseloadsTitle,
+            subtitle: l10n.loginFeatureCaseloadsSubtitle,
           ),
           const SizedBox(height: 12),
-          const _FeatureRow(
+          _FeatureRow(
             icon: FLucideIcons.activity,
-            title: 'Digital KMS Charts',
-            subtitle: 'Record visits, weights, and growth milestones.',
+            title: l10n.loginFeatureKmsTitle,
+            subtitle: l10n.loginFeatureKmsSubtitle,
           ),
           const SizedBox(height: 12),
-          const _FeatureRow(
+          _FeatureRow(
             icon: FLucideIcons.qrCode,
-            title: 'Instant QR Triage',
-            subtitle: 'Scan child cards directly at the clinic desk.',
+            title: l10n.loginFeatureQrTitle,
+            subtitle: l10n.loginFeatureQrSubtitle,
           ),
         ],
       ),
@@ -268,6 +295,7 @@ class _EditorialFormCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     return AppSurfaceCard(
       padding: const EdgeInsets.all(24),
@@ -275,7 +303,7 @@ class _EditorialFormCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Account Sign In',
+            l10n.loginFormTitle,
             style: AppTheme.displayTextStyle(
               context,
               fontSize: typography.display.lg.fontSize,
@@ -283,7 +311,7 @@ class _EditorialFormCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Use your district-issued staff email and password.',
+            l10n.loginFormSubtitle,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
           const SizedBox(height: 20),
@@ -315,6 +343,7 @@ class _LoginFormSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     return Form(
       key: formKey,
@@ -328,37 +357,42 @@ class _LoginFormSection extends StatelessWidget {
           ],
           AppTextField(
             controller: emailController,
-            label: 'Email Address',
+            label: l10n.loginEmailLabel,
             hint: 'kader@puskesmas.go.id',
             keyboardType: TextInputType.emailAddress,
             prefixIcon: const Icon(FLucideIcons.mail, size: 20),
             autofillHints: const [AutofillHints.email],
-            validator: Validators.validateEmail,
+            validator: (value) => Validators.validateEmail(value, l10n: l10n),
           ),
           const SizedBox(height: 14),
           AppTextField(
             controller: passwordController,
-            label: 'Password',
+            label: l10n.loginPasswordLabel,
             hint: '••••••••',
             obscureText: true,
             prefixIcon: const Icon(FLucideIcons.lock, size: 20),
             autofillHints: const [AutofillHints.password],
-            validator: Validators.validatePassword,
+            validator: (value) =>
+                Validators.validatePassword(value, l10n: l10n),
           ),
           const SizedBox(height: 22),
-          AppButton(text: 'Sign In', isLoading: isLoading, onPressed: onSubmit),
+          AppButton(
+            text: l10n.loginSignInButton,
+            isLoading: isLoading,
+            onPressed: onSubmit,
+          ),
           if (AppConfig.useMockAuth) ...[
             const SizedBox(height: 16),
-            const AppAlertBanner(
+            AppAlertBanner(
               tone: AppAlertTone.warning,
               icon: FLucideIcons.keyRound,
-              title: 'Demo Mode Active',
-              message: 'Mock authentication is enabled.\nDefault: kader.melati@vidi-vaxly.local',
+              title: l10n.loginDemoModeTitle,
+              message: l10n.loginDemoModeMessage,
             ),
           ],
           const SizedBox(height: 14),
           Text(
-            'Authorized district & Posyandu personnel only.',
+            l10n.loginAuthorizedOnly,
             textAlign: TextAlign.center,
             style: AppTheme.monoTextStyle(
               context,
