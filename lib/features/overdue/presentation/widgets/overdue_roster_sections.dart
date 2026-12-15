@@ -4,6 +4,8 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -19,6 +21,7 @@ class OverdueHeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
 
     return Row(
@@ -28,7 +31,7 @@ class OverdueHeaderRow extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            'Overdue Outreach',
+            l10n.overdueTitle,
             style: AppTheme.displayTextStyle(
               context,
               fontSize: 20,
@@ -39,7 +42,7 @@ class OverdueHeaderRow extends StatelessWidget {
         if (totalCount != null) ...[
           const SizedBox(width: 12),
           Text(
-            '$totalCount Overdue',
+            l10n.overdueTotalCount(totalCount!),
             key: const Key('overdue_total_count_label'),
             style: AppTheme.monoTextStyle(
               context,
@@ -96,10 +99,10 @@ class ExpandedOverdueLayout extends StatelessWidget {
           OverdueHeaderRow(totalCount: response?.total),
           if (hasNoFacilities) ...[
             const SizedBox(height: 16),
-            const AppAlertBanner(
-              key: Key('overdue_no_facilities_banner'),
+            AppAlertBanner(
+              key: const Key('overdue_no_facilities_banner'),
               tone: AppAlertTone.warning,
-              message: 'Your staff account has 0 assigned facilities. Visit recording is currently restricted.',
+              message: context.l10n.overdueNoFacilitiesMessage,
             ),
           ],
           const SizedBox(height: 16),
@@ -140,55 +143,55 @@ class ExpandedOverdueLayout extends StatelessWidget {
                         width: tokens.borderWidth,
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Expanded(
                           flex: 3,
                           child: Text(
-                            'Child Name / MRID',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            context.l10n.overdueColChildNameMrid,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Age / Sex',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            context.l10n.overdueColAgeSex,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Wilayah / Facility',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            context.l10n.overdueColWilayahFacility,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         Expanded(
                           flex: 3,
                           child: Text(
-                            'Overdue Doses',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            context.l10n.overdueColOverdueDoses,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         Expanded(
                           flex: 3,
                           child: Text(
-                            'Primary Guardian',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            context.l10n.overdueColPrimaryGuardian,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         SizedBox(
                           width: 120,
                           child: Text(
-                            'Overdue',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            context.l10n.navOverdue,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         SizedBox(
                           width: 190,
                           child: Text(
-                            'Action',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            context.l10n.overdueColAction,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                       ],
@@ -238,6 +241,7 @@ class OverdueEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -249,7 +253,7 @@ class OverdueEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'No matches for active filters',
+              l10n.overdueEmptyFilteredTitle,
               textAlign: TextAlign.center,
               style: typography.body.sm.copyWith(
                 fontWeight: FontWeight.w700,
@@ -258,7 +262,7 @@ class OverdueEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Clear or broaden your outreach filters to view overdue children.',
+              l10n.overdueEmptyFilteredMessage,
               textAlign: TextAlign.center,
               style: typography.body.xs.copyWith(color: tokens.inkMuted),
             ),
@@ -281,7 +285,7 @@ class OverdueEmptyState extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Clear Filters',
+                  l10n.commonClearFilters,
                   style: typography.body.xs.copyWith(
                     fontWeight: FontWeight.w700,
                     color: tokens.onPrimary,
@@ -304,13 +308,13 @@ class OverdueEmptyState extends StatelessWidget {
           Icon(FLucideIcons.checkCircle2, size: 28, color: tokens.tealDeep),
           const SizedBox(height: 8),
           Text(
-            'No overdue children in scope',
+            l10n.overdueEmptyInScopeTitle,
             textAlign: TextAlign.center,
             style: AppTheme.displayTextStyle(context, fontSize: 16),
           ),
           const SizedBox(height: 4),
           Text(
-            'All children in your scope are up to date.',
+            l10n.overdueEmptyInScopeMessage,
             textAlign: TextAlign.center,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
@@ -336,6 +340,7 @@ class OverdueErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Center(
       key: const Key('overdue_roster_error'),
       child: Padding(
@@ -346,12 +351,12 @@ class OverdueErrorState extends StatelessWidget {
             Icon(FLucideIcons.alertCircle, size: 48, color: tokens.crimson),
             const SizedBox(height: 12),
             Text(
-              'Failed to load overdue roster',
+              l10n.overdueErrorTitle,
               style: AppTheme.displayTextStyle(context, fontSize: 18),
             ),
             const SizedBox(height: 6),
             Text(
-              error.toString(),
+              localizeError(error, l10n),
               textAlign: TextAlign.center,
               style: typography.body.xs.copyWith(color: tokens.inkMuted),
             ),
@@ -360,7 +365,7 @@ class OverdueErrorState extends StatelessWidget {
               key: const Key('overdue_roster_retry_button'),
               prefix: const Icon(FLucideIcons.refreshCw),
               onPress: onRetry,
-              child: const Text('Retry'),
+              child: Text(l10n.commonRetry),
             ),
           ],
         ),

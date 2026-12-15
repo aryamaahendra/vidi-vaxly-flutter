@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/widgets/content_constraint.dart';
@@ -148,13 +149,14 @@ class _DashboardContent extends StatelessWidget {
     AppVisualTokens tokens,
     ClinicalStatusColors clinicalColors,
   ) {
+    final l10n = context.l10n;
     final windowSize = context.windowSize;
     final overdueTone = summary.overdueCount > 0;
 
     final cards = [
       DashboardKpiCard(
         key: const Key('kpi_total_children'),
-        title: 'Total Children',
+        title: l10n.homeKpiTotalChildren,
         value: summary.totalChildren.toString(),
         icon: FLucideIcons.users,
         iconColor: tokens.primary,
@@ -162,7 +164,7 @@ class _DashboardContent extends StatelessWidget {
       ),
       DashboardKpiCard(
         key: const Key('kpi_overdue_children'),
-        title: 'Overdue Children',
+        title: l10n.homeKpiOverdueChildren,
         value: summary.overdueCount.toString(),
         icon: FLucideIcons.triangleAlert,
         iconColor: overdueTone ? clinicalColors.overdue : tokens.primary,
@@ -173,7 +175,7 @@ class _DashboardContent extends StatelessWidget {
       ),
       DashboardKpiCard(
         key: const Key('kpi_assigned_facilities'),
-        title: 'Assigned Facilities',
+        title: l10n.homeKpiAssignedFacilities,
         value: summary.assignedFacilityCount.toString(),
         icon: FLucideIcons.hospital,
         iconColor: summary.assignedFacilityCount == 0
@@ -215,9 +217,7 @@ class _DashboardContent extends StatelessWidget {
     if (summary.assignedFacilityCount == 0) {
       showFToast(
         context: context,
-        title: const Text(
-          'Cannot record visit: staff account has 0 assigned facilities.',
-        ),
+        title: Text(context.l10n.cannotRecordVisitNoFacilities),
         icon: const Icon(FLucideIcons.alertCircle),
         variant: FToastVariant.destructive,
       );

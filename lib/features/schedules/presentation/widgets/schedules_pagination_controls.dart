@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 
 /// Pagination controls for Posyandu Schedules list.
 class SchedulesPaginationControls extends StatelessWidget {
@@ -22,6 +23,7 @@ class SchedulesPaginationControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
 
     return Padding(
@@ -34,7 +36,7 @@ class SchedulesPaginationControls extends StatelessWidget {
         runSpacing: 8,
         children: [
           Text(
-            'Total: $totalItems schedules',
+            l10n.schedulesPaginationTotal(totalItems),
             style: AppTheme.monoTextStyle(
               context,
               fontSize: 12,
@@ -45,7 +47,7 @@ class SchedulesPaginationControls extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Semantics(
-                label: 'Previous page',
+                label: l10n.paginationPreviousPage,
                 child: FButton.icon(
                   key: const Key('schedules_pagination_prev_button'),
                   variant: FButtonVariant.outline,
@@ -56,7 +58,10 @@ class SchedulesPaginationControls extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
-                  'Page $currentPage of ${totalPages < 1 ? 1 : totalPages}',
+                  l10n.schedulesPaginationPageOf(
+                    currentPage,
+                    totalPages < 1 ? 1 : totalPages,
+                  ),
                   style: AppTheme.monoTextStyle(
                     context,
                     fontSize: 13,
@@ -66,7 +71,7 @@ class SchedulesPaginationControls extends StatelessWidget {
                 ),
               ),
               Semantics(
-                label: 'Next page',
+                label: l10n.paginationNextPage,
                 child: FButton.icon(
                   key: const Key('schedules_pagination_next_button'),
                   variant: FButtonVariant.outline,

@@ -822,7 +822,7 @@ void main() {
       expect(find.byKey(const Key('overdue_roster_error')), findsOneWidget);
       expect(find.text('Failed to load overdue roster'), findsOneWidget);
       expect(
-        find.text('Exception: Backend network unreachable'),
+        find.text('Something went wrong. Please try again.'),
         findsOneWidget,
       );
 

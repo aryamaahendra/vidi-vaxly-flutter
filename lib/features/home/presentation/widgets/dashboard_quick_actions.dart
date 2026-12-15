@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
 
 /// Prominent quick-action controls for Field Officers:
@@ -16,6 +17,7 @@ class DashboardQuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isCompact = context.isCompact;
     final tokens = context.visualTokens;
 
@@ -39,16 +41,16 @@ class DashboardQuickActions extends StatelessWidget {
         ]),
       ),
       onPress: () => context.go('/scan'),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(FLucideIcons.qrCode, size: 20),
-            SizedBox(width: 8),
+            const Icon(FLucideIcons.qrCode, size: 20),
+            const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Scan KMS Card',
+                l10n.homeQuickActionScan,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -63,16 +65,16 @@ class DashboardQuickActions extends StatelessWidget {
       variant: .outline,
       size: .lg,
       onPress: () => context.push('/children/new'),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(FLucideIcons.userPlus, size: 18),
-            SizedBox(width: 8),
+            const Icon(FLucideIcons.userPlus, size: 18),
+            const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Register Child',
+                l10n.homeQuickActionRegisterChild,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -87,16 +89,16 @@ class DashboardQuickActions extends StatelessWidget {
       variant: .outline,
       size: .lg,
       onPress: () => context.push('/schedules'),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(FLucideIcons.calendar, size: 18),
-            SizedBox(width: 8),
+            const Icon(FLucideIcons.calendar, size: 18),
+            const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Posyandu Schedules',
+                l10n.schedulesTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

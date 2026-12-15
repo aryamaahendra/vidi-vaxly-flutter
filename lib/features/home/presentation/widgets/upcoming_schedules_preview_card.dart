@@ -4,7 +4,8 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -31,6 +32,7 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -41,7 +43,7 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Upcoming Posyandu Schedules',
+                l10n.homeUpcomingSchedulesTitle,
                 style: AppTheme.displayTextStyle(context, fontSize: 16),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -55,7 +57,7 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'View All',
+                    l10n.commonViewAll,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.displayTextStyle(
@@ -105,6 +107,7 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -119,12 +122,12 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
           Icon(FLucideIcons.calendarCheck, size: 40, color: tokens.inkMuted),
           const SizedBox(height: 10),
           Text(
-            'No Upcoming Schedules',
+            l10n.homeUpcomingSchedulesEmptyTitle,
             style: AppTheme.displayTextStyle(context, fontSize: 15),
           ),
           const SizedBox(height: 4),
           Text(
-            'No active or planned Posyandu sessions scheduled.',
+            l10n.homeUpcomingSchedulesEmptyMessage,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),
@@ -145,20 +148,18 @@ class _UpcomingSchedulesErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final message = error is AppException
-        ? (error as AppException).message
-        : 'Failed to load upcoming Posyandu schedules.';
+    final l10n = context.l10n;
 
     return AppAlertBanner(
       tone: AppAlertTone.danger,
-      title: 'Failed to load schedules',
-      message: message,
+      title: l10n.homeUpcomingSchedulesErrorTitle,
+      message: localizeError(error, l10n),
       action: FButton(
         key: const Key('upcoming_schedules_retry_button'),
         variant: .ghost,
         onPress: onRetry,
         prefix: const Icon(FLucideIcons.refreshCw, size: 18),
-        child: const Text('Retry'),
+        child: Text(l10n.commonRetry),
       ),
     );
   }
@@ -229,7 +230,10 @@ class _UpcomingScheduleCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                schedule.formattedDate,
+                                formatUtcDate(
+                                  schedule.scheduledDate,
+                                  l10n: context.l10n,
+                                ),
                                 style: AppTheme.monoTextStyle(
                                   context,
                                   fontSize: 12,
@@ -272,7 +276,10 @@ class _UpcomingScheduleCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '$eligibleCount eligible children • $dosesCount doses',
+                    context.l10n.homeScheduleEligibleAndDoses(
+                      eligibleCount,
+                      dosesCount,
+                    ),
                     style: typography.body.xs2.copyWith(
                       color: tokens.tealDeep,
                       fontWeight: FontWeight.w600,

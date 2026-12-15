@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/facility.dart';
 
 /// Dropdown selector for active Posyandu Facilities in schedules filter bar.
@@ -21,6 +22,7 @@ class PosyanduFacilityDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return facilitiesAsync.when(
       data: (facilities) {
         // Ensure selected value is present in items to avoid stale selection.
@@ -38,21 +40,21 @@ class PosyanduFacilityDropdown extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 240),
           child: FSelect<String?>.rich(
             key: const Key('schedules_filter_facility_dropdown'),
-            hint: 'All Facilities',
+            hint: l10n.schedulesAllFacilities,
             control: FSelectControl.lifted(
               value: effectiveValue,
               onChange: onChanged,
             ),
             format: (value) {
-              if (value == null) return 'All Facilities';
+              if (value == null) return l10n.schedulesAllFacilities;
               for (final f in facilities) {
                 if (f.id == value) return f.name;
               }
-              return 'All Facilities';
+              return l10n.schedulesAllFacilities;
             },
             children: [
-              const FSelectItem<String?>(
-                title: Text('All Facilities'),
+              FSelectItem<String?>(
+                title: Text(l10n.schedulesAllFacilities),
                 value: null,
               ),
               for (final f in facilities)
@@ -71,7 +73,7 @@ class PosyanduFacilityDropdown extends StatelessWidget {
         size: FButtonSizeVariant.sm,
         onPress: onRetry,
         prefix: const Icon(FLucideIcons.refreshCw, size: 16),
-        child: const Text('Retry facilities'),
+        child: Text(l10n.schedulesRetryFacilities),
       ),
     );
   }

@@ -239,7 +239,9 @@ void main() {
         expect(find.byType(UpcomingSchedulesPreviewCard), findsOneWidget);
         expect(find.text('Failed to load schedules'), findsOneWidget);
         expect(
-          find.text('Posyandu schedule service unreachable'),
+          find.text(
+            'No internet connection. Please check your network and try again.',
+          ),
           findsOneWidget,
         );
         expect(

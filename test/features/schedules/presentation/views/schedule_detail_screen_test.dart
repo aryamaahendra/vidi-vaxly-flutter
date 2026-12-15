@@ -331,7 +331,10 @@ void main() {
       await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
       await tester.pumpAndSettle();
 
-      expect(find.text('Schedule not found'), findsOneWidget);
+      expect(
+        find.text('The requested record could not be found.'),
+        findsOneWidget,
+      );
       expect(find.widgetWithText(FButton, 'Retry'), findsOneWidget);
 
       // Tap retry after restoring success

@@ -57,6 +57,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonLanguage => 'Bahasa';
 
   @override
+  String get commonViewAll => 'Lihat Semua';
+
+  @override
+  String get commonClearFilters => 'Hapus Filter';
+
+  @override
+  String get commonClearSearch => 'Hapus pencarian';
+
+  @override
+  String get cannotRecordVisitNoFacilities =>
+      'Tidak dapat mencatat kunjungan: akun staf memiliki 0 fasilitas yang ditugaskan.';
+
+  @override
   String get splashConnectionFailed => 'Koneksi Gagal';
 
   @override
@@ -550,4 +563,405 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get datePickerClearDate => 'Hapus tanggal';
+
+  @override
+  String homeUserGreeting(String name) {
+    return 'Hai, $name';
+  }
+
+  @override
+  String get homeRefreshDashboardTooltip => 'Muat Ulang Beranda';
+
+  @override
+  String get homeDefaultStaffName => 'Petugas Lapangan';
+
+  @override
+  String get homeRoleAdmin => 'Admin';
+
+  @override
+  String get homeRoleStaff => 'Staf';
+
+  @override
+  String get homeRoleGuardian => 'Wali';
+
+  @override
+  String get homeNoFacilityAssigned => 'Belum ada fasilitas';
+
+  @override
+  String homeFacilitiesCount(int count) {
+    return '$count Fasilitas';
+  }
+
+  @override
+  String get homeNoFacilitiesMessage =>
+      'Belum ada fasilitas yang ditugaskan. Hubungi administrator untuk menugaskan fasilitas ke akun Anda.';
+
+  @override
+  String get homeKpiTotalChildren => 'Total Anak';
+
+  @override
+  String get homeKpiOverdueChildren => 'Anak Terlambat';
+
+  @override
+  String get homeKpiAssignedFacilities => 'Fasilitas Ditugaskan';
+
+  @override
+  String get homeQuickActionScan => 'Pindai Kartu KMS';
+
+  @override
+  String get homeQuickActionRegisterChild => 'Daftar Anak';
+
+  @override
+  String get homeSyncErrorBadge => 'GALAT SINKRON';
+
+  @override
+  String get homeErrorTitle => 'Gagal memuat dasbor lapangan';
+
+  @override
+  String get homeErrorHint => 'Periksa koneksi lalu coba lagi.';
+
+  @override
+  String get homeRecentChildrenTitle => 'Anak Terbaru';
+
+  @override
+  String get homeRecentChildrenEmptyTitle => 'Belum Ada Anak Terdaftar';
+
+  @override
+  String get homeRecentChildrenEmptyMessage =>
+      'Ketuk \"Daftar Anak\" untuk mendaftarkan anak ke program imunisasi.';
+
+  @override
+  String get homeTopOverdueTitle => 'Anak Terlambat Teratas';
+
+  @override
+  String get homeTopOverdueEmptyTitle => 'Semua Imunisasi Sesuai Jadwal!';
+
+  @override
+  String get homeTopOverdueEmptyMessage =>
+      'Tidak ada anak di wilayah kerja Anda yang terlambat imunisasi saat ini.';
+
+  @override
+  String get homeUpcomingSchedulesTitle => 'Jadwal Posyandu Akan Datang';
+
+  @override
+  String get homeUpcomingSchedulesEmptyTitle => 'Tidak Ada Jadwal Akan Datang';
+
+  @override
+  String get homeUpcomingSchedulesEmptyMessage =>
+      'Tidak ada sesi Posyandu aktif atau terencana yang dijadwalkan.';
+
+  @override
+  String get homeUpcomingSchedulesErrorTitle => 'Gagal memuat jadwal';
+
+  @override
+  String homeScheduleEligibleAndDoses(int eligibleCount, int dosesCount) {
+    return '$eligibleCount anak sasaran • $dosesCount dosis';
+  }
+
+  @override
+  String get connectivitySwitchOfflineTitle => 'Beralih ke Mode Luring?';
+
+  @override
+  String get connectivitySwitchOfflineMessage =>
+      'Sinkronisasi otomatis akan dijeda, dan kunjungan atau perubahan baru akan disimpan secara lokal di perangkat ini hingga Anda kembali daring.';
+
+  @override
+  String get connectivityWorkOffline => 'Kerja Luring';
+
+  @override
+  String get connectivityGoOnline => 'Kembali Daring';
+
+  @override
+  String get connectivityOnline => 'Daring';
+
+  @override
+  String get connectivityOfflineAuto => 'Luring (Tanpa Sinyal)';
+
+  @override
+  String get connectivityOfflineManual => 'Mode Luring';
+
+  @override
+  String get connectivityOfflineSession => 'Sesi Luring';
+
+  @override
+  String get connectivityViewingCachedData => 'Menampilkan data tembolok';
+
+  @override
+  String connectivityPendingCount(int count) {
+    return '$count tertunda';
+  }
+
+  @override
+  String get connectivityLastSynced => 'Terakhir sinkron ';
+
+  @override
+  String get connectivityAllChangesSynced => 'Semua perubahan tersinkronisasi';
+
+  @override
+  String get connectivityChangesSavedLocally =>
+      'Perubahan disimpan secara lokal';
+
+  @override
+  String get connectivitySyncing => 'Menyinkronkan...';
+
+  @override
+  String get connectivitySyncNow => 'Sinkronkan Sekarang';
+
+  @override
+  String get connectivitySyncQueue => 'Sinkron & Konflik';
+
+  @override
+  String connectivitySyncQueueWithConflicts(int count) {
+    return 'Sinkron & Konflik ($count konflik)';
+  }
+
+  @override
+  String get connectivityOpenSyncQueue => 'Buka antrean Sinkron & Konflik';
+
+  @override
+  String connectivityOpenSyncQueueWithConflicts(int count) {
+    return 'Buka antrean Sinkron & Konflik ($count konflik)';
+  }
+
+  @override
+  String get schedulesTitle => 'Jadwal Posyandu';
+
+  @override
+  String get schedulesSearchHint => 'Cari fasilitas, wilayah, atau staf...';
+
+  @override
+  String get schedulesFilterMySchedules => 'Jadwal Saya';
+
+  @override
+  String get schedulesEmptyTitle => 'Tidak ada Jadwal Posyandu ditemukan';
+
+  @override
+  String get schedulesEmptyMessage =>
+      'Coba sesuaikan pencarian atau filter Anda.';
+
+  @override
+  String get schedulesColDateTime => 'Tanggal & Waktu';
+
+  @override
+  String get schedulesColFacilityWilayah => 'Fasilitas / Wilayah';
+
+  @override
+  String get schedulesColStatus => 'Status';
+
+  @override
+  String get schedulesColAssignedStaff => 'Staf Ditugaskan';
+
+  @override
+  String get schedulesColAttendance => 'Kehadiran';
+
+  @override
+  String get schedulesAllFacilities => 'Semua Fasilitas';
+
+  @override
+  String get schedulesRetryFacilities => 'Muat ulang fasilitas';
+
+  @override
+  String schedulesStaffLabel(String names) {
+    return 'Staf: $names';
+  }
+
+  @override
+  String schedulesAttendanceValue(int served, int eligible) {
+    return 'Kehadiran: $served/$eligible';
+  }
+
+  @override
+  String schedulesDosesValue(int count) {
+    return 'Dosis: $count';
+  }
+
+  @override
+  String schedulesPaginationTotal(int count) {
+    return 'Total: $count jadwal';
+  }
+
+  @override
+  String schedulesPaginationPageOf(int current, int total) {
+    return 'Halaman $current dari $total';
+  }
+
+  @override
+  String get scheduleDetailTitle => 'Detail Jadwal Posyandu';
+
+  @override
+  String get scheduleDetailChildrenServed => 'Anak Terlayani';
+
+  @override
+  String get scheduleDetailTotalDoses => 'Total Dosis';
+
+  @override
+  String get scheduleStaffConflictTitle => 'Konflik Jadwal Staf Terdeteksi';
+
+  @override
+  String scheduleStaffConflictItem(
+    String staffName,
+    String facilityName,
+    String time,
+  ) {
+    return '$staffName juga ditugaskan di $facilityName ($time)';
+  }
+
+  @override
+  String get scheduleVaccineSummaryTitle => 'Persiapan Vaksin Rantai Dingin';
+
+  @override
+  String get scheduleVaccineSummaryEmpty =>
+      'Tidak ada persiapan dosis vaksin yang diperlukan untuk sesi ini.';
+
+  @override
+  String scheduleVaccineSuggested(int count) {
+    return 'Disarankan: $count';
+  }
+
+  @override
+  String scheduleVaccinePending(int count) {
+    return 'Menunggu: $count';
+  }
+
+  @override
+  String scheduleVaccineDone(int count) {
+    return 'Selesai: $count';
+  }
+
+  @override
+  String get scheduleEligibleChildrenTitle => 'Daftar Anak Sasaran';
+
+  @override
+  String get scheduleEligibleSearchHint =>
+      'Cari nama anak atau No. Rekam Medis...';
+
+  @override
+  String get scheduleEligibleEmpty =>
+      'Tidak ada anak sasaran yang terdaftar untuk Jadwal Posyandu ini.';
+
+  @override
+  String get scheduleEligibleEmptyFiltered =>
+      'Tidak ada anak yang cocok dengan pencarian atau filter status aktif.';
+
+  @override
+  String get scheduleEligibleColChildNameId => 'Nama Anak & ID';
+
+  @override
+  String get scheduleEligibleColSuggestedDoses => 'Dosis Disarankan';
+
+  @override
+  String scheduleEligibleDob(String dob) {
+    return 'Tgl Lahir: $dob';
+  }
+
+  @override
+  String scheduleEligibleCompactMeta(String age, String dob, String sex) {
+    return 'Usia: $age (Tgl Lahir: $dob) • JK: $sex';
+  }
+
+  @override
+  String scheduleEligibleGuardianPrefix(String info) {
+    return 'Wali: $info';
+  }
+
+  @override
+  String get scheduleDoseDone => 'Selesai';
+
+  @override
+  String get scheduleDoseDueToday => 'Jatuh Tempo Hari Ini';
+
+  @override
+  String scheduleDoseDueTooltip(String date) {
+    return 'Jatuh Tempo: $date';
+  }
+
+  @override
+  String scheduleDoseAdministeredTooltip(String date) {
+    return 'Diberikan: $date';
+  }
+
+  @override
+  String get overdueTitle => 'Penjangkauan Terlambat';
+
+  @override
+  String overdueTotalCount(int count) {
+    return '$count Terlambat';
+  }
+
+  @override
+  String get overdueNoFacilitiesMessage =>
+      'Akun staf Anda memiliki 0 fasilitas yang ditugaskan. Pencatatan kunjungan saat ini dibatasi.';
+
+  @override
+  String get overdueSearchHint => 'Cari nama anak atau No. RM...';
+
+  @override
+  String get overdueToggleFiltersTooltip =>
+      'Tampilkan/sembunyikan filter penjangkauan';
+
+  @override
+  String get overdueRangeShortUnder1Month => '< 1 Bln';
+
+  @override
+  String get overdueRangeShort1To3Months => '1–3 Bln';
+
+  @override
+  String get overdueRangeShortOver3Months => '> 3 Bln';
+
+  @override
+  String get overdueFilterSex => 'Jenis Kelamin';
+
+  @override
+  String get overdueFilterVaccine => 'Vaksin';
+
+  @override
+  String get overdueFilterAllVaccines => 'Semua Vaksin';
+
+  @override
+  String get overdueFilterFacility => 'Fasilitas';
+
+  @override
+  String get overdueFilterAllAssigned => 'Semua Ditugaskan';
+
+  @override
+  String get overdueFilterEvaluationDate => 'Tanggal Evaluasi';
+
+  @override
+  String get overdueFilterWilayah => 'Wilayah';
+
+  @override
+  String get overdueColChildNameMrid => 'Nama Anak / No. RM';
+
+  @override
+  String get overdueColAgeSex => 'Usia / JK';
+
+  @override
+  String get overdueColWilayahFacility => 'Wilayah / Fasilitas';
+
+  @override
+  String get overdueColOverdueDoses => 'Dosis Terlambat';
+
+  @override
+  String get overdueColPrimaryGuardian => 'Wali Utama';
+
+  @override
+  String get overdueColAction => 'Aksi';
+
+  @override
+  String get overdueEmptyFilteredTitle => 'Tidak ada hasil untuk filter aktif';
+
+  @override
+  String get overdueEmptyFilteredMessage =>
+      'Hapus atau perluas filter penjangkauan untuk melihat anak yang terlambat.';
+
+  @override
+  String get overdueEmptyInScopeTitle =>
+      'Tidak ada anak terlambat di wilayah kerja';
+
+  @override
+  String get overdueEmptyInScopeMessage =>
+      'Semua anak di wilayah kerja Anda sudah sesuai jadwal.';
+
+  @override
+  String get overdueErrorTitle => 'Gagal memuat daftar terlambat';
 }

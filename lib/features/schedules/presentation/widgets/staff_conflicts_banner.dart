@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/schedule_staff_conflict.dart';
 
 /// Conditional warning callout when staff members are double booked.
@@ -17,6 +18,7 @@ class StaffConflictsBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -53,7 +55,7 @@ class StaffConflictsBanner extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Staff Scheduling Conflict Detected',
+                  l10n.scheduleStaffConflictTitle,
                   style: AppTheme.displayTextStyle(
                     context,
                     fontSize: 15,
@@ -75,7 +77,11 @@ class StaffConflictsBanner extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${conflict.staffName} is also assigned to ${conflict.conflictingFacilityName} (${conflict.formattedConflictTime})',
+                          l10n.scheduleStaffConflictItem(
+                            conflict.staffName,
+                            conflict.conflictingFacilityName,
+                            conflict.formattedConflictTime,
+                          ),
                           style: typography.body.sm.copyWith(
                             color: tokens.crimson,
                             fontWeight: FontWeight.w600,

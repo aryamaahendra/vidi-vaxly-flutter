@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/schedule_vaccine_summary.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
@@ -13,6 +14,7 @@ class VaccineSummarySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -27,7 +29,7 @@ class VaccineSummarySection extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Cold-Chain Vaccine Preparation',
+                  l10n.scheduleVaccineSummaryTitle,
                   style: AppTheme.displayTextStyle(context, fontSize: 16),
                 ),
               ),
@@ -38,7 +40,7 @@ class VaccineSummarySection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                'No vaccine dose preparation required for this session.',
+                l10n.scheduleVaccineSummaryEmpty,
                 style: typography.body.sm.copyWith(color: tokens.inkMuted),
               ),
             )
@@ -58,7 +60,7 @@ class VaccineSummarySection extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Suggested: ${vac.totalSuggestedDoses}',
+                      l10n.scheduleVaccineSuggested(vac.totalSuggestedDoses),
                       style: AppTheme.monoTextStyle(
                         context,
                         fontSize: 12,
@@ -66,7 +68,7 @@ class VaccineSummarySection extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Pending: ${vac.pendingDoses}',
+                      l10n.scheduleVaccinePending(vac.pendingDoses),
                       style: AppTheme.monoTextStyle(
                         context,
                         fontSize: 12,
@@ -75,7 +77,7 @@ class VaccineSummarySection extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Done: ${vac.administeredDoses}',
+                      l10n.scheduleVaccineDone(vac.administeredDoses),
                       style: AppTheme.monoTextStyle(
                         context,
                         fontSize: 12,

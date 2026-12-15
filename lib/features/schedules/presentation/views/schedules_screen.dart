@@ -4,8 +4,10 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/app_choice_chip.dart';
 import '../../../../shared/widgets/app_filter_chip.dart';
@@ -48,6 +50,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final filter = ref.watch(schedulesFilterProvider);
@@ -68,7 +71,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
       child: FScaffold(
         childPad: false,
         header: FHeader.nested(
-          title: const Text('Posyandu Schedules'),
+          title: Text(l10n.schedulesTitle),
           prefixes: [
             FHeaderAction.back(
               key: const Key('schedules_back_button'),
@@ -101,7 +104,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                   control: FTextFieldControl.managed(
                     controller: _searchController,
                   ),
-                  hint: 'Search facility, wilayah, or staff...',
+                  hint: l10n.schedulesSearchHint,
                   prefixBuilder: (context, style, states) => const Padding(
                     padding: EdgeInsets.only(left: 12),
                     child: Icon(FLucideIcons.search, size: 18),
@@ -135,7 +138,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                     AppFilterChip(
                       key: const Key('filter_my_schedules_chip'),
                       selected: filter.mySchedules ?? false,
-                      label: 'My Schedules',
+                      label: l10n.schedulesFilterMySchedules,
                       onSelected: (selected) =>
                           filterNotifier.setMySchedules(selected),
                     ),
@@ -143,7 +146,9 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                       key: const Key('filter_status_all_chip'),
                       selected:
                           filter.status == PosyanduScheduleQueryStatus.all,
-                      label: 'All',
+                      label: PosyanduScheduleQueryStatus.all.localizedLabel(
+                        l10n,
+                      ),
                       onSelected: () => filterNotifier.setStatus(
                         PosyanduScheduleQueryStatus.all,
                       ),
@@ -152,7 +157,9 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                       key: const Key('filter_status_today_chip'),
                       selected:
                           filter.status == PosyanduScheduleQueryStatus.today,
-                      label: 'Today',
+                      label: PosyanduScheduleQueryStatus.today.localizedLabel(
+                        l10n,
+                      ),
                       onSelected: () => filterNotifier.setStatus(
                         PosyanduScheduleQueryStatus.today,
                       ),
@@ -161,7 +168,8 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                       key: const Key('filter_status_upcoming_chip'),
                       selected:
                           filter.status == PosyanduScheduleQueryStatus.upcoming,
-                      label: 'Upcoming',
+                      label: PosyanduScheduleQueryStatus.upcoming
+                          .localizedLabel(l10n),
                       onSelected: () => filterNotifier.setStatus(
                         PosyanduScheduleQueryStatus.upcoming,
                       ),
@@ -171,7 +179,8 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                       selected:
                           filter.status ==
                           PosyanduScheduleQueryStatus.completed,
-                      label: 'Completed',
+                      label: PosyanduScheduleQueryStatus.completed
+                          .localizedLabel(l10n),
                       onSelected: () => filterNotifier.setStatus(
                         PosyanduScheduleQueryStatus.completed,
                       ),
@@ -194,7 +203,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                           _searchController.clear();
                           filterNotifier.reset();
                         },
-                        child: const Text('Clear Filters'),
+                        child: Text(l10n.commonClearFilters),
                       ),
                   ],
                 ),
@@ -224,9 +233,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            error is AppException
-                                ? error.message
-                                : 'Failed to load schedules. Please try again.',
+                            localizeError(error, l10n),
                             textAlign: TextAlign.center,
                             style: typography.body.sm.copyWith(
                               color: tokens.crimson,
@@ -241,7 +248,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                               FLucideIcons.refreshCw,
                               size: 18,
                             ),
-                            child: const Text('Retry'),
+                            child: Text(l10n.commonRetry),
                           ),
                         ],
                       ),
@@ -263,7 +270,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'No Posyandu Schedules found',
+                                l10n.schedulesEmptyTitle,
                                 style: AppTheme.displayTextStyle(
                                   context,
                                   fontSize: 18,
@@ -271,7 +278,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Try adjusting your search or filters.',
+                                l10n.schedulesEmptyMessage,
                                 style: typography.body.sm.copyWith(
                                   color: tokens.inkMuted,
                                 ),
@@ -330,7 +337,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                             Expanded(
                                               flex: 3,
                                               child: Text(
-                                                'Date & Time',
+                                                l10n.schedulesColDateTime,
                                                 style: typography.body.sm
                                                     .copyWith(
                                                       fontWeight:
@@ -341,7 +348,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                             Expanded(
                                               flex: 3,
                                               child: Text(
-                                                'Facility / Wilayah',
+                                                l10n.schedulesColFacilityWilayah,
                                                 style: typography.body.sm
                                                     .copyWith(
                                                       fontWeight:
@@ -350,9 +357,9 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                               ),
                                             ),
                                             SizedBox(
-                                              width: 100,
+                                              width: 156,
                                               child: Text(
-                                                'Status',
+                                                l10n.schedulesColStatus,
                                                 style: typography.body.sm
                                                     .copyWith(
                                                       fontWeight:
@@ -363,7 +370,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                             Expanded(
                                               flex: 3,
                                               child: Text(
-                                                'Assigned Staff',
+                                                l10n.schedulesColAssignedStaff,
                                                 style: typography.body.sm
                                                     .copyWith(
                                                       fontWeight:
@@ -374,7 +381,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                             Expanded(
                                               flex: 2,
                                               child: Text(
-                                                'Attendance',
+                                                l10n.schedulesColAttendance,
                                                 style: typography.body.sm
                                                     .copyWith(
                                                       fontWeight:
@@ -385,7 +392,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                             Expanded(
                                               flex: 2,
                                               child: Text(
-                                                'Doses',
+                                                l10n.childCardDoses,
                                                 style: typography.body.sm
                                                     .copyWith(
                                                       fontWeight:

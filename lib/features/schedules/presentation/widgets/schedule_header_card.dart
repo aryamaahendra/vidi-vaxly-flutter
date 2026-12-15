@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/posyandu_schedule_detail.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
@@ -14,6 +16,7 @@ class ScheduleHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -80,7 +83,7 @@ class ScheduleHeaderCard extends StatelessWidget {
                   Icon(FLucideIcons.calendar, size: 18, color: tokens.primary),
                   const SizedBox(width: 8),
                   Text(
-                    detail.formattedDate,
+                    formatUtcDate(detail.scheduledDate, l10n: l10n),
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 13,
@@ -118,7 +121,7 @@ class ScheduleHeaderCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Staff: ${detail.assignedStaffNames}',
+                  l10n.schedulesStaffLabel(detail.assignedStaffNames),
                   style: typography.body.sm,
                 ),
               ),
@@ -157,13 +160,13 @@ class ScheduleHeaderCard extends StatelessWidget {
             alignment: WrapAlignment.spaceAround,
             children: [
               _ProgressMetric(
-                label: 'Children Served',
+                label: l10n.scheduleDetailChildrenServed,
                 value:
                     '${detail.servedChildrenCount} / ${detail.eligibleChildrenCount}',
                 icon: FLucideIcons.userCheck,
               ),
               _ProgressMetric(
-                label: 'Total Doses',
+                label: l10n.scheduleDetailTotalDoses,
                 value: '${detail.totalSuggestedDoses}',
                 icon: FLucideIcons.syringe,
               ),

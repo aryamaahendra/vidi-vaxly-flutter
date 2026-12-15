@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
@@ -15,9 +16,10 @@ class ScheduleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
-    final dateString = schedule.formattedDate;
+    final dateString = formatUtcDate(schedule.scheduledDate, l10n: l10n);
     final timeString = schedule.formattedTime;
     final staffNames = schedule.assignedStaffNames;
 
@@ -110,7 +112,7 @@ class ScheduleCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Staff: $staffNames',
+                      l10n.schedulesStaffLabel(staffNames),
                       style: typography.body.xs.copyWith(
                         color: tokens.inkMuted,
                       ),
@@ -135,7 +137,10 @@ class ScheduleCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(tokens.badgeRadius),
                   ),
                   child: Text(
-                    'Attendance: ${schedule.servedChildrenCount}/${schedule.eligibleChildrenCount}',
+                    l10n.schedulesAttendanceValue(
+                      schedule.servedChildrenCount,
+                      schedule.eligibleChildrenCount,
+                    ),
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 12,
@@ -154,7 +159,7 @@ class ScheduleCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(tokens.badgeRadius),
                   ),
                   child: Text(
-                    'Doses: ${schedule.totalSuggestedDoses}',
+                    l10n.schedulesDosesValue(schedule.totalSuggestedDoses),
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 12,

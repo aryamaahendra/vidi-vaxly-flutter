@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/sync/offline_read_helper.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_state.dart';
@@ -50,12 +51,12 @@ class HomeConnectivityCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Switch to Offline Mode?',
+                    ctx.l10n.connectivitySwitchOfflineTitle,
                     style: dialogStyle.titleTextStyle,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Automatic syncing will pause, and new visits or changes will be saved locally on this device until you go back online.',
+                    ctx.l10n.connectivitySwitchOfflineMessage,
                     style: dialogStyle.bodyTextStyle,
                   ),
                   const SizedBox(height: 20),
@@ -65,13 +66,13 @@ class HomeConnectivityCard extends ConsumerWidget {
                         child: FButton.raw(
                           variant: .outline,
                           onPress: () => Navigator.of(ctx).pop(false),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
                             ),
                             child: Text(
-                              'Cancel',
+                              ctx.l10n.commonCancel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
@@ -85,13 +86,13 @@ class HomeConnectivityCard extends ConsumerWidget {
                           key: const Key('confirm_work_offline_button'),
                           variant: .destructive,
                           onPress: () => Navigator.of(ctx).pop(true),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
                             ),
                             child: Text(
-                              'Work Offline',
+                              ctx.l10n.connectivityWorkOffline,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
@@ -203,7 +204,6 @@ class _ConnectivityCardData {
   final bool servingCached;
   final String? cachedTimestamp;
 
-  String get toggleLabel => isManualOffline ? 'Go Online' : 'Work Offline';
   bool get hasSecondaryMeta => isOfflineSession || servingCached;
 
   static String _formatHm(DateTime dt) =>
@@ -217,24 +217,25 @@ class _ConnectivityCardData {
     required bool servingCached,
     required DateTime? cachedFetchedAt,
   }) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
     final (label, icon, iconBg, iconFg, cardBg) = switch (connectivity.mode) {
       ConnectivityMode.online => (
-        'Online',
+        l10n.connectivityOnline,
         FLucideIcons.wifi,
         tokens.primarySoft,
         tokens.tealDeep,
         tokens.surface,
       ),
       ConnectivityMode.offlineAuto => (
-        'Offline (No Signal)',
+        l10n.connectivityOfflineAuto,
         FLucideIcons.wifiOff,
         tokens.warnIconBg,
         tokens.warnText,
         tokens.ochreSoft,
       ),
       ConnectivityMode.offlineManual => (
-        'Offline Mode',
+        l10n.connectivityOfflineManual,
         FLucideIcons.cloudOff,
         tokens.dangerIconBg,
         tokens.crimson,
@@ -324,11 +325,13 @@ class _StatusHeader extends StatelessWidget {
                     style: typography.body.xs.copyWith(color: tokens.inkMuted),
                     children: [
                       if (data.isOfflineSession)
-                        const TextSpan(text: 'Offline Session'),
+                        TextSpan(text: context.l10n.connectivityOfflineSession),
                       if (data.isOfflineSession && data.servingCached)
                         const TextSpan(text: ' · '),
                       if (data.servingCached)
-                        const TextSpan(text: 'Viewing cached data'),
+                        TextSpan(
+                          text: context.l10n.connectivityViewingCachedData,
+                        ),
                       if (data.servingCached && data.cachedTimestamp != null)
                         TextSpan(
                           text: ' (${data.cachedTimestamp})',
@@ -369,7 +372,7 @@ class _PendingBadge extends StatelessWidget {
         border: Border.all(color: tokens.borderColor, width: 1.25),
       ),
       child: Text(
-        '$count pending',
+        context.l10n.connectivityPendingCount(count),
         style: AppTheme.monoTextStyle(
           context,
           fontSize: 11,
@@ -396,7 +399,7 @@ class _SyncSubtitle extends StatelessWidget {
         TextSpan(
           style: typography.body.xs.copyWith(color: tokens.inkMuted),
           children: [
-            const TextSpan(text: 'Last synced '),
+            TextSpan(text: context.l10n.connectivityLastSynced),
             TextSpan(
               text: data.syncedTimestamp,
               style: AppTheme.monoTextStyle(
@@ -414,8 +417,8 @@ class _SyncSubtitle extends StatelessWidget {
     }
 
     final fallback = data.isOnline
-        ? 'All changes synced'
-        : 'Changes saved locally';
+        ? context.l10n.connectivityAllChangesSynced
+        : context.l10n.connectivityChangesSavedLocally;
 
     return Text(
       fallback,
@@ -441,12 +444,15 @@ class _ActionControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
 
     final toggleButton = _CardActionButton(
       key: const Key('work_offline_toggle'),
       icon: data.isManualOffline ? FLucideIcons.wifi : FLucideIcons.cloudOff,
-      label: data.toggleLabel,
+      label: data.isManualOffline
+          ? l10n.connectivityGoOnline
+          : l10n.connectivityWorkOffline,
       backgroundColor: data.isManualOffline ? tokens.surface : tokens.coralSoft,
       foregroundColor: data.isManualOffline ? tokens.tealDeep : tokens.crimson,
       onPress: onToggleOffline,
@@ -455,7 +461,9 @@ class _ActionControls extends StatelessWidget {
     final syncButton = _CardActionButton(
       key: const Key('sync_now_button'),
       icon: FLucideIcons.refreshCw,
-      label: data.isSyncing ? 'Syncing...' : 'Sync Now',
+      label: data.isSyncing
+          ? l10n.connectivitySyncing
+          : l10n.connectivitySyncNow,
       backgroundColor: data.isOnline && !data.isSyncing
           ? tokens.primarySoft
           : tokens.surface,
@@ -465,16 +473,16 @@ class _ActionControls extends StatelessWidget {
 
     final conflictCount = data.conflictCount;
     final tooltipText = conflictCount > 0
-        ? 'Sync & Conflicts ($conflictCount conflicts)'
-        : 'Sync & Conflicts';
+        ? l10n.connectivitySyncQueueWithConflicts(conflictCount)
+        : l10n.connectivitySyncQueue;
 
     final queueButton = FTooltip(
       tipBuilder: (context, _) => Text(tooltipText),
       child: Semantics(
         button: true,
         label: conflictCount > 0
-            ? 'Open Sync & Conflicts queue ($conflictCount conflicts)'
-            : 'Open Sync & Conflicts queue',
+            ? l10n.connectivityOpenSyncQueueWithConflicts(conflictCount)
+            : l10n.connectivityOpenSyncQueue,
         child: FTappable(
           key: const Key('sync_queue_button'),
           onPress: onOpenSyncQueue,

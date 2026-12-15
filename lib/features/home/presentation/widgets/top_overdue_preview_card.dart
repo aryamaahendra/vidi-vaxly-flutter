@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/widgets/overdue_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
@@ -28,6 +29,7 @@ class TopOverduePreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -41,7 +43,7 @@ class TopOverduePreviewCard extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Top Overdue Children',
+                l10n.homeTopOverdueTitle,
                 style: AppTheme.displayTextStyle(context, fontSize: 16),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -55,7 +57,7 @@ class TopOverduePreviewCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'View All',
+                    l10n.commonViewAll,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.displayTextStyle(
@@ -101,6 +103,7 @@ class TopOverduePreviewCard extends StatelessWidget {
   }
 
   Widget _buildEmptyState(BuildContext context, FTypography typography) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
 
     return Container(
@@ -118,7 +121,7 @@ class TopOverduePreviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'All Immunizations Up to Date!',
+            l10n.homeTopOverdueEmptyTitle,
             style: AppTheme.displayTextStyle(
               context,
               fontSize: 15,
@@ -128,7 +131,7 @@ class TopOverduePreviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'No children in your catchment area are currently overdue for vaccinations.',
+            l10n.homeTopOverdueEmptyMessage,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),

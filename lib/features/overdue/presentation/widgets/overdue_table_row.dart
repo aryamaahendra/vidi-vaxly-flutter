@@ -3,7 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../shared/models/child_guardian.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/widgets/initials_avatar.dart';
 
@@ -20,33 +22,11 @@ class OverdueTableRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onRecordVisit;
 
-  String _formatAge(DateTime dob) {
-    final now = DateTime.now();
-    int months = (now.year - dob.year) * 12 + now.month - dob.month;
-    if (now.day < dob.day) months--;
-    if (months < 0) months = 0;
-
-    final years = months ~/ 12;
-    final remainingMonths = months % 12;
-
-    if (years == 0) {
-      return '$remainingMonths mo';
-    } else if (remainingMonths == 0) {
-      return '$years yr';
-    } else {
-      return '$years yr $remainingMonths mo';
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  }
-
   void _copyPhoneNumber(BuildContext context, String phone) {
     Clipboard.setData(ClipboardData(text: phone));
     showFToast(
       context: context,
-      title: Text('Copied $phone to clipboard'),
+      title: Text(context.l10n.overdueCardCopiedPhone(phone)),
       icon: const Icon(FLucideIcons.check),
       duration: const Duration(seconds: 2),
     );
@@ -54,6 +34,7 @@ class OverdueTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = context.theme;
     final tokens = context.visualTokens;
     final clinicalColors = theme.extension<ClinicalStatusColors>();
@@ -117,7 +98,7 @@ class OverdueTableRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    _formatAge(child.dateOfBirth),
+                    formatChildAge(child.dateOfBirth, l10n: l10n),
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 12,
@@ -126,7 +107,7 @@ class OverdueTableRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    child.sex == ChildSex.male ? 'Male' : 'Female',
+                    child.sex.localizedLabel(l10n),
                     style: theme.typography.body.xs.copyWith(
                       color: tokens.inkMuted,
                     ),
@@ -183,7 +164,7 @@ class OverdueTableRow extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            '${dose.vaccineName} ${dose.doseNumber} (${_formatDate(dose.dueDate)})',
+                            '${dose.vaccineName} ${dose.doseNumber} (${formatUtcDate(dose.dueDate, l10n: l10n)})',
                             style: AppTheme.monoTextStyle(
                               context,
                               fontSize: 10,
@@ -206,7 +187,7 @@ class OverdueTableRow extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${primaryGuardian.name}${primaryGuardian.relationship != null ? ' (${primaryGuardian.relationship})' : ''}',
+                          '${primaryGuardian.name}${primaryGuardian.relationship != null ? ' (${localizeGuardianRelationship(primaryGuardian.relationship!, l10n)})' : ''}',
                           style: theme.typography.body.xs.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
@@ -280,7 +261,7 @@ class OverdueTableRow extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    '${child.daysOverdue}d overdue',
+                    formatOverdueDuration(child.daysOverdue, l10n: l10n),
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.monoTextStyle(
                       context,
@@ -302,11 +283,11 @@ class OverdueTableRow extends StatelessWidget {
                 size: FButtonSizeVariant.sm,
                 prefix: const Icon(FLucideIcons.filePlus2, size: 16),
                 onPress: onRecordVisit,
-                child: const Flexible(
+                child: Flexible(
                   child: Text(
-                    'Record Visit',
+                    l10n.overdueCardRecordVisit,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               ),

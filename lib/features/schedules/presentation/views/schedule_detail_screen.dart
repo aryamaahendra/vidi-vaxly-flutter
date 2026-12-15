@@ -4,7 +4,8 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
-import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/schedules_providers.dart';
 import '../widgets/eligible_children_section.dart';
@@ -48,6 +49,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final detailAsync = ref.watch(scheduleDetailProvider(widget.scheduleId));
 
@@ -64,7 +66,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
       child: FScaffold(
         childPad: false,
         header: FHeader.nested(
-          title: const Text('Posyandu Schedule Detail'),
+          title: Text(l10n.scheduleDetailTitle),
           prefixes: [
             FHeaderAction.back(
               key: const Key('schedule_detail_back_button'),
@@ -84,9 +86,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
           child: detailAsync.when(
             loading: () => const Center(child: FCircularProgress()),
             error: (error, _) {
-              final message = error is AppException
-                  ? error.message
-                  : 'Failed to load Posyandu Schedule';
+              final message = localizeError(error, l10n);
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -112,7 +112,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                         onPress: () => ref.invalidate(
                           scheduleDetailProvider(widget.scheduleId),
                         ),
-                        child: const Text('Retry'),
+                        child: Text(l10n.commonRetry),
                       ),
                     ],
                   ),

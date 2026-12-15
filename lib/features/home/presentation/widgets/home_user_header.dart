@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/widgets/initials_avatar.dart';
 
@@ -24,9 +26,10 @@ class HomeUserHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
-    final info = _UserHeaderInfo.fromUser(user);
+    final info = _UserHeaderInfo.fromUser(user, l10n);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -51,7 +54,7 @@ class HomeUserHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Hi, ${info.name}',
+                          l10n.homeUserGreeting(info.name),
                           style: AppTheme.displayTextStyle(
                             context,
                             fontSize: 15,
@@ -80,7 +83,8 @@ class HomeUserHeader extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         FTooltip(
-          tipBuilder: (context, _) => const Text('Refresh Dashboard'),
+          tipBuilder: (context, _) =>
+              Text(context.l10n.homeRefreshDashboardTooltip),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: FButton.icon(
@@ -104,26 +108,26 @@ class _UserHeaderInfo {
     required this.facilityLabel,
   });
 
-  factory _UserHeaderInfo.fromUser(CurrentUser? user) {
+  factory _UserHeaderInfo.fromUser(CurrentUser? user, AppLocalizations l10n) {
     if (user == null) {
-      return const _UserHeaderInfo(
-        name: 'Field Staff',
+      return _UserHeaderInfo(
+        name: l10n.homeDefaultStaffName,
         seed: 'guest',
-        roleLabel: 'Staff',
-        facilityLabel: 'No facility assigned',
+        roleLabel: l10n.homeRoleStaff,
+        facilityLabel: l10n.homeNoFacilityAssigned,
       );
     }
 
     final roleLabel = switch (user.role) {
-      UserRole.admin => 'Admin',
-      UserRole.staff => 'Staff',
-      UserRole.guardian => 'Guardian',
+      UserRole.admin => l10n.homeRoleAdmin,
+      UserRole.staff => l10n.homeRoleStaff,
+      UserRole.guardian => l10n.homeRoleGuardian,
     };
 
     final facilityLabel = switch (user.facilities.length) {
-      0 => 'No facility assigned',
+      0 => l10n.homeNoFacilityAssigned,
       1 => user.facilities.first.name,
-      final count => '$count Facilities',
+      final count => l10n.homeFacilitiesCount(count),
     };
 
     return _UserHeaderInfo(

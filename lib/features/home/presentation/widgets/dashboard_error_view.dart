@@ -3,6 +3,8 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 
@@ -16,11 +18,6 @@ class DashboardErrorView extends StatelessWidget {
 
   final Object error;
   final VoidCallback onRetry;
-
-  String get _errorMessage => switch (error) {
-    AppException(:final message) => message,
-    _ => error.toString(),
-  };
 
   String _diagnosticCodeLabel() {
     if (error is AppException) {
@@ -38,6 +35,7 @@ class DashboardErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
 
@@ -85,7 +83,7 @@ class DashboardErrorView extends StatelessWidget {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                'SYNC ERROR',
+                                l10n.homeSyncErrorBadge,
                                 style: AppTheme.monoTextStyle(
                                   context,
                                   fontSize: typography.body.xs2.fontSize,
@@ -109,7 +107,7 @@ class DashboardErrorView extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Failed to load field dashboard',
+                    l10n.homeErrorTitle,
                     style: AppTheme.displayTextStyle(
                       context,
                       fontSize: typography.body.md.fontSize,
@@ -128,7 +126,7 @@ class DashboardErrorView extends StatelessWidget {
                       border: Border.all(color: tokens.borderColor),
                     ),
                     child: Text(
-                      _errorMessage,
+                      localizeError(error, l10n),
                       style: AppTheme.monoTextStyle(
                         context,
                         fontSize: typography.body.xs.fontSize,
@@ -141,7 +139,7 @@ class DashboardErrorView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Check connection and retry.',
+                          l10n.homeErrorHint,
                           style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
@@ -152,7 +150,7 @@ class DashboardErrorView extends StatelessWidget {
                         key: const Key('dashboard_retry_button'),
                         prefix: const Icon(FLucideIcons.refreshCw, size: 18),
                         onPress: onRetry,
-                        child: const Text('Retry'),
+                        child: Text(l10n.commonRetry),
                       ),
                     ],
                   ),

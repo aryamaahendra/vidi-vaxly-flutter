@@ -166,7 +166,7 @@ void main() {
           findsNothing,
           reason: 'Width $width should NOT render ScheduleCard',
         );
-        expect(find.text('Facility / Wilayah'), findsOneWidget);
+        expect(find.text('Facility / Region'), findsOneWidget);
       }
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
@@ -188,7 +188,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('schedules_error_state')), findsOneWidget);
-      expect(find.text('Connection timed out. Please retry.'), findsOneWidget);
+      expect(
+        find.text('Something went wrong. Please try again.'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('schedules_retry_button')), findsOneWidget);
 
       // Now fix failure and tap retry
@@ -240,7 +243,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Could not load schedule list. Please check network.'),
+        find.text('Something went wrong. Please try again.'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('schedules_retry_button')), findsOneWidget);

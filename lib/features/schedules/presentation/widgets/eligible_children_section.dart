@@ -4,12 +4,43 @@ import 'package:forui/forui.dart';
 import '../../../../shared/widgets/app_filter_chip.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
+import '../../../../core/utils/date_utils.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
+import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/eligible_child.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../providers/schedules_providers.dart';
+
+String _localizedGender(String? raw, AppLocalizations l10n) {
+  if (raw == null || raw.trim().isEmpty) return '-';
+  final normalized = raw.trim().toUpperCase();
+  if (normalized == 'MALE' || normalized == 'M') {
+    return ChildSex.male.localizedLabel(l10n);
+  }
+  if (normalized == 'FEMALE' || normalized == 'F') {
+    return ChildSex.female.localizedLabel(l10n);
+  }
+  return raw;
+}
+
+String _localizedFilterLabel(
+  EligibleChildrenRosterStatusFilter filter,
+  AppLocalizations l10n,
+) {
+  return switch (filter) {
+    EligibleChildrenRosterStatusFilter.all => l10n.scheduleStatusAll,
+    EligibleChildrenRosterStatusFilter.pending =>
+      l10n.eligibleChildStatusPending,
+    EligibleChildrenRosterStatusFilter.partial =>
+      l10n.eligibleChildStatusPartial,
+    EligibleChildrenRosterStatusFilter.served => l10n.eligibleChildStatusServed,
+  };
+}
 
 /// Eligible children roster section with client-side filter chips, search, and responsive layout.
 class EligibleChildrenSection extends StatelessWidget {
@@ -32,6 +63,7 @@ class EligibleChildrenSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -39,7 +71,7 @@ class EligibleChildrenSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Eligible Children Roster',
+          l10n.scheduleEligibleChildrenTitle,
           style: AppTheme.displayTextStyle(context, fontSize: 17),
         ),
         const SizedBox(height: 8),
@@ -52,7 +84,7 @@ class EligibleChildrenSection extends StatelessWidget {
                 control: FTextFieldControl.managed(
                   controller: searchController,
                 ),
-                hint: 'Search child name or Medical Record ID...',
+                hint: l10n.scheduleEligibleSearchHint,
                 prefixBuilder: (context, style, states) => const Padding(
                   padding: EdgeInsets.only(left: 12),
                   child: Icon(FLucideIcons.search, size: 20),
@@ -78,7 +110,7 @@ class EligibleChildrenSection extends StatelessWidget {
           children: EligibleChildrenRosterStatusFilter.values.map((f) {
             final isSelected = currentFilter == f;
             return AppFilterChip(
-              label: f.label,
+              label: _localizedFilterLabel(f, l10n),
               selected: isSelected,
               onSelected: (_) => onFilterChanged(f),
             );
@@ -92,7 +124,7 @@ class EligibleChildrenSection extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             alignment: Alignment.center,
             child: Text(
-              'No eligible children rostered for this Posyandu Schedule.',
+              l10n.scheduleEligibleEmpty,
               style: typography.body.sm.copyWith(color: tokens.inkMuted),
             ),
           )
@@ -101,7 +133,7 @@ class EligibleChildrenSection extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             alignment: Alignment.center,
             child: Text(
-              'No children match the active search or status filter.',
+              l10n.scheduleEligibleEmptyFiltered,
               style: typography.body.sm.copyWith(color: tokens.inkMuted),
             ),
           )
@@ -136,6 +168,7 @@ class _EligibleChildrenTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -157,7 +190,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    'Child Name & ID',
+                    l10n.scheduleEligibleColChildNameId,
                     style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -166,7 +199,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    'Age / Sex',
+                    l10n.overdueColAgeSex,
                     style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -175,7 +208,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    'Guardian',
+                    l10n.roleGuardian,
                     style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -184,7 +217,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    'Status',
+                    l10n.schedulesColStatus,
                     style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -193,7 +226,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                 Expanded(
                   flex: 4,
                   child: Text(
-                    'Suggested Doses',
+                    l10n.scheduleEligibleColSuggestedDoses,
                     style: typography.body.sm.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -264,13 +297,20 @@ class _EligibleChildrenTable extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${child.formattedAge} • ${child.gender ?? "-"}',
+                              '${child.dateOfBirth != null ? formatChildAge(child.dateOfBirth!, l10n: l10n) : '-'} • ${_localizedGender(child.gender, l10n)}',
                               style: typography.body.xs.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             Text(
-                              'DOB: ${child.formattedDateOfBirth}',
+                              l10n.scheduleEligibleDob(
+                                child.dateOfBirth != null
+                                    ? formatUtcDate(
+                                        child.dateOfBirth!,
+                                        l10n: l10n,
+                                      )
+                                    : '-',
+                              ),
                               style: AppTheme.monoTextStyle(
                                 context,
                                 fontSize: 11,
@@ -297,7 +337,10 @@ class _EligibleChildrenTable extends StatelessWidget {
                               Text(
                                 [
                                   if (child.guardianRelationship != null)
-                                    child.guardianRelationship,
+                                    localizeGuardianRelationship(
+                                      child.guardianRelationship!,
+                                      l10n,
+                                    ),
                                   if (child.guardianPhone != null)
                                     child.guardianPhone,
                                 ].join(' • '),
@@ -353,6 +396,7 @@ class _EligibleChildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
@@ -403,7 +447,15 @@ class _EligibleChildCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Age: ${child.formattedAge} (DOB: ${child.formattedDateOfBirth}) • Sex: ${child.gender ?? "-"}',
+              l10n.scheduleEligibleCompactMeta(
+                child.dateOfBirth != null
+                    ? formatChildAge(child.dateOfBirth!, l10n: l10n)
+                    : '-',
+                child.dateOfBirth != null
+                    ? formatUtcDate(child.dateOfBirth!, l10n: l10n)
+                    : '-',
+                _localizedGender(child.gender, l10n),
+              ),
               style: AppTheme.monoTextStyle(
                 context,
                 fontSize: 12,
@@ -413,7 +465,9 @@ class _EligibleChildCard extends StatelessWidget {
             if (hasGuardianInfo) ...[
               const SizedBox(height: 2),
               Text(
-                'Guardian: ${child.guardianName ?? '-'}${child.guardianRelationship != null ? ' (${child.guardianRelationship})' : ''}${child.guardianPhone != null ? ' • ${child.guardianPhone}' : ''}',
+                l10n.scheduleEligibleGuardianPrefix(
+                  '${child.guardianName ?? '-'}${child.guardianRelationship != null ? ' (${localizeGuardianRelationship(child.guardianRelationship!, l10n)})' : ''}${child.guardianPhone != null ? ' • ${child.guardianPhone}' : ''}',
+                ),
                 style: typography.body.xs.copyWith(color: tokens.inkMuted),
               ),
             ],
@@ -442,13 +496,16 @@ class _SuggestedDoseBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final statusKey = dose.administeredOnScheduleDate
         ? 'administered'
         : (dose.isOverdue ? 'overdue' : 'due_on_date');
     final baseBadge = StatusBadge.fromStatus(statusKey, compact: true);
     final urgencyLabel = dose.administeredOnScheduleDate
-        ? 'Done'
-        : (dose.isOverdue ? 'Overdue' : 'Due Today');
+        ? l10n.scheduleDoseDone
+        : (dose.isOverdue
+              ? l10n.immunizationStatusOverdue
+              : l10n.scheduleDoseDueToday);
 
     final badge = StatusBadge(
       label: '${dose.vaccineName} • $urgencyLabel',
@@ -458,9 +515,12 @@ class _SuggestedDoseBadge extends StatelessWidget {
     );
 
     final tooltipParts = <String>[
-      if (dose.formattedDueDate != null) 'Due: ${dose.formattedDueDate}',
-      if (dose.formattedAdministeredDate != null)
-        'Administered: ${dose.formattedAdministeredDate}',
+      if (dose.dueDate != null)
+        l10n.scheduleDoseDueTooltip(formatUtcDate(dose.dueDate!, l10n: l10n)),
+      if (dose.administeredDate != null)
+        l10n.scheduleDoseAdministeredTooltip(
+          formatUtcDate(dose.administeredDate!, l10n: l10n),
+        ),
     ];
 
     if (tooltipParts.isNotEmpty) {

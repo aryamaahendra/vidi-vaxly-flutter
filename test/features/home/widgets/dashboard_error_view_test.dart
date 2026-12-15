@@ -39,7 +39,12 @@ void main() {
         expect(find.text('SYNC ERROR'), findsOneWidget);
         expect(find.text('SERVICE_UNAVAILABLE'), findsOneWidget);
         expect(find.text('Failed to load field dashboard'), findsOneWidget);
-        expect(find.text('No internet connection'), findsOneWidget);
+        expect(
+          find.text(
+            'No internet connection. Please check your network and try again.',
+          ),
+          findsOneWidget,
+        );
 
         await tester.tap(find.byKey(const Key('dashboard_retry_button')));
         await tester.pumpAndSettle();

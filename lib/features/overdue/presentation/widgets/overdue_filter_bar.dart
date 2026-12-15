@@ -5,6 +5,8 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show OutlineInputBorder;
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/facility.dart';
@@ -168,7 +170,7 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Wilayah',
+                  context.l10n.overdueFilterWilayah,
                   style: typography.body.xs3.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -215,7 +217,7 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                     Icon(FLucideIcons.x, size: 14, color: tokens.ink),
                     const SizedBox(width: 6),
                     Text(
-                      'Clear Filters',
+                      context.l10n.commonClearFilters,
                       style: typography.body.xs2.copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -255,7 +257,7 @@ class _OverdueSearchField extends StatelessWidget {
         return FTextField(
           key: const Key('overdue_search_input'),
           control: FTextFieldControl.managed(controller: controller),
-          hint: 'Search child name or MRID...',
+          hint: context.l10n.overdueSearchHint,
           textInputAction: TextInputAction.search,
           style: .delta(
             border: .delta([
@@ -276,7 +278,8 @@ class _OverdueSearchField extends StatelessWidget {
           ),
           suffixBuilder: hasText
               ? (context, style, variants) => FTooltip(
-                  tipBuilder: (context, _) => const Text('Clear search'),
+                  tipBuilder: (context, _) =>
+                      Text(context.l10n.commonClearSearch),
                   child: FButton.icon(
                     key: const Key('overdue_search_clear_button'),
                     variant: .ghost,
@@ -310,16 +313,17 @@ class _FilterToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
     final bg = active ? tokens.ochreSoft : tokens.surface;
     final fg = active ? tokens.warnText : tokens.ink;
 
     return FTooltip(
-      tipBuilder: (context, _) => const Text('Toggle outreach filters'),
+      tipBuilder: (context, _) => Text(l10n.overdueToggleFiltersTooltip),
       child: Semantics(
         button: true,
         toggled: expanded,
-        label: 'Toggle outreach filters',
+        label: l10n.overdueToggleFiltersTooltip,
         child: FTappable(
           onPress: onTap,
           child: Container(
@@ -356,24 +360,25 @@ class _OverdueRangeSegmentedTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
     final tabs = <(OverdueRange?, String, Key)>[
-      (null, 'All', const Key('filter_chip_range_all')),
+      (null, l10n.scheduleStatusAll, const Key('filter_chip_range_all')),
       (
         OverdueRange.under1Month,
-        '< 1 Mo',
+        l10n.overdueRangeShortUnder1Month,
         const Key('filter_chip_range_under_1_month'),
       ),
       (
         OverdueRange.oneToThreeMonths,
-        '1–3 Mo',
+        l10n.overdueRangeShort1To3Months,
         const Key('filter_chip_range_1_to_3_months'),
       ),
       (
         OverdueRange.overThreeMonths,
-        '> 3 Mo',
+        l10n.overdueRangeShortOver3Months,
         const Key('filter_chip_range_over_3_months'),
       ),
     ];
@@ -472,6 +477,7 @@ class _SexDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final value = selectedSex?.toWire() ?? _allValue;
@@ -481,7 +487,7 @@ class _SexDropdown extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Sex',
+          l10n.overdueFilterSex,
           style: typography.body.xs3.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -493,7 +499,7 @@ class _SexDropdown extends StatelessWidget {
           key: const Key('overdue_filter_sex_dropdown'),
           child: FSelect<String>(
             key: ValueKey('overdue_filter_sex_$value'),
-            hint: 'All',
+            hint: l10n.scheduleStatusAll,
             control: FSelectControl.managed(
               initial: value,
               onChange: (val) {
@@ -505,9 +511,9 @@ class _SexDropdown extends StatelessWidget {
               },
             ),
             items: {
-              'All': _allValue,
-              'Male': ChildSex.male.toWire(),
-              'Female': ChildSex.female.toWire(),
+              l10n.scheduleStatusAll: _allValue,
+              ChildSex.male.localizedLabel(l10n): ChildSex.male.toWire(),
+              ChildSex.female.localizedLabel(l10n): ChildSex.female.toWire(),
             },
           ),
         ),
@@ -531,6 +537,7 @@ class _VaccineDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final value = selectedVaccineName ?? _allValue;
@@ -540,7 +547,7 @@ class _VaccineDropdown extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Vaccine',
+          l10n.overdueFilterVaccine,
           style: typography.body.xs3.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -552,14 +559,14 @@ class _VaccineDropdown extends StatelessWidget {
           key: const Key('overdue_filter_vaccine_dropdown'),
           child: FSelect<String>(
             key: ValueKey('overdue_filter_vaccine_$value'),
-            hint: 'All Vaccines',
+            hint: l10n.overdueFilterAllVaccines,
             control: FSelectControl.managed(
               initial: value,
               onChange: (val) =>
                   onChanged(val == null || val == _allValue ? null : val),
             ),
             items: {
-              'All Vaccines': _allValue,
+              l10n.overdueFilterAllVaccines: _allValue,
               for (final v in vaccines) v.name: v.name,
             },
           ),
@@ -584,6 +591,7 @@ class _FacilityDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final value = selectedFacilityId ?? _allValue;
@@ -593,7 +601,7 @@ class _FacilityDropdown extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Facility',
+          l10n.overdueFilterFacility,
           style: typography.body.xs3.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -605,14 +613,14 @@ class _FacilityDropdown extends StatelessWidget {
           key: const Key('overdue_filter_facility_dropdown'),
           child: FSelect<String>(
             key: ValueKey('overdue_filter_facility_$value'),
-            hint: 'All Assigned',
+            hint: l10n.overdueFilterAllAssigned,
             control: FSelectControl.managed(
               initial: value,
               onChange: (val) =>
                   onChanged(val == null || val == _allValue ? null : val),
             ),
             items: {
-              'All Assigned': _allValue,
+              l10n.overdueFilterAllAssigned: _allValue,
               for (final f in facilities) f.name: f.id,
             },
           ),
@@ -638,7 +646,7 @@ class _EvaluationDateField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Evaluation Date',
+          context.l10n.overdueFilterEvaluationDate,
           style: typography.body.xs3.copyWith(
             fontSize: 11,
             fontWeight: FontWeight.w600,

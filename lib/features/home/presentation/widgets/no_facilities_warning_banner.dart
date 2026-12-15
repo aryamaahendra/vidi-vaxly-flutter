@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 
 /// Warning banner displayed when an authenticated Staff user has 0 assigned health facilities.
@@ -8,11 +9,12 @@ class NoFacilitiesWarningBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const AppAlertBanner(
-      key: Key('no_facilities_banner'),
+    final l10n = context.l10n;
+    return AppAlertBanner(
+      key: const Key('no_facilities_banner'),
       tone: AppAlertTone.warning,
-      title: 'No Assigned Facilities',
-      message: 'No assigned facilities. Please contact an administrator to assign a facility to your account.',
+      title: l10n.profileNoFacilitiesTitle,
+      message: l10n.homeNoFacilitiesMessage,
     );
   }
 }

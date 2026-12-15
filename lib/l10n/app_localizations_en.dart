@@ -57,6 +57,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonLanguage => 'Language';
 
   @override
+  String get commonViewAll => 'View All';
+
+  @override
+  String get commonClearFilters => 'Clear Filters';
+
+  @override
+  String get commonClearSearch => 'Clear search';
+
+  @override
+  String get cannotRecordVisitNoFacilities =>
+      'Cannot record visit: staff account has 0 assigned facilities.';
+
+  @override
   String get splashConnectionFailed => 'Connection Failed';
 
   @override
@@ -587,4 +600,425 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get datePickerClearDate => 'Clear date';
+
+  @override
+  String homeUserGreeting(String name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get homeRefreshDashboardTooltip => 'Refresh Dashboard';
+
+  @override
+  String get homeDefaultStaffName => 'Field Staff';
+
+  @override
+  String get homeRoleAdmin => 'Admin';
+
+  @override
+  String get homeRoleStaff => 'Staff';
+
+  @override
+  String get homeRoleGuardian => 'Guardian';
+
+  @override
+  String get homeNoFacilityAssigned => 'No facility assigned';
+
+  @override
+  String homeFacilitiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Facilities',
+      one: '1 Facility',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNoFacilitiesMessage =>
+      'No assigned facilities. Please contact an administrator to assign a facility to your account.';
+
+  @override
+  String get homeKpiTotalChildren => 'Total Children';
+
+  @override
+  String get homeKpiOverdueChildren => 'Overdue Children';
+
+  @override
+  String get homeKpiAssignedFacilities => 'Assigned Facilities';
+
+  @override
+  String get homeQuickActionScan => 'Scan KMS Card';
+
+  @override
+  String get homeQuickActionRegisterChild => 'Register Child';
+
+  @override
+  String get homeSyncErrorBadge => 'SYNC ERROR';
+
+  @override
+  String get homeErrorTitle => 'Failed to load field dashboard';
+
+  @override
+  String get homeErrorHint => 'Check connection and retry.';
+
+  @override
+  String get homeRecentChildrenTitle => 'Recent Children';
+
+  @override
+  String get homeRecentChildrenEmptyTitle => 'No Children Registered';
+
+  @override
+  String get homeRecentChildrenEmptyMessage =>
+      'Tap \"Register Child\" to enroll children into the vaccination program.';
+
+  @override
+  String get homeTopOverdueTitle => 'Top Overdue Children';
+
+  @override
+  String get homeTopOverdueEmptyTitle => 'All Immunizations Up to Date!';
+
+  @override
+  String get homeTopOverdueEmptyMessage =>
+      'No children in your catchment area are currently overdue for vaccinations.';
+
+  @override
+  String get homeUpcomingSchedulesTitle => 'Upcoming Posyandu Schedules';
+
+  @override
+  String get homeUpcomingSchedulesEmptyTitle => 'No Upcoming Schedules';
+
+  @override
+  String get homeUpcomingSchedulesEmptyMessage =>
+      'No active or planned Posyandu sessions scheduled.';
+
+  @override
+  String get homeUpcomingSchedulesErrorTitle => 'Failed to load schedules';
+
+  @override
+  String homeScheduleEligibleAndDoses(int eligibleCount, int dosesCount) {
+    return '$eligibleCount eligible children • $dosesCount doses';
+  }
+
+  @override
+  String get connectivitySwitchOfflineTitle => 'Switch to Offline Mode?';
+
+  @override
+  String get connectivitySwitchOfflineMessage =>
+      'Automatic syncing will pause, and new visits or changes will be saved locally on this device until you go back online.';
+
+  @override
+  String get connectivityWorkOffline => 'Work Offline';
+
+  @override
+  String get connectivityGoOnline => 'Go Online';
+
+  @override
+  String get connectivityOnline => 'Online';
+
+  @override
+  String get connectivityOfflineAuto => 'Offline (No Signal)';
+
+  @override
+  String get connectivityOfflineManual => 'Offline Mode';
+
+  @override
+  String get connectivityOfflineSession => 'Offline Session';
+
+  @override
+  String get connectivityViewingCachedData => 'Viewing cached data';
+
+  @override
+  String connectivityPendingCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String get connectivityLastSynced => 'Last synced ';
+
+  @override
+  String get connectivityAllChangesSynced => 'All changes synced';
+
+  @override
+  String get connectivityChangesSavedLocally => 'Changes saved locally';
+
+  @override
+  String get connectivitySyncing => 'Syncing...';
+
+  @override
+  String get connectivitySyncNow => 'Sync Now';
+
+  @override
+  String get connectivitySyncQueue => 'Sync & Conflicts';
+
+  @override
+  String connectivitySyncQueueWithConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sync & Conflicts ($count conflicts)',
+      one: 'Sync & Conflicts (1 conflict)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectivityOpenSyncQueue => 'Open Sync & Conflicts queue';
+
+  @override
+  String connectivityOpenSyncQueueWithConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Open Sync & Conflicts queue ($count conflicts)',
+      one: 'Open Sync & Conflicts queue (1 conflict)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get schedulesTitle => 'Posyandu Schedules';
+
+  @override
+  String get schedulesSearchHint => 'Search facility, region, or staff...';
+
+  @override
+  String get schedulesFilterMySchedules => 'My Schedules';
+
+  @override
+  String get schedulesEmptyTitle => 'No Posyandu Schedules found';
+
+  @override
+  String get schedulesEmptyMessage => 'Try adjusting your search or filters.';
+
+  @override
+  String get schedulesColDateTime => 'Date & Time';
+
+  @override
+  String get schedulesColFacilityWilayah => 'Facility / Region';
+
+  @override
+  String get schedulesColStatus => 'Status';
+
+  @override
+  String get schedulesColAssignedStaff => 'Assigned Staff';
+
+  @override
+  String get schedulesColAttendance => 'Attendance';
+
+  @override
+  String get schedulesAllFacilities => 'All Facilities';
+
+  @override
+  String get schedulesRetryFacilities => 'Retry facilities';
+
+  @override
+  String schedulesStaffLabel(String names) {
+    return 'Staff: $names';
+  }
+
+  @override
+  String schedulesAttendanceValue(int served, int eligible) {
+    return 'Attendance: $served/$eligible';
+  }
+
+  @override
+  String schedulesDosesValue(int count) {
+    return 'Doses: $count';
+  }
+
+  @override
+  String schedulesPaginationTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Total: $count schedules',
+      one: 'Total: 1 schedule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String schedulesPaginationPageOf(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get scheduleDetailTitle => 'Posyandu Schedule Detail';
+
+  @override
+  String get scheduleDetailChildrenServed => 'Children Served';
+
+  @override
+  String get scheduleDetailTotalDoses => 'Total Doses';
+
+  @override
+  String get scheduleStaffConflictTitle => 'Staff Scheduling Conflict Detected';
+
+  @override
+  String scheduleStaffConflictItem(
+    String staffName,
+    String facilityName,
+    String time,
+  ) {
+    return '$staffName is also assigned to $facilityName ($time)';
+  }
+
+  @override
+  String get scheduleVaccineSummaryTitle => 'Cold-Chain Vaccine Preparation';
+
+  @override
+  String get scheduleVaccineSummaryEmpty =>
+      'No vaccine dose preparation required for this session.';
+
+  @override
+  String scheduleVaccineSuggested(int count) {
+    return 'Suggested: $count';
+  }
+
+  @override
+  String scheduleVaccinePending(int count) {
+    return 'Pending: $count';
+  }
+
+  @override
+  String scheduleVaccineDone(int count) {
+    return 'Done: $count';
+  }
+
+  @override
+  String get scheduleEligibleChildrenTitle => 'Eligible Children Roster';
+
+  @override
+  String get scheduleEligibleSearchHint =>
+      'Search child name or Medical Record ID...';
+
+  @override
+  String get scheduleEligibleEmpty =>
+      'No eligible children rostered for this Posyandu Schedule.';
+
+  @override
+  String get scheduleEligibleEmptyFiltered =>
+      'No children match the active search or status filter.';
+
+  @override
+  String get scheduleEligibleColChildNameId => 'Child Name & ID';
+
+  @override
+  String get scheduleEligibleColSuggestedDoses => 'Suggested Doses';
+
+  @override
+  String scheduleEligibleDob(String dob) {
+    return 'DOB: $dob';
+  }
+
+  @override
+  String scheduleEligibleCompactMeta(String age, String dob, String sex) {
+    return 'Age: $age (DOB: $dob) • Sex: $sex';
+  }
+
+  @override
+  String scheduleEligibleGuardianPrefix(String info) {
+    return 'Guardian: $info';
+  }
+
+  @override
+  String get scheduleDoseDone => 'Done';
+
+  @override
+  String get scheduleDoseDueToday => 'Due Today';
+
+  @override
+  String scheduleDoseDueTooltip(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String scheduleDoseAdministeredTooltip(String date) {
+    return 'Administered: $date';
+  }
+
+  @override
+  String get overdueTitle => 'Overdue Outreach';
+
+  @override
+  String overdueTotalCount(int count) {
+    return '$count Overdue';
+  }
+
+  @override
+  String get overdueNoFacilitiesMessage =>
+      'Your staff account has 0 assigned facilities. Visit recording is currently restricted.';
+
+  @override
+  String get overdueSearchHint => 'Search child name or MRID...';
+
+  @override
+  String get overdueToggleFiltersTooltip => 'Toggle outreach filters';
+
+  @override
+  String get overdueRangeShortUnder1Month => '< 1 Mo';
+
+  @override
+  String get overdueRangeShort1To3Months => '1–3 Mo';
+
+  @override
+  String get overdueRangeShortOver3Months => '> 3 Mo';
+
+  @override
+  String get overdueFilterSex => 'Sex';
+
+  @override
+  String get overdueFilterVaccine => 'Vaccine';
+
+  @override
+  String get overdueFilterAllVaccines => 'All Vaccines';
+
+  @override
+  String get overdueFilterFacility => 'Facility';
+
+  @override
+  String get overdueFilterAllAssigned => 'All Assigned';
+
+  @override
+  String get overdueFilterEvaluationDate => 'Evaluation Date';
+
+  @override
+  String get overdueFilterWilayah => 'Region';
+
+  @override
+  String get overdueColChildNameMrid => 'Child Name / MRID';
+
+  @override
+  String get overdueColAgeSex => 'Age / Sex';
+
+  @override
+  String get overdueColWilayahFacility => 'Region / Facility';
+
+  @override
+  String get overdueColOverdueDoses => 'Overdue Doses';
+
+  @override
+  String get overdueColPrimaryGuardian => 'Primary Guardian';
+
+  @override
+  String get overdueColAction => 'Action';
+
+  @override
+  String get overdueEmptyFilteredTitle => 'No matches for active filters';
+
+  @override
+  String get overdueEmptyFilteredMessage =>
+      'Clear or broaden your outreach filters to view overdue children.';
+
+  @override
+  String get overdueEmptyInScopeTitle => 'No overdue children in scope';
+
+  @override
+  String get overdueEmptyInScopeMessage =>
+      'All children in your scope are up to date.';
+
+  @override
+  String get overdueErrorTitle => 'Failed to load overdue roster';
 }

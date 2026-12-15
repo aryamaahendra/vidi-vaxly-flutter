@@ -123,7 +123,12 @@ void main() {
 
       expect(find.text('Upcoming Posyandu Schedules'), findsOneWidget);
       expect(find.text('Failed to load schedules'), findsOneWidget);
-      expect(find.text('Failed to connect to server'), findsOneWidget);
+      expect(
+        find.text(
+          'No internet connection. Please check your network and try again.',
+        ),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const Key('upcoming_schedules_retry_button')),
         findsOneWidget,

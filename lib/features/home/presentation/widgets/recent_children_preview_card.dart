@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/child_list_item.dart';
 import '../../../../shared/widgets/child_card.dart';
 
@@ -19,6 +20,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
 
     return Column(
@@ -31,7 +33,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Recent Children',
+                l10n.homeRecentChildrenTitle,
                 style: AppTheme.displayTextStyle(context, fontSize: 16),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -45,7 +47,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'View All',
+                    l10n.commonViewAll,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.displayTextStyle(
@@ -79,6 +81,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
   }
 
   Widget _buildEmptyState(BuildContext context, FTypography typography) {
+    final l10n = context.l10n;
     final tokens = context.visualTokens;
 
     return Container(
@@ -92,13 +95,13 @@ class RecentChildrenPreviewCard extends StatelessWidget {
           Icon(FLucideIcons.users, size: 40, color: tokens.inkMuted),
           const SizedBox(height: 10),
           Text(
-            'No Children Registered',
+            l10n.homeRecentChildrenEmptyTitle,
             style: AppTheme.displayTextStyle(context, fontSize: 15),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
           Text(
-            'Tap "Register Child" to enroll children into the vaccination program.',
+            l10n.homeRecentChildrenEmptyMessage,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
             textAlign: TextAlign.center,
           ),

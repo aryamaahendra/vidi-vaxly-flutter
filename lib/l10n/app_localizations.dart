@@ -176,6 +176,30 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get commonLanguage;
 
+  /// No description provided for @commonViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get commonViewAll;
+
+  /// No description provided for @commonClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Filters'**
+  String get commonClearFilters;
+
+  /// No description provided for @commonClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get commonClearSearch;
+
+  /// No description provided for @cannotRecordVisitNoFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot record visit: staff account has 0 assigned facilities.'**
+  String get cannotRecordVisitNoFacilities;
+
   /// No description provided for @splashConnectionFailed.
   ///
   /// In en, this message translates to:
@@ -1045,6 +1069,688 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear date'**
   String get datePickerClearDate;
+
+  /// No description provided for @homeUserGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}'**
+  String homeUserGreeting(String name);
+
+  /// No description provided for @homeRefreshDashboardTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Dashboard'**
+  String get homeRefreshDashboardTooltip;
+
+  /// No description provided for @homeDefaultStaffName.
+  ///
+  /// In en, this message translates to:
+  /// **'Field Staff'**
+  String get homeDefaultStaffName;
+
+  /// No description provided for @homeRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get homeRoleAdmin;
+
+  /// No description provided for @homeRoleStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get homeRoleStaff;
+
+  /// No description provided for @homeRoleGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian'**
+  String get homeRoleGuardian;
+
+  /// No description provided for @homeNoFacilityAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'No facility assigned'**
+  String get homeNoFacilityAssigned;
+
+  /// No description provided for @homeFacilitiesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Facility} other{{count} Facilities}}'**
+  String homeFacilitiesCount(int count);
+
+  /// No description provided for @homeNoFacilitiesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No assigned facilities. Please contact an administrator to assign a facility to your account.'**
+  String get homeNoFacilitiesMessage;
+
+  /// No description provided for @homeKpiTotalChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Children'**
+  String get homeKpiTotalChildren;
+
+  /// No description provided for @homeKpiOverdueChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Children'**
+  String get homeKpiOverdueChildren;
+
+  /// No description provided for @homeKpiAssignedFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned Facilities'**
+  String get homeKpiAssignedFacilities;
+
+  /// No description provided for @homeQuickActionScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan KMS Card'**
+  String get homeQuickActionScan;
+
+  /// No description provided for @homeQuickActionRegisterChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Child'**
+  String get homeQuickActionRegisterChild;
+
+  /// No description provided for @homeSyncErrorBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SYNC ERROR'**
+  String get homeSyncErrorBadge;
+
+  /// No description provided for @homeErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load field dashboard'**
+  String get homeErrorTitle;
+
+  /// No description provided for @homeErrorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check connection and retry.'**
+  String get homeErrorHint;
+
+  /// No description provided for @homeRecentChildrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Children'**
+  String get homeRecentChildrenTitle;
+
+  /// No description provided for @homeRecentChildrenEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Children Registered'**
+  String get homeRecentChildrenEmptyTitle;
+
+  /// No description provided for @homeRecentChildrenEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Register Child\" to enroll children into the vaccination program.'**
+  String get homeRecentChildrenEmptyMessage;
+
+  /// No description provided for @homeTopOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Overdue Children'**
+  String get homeTopOverdueTitle;
+
+  /// No description provided for @homeTopOverdueEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All Immunizations Up to Date!'**
+  String get homeTopOverdueEmptyTitle;
+
+  /// No description provided for @homeTopOverdueEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No children in your catchment area are currently overdue for vaccinations.'**
+  String get homeTopOverdueEmptyMessage;
+
+  /// No description provided for @homeUpcomingSchedulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Posyandu Schedules'**
+  String get homeUpcomingSchedulesTitle;
+
+  /// No description provided for @homeUpcomingSchedulesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Upcoming Schedules'**
+  String get homeUpcomingSchedulesEmptyTitle;
+
+  /// No description provided for @homeUpcomingSchedulesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No active or planned Posyandu sessions scheduled.'**
+  String get homeUpcomingSchedulesEmptyMessage;
+
+  /// No description provided for @homeUpcomingSchedulesErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load schedules'**
+  String get homeUpcomingSchedulesErrorTitle;
+
+  /// No description provided for @homeScheduleEligibleAndDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'{eligibleCount} eligible children • {dosesCount} doses'**
+  String homeScheduleEligibleAndDoses(int eligibleCount, int dosesCount);
+
+  /// No description provided for @connectivitySwitchOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Offline Mode?'**
+  String get connectivitySwitchOfflineTitle;
+
+  /// No description provided for @connectivitySwitchOfflineMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic syncing will pause, and new visits or changes will be saved locally on this device until you go back online.'**
+  String get connectivitySwitchOfflineMessage;
+
+  /// No description provided for @connectivityWorkOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Work Offline'**
+  String get connectivityWorkOffline;
+
+  /// No description provided for @connectivityGoOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Online'**
+  String get connectivityGoOnline;
+
+  /// No description provided for @connectivityOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get connectivityOnline;
+
+  /// No description provided for @connectivityOfflineAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline (No Signal)'**
+  String get connectivityOfflineAuto;
+
+  /// No description provided for @connectivityOfflineManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Mode'**
+  String get connectivityOfflineManual;
+
+  /// No description provided for @connectivityOfflineSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Session'**
+  String get connectivityOfflineSession;
+
+  /// No description provided for @connectivityViewingCachedData.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing cached data'**
+  String get connectivityViewingCachedData;
+
+  /// No description provided for @connectivityPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String connectivityPendingCount(int count);
+
+  /// No description provided for @connectivityLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced '**
+  String get connectivityLastSynced;
+
+  /// No description provided for @connectivityAllChangesSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes synced'**
+  String get connectivityAllChangesSynced;
+
+  /// No description provided for @connectivityChangesSavedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved locally'**
+  String get connectivityChangesSavedLocally;
+
+  /// No description provided for @connectivitySyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing...'**
+  String get connectivitySyncing;
+
+  /// No description provided for @connectivitySyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Now'**
+  String get connectivitySyncNow;
+
+  /// No description provided for @connectivitySyncQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync & Conflicts'**
+  String get connectivitySyncQueue;
+
+  /// No description provided for @connectivitySyncQueueWithConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Sync & Conflicts (1 conflict)} other{Sync & Conflicts ({count} conflicts)}}'**
+  String connectivitySyncQueueWithConflicts(int count);
+
+  /// No description provided for @connectivityOpenSyncQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Sync & Conflicts queue'**
+  String get connectivityOpenSyncQueue;
+
+  /// No description provided for @connectivityOpenSyncQueueWithConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Open Sync & Conflicts queue (1 conflict)} other{Open Sync & Conflicts queue ({count} conflicts)}}'**
+  String connectivityOpenSyncQueueWithConflicts(int count);
+
+  /// No description provided for @schedulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Posyandu Schedules'**
+  String get schedulesTitle;
+
+  /// No description provided for @schedulesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search facility, region, or staff...'**
+  String get schedulesSearchHint;
+
+  /// No description provided for @schedulesFilterMySchedules.
+  ///
+  /// In en, this message translates to:
+  /// **'My Schedules'**
+  String get schedulesFilterMySchedules;
+
+  /// No description provided for @schedulesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Posyandu Schedules found'**
+  String get schedulesEmptyTitle;
+
+  /// No description provided for @schedulesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your search or filters.'**
+  String get schedulesEmptyMessage;
+
+  /// No description provided for @schedulesColDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & Time'**
+  String get schedulesColDateTime;
+
+  /// No description provided for @schedulesColFacilityWilayah.
+  ///
+  /// In en, this message translates to:
+  /// **'Facility / Region'**
+  String get schedulesColFacilityWilayah;
+
+  /// No description provided for @schedulesColStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get schedulesColStatus;
+
+  /// No description provided for @schedulesColAssignedStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned Staff'**
+  String get schedulesColAssignedStaff;
+
+  /// No description provided for @schedulesColAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get schedulesColAttendance;
+
+  /// No description provided for @schedulesAllFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'All Facilities'**
+  String get schedulesAllFacilities;
+
+  /// No description provided for @schedulesRetryFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry facilities'**
+  String get schedulesRetryFacilities;
+
+  /// No description provided for @schedulesStaffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff: {names}'**
+  String schedulesStaffLabel(String names);
+
+  /// No description provided for @schedulesAttendanceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance: {served}/{eligible}'**
+  String schedulesAttendanceValue(int served, int eligible);
+
+  /// No description provided for @schedulesDosesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses: {count}'**
+  String schedulesDosesValue(int count);
+
+  /// No description provided for @schedulesPaginationTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Total: 1 schedule} other{Total: {count} schedules}}'**
+  String schedulesPaginationTotal(int count);
+
+  /// No description provided for @schedulesPaginationPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String schedulesPaginationPageOf(int current, int total);
+
+  /// No description provided for @scheduleDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Posyandu Schedule Detail'**
+  String get scheduleDetailTitle;
+
+  /// No description provided for @scheduleDetailChildrenServed.
+  ///
+  /// In en, this message translates to:
+  /// **'Children Served'**
+  String get scheduleDetailChildrenServed;
+
+  /// No description provided for @scheduleDetailTotalDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Doses'**
+  String get scheduleDetailTotalDoses;
+
+  /// No description provided for @scheduleStaffConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Scheduling Conflict Detected'**
+  String get scheduleStaffConflictTitle;
+
+  /// No description provided for @scheduleStaffConflictItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{staffName} is also assigned to {facilityName} ({time})'**
+  String scheduleStaffConflictItem(
+    String staffName,
+    String facilityName,
+    String time,
+  );
+
+  /// No description provided for @scheduleVaccineSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold-Chain Vaccine Preparation'**
+  String get scheduleVaccineSummaryTitle;
+
+  /// No description provided for @scheduleVaccineSummaryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No vaccine dose preparation required for this session.'**
+  String get scheduleVaccineSummaryEmpty;
+
+  /// No description provided for @scheduleVaccineSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {count}'**
+  String scheduleVaccineSuggested(int count);
+
+  /// No description provided for @scheduleVaccinePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending: {count}'**
+  String scheduleVaccinePending(int count);
+
+  /// No description provided for @scheduleVaccineDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {count}'**
+  String scheduleVaccineDone(int count);
+
+  /// No description provided for @scheduleEligibleChildrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible Children Roster'**
+  String get scheduleEligibleChildrenTitle;
+
+  /// No description provided for @scheduleEligibleSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search child name or Medical Record ID...'**
+  String get scheduleEligibleSearchHint;
+
+  /// No description provided for @scheduleEligibleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No eligible children rostered for this Posyandu Schedule.'**
+  String get scheduleEligibleEmpty;
+
+  /// No description provided for @scheduleEligibleEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No children match the active search or status filter.'**
+  String get scheduleEligibleEmptyFiltered;
+
+  /// No description provided for @scheduleEligibleColChildNameId.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Name & ID'**
+  String get scheduleEligibleColChildNameId;
+
+  /// No description provided for @scheduleEligibleColSuggestedDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested Doses'**
+  String get scheduleEligibleColSuggestedDoses;
+
+  /// No description provided for @scheduleEligibleDob.
+  ///
+  /// In en, this message translates to:
+  /// **'DOB: {dob}'**
+  String scheduleEligibleDob(String dob);
+
+  /// No description provided for @scheduleEligibleCompactMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Age: {age} (DOB: {dob}) • Sex: {sex}'**
+  String scheduleEligibleCompactMeta(String age, String dob, String sex);
+
+  /// No description provided for @scheduleEligibleGuardianPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian: {info}'**
+  String scheduleEligibleGuardianPrefix(String info);
+
+  /// No description provided for @scheduleDoseDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get scheduleDoseDone;
+
+  /// No description provided for @scheduleDoseDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Today'**
+  String get scheduleDoseDueToday;
+
+  /// No description provided for @scheduleDoseDueTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {date}'**
+  String scheduleDoseDueTooltip(String date);
+
+  /// No description provided for @scheduleDoseAdministeredTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Administered: {date}'**
+  String scheduleDoseAdministeredTooltip(String date);
+
+  /// No description provided for @overdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Outreach'**
+  String get overdueTitle;
+
+  /// No description provided for @overdueTotalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Overdue'**
+  String overdueTotalCount(int count);
+
+  /// No description provided for @overdueNoFacilitiesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your staff account has 0 assigned facilities. Visit recording is currently restricted.'**
+  String get overdueNoFacilitiesMessage;
+
+  /// No description provided for @overdueSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search child name or MRID...'**
+  String get overdueSearchHint;
+
+  /// No description provided for @overdueToggleFiltersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle outreach filters'**
+  String get overdueToggleFiltersTooltip;
+
+  /// No description provided for @overdueRangeShortUnder1Month.
+  ///
+  /// In en, this message translates to:
+  /// **'< 1 Mo'**
+  String get overdueRangeShortUnder1Month;
+
+  /// No description provided for @overdueRangeShort1To3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'1–3 Mo'**
+  String get overdueRangeShort1To3Months;
+
+  /// No description provided for @overdueRangeShortOver3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'> 3 Mo'**
+  String get overdueRangeShortOver3Months;
+
+  /// No description provided for @overdueFilterSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get overdueFilterSex;
+
+  /// No description provided for @overdueFilterVaccine.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine'**
+  String get overdueFilterVaccine;
+
+  /// No description provided for @overdueFilterAllVaccines.
+  ///
+  /// In en, this message translates to:
+  /// **'All Vaccines'**
+  String get overdueFilterAllVaccines;
+
+  /// No description provided for @overdueFilterFacility.
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get overdueFilterFacility;
+
+  /// No description provided for @overdueFilterAllAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'All Assigned'**
+  String get overdueFilterAllAssigned;
+
+  /// No description provided for @overdueFilterEvaluationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation Date'**
+  String get overdueFilterEvaluationDate;
+
+  /// No description provided for @overdueFilterWilayah.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get overdueFilterWilayah;
+
+  /// No description provided for @overdueColChildNameMrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Name / MRID'**
+  String get overdueColChildNameMrid;
+
+  /// No description provided for @overdueColAgeSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Age / Sex'**
+  String get overdueColAgeSex;
+
+  /// No description provided for @overdueColWilayahFacility.
+  ///
+  /// In en, this message translates to:
+  /// **'Region / Facility'**
+  String get overdueColWilayahFacility;
+
+  /// No description provided for @overdueColOverdueDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Doses'**
+  String get overdueColOverdueDoses;
+
+  /// No description provided for @overdueColPrimaryGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Guardian'**
+  String get overdueColPrimaryGuardian;
+
+  /// No description provided for @overdueColAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get overdueColAction;
+
+  /// No description provided for @overdueEmptyFilteredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches for active filters'**
+  String get overdueEmptyFilteredTitle;
+
+  /// No description provided for @overdueEmptyFilteredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear or broaden your outreach filters to view overdue children.'**
+  String get overdueEmptyFilteredMessage;
+
+  /// No description provided for @overdueEmptyInScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No overdue children in scope'**
+  String get overdueEmptyInScopeTitle;
+
+  /// No description provided for @overdueEmptyInScopeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All children in your scope are up to date.'**
+  String get overdueEmptyInScopeMessage;
+
+  /// No description provided for @overdueErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load overdue roster'**
+  String get overdueErrorTitle;
 }
 
 class _AppLocalizationsDelegate

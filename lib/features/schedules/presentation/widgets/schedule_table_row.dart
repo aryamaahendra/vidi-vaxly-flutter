@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
@@ -14,9 +15,10 @@ class ScheduleTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
-    final dateString = schedule.formattedDate;
+    final dateString = formatUtcDate(schedule.scheduledDate, l10n: l10n);
     final timeString = schedule.formattedTime;
     final staffNames = schedule.assignedStaffNames;
 
@@ -79,7 +81,7 @@ class ScheduleTableRow extends StatelessWidget {
             ),
             // Status
             SizedBox(
-              width: 100,
+              width: 156,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: StatusBadge.fromStatus(
