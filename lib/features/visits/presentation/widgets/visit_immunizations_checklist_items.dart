@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/widgets/status_badge.dart';
@@ -23,6 +24,7 @@ class ChecklistDoseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final isSelected = selectedDose != null;
     final isOverdue = dose.status == DoseStatus.overdue;
 
@@ -77,7 +79,10 @@ class ChecklistDoseTile extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${dose.vaccineName} · Dose ${dose.doseNumber}',
+                            l10n.visitVaccineDoseTitle(
+                              dose.vaccineName,
+                              dose.doseNumber,
+                            ),
                             style: typography.body.sm.copyWith(
                               fontWeight: FontWeight.w700,
                               color: isSelected
@@ -87,7 +92,7 @@ class ChecklistDoseTile extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Scheduled at ${dose.recommendedAgeMonths} mo',
+                            l10n.visitScheduledAtAge(dose.recommendedAgeMonths),
                             style: typography.body.xs2.copyWith(
                               color: tokens.inkMuted,
                             ),
@@ -97,7 +102,9 @@ class ChecklistDoseTile extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     StatusBadge(
-                      label: isOverdue ? 'Overdue' : 'Due',
+                      label: isOverdue
+                          ? l10n.immunizationStatusOverdue
+                          : l10n.visitDoseDueBadge,
                       type: isOverdue
                           ? StatusBadgeType.overdue
                           : StatusBadgeType.dueSoon,
@@ -118,7 +125,7 @@ class ChecklistDoseTile extends StatelessWidget {
                   control: FTextFieldControl.managed(
                     controller: selectedDose!.lotBatchController,
                   ),
-                  label: const Text('Lot / Batch # (Optional)'),
+                  label: Text(l10n.visitLotBatchShortLabel),
                   hint: 'e.g. OPV-26B4',
                 ),
               ),
@@ -148,6 +155,7 @@ class ExtraDoseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -166,7 +174,7 @@ class ExtraDoseTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '$vaccineName · Dose ${dose.doseNumber}',
+                  l10n.visitVaccineDoseTitle(vaccineName, dose.doseNumber),
                   style: typography.body.sm.copyWith(
                     fontWeight: FontWeight.w700,
                     color: tokens.primarySoftText,
@@ -197,7 +205,7 @@ class ExtraDoseTile extends StatelessWidget {
             control: FTextFieldControl.managed(
               controller: dose.lotBatchController,
             ),
-            label: const Text('Lot / Batch # (Optional)'),
+            label: Text(l10n.visitLotBatchShortLabel),
             hint: 'e.g. LOT-2026-A1',
           ),
         ],
@@ -232,6 +240,7 @@ class InlineCustomDoseComposer extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
     final selectedVaccine = vaccines.firstWhere(
       (v) => v.id == selectedVaccineId,
       orElse: () => vaccines.first,
@@ -255,7 +264,7 @@ class InlineCustomDoseComposer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Add Other Vaccine',
+            l10n.visitAddOtherVaccine,
             style: typography.body.sm.copyWith(
               fontWeight: FontWeight.w700,
               color: tokens.ink,
@@ -264,8 +273,8 @@ class InlineCustomDoseComposer extends StatelessWidget {
           const SizedBox(height: 10),
           FSelect<String>(
             key: const Key('other_vaccine_select'),
-            label: const Text('Vaccine'),
-            hint: 'Select vaccine',
+            label: Text(l10n.visitVaccineLabel),
+            hint: l10n.visitVaccineHint,
             control: FSelectControl.lifted(
               value: selectedVaccine.id,
               onChange: (val) {
@@ -278,7 +287,7 @@ class InlineCustomDoseComposer extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Select Dose #',
+            l10n.visitSelectDoseNumber,
             style: typography.body.xs.copyWith(
               fontWeight: FontWeight.w600,
               color: tokens.inkMuted,
@@ -300,7 +309,7 @@ class InlineCustomDoseComposer extends StatelessWidget {
           const SizedBox(height: 12),
           FTextFormField(
             control: FTextFieldControl.managed(controller: lotController),
-            label: const Text('Lot / Batch # (Optional)'),
+            label: Text(l10n.visitLotBatchShortLabel),
             hint: 'e.g. LOT-2026-A1',
           ),
           const SizedBox(height: 12),
@@ -310,9 +319,9 @@ class InlineCustomDoseComposer extends StatelessWidget {
                 child: FButton(
                   variant: .outline,
                   onPress: onCancel,
-                  child: const Flexible(
+                  child: Flexible(
                     child: Text(
-                      'Cancel',
+                      l10n.commonCancel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -343,9 +352,9 @@ class InlineCustomDoseComposer extends StatelessWidget {
                   ),
                   prefix: const Icon(FLucideIcons.plus, size: 16),
                   onPress: onConfirm,
-                  child: const Flexible(
+                  child: Flexible(
                     child: Text(
-                      'Add Dose',
+                      l10n.visitAddDoseButton,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -393,7 +402,7 @@ class DoseNumberTile extends StatelessWidget {
           ),
           alignment: Alignment.center,
           child: Text(
-            'Dose $doseNumber',
+            context.l10n.immunizationDoseLabel(doseNumber),
             style: AppTheme.monoTextStyle(
               context,
               fontSize: typography.body.xs2.fontSize,

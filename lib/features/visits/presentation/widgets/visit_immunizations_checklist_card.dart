@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
@@ -63,8 +65,8 @@ class _VisitImmunizationsChecklistCardState
     return null;
   }
 
-  String _vaccineNameFor(String? vaccineId) {
-    if (vaccineId == null) return 'Unknown Vaccine';
+  String _vaccineNameFor(String? vaccineId, AppLocalizations l10n) {
+    if (vaccineId == null) return l10n.visitUnknownVaccine;
     for (final v in widget.vaccines) {
       if (v.id == vaccineId) return v.name;
     }
@@ -104,6 +106,7 @@ class _VisitImmunizationsChecklistCardState
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     final recommendedDoses = widget.statusAsync.maybeWhen(
       data: (status) {
@@ -147,7 +150,7 @@ class _VisitImmunizationsChecklistCardState
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Immunizations',
+                  l10n.visitImmunizationsTitle,
                   style: AppTheme.displayTextStyle(
                     context,
                     fontSize: typography.body.lg.fontSize,
@@ -170,7 +173,7 @@ class _VisitImmunizationsChecklistCardState
                   ),
                 ),
                 child: Text(
-                  '${widget.selectedDoses.length} selected',
+                  l10n.visitSelectedCount(widget.selectedDoses.length),
                   style: AppTheme.monoTextStyle(
                     context,
                     fontSize: typography.body.xs3.fontSize,
@@ -185,7 +188,7 @@ class _VisitImmunizationsChecklistCardState
           ),
           const SizedBox(height: 4),
           Text(
-            'Tap any due dose to mark it given today. Add lot numbers only when needed.',
+            l10n.visitImmunizationsSubtitle,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
           const SizedBox(height: 14),
@@ -205,9 +208,9 @@ class _VisitImmunizationsChecklistCardState
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Center(child: FCircularProgress(size: .sm)),
             ),
-            error: (_, _) => const AppAlertBanner(
+            error: (_, _) => AppAlertBanner(
               tone: AppAlertTone.danger,
-              message: 'Unable to evaluate recommended doses for this date.',
+              message: l10n.visitRecommendedLoadError,
             ),
             data: (_) {
               if (recommendedDoses.isEmpty) {
@@ -227,7 +230,7 @@ class _VisitImmunizationsChecklistCardState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'No scheduled doses are due or overdue as of this visit date.',
+                          l10n.visitRecommendedEmpty,
                           style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
@@ -265,7 +268,7 @@ class _VisitImmunizationsChecklistCardState
               child: Container(height: 1, color: tokens.divider),
             ),
             Text(
-              'Additional / Off-Schedule Doses',
+              l10n.visitExtraDosesTitle,
               style: typography.body.xs.copyWith(
                 color: tokens.inkMuted,
                 fontWeight: FontWeight.w600,
@@ -275,7 +278,7 @@ class _VisitImmunizationsChecklistCardState
             for (final entry in extraEntries) ...[
               ExtraDoseTile(
                 dose: entry.dose,
-                vaccineName: _vaccineNameFor(entry.dose.vaccineId),
+                vaccineName: _vaccineNameFor(entry.dose.vaccineId, l10n),
                 removeButtonKey: Key('remove_dose_button_${entry.index}'),
                 onRemove: () => widget.onRemoveDoseAt(entry.index),
               ),
@@ -309,7 +312,7 @@ class _VisitImmunizationsChecklistCardState
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Add Other Vaccine',
+                        l10n.visitAddOtherVaccine,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: typography.body.sm.copyWith(

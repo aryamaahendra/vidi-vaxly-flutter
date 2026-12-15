@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_detail.dart';
-import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/initials_avatar.dart';
 
@@ -32,29 +34,13 @@ class _LoadedPatientStrip extends StatelessWidget {
 
   final ChildDetail child;
 
-  String _formatAge(DateTime dob) {
-    final now = DateTime.now();
-    var months = (now.year - dob.year) * 12 + (now.month - dob.month);
-    if (now.day < dob.day) months -= 1;
-    if (months < 0) months = 0;
-    if (months < 1) {
-      final days = now.difference(dob).inDays.clamp(0, 31);
-      return '$days d';
-    }
-    if (months < 24) return '$months mo';
-    final years = months ~/ 12;
-    final rem = months % 12;
-    return rem == 0 ? '$years yr' : '$years yr $rem mo';
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
-    final sexLabel = switch (child.sex) {
-      ChildSex.male => 'Male',
-      ChildSex.female => 'Female',
-    };
+    final l10n = context.l10n;
+    final ageLabel = formatChildAge(child.dateOfBirth, l10n: l10n);
+    final sexLabel = child.sex.localizedLabel(l10n);
 
     return AppSurfaceCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -76,7 +62,11 @@ class _LoadedPatientStrip extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${_formatAge(child.dateOfBirth)} · $sexLabel · MRN ${child.medicalRecordId}',
+                  l10n.visitPatientMeta(
+                    ageLabel,
+                    sexLabel,
+                    child.medicalRecordId,
+                  ),
                   style: AppTheme.monoTextStyle(
                     context,
                     fontSize: typography.body.xs3.fontSize,

@@ -8,6 +8,8 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/date_utils.dart';
 
 import '../../../../shared/models/catalogs.dart';
@@ -253,7 +255,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
       if (d.vaccineId != null) {
         final key = '${d.vaccineId}_${d.doseNumber}';
         if (seen.contains(key)) {
-          _duplicateDoseError = 'Duplicate dose detected! Cannot record the same vaccine and dose number twice.';
+          _duplicateDoseError = context.l10n.visitDuplicateDoseError;
           return false;
         }
         seen.add(key);
@@ -316,12 +318,12 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Commit Clinical Visit?',
+                  context.l10n.visitCommitDialogTitle,
                   style: dialogStyle.titleTextStyle,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Are you sure you want to commit this clinical visit? Committed visits cannot be edited.',
+                  context.l10n.visitCommitDialogBody,
                   style: dialogStyle.bodyTextStyle,
                 ),
                 const SizedBox(height: 20),
@@ -331,7 +333,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                     FButton(
                       variant: .outline,
                       onPress: () => Navigator.of(ctx).pop(false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.commonCancel),
                     ),
                     const SizedBox(width: 8),
                     FButton(
@@ -355,7 +357,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                         ]),
                       ),
                       onPress: () => Navigator.of(ctx).pop(true),
-                      child: const Text('Commit Visit'),
+                      child: Text(context.l10n.visitCommitButton),
                     ),
                   ],
                 ),
@@ -467,7 +469,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
               }
               showFToast(
                 context: context,
-                title: const Text('Saved to Sync Outbox.'),
+                title: Text(context.l10n.visitGenericSavedToOutboxToast),
                 icon: const Icon(FLucideIcons.circleCheck),
                 duration: const Duration(seconds: 4),
               );
@@ -494,8 +496,8 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
         context: context,
         title: Text(
           isOfflineQueued
-              ? 'Visit saved to Sync Outbox.'
-              : 'Draft changes saved.',
+              ? context.l10n.visitSavedToOutboxToast
+              : context.l10n.visitDraftUpdatedToast,
         ),
         icon: const Icon(FLucideIcons.circleCheck),
         duration: const Duration(seconds: 4),
@@ -521,8 +523,8 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
         context: context,
         title: Text(
           isOfflineQueued
-              ? 'Visit commit queued in Sync Outbox.'
-              : 'Clinical visit committed successfully.',
+              ? context.l10n.visitCommitQueuedToast
+              : context.l10n.visitCommittedSuccessToast,
         ),
         icon: const Icon(FLucideIcons.circleCheck),
         duration: const Duration(seconds: 4),
@@ -542,7 +544,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
           if (!mounted || saved == null) return;
           showFToast(
             context: context,
-            title: const Text('Saved to Sync Outbox.'),
+            title: Text(context.l10n.visitGenericSavedToOutboxToast),
             icon: const Icon(FLucideIcons.circleCheck),
             duration: const Duration(seconds: 4),
           );
@@ -588,12 +590,12 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Failed to load visit details',
+                    context.l10n.visitEditLoadErrorTitle,
                     style: AppTheme.displayTextStyle(context, fontSize: 18),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '$error',
+                    localizeError(error, context.l10n),
                     textAlign: TextAlign.center,
                     style: context.theme.typography.body.xs.copyWith(
                       color: tokens.inkMuted,
@@ -606,7 +608,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                     size: .lg,
                     onPress: () =>
                         ref.invalidate(visitDetailProvider(widget.visitId)),
-                    child: const Text('Retry'),
+                    child: Text(context.l10n.commonRetry),
                   ),
                 ],
               ),
@@ -625,12 +627,12 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                       Icon(FLucideIcons.lock, size: 56, color: tokens.crimson),
                       const SizedBox(height: 16),
                       Text(
-                        'Committed Visit Locked',
+                        context.l10n.visitCommittedLockedTitle,
                         style: AppTheme.displayTextStyle(context, fontSize: 20),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Committed visits are permanently locked and cannot be edited.',
+                        context.l10n.visitCommittedLockedBody,
                         textAlign: TextAlign.center,
                         style: context.theme.typography.body.sm.copyWith(
                           color: tokens.inkMuted,
@@ -641,7 +643,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                         key: const Key('return_to_child_detail_button'),
                         size: .lg,
                         onPress: () => context.pop(),
-                        child: const Text('Return to Child Details'),
+                        child: Text(context.l10n.visitReturnToChildDetails),
                       ),
                     ],
                   ),
@@ -722,7 +724,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       FHeader.nested(
-                        title: const Text('Edit Draft Visit'),
+                        title: Text(context.l10n.visitEditDraftTitle),
                         prefixes: [
                           FHeaderAction.back(
                             onPress: () => Navigator.of(context).maybePop(),
@@ -741,8 +743,11 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                         AppAlertBanner(
                           key: const Key('draft_submission_error_banner'),
                           tone: AppAlertTone.danger,
-                          title: 'Update Failed',
-                          message: '${submissionState.error}',
+                          title: context.l10n.visitUpdateFailedTitle,
+                          message: localizeError(
+                            submissionState.error!,
+                            context.l10n,
+                          ),
                           action: FButton(
                             key: const Key('retry_draft_update_button'),
                             variant: .secondary,
@@ -754,7 +759,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                                         _lastAttemptedCommitAfterSave,
                                     isRetry: true,
                                   ),
-                            child: const Text('Retry'),
+                            child: Text(context.l10n.commonRetry),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -772,7 +777,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Facility',
+                                    context.l10n.visitFacilityReadonlyLabel,
                                     style: context.theme.typography.body.xs
                                         .copyWith(color: tokens.inkMuted),
                                   ),
@@ -916,7 +921,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                                   : () =>
                                         _submitChanges(commitAfterSave: false),
                               prefix: const Icon(FLucideIcons.save),
-                              child: const Text('Save Changes'),
+                              child: Text(context.l10n.editChildSaveChanges),
                             ),
                             const SizedBox(height: 12),
                             FButton(
@@ -947,71 +952,95 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                                   ? null
                                   : () => _submitChanges(commitAfterSave: true),
                               prefix: const Icon(FLucideIcons.circleCheck),
-                              child: const Text('Save & Commit Visit'),
+                              child: Text(
+                                context.l10n.visitSaveAndCommitButton,
+                              ),
                             ),
                           ],
                         ),
                         medium: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            FButton(
-                              key: const Key('save_changes_button'),
-                              style: .delta(
-                                decoration: .delta([
-                                  .all(
-                                    .value(
-                                      BoxDecoration(
-                                        color: context.theme.colors.primary,
-                                        borderRadius: BorderRadius.circular(
-                                          context.visualTokens.buttonRadius,
-                                        ),
-                                        border: Border.all(
-                                          color:
-                                              context.visualTokens.borderColor,
-                                          width:
-                                              context.visualTokens.borderWidth,
+                            Flexible(
+                              child: FButton(
+                                key: const Key('save_changes_button'),
+                                style: .delta(
+                                  decoration: .delta([
+                                    .all(
+                                      .value(
+                                        BoxDecoration(
+                                          color: context.theme.colors.primary,
+                                          borderRadius: BorderRadius.circular(
+                                            context.visualTokens.buttonRadius,
+                                          ),
+                                          border: Border.all(
+                                            color: context
+                                                .visualTokens
+                                                .borderColor,
+                                            width: context
+                                                .visualTokens
+                                                .borderWidth,
+                                          ),
                                         ),
                                       ),
                                     ),
+                                  ]),
+                                ),
+                                onPress: submissionState.isLoading
+                                    ? null
+                                    : () => _submitChanges(
+                                        commitAfterSave: false,
+                                      ),
+                                prefix: const Icon(FLucideIcons.save),
+                                child: Flexible(
+                                  child: Text(
+                                    context.l10n.editChildSaveChanges,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ]),
+                                ),
                               ),
-                              onPress: submissionState.isLoading
-                                  ? null
-                                  : () =>
-                                        _submitChanges(commitAfterSave: false),
-                              prefix: const Icon(FLucideIcons.save),
-                              child: const Text('Save Changes'),
                             ),
                             const SizedBox(width: 16),
-                            FButton(
-                              key: const Key('save_and_commit_draft_button'),
-                              variant: .secondary,
-                              style: .delta(
-                                decoration: .delta([
-                                  .all(
-                                    .value(
-                                      BoxDecoration(
-                                        color: context.theme.colors.secondary,
-                                        borderRadius: BorderRadius.circular(
-                                          context.visualTokens.buttonRadius,
-                                        ),
-                                        border: Border.all(
-                                          color:
-                                              context.visualTokens.borderColor,
-                                          width:
-                                              context.visualTokens.borderWidth,
+                            Flexible(
+                              child: FButton(
+                                key: const Key('save_and_commit_draft_button'),
+                                variant: .secondary,
+                                style: .delta(
+                                  decoration: .delta([
+                                    .all(
+                                      .value(
+                                        BoxDecoration(
+                                          color: context.theme.colors.secondary,
+                                          borderRadius: BorderRadius.circular(
+                                            context.visualTokens.buttonRadius,
+                                          ),
+                                          border: Border.all(
+                                            color: context
+                                                .visualTokens
+                                                .borderColor,
+                                            width: context
+                                                .visualTokens
+                                                .borderWidth,
+                                          ),
                                         ),
                                       ),
                                     ),
+                                  ]),
+                                ),
+                                onPress: submissionState.isLoading
+                                    ? null
+                                    : () =>
+                                          _submitChanges(commitAfterSave: true),
+                                prefix: const Icon(FLucideIcons.circleCheck),
+                                child: Flexible(
+                                  child: Text(
+                                    context.l10n.visitSaveAndCommitButton,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ]),
+                                ),
                               ),
-                              onPress: submissionState.isLoading
-                                  ? null
-                                  : () => _submitChanges(commitAfterSave: true),
-                              prefix: const Icon(FLucideIcons.circleCheck),
-                              child: const Text('Save & Commit Visit'),
                             ),
                           ],
                         ),

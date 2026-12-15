@@ -2525,6 +2525,696 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Changes'**
   String get editChildSaveChanges;
+
+  /// No description provided for @commonReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get commonReset;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Triage & Scan'**
+  String get scanTitle;
+
+  /// No description provided for @scanNewScan.
+  ///
+  /// In en, this message translates to:
+  /// **'New Scan'**
+  String get scanNewScan;
+
+  /// No description provided for @scanLookingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up {mrid}...'**
+  String scanLookingUp(String mrid);
+
+  /// No description provided for @scanReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for Triage'**
+  String get scanReadyTitle;
+
+  /// No description provided for @scanReadySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a KMS QR/barcode, enter an MRID above, or select a recent child.'**
+  String get scanReadySubtitle;
+
+  /// No description provided for @scanBarcodeLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode / QR Lookup'**
+  String get scanBarcodeLookupTitle;
+
+  /// No description provided for @scanUseCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Camera'**
+  String get scanUseCamera;
+
+  /// No description provided for @scanStopCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Camera'**
+  String get scanStopCamera;
+
+  /// No description provided for @scanCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable on this device. Use manual MRID entry or barcode wedge.'**
+  String get scanCameraUnavailable;
+
+  /// No description provided for @scanCodeCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Code captured · Looking up...'**
+  String get scanCodeCaptured;
+
+  /// No description provided for @scanManualInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Record ID or KMS URL'**
+  String get scanManualInputLabel;
+
+  /// No description provided for @scanSearchingMridSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching Medical Record ID'**
+  String get scanSearchingMridSemantics;
+
+  /// No description provided for @scanLookupMridSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookup Medical Record ID'**
+  String get scanLookupMridSemantics;
+
+  /// No description provided for @scanSearchingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for {mrid}...'**
+  String scanSearchingFor(String mrid);
+
+  /// No description provided for @scanLookupCompleteFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan & lookup complete · {name} ({mrid})'**
+  String scanLookupCompleteFound(String name, String mrid);
+
+  /// No description provided for @scanLookupCompleteNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookup complete · No record for {mrid}'**
+  String scanLookupCompleteNotFound(String mrid);
+
+  /// No description provided for @scanLookupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookup failed · {message}'**
+  String scanLookupFailed(String message);
+
+  /// No description provided for @scanCameraPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission denied. Enter the Medical Record ID manually below.'**
+  String get scanCameraPermissionDenied;
+
+  /// No description provided for @scanCameraUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera scanning is unsupported on this device. Enter the Medical Record ID manually below.'**
+  String get scanCameraUnsupported;
+
+  /// No description provided for @scanCameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera failed to start. Try again or enter the Medical Record ID manually below.'**
+  String get scanCameraFailed;
+
+  /// No description provided for @scanRecentChildrenLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load recent children'**
+  String get scanRecentChildrenLoadError;
+
+  /// No description provided for @scanNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Child Record Not Found'**
+  String get scanNotFoundTitle;
+
+  /// No description provided for @scanNotFoundPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'No child matched Medical Record ID '**
+  String get scanNotFoundPrefix;
+
+  /// No description provided for @scanRecordWalkInVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Walk-in Visit'**
+  String get scanRecordWalkInVisit;
+
+  /// No description provided for @scanBloodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood {bloodType}'**
+  String scanBloodType(String bloodType);
+
+  /// No description provided for @scanStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Status available when online'**
+  String get scanStatusOffline;
+
+  /// No description provided for @scanDisabilitySpecialCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Disability / Special Care'**
+  String get scanDisabilitySpecialCare;
+
+  /// No description provided for @scanImmunizationSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Immunization Series'**
+  String get scanImmunizationSeries;
+
+  /// No description provided for @scanDueTodayPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today: '**
+  String get scanDueTodayPrefix;
+
+  /// No description provided for @scanLatestGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Growth'**
+  String get scanLatestGrowth;
+
+  /// No description provided for @scanHeadCircShort.
+  ///
+  /// In en, this message translates to:
+  /// **'HC {value} cm'**
+  String scanHeadCircShort(String value);
+
+  /// No description provided for @scanRecentVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Visits'**
+  String get scanRecentVisits;
+
+  /// No description provided for @scanZeroFacilityNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Visit is disabled because your account has 0 assigned facilities.'**
+  String get scanZeroFacilityNotice;
+
+  /// No description provided for @scanOpenFullRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Full Record'**
+  String get scanOpenFullRecord;
+
+  /// No description provided for @visitNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Clinical Visit'**
+  String get visitNewTitle;
+
+  /// No description provided for @visitEditDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Draft Visit'**
+  String get visitEditDraftTitle;
+
+  /// No description provided for @visitWalkInLuarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in LUAR Visit'**
+  String get visitWalkInLuarTitle;
+
+  /// No description provided for @visitWalkInLuarMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording offline walk-in visit for Medical Record ID {mrid}.'**
+  String visitWalkInLuarMessage(String mrid);
+
+  /// No description provided for @visitSubmissionFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission Failed'**
+  String get visitSubmissionFailedTitle;
+
+  /// No description provided for @visitUpdateFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Failed'**
+  String get visitUpdateFailedTitle;
+
+  /// No description provided for @visitEditLoadErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load visit details'**
+  String get visitEditLoadErrorTitle;
+
+  /// No description provided for @visitCommittedLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed Visit Locked'**
+  String get visitCommittedLockedTitle;
+
+  /// No description provided for @visitCommittedLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed visits are permanently locked and cannot be edited.'**
+  String get visitCommittedLockedBody;
+
+  /// No description provided for @visitReturnToChildDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Child Details'**
+  String get visitReturnToChildDetails;
+
+  /// No description provided for @visitDuplicateDoseError.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate dose detected! Cannot record the same vaccine and dose number twice.'**
+  String get visitDuplicateDoseError;
+
+  /// No description provided for @visitSavedToOutboxToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit saved to Sync Outbox.'**
+  String get visitSavedToOutboxToast;
+
+  /// No description provided for @visitCommittedSuccessToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical visit committed successfully.'**
+  String get visitCommittedSuccessToast;
+
+  /// No description provided for @visitDraftSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit draft saved.'**
+  String get visitDraftSavedToast;
+
+  /// No description provided for @visitDraftUpdatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft changes saved.'**
+  String get visitDraftUpdatedToast;
+
+  /// No description provided for @visitGenericSavedToOutboxToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Sync Outbox.'**
+  String get visitGenericSavedToOutboxToast;
+
+  /// No description provided for @visitPatientMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} · {sex} · MRN {mrid}'**
+  String visitPatientMeta(String age, String sex, String mrid);
+
+  /// No description provided for @visitFacilitySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter Facility'**
+  String get visitFacilitySectionTitle;
+
+  /// No description provided for @visitFacilityReadonlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Facility'**
+  String get visitFacilityReadonlyLabel;
+
+  /// No description provided for @visitFacilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Facility *'**
+  String get visitFacilityLabel;
+
+  /// No description provided for @visitFacilityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a facility'**
+  String get visitFacilityHint;
+
+  /// No description provided for @visitFacilityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a facility'**
+  String get visitFacilityRequired;
+
+  /// No description provided for @visitDateVitalsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter Date & Vitals'**
+  String get visitDateVitalsSectionTitle;
+
+  /// No description provided for @visitDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Date *'**
+  String get visitDateLabel;
+
+  /// No description provided for @visitTempLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Temp (°C, Optional)'**
+  String get visitTempLabel;
+
+  /// No description provided for @visitTempHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 36.8'**
+  String get visitTempHint;
+
+  /// No description provided for @visitInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get visitInvalidNumber;
+
+  /// No description provided for @visitTempRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'30.0 - 45.0 °C'**
+  String get visitTempRangeError;
+
+  /// No description provided for @visitDateEstimatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter date is estimated / approximate'**
+  String get visitDateEstimatedLabel;
+
+  /// No description provided for @visitImmunizationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Immunizations'**
+  String get visitImmunizationsTitle;
+
+  /// No description provided for @visitSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String visitSelectedCount(int count);
+
+  /// No description provided for @visitImmunizationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any due dose to mark it given today. Add lot numbers only when needed.'**
+  String get visitImmunizationsSubtitle;
+
+  /// No description provided for @visitRecommendedLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to evaluate recommended doses for this date.'**
+  String get visitRecommendedLoadError;
+
+  /// No description provided for @visitRecommendedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled doses are due or overdue as of this visit date.'**
+  String get visitRecommendedEmpty;
+
+  /// No description provided for @visitExtraDosesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional / Off-Schedule Doses'**
+  String get visitExtraDosesTitle;
+
+  /// No description provided for @visitAddOtherVaccine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Other Vaccine'**
+  String get visitAddOtherVaccine;
+
+  /// No description provided for @visitUnknownVaccine.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Vaccine'**
+  String get visitUnknownVaccine;
+
+  /// No description provided for @visitVaccineDoseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{vaccineName} · Dose {doseNumber}'**
+  String visitVaccineDoseTitle(String vaccineName, int doseNumber);
+
+  /// No description provided for @visitScheduledAtAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled at {months} mo'**
+  String visitScheduledAtAge(int months);
+
+  /// No description provided for @visitDoseDueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get visitDoseDueBadge;
+
+  /// No description provided for @visitLotBatchShortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot / Batch # (Optional)'**
+  String get visitLotBatchShortLabel;
+
+  /// No description provided for @visitLotBatchFullLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot / Batch Number (Optional)'**
+  String get visitLotBatchFullLabel;
+
+  /// No description provided for @visitVaccineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine'**
+  String get visitVaccineLabel;
+
+  /// No description provided for @visitVaccineRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine *'**
+  String get visitVaccineRequiredLabel;
+
+  /// No description provided for @visitVaccineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select vaccine'**
+  String get visitVaccineHint;
+
+  /// No description provided for @visitVaccineRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a vaccine'**
+  String get visitVaccineRequiredError;
+
+  /// No description provided for @visitSelectDoseNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Dose #'**
+  String get visitSelectDoseNumber;
+
+  /// No description provided for @visitDoseNumberRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose # *'**
+  String get visitDoseNumberRequiredLabel;
+
+  /// No description provided for @visitAddDoseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Dose'**
+  String get visitAddDoseButton;
+
+  /// No description provided for @visitRemoveDoseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Dose'**
+  String get visitRemoveDoseTooltip;
+
+  /// No description provided for @visitRecommendedSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended Doses (as of visit date)'**
+  String get visitRecommendedSectionTitle;
+
+  /// No description provided for @visitRecommendedSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a recommended or overdue dose chip below to add or remove it from administered records.'**
+  String get visitRecommendedSectionSubtitle;
+
+  /// No description provided for @visitAdministeredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Administered Immunizations'**
+  String get visitAdministeredTitle;
+
+  /// No description provided for @visitAdministeredEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No immunizations added for this visit yet.'**
+  String get visitAdministeredEmpty;
+
+  /// No description provided for @visitGrowthSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth Measurement'**
+  String get visitGrowthSectionTitle;
+
+  /// No description provided for @visitGrowthSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record physical growth parameters (weight, height, and head circumference).'**
+  String get visitGrowthSectionSubtitle;
+
+  /// No description provided for @visitWeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg) *'**
+  String get visitWeightLabel;
+
+  /// No description provided for @visitWeightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5.4'**
+  String get visitWeightHint;
+
+  /// No description provided for @visitWeightRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight required'**
+  String get visitWeightRequired;
+
+  /// No description provided for @visitHeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm) *'**
+  String get visitHeightLabel;
+
+  /// No description provided for @visitHeightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 62.0'**
+  String get visitHeightHint;
+
+  /// No description provided for @visitHeightRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Height required'**
+  String get visitHeightRequired;
+
+  /// No description provided for @visitHeadCircLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Head Circumference (cm, Optional)'**
+  String get visitHeadCircLabel;
+
+  /// No description provided for @visitHeadCircHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 39.5'**
+  String get visitHeadCircHint;
+
+  /// No description provided for @visitKipiSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'KIPI Report (Adverse Event)'**
+  String get visitKipiSectionTitle;
+
+  /// No description provided for @visitKipiSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report adverse reactions to previously administered vaccine doses.'**
+  String get visitKipiSectionSubtitle;
+
+  /// No description provided for @visitKipiPriorLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load prior immunization records'**
+  String get visitKipiPriorLoadError;
+
+  /// No description provided for @visitKipiNoPriorDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'No prior immunization records found for this child to link a KIPI report.'**
+  String get visitKipiNoPriorDoses;
+
+  /// No description provided for @visitKipiReportedEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported Events'**
+  String get visitKipiReportedEvents;
+
+  /// No description provided for @visitKipiAddEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Adverse Event'**
+  String get visitKipiAddEvent;
+
+  /// No description provided for @visitKipiEmptyRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Click \"Add Adverse Event\" to link a reaction to a prior dose.'**
+  String get visitKipiEmptyRows;
+
+  /// No description provided for @visitKipiPriorDoseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prior Dose *'**
+  String get visitKipiPriorDoseLabel;
+
+  /// No description provided for @visitKipiPriorDoseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select prior dose'**
+  String get visitKipiPriorDoseHint;
+
+  /// No description provided for @visitKipiRemoveEventTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Event'**
+  String get visitKipiRemoveEventTooltip;
+
+  /// No description provided for @visitKipiReactionTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction Type *'**
+  String get visitKipiReactionTypeLabel;
+
+  /// No description provided for @visitKipiReactionTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select reaction type'**
+  String get visitKipiReactionTypeHint;
+
+  /// No description provided for @visitKipiNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Notes (Optional)'**
+  String get visitKipiNotesLabel;
+
+  /// No description provided for @visitKipiNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe onset, symptoms, or interventions taken...'**
+  String get visitKipiNotesHint;
+
+  /// No description provided for @visitSaveAndCommitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Commit Visit'**
+  String get visitSaveAndCommitButton;
+
+  /// No description provided for @visitSaveAsDraftButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Draft'**
+  String get visitSaveAsDraftButton;
 }
 
 class _AppLocalizationsDelegate

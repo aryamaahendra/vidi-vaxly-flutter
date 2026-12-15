@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_filter_chip.dart';
@@ -26,6 +27,7 @@ class RecommendedDosesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return AppSurfaceCard(
       padding: const EdgeInsets.all(16),
@@ -38,7 +40,7 @@ class RecommendedDosesSection extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Recommended Doses (as of visit date)',
+                  l10n.visitRecommendedSectionTitle,
                   style: context.theme.typography.display.xs,
                 ),
               ),
@@ -46,7 +48,7 @@ class RecommendedDosesSection extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Tap a recommended or overdue dose chip below to add or remove it from administered records.',
+            l10n.visitRecommendedSectionSubtitle,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
           const SizedBox(height: 12),
@@ -55,9 +57,9 @@ class RecommendedDosesSection extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Center(child: FCircularProgress(size: .sm)),
             ),
-            error: (err, _) => const AppAlertBanner(
+            error: (err, _) => AppAlertBanner(
               tone: AppAlertTone.danger,
-              message: 'Unable to evaluate recommended doses for this date.',
+              message: l10n.visitRecommendedLoadError,
             ),
             data: (status) {
               // Combine overdue and nextDue doses
@@ -93,7 +95,7 @@ class RecommendedDosesSection extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'No scheduled doses are due or overdue as of this visit date.',
+                          l10n.visitRecommendedEmpty,
                           style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),

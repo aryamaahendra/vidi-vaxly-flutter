@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -32,6 +33,7 @@ class AdministeredDosesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return AppSurfaceCard(
       padding: const EdgeInsets.all(16),
@@ -44,7 +46,7 @@ class AdministeredDosesSection extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Administered Immunizations',
+                  l10n.visitAdministeredTitle,
                   style: context.theme.typography.display.xs,
                 ),
               ),
@@ -56,7 +58,7 @@ class AdministeredDosesSection extends StatelessWidget {
                   size: .sm,
                   prefix: const Icon(FLucideIcons.plus, size: 16),
                   onPress: onAddDose,
-                  child: const Text('Add Dose'),
+                  child: Text(l10n.visitAddDoseButton),
                 ),
               ),
             ],
@@ -75,7 +77,7 @@ class AdministeredDosesSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
-                  'No immunizations added for this visit yet.',
+                  l10n.visitAdministeredEmpty,
                   style: typography.body.sm.copyWith(color: tokens.inkMuted),
                 ),
               ),
@@ -115,15 +117,15 @@ class AdministeredDosesSection extends StatelessWidget {
                           flex: 3,
                           child: FSelect<String>(
                             key: Key('vaccine_dropdown_$index'),
-                            label: const Text('Vaccine *'),
-                            hint: 'Select vaccine',
+                            label: Text(l10n.visitVaccineRequiredLabel),
+                            hint: l10n.visitVaccineHint,
                             control: FSelectControl.lifted(
                               value: row.vaccineId,
                               onChange: (val) => onVaccineChanged(index, val),
                             ),
                             items: {for (final v in vaccines) v.name: v.id},
                             validator: (val) => val == null || val.isEmpty
-                                ? 'Select a vaccine'
+                                ? l10n.visitVaccineRequiredError
                                 : null,
                           ),
                         ),
@@ -132,7 +134,7 @@ class AdministeredDosesSection extends StatelessWidget {
                           flex: 2,
                           child: FSelect<int>(
                             key: Key('dose_number_dropdown_$index'),
-                            label: const Text('Dose # *'),
+                            label: Text(l10n.visitDoseNumberRequiredLabel),
                             control: FSelectControl.lifted(
                               value: doseOptions.contains(row.doseNumber)
                                   ? row.doseNumber
@@ -145,13 +147,14 @@ class AdministeredDosesSection extends StatelessWidget {
                             ),
                             items: {
                               for (final doseNum in doseOptions)
-                                'Dose $doseNum': doseNum,
+                                l10n.immunizationDoseLabel(doseNum): doseNum,
                             },
                           ),
                         ),
                         const SizedBox(width: 8),
                         FTooltip(
-                          tipBuilder: (_, _) => const Text('Remove Dose'),
+                          tipBuilder: (_, _) =>
+                              Text(l10n.visitRemoveDoseTooltip),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(
                               minWidth: 48,
@@ -177,7 +180,7 @@ class AdministeredDosesSection extends StatelessWidget {
                       control: FTextFieldControl.managed(
                         controller: row.lotBatchController,
                       ),
-                      label: const Text('Lot / Batch Number (Optional)'),
+                      label: Text(l10n.visitLotBatchFullLabel),
                       hint: 'e.g., LOT-2024-X1',
                     ),
                   ],

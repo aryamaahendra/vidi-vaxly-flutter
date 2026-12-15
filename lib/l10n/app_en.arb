@@ -763,5 +763,168 @@
     "placeholders": { "name": { "type": "String" } }
   },
   "editChildSaving": "Saving...",
-  "editChildSaveChanges": "Save Changes"
+  "editChildSaveChanges": "Save Changes",
+
+  "commonReset": "Reset",
+  "scanTitle": "Clinical Triage & Scan",
+  "scanNewScan": "New Scan",
+  "scanLookingUp": "Looking up {mrid}...",
+  "@scanLookingUp": {
+    "placeholders": { "mrid": { "type": "String" } }
+  },
+  "scanReadyTitle": "Ready for Triage",
+  "scanReadySubtitle": "Scan a KMS QR/barcode, enter an MRID above, or select a recent child.",
+  "scanBarcodeLookupTitle": "Barcode / QR Lookup",
+  "scanUseCamera": "Use Camera",
+  "scanStopCamera": "Stop Camera",
+  "scanCameraUnavailable": "Camera unavailable on this device. Use manual MRID entry or barcode wedge.",
+  "scanCodeCaptured": "Code captured · Looking up...",
+  "scanManualInputLabel": "Medical Record ID or KMS URL",
+  "scanSearchingMridSemantics": "Searching Medical Record ID",
+  "scanLookupMridSemantics": "Lookup Medical Record ID",
+  "scanSearchingFor": "Searching for {mrid}...",
+  "@scanSearchingFor": {
+    "placeholders": { "mrid": { "type": "String" } }
+  },
+  "scanLookupCompleteFound": "Scan & lookup complete · {name} ({mrid})",
+  "@scanLookupCompleteFound": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "mrid": { "type": "String" }
+    }
+  },
+  "scanLookupCompleteNotFound": "Lookup complete · No record for {mrid}",
+  "@scanLookupCompleteNotFound": {
+    "placeholders": { "mrid": { "type": "String" } }
+  },
+  "scanLookupFailed": "Lookup failed · {message}",
+  "@scanLookupFailed": {
+    "placeholders": { "message": { "type": "String" } }
+  },
+  "scanCameraPermissionDenied": "Camera permission denied. Enter the Medical Record ID manually below.",
+  "scanCameraUnsupported": "Camera scanning is unsupported on this device. Enter the Medical Record ID manually below.",
+  "scanCameraFailed": "Camera failed to start. Try again or enter the Medical Record ID manually below.",
+  "scanRecentChildrenLoadError": "Unable to load recent children",
+  "scanNotFoundTitle": "Child Record Not Found",
+  "scanNotFoundPrefix": "No child matched Medical Record ID ",
+  "scanRecordWalkInVisit": "Record Walk-in Visit",
+  "scanBloodType": "Blood {bloodType}",
+  "@scanBloodType": {
+    "placeholders": { "bloodType": { "type": "String" } }
+  },
+  "scanStatusOffline": "Status available when online",
+  "scanDisabilitySpecialCare": "Disability / Special Care",
+  "scanImmunizationSeries": "Immunization Series",
+  "scanDueTodayPrefix": "Due today: ",
+  "scanLatestGrowth": "Latest Growth",
+  "scanHeadCircShort": "HC {value} cm",
+  "@scanHeadCircShort": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "scanRecentVisits": "Recent Visits",
+  "scanZeroFacilityNotice": "Record Visit is disabled because your account has 0 assigned facilities.",
+  "scanOpenFullRecord": "Open Full Record",
+
+  "visitNewTitle": "Record Clinical Visit",
+  "visitEditDraftTitle": "Edit Draft Visit",
+  "visitWalkInLuarTitle": "Walk-in LUAR Visit",
+  "visitWalkInLuarMessage": "Recording offline walk-in visit for Medical Record ID {mrid}.",
+  "@visitWalkInLuarMessage": {
+    "placeholders": { "mrid": { "type": "String" } }
+  },
+  "visitSubmissionFailedTitle": "Submission Failed",
+  "visitUpdateFailedTitle": "Update Failed",
+  "visitEditLoadErrorTitle": "Failed to load visit details",
+  "visitCommittedLockedTitle": "Committed Visit Locked",
+  "visitCommittedLockedBody": "Committed visits are permanently locked and cannot be edited.",
+  "visitReturnToChildDetails": "Return to Child Details",
+  "visitDuplicateDoseError": "Duplicate dose detected! Cannot record the same vaccine and dose number twice.",
+  "visitSavedToOutboxToast": "Visit saved to Sync Outbox.",
+  "visitCommittedSuccessToast": "Clinical visit committed successfully.",
+  "visitDraftSavedToast": "Visit draft saved.",
+  "visitDraftUpdatedToast": "Draft changes saved.",
+  "visitGenericSavedToOutboxToast": "Saved to Sync Outbox.",
+  "visitPatientMeta": "{age} · {sex} · MRN {mrid}",
+  "@visitPatientMeta": {
+    "placeholders": {
+      "age": { "type": "String" },
+      "sex": { "type": "String" },
+      "mrid": { "type": "String" }
+    }
+  },
+  "visitFacilitySectionTitle": "Encounter Facility",
+  "visitFacilityReadonlyLabel": "Facility",
+  "visitFacilityLabel": "Health Facility *",
+  "visitFacilityHint": "Select a facility",
+  "visitFacilityRequired": "Please select a facility",
+  "visitDateVitalsSectionTitle": "Encounter Date & Vitals",
+  "visitDateLabel": "Visit Date *",
+  "visitTempLabel": "Temp (°C, Optional)",
+  "visitTempHint": "e.g. 36.8",
+  "visitInvalidNumber": "Invalid number",
+  "visitTempRangeError": "30.0 - 45.0 °C",
+  "visitDateEstimatedLabel": "Encounter date is estimated / approximate",
+  "visitImmunizationsTitle": "Immunizations",
+  "visitSelectedCount": "{count} selected",
+  "@visitSelectedCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "visitImmunizationsSubtitle": "Tap any due dose to mark it given today. Add lot numbers only when needed.",
+  "visitRecommendedLoadError": "Unable to evaluate recommended doses for this date.",
+  "visitRecommendedEmpty": "No scheduled doses are due or overdue as of this visit date.",
+  "visitExtraDosesTitle": "Additional / Off-Schedule Doses",
+  "visitAddOtherVaccine": "Add Other Vaccine",
+  "visitUnknownVaccine": "Unknown Vaccine",
+  "visitVaccineDoseTitle": "{vaccineName} · Dose {doseNumber}",
+  "@visitVaccineDoseTitle": {
+    "placeholders": {
+      "vaccineName": { "type": "String" },
+      "doseNumber": { "type": "int" }
+    }
+  },
+  "visitScheduledAtAge": "Scheduled at {months} mo",
+  "@visitScheduledAtAge": {
+    "placeholders": { "months": { "type": "int" } }
+  },
+  "visitDoseDueBadge": "Due",
+  "visitLotBatchShortLabel": "Lot / Batch # (Optional)",
+  "visitLotBatchFullLabel": "Lot / Batch Number (Optional)",
+  "visitVaccineLabel": "Vaccine",
+  "visitVaccineRequiredLabel": "Vaccine *",
+  "visitVaccineHint": "Select vaccine",
+  "visitVaccineRequiredError": "Select a vaccine",
+  "visitSelectDoseNumber": "Select Dose #",
+  "visitDoseNumberRequiredLabel": "Dose # *",
+  "visitAddDoseButton": "Add Dose",
+  "visitRemoveDoseTooltip": "Remove Dose",
+  "visitRecommendedSectionTitle": "Recommended Doses (as of visit date)",
+  "visitRecommendedSectionSubtitle": "Tap a recommended or overdue dose chip below to add or remove it from administered records.",
+  "visitAdministeredTitle": "Administered Immunizations",
+  "visitAdministeredEmpty": "No immunizations added for this visit yet.",
+  "visitGrowthSectionTitle": "Growth Measurement",
+  "visitGrowthSectionSubtitle": "Record physical growth parameters (weight, height, and head circumference).",
+  "visitWeightLabel": "Weight (kg) *",
+  "visitWeightHint": "e.g. 5.4",
+  "visitWeightRequired": "Weight required",
+  "visitHeightLabel": "Height (cm) *",
+  "visitHeightHint": "e.g. 62.0",
+  "visitHeightRequired": "Height required",
+  "visitHeadCircLabel": "Head Circumference (cm, Optional)",
+  "visitHeadCircHint": "e.g. 39.5",
+  "visitKipiSectionTitle": "KIPI Report (Adverse Event)",
+  "visitKipiSectionSubtitle": "Report adverse reactions to previously administered vaccine doses.",
+  "visitKipiPriorLoadError": "Failed to load prior immunization records",
+  "visitKipiNoPriorDoses": "No prior immunization records found for this child to link a KIPI report.",
+  "visitKipiReportedEvents": "Reported Events",
+  "visitKipiAddEvent": "Add Adverse Event",
+  "visitKipiEmptyRows": "Click \"Add Adverse Event\" to link a reaction to a prior dose.",
+  "visitKipiPriorDoseLabel": "Prior Dose *",
+  "visitKipiPriorDoseHint": "Select prior dose",
+  "visitKipiRemoveEventTooltip": "Remove Event",
+  "visitKipiReactionTypeLabel": "Reaction Type *",
+  "visitKipiReactionTypeHint": "Select reaction type",
+  "visitKipiNotesLabel": "Clinical Notes (Optional)",
+  "visitKipiNotesHint": "Describe onset, symptoms, or interventions taken...",
+  "visitSaveAndCommitButton": "Save & Commit Visit",
+  "visitSaveAsDraftButton": "Save as Draft"
 }

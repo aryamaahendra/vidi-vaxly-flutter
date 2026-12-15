@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 
 /// Responsive Commit / Save Draft action bar for the visit form.
@@ -42,9 +43,9 @@ class VisitSummaryFooter extends StatelessWidget {
       ),
       onPress: disabled ? null : onCommit,
       prefix: const Icon(FLucideIcons.circleCheck),
-      child: const Flexible(
+      child: Flexible(
         child: Text(
-          'Save & Commit Visit',
+          context.l10n.visitSaveAndCommitButton,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -57,9 +58,9 @@ class VisitSummaryFooter extends StatelessWidget {
       size: .lg,
       onPress: disabled ? null : onSaveDraft,
       prefix: const Icon(FLucideIcons.fileText),
-      child: const Flexible(
+      child: Flexible(
         child: Text(
-          'Save as Draft',
+          context.l10n.visitSaveAsDraftButton,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

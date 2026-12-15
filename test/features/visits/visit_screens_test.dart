@@ -682,7 +682,7 @@ void main() {
           find.byKey(const Key('submission_error_banner')),
           findsOneWidget,
         );
-        expect(find.textContaining('Network timeout on draft'), findsOneWidget);
+        expect(find.textContaining('No internet connection'), findsOneWidget);
         expect(fakeVisitsRepo.capturedCreateRequests.length, 1);
         expect(fakeVisitsRepo.capturedCreateRequests.first.commit, isFalse);
         final firstKey = fakeVisitsRepo.capturedIdempotencyKeys.first;
@@ -731,7 +731,7 @@ void main() {
           find.byKey(const Key('submission_error_banner')),
           findsOneWidget,
         );
-        expect(find.textContaining('Network timeout'), findsOneWidget);
+        expect(find.textContaining('No internet connection'), findsOneWidget);
         expect(fakeVisitsRepo.capturedIdempotencyKeys.length, 1);
         final firstKey = fakeVisitsRepo.capturedIdempotencyKeys.first;
         expect(fakeVisitsRepo.capturedCreateRequests.first.commit, isTrue);

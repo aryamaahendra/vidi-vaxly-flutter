@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
-import '../../../../shared/models/child_guardian.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/clinical_triage.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/models/user.dart';
@@ -19,37 +21,6 @@ class TriageSummaryCard extends ConsumerWidget {
 
   final ClinicalTriage triage;
   final VoidCallback? onReset;
-
-  String _formatAge(DateTime dob) {
-    final now = DateTime.now();
-    final months = (now.year - dob.year) * 12 + (now.month - dob.month);
-    if (months < 0) return 'Newborn';
-    if (months < 24) return '$months mo';
-    final years = months ~/ 12;
-    final remMonths = months % 12;
-    return remMonths == 0 ? '$years yr' : '$years yr $remMonths mo';
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  }
-
-  String _formatSexLabel(ChildSex sex) {
-    return sex == ChildSex.female ? 'Female' : 'Male';
-  }
-
-  String _formatStatusLabel(ChildOverallStatus status) {
-    return switch (status) {
-      ChildOverallStatus.overdue => 'Overdue',
-      ChildOverallStatus.completeForAge => 'Complete for Age',
-      ChildOverallStatus.upToDate => 'Up to Date',
-    };
-  }
-
-  String _formatRelationshipLabel(String rel) {
-    if (rel.isEmpty) return rel;
-    return rel[0].toUpperCase() + rel.substring(1);
-  }
 
   String _formatDoseLabel(DoseStatusResult dose) {
     return '${dose.vaccineName} #${dose.doseNumber}';
@@ -88,7 +59,7 @@ class TriageSummaryCard extends ConsumerWidget {
               context,
               backgroundColor: tokens.coralSoft,
               titleColor: tokens.crimson,
-              title: 'Clinical Contraindications',
+              title: context.l10n.childDetailContraindications,
               body: triage.contraindications!,
               isAlert: true,
             ),
@@ -102,7 +73,7 @@ class TriageSummaryCard extends ConsumerWidget {
               context,
               backgroundColor: tokens.ochreSoft,
               titleColor: tokens.warnText,
-              title: 'Disability / Special Care',
+              title: context.l10n.scanDisabilitySpecialCare,
               body: triage.disability!,
             ),
           ],
@@ -137,7 +108,7 @@ class TriageSummaryCard extends ConsumerWidget {
           // 0-Facility Guard Notice
           if (!canRecordVisit) ...[
             const SizedBox(height: 16),
-            _buildZeroFacilityNotice(theme, tokens),
+            _buildZeroFacilityNotice(context, theme, tokens),
           ],
 
           // Actions
@@ -165,7 +136,7 @@ class TriageSummaryCard extends ConsumerWidget {
             children: [
               Text(
                 triage.medicalRecordId.isEmpty
-                    ? 'Provisional · Pending Sync'
+                    ? context.l10n.childCardProvisionalSync
                     : triage.medicalRecordId,
                 style: AppTheme.monoTextStyle(
                   context,
@@ -185,7 +156,7 @@ class TriageSummaryCard extends ConsumerWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    _formatAge(triage.dateOfBirth),
+                    formatChildAge(triage.dateOfBirth, l10n: context.l10n),
                     style: theme.typography.body.xs.copyWith(
                       color: tokens.inkMuted,
                     ),
@@ -197,7 +168,7 @@ class TriageSummaryCard extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    _formatSexLabel(triage.sex),
+                    triage.sex.localizedLabel(context.l10n),
                     style: theme.typography.body.xs.copyWith(
                       color: tokens.inkMuted,
                     ),
@@ -210,7 +181,7 @@ class TriageSummaryCard extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      'Blood ${triage.bloodType!.toWire()}',
+                      context.l10n.scanBloodType(triage.bloodType!.toWire()),
                       style: theme.typography.body.xs.copyWith(
                         color: tokens.inkMuted,
                       ),
@@ -236,7 +207,7 @@ class TriageSummaryCard extends ConsumerWidget {
         const SizedBox(width: 10),
         if (status.childOverallStatus case final overallStatus?)
           Text(
-            _formatStatusLabel(overallStatus),
+            overallStatus.localizedLabel(context.l10n),
             style: theme.typography.body.xs.copyWith(
               fontWeight: FontWeight.w700,
               color: isOverdue
@@ -245,9 +216,9 @@ class TriageSummaryCard extends ConsumerWidget {
             ),
           )
         else
-          const StatusBadge(
-            key: Key('triage_offline_status_badge'),
-            label: 'Status available when online',
+          StatusBadge(
+            key: const Key('triage_offline_status_badge'),
+            label: context.l10n.scanStatusOffline,
             type: StatusBadgeType.notYetDue,
             compact: true,
           ),
@@ -329,7 +300,7 @@ class TriageSummaryCard extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Immunization Series',
+                context.l10n.scanImmunizationSeries,
                 style: theme.typography.body.xs.copyWith(
                   fontWeight: FontWeight.w600,
                   color: tokens.ink,
@@ -349,7 +320,7 @@ class TriageSummaryCard extends ConsumerWidget {
           if (status.overdueDoses.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'Overdue: ${status.overdueDoses.map(_formatDoseLabel).join(', ')}',
+              '${context.l10n.immunizationOverduePrefix}${status.overdueDoses.map(_formatDoseLabel).join(', ')}',
               style: theme.typography.body.xs.copyWith(
                 fontWeight: FontWeight.w600,
                 color: clinicalColors.overdue,
@@ -359,7 +330,7 @@ class TriageSummaryCard extends ConsumerWidget {
           if (status.dosesDueToday.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'Due today: ${status.dosesDueToday.map(_formatDoseLabel).join(', ')}',
+              '${context.l10n.scanDueTodayPrefix}${status.dosesDueToday.map(_formatDoseLabel).join(', ')}',
               style: theme.typography.body.xs.copyWith(
                 fontWeight: FontWeight.w600,
                 color: tokens.ink,
@@ -369,7 +340,7 @@ class TriageSummaryCard extends ConsumerWidget {
           if (status.nextDueDoses.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'Next due: ${status.nextDueDoses.map(_formatDoseLabel).join(', ')}',
+              '${context.l10n.immunizationNextDuePrefix}${status.nextDueDoses.map(_formatDoseLabel).join(', ')}',
               style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
             ),
           ],
@@ -402,14 +373,14 @@ class TriageSummaryCard extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Latest Growth',
+                context.l10n.scanLatestGrowth,
                 style: theme.typography.body.xs.copyWith(
                   fontWeight: FontWeight.w600,
                   color: tokens.ink,
                 ),
               ),
               Text(
-                _formatDate(growth.visitDate),
+                formatUtcDate(growth.visitDate, l10n: context.l10n),
                 style: AppTheme.monoTextStyle(
                   context,
                   fontSize: 12,
@@ -435,7 +406,9 @@ class TriageSummaryCard extends ConsumerWidget {
               if (growth.headCircumferenceCm != null) ...[
                 Text('·', style: valueStyle),
                 Text(
-                  'HC ${growth.headCircumferenceCm!.toStringAsFixed(1)} cm',
+                  context.l10n.scanHeadCircShort(
+                    growth.headCircumferenceCm!.toStringAsFixed(1),
+                  ),
                   style: valueStyle,
                 ),
               ],
@@ -460,7 +433,7 @@ class TriageSummaryCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Guardians',
+            context.l10n.guardiansSectionTitle,
             style: theme.typography.body.xs.copyWith(
               fontWeight: FontWeight.w600,
               color: tokens.ink,
@@ -487,7 +460,7 @@ class TriageSummaryCard extends ConsumerWidget {
       children: [
         Expanded(
           child: Text(
-            '${guardian.name} (${_formatRelationshipLabel(guardian.relationship)})',
+            '${guardian.name} (${localizeGuardianRelationship(guardian.relationship, context.l10n)})',
             style: theme.typography.body.xs.copyWith(color: tokens.ink),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -496,14 +469,14 @@ class TriageSummaryCard extends ConsumerWidget {
         if (phone != null && phone.isNotEmpty) ...[
           const SizedBox(width: 8),
           Semantics(
-            label: 'Copy $phone',
+            label: context.l10n.overdueCardCopyPhoneSemantics(phone),
             button: true,
             child: FTappable(
               onPress: () {
                 Clipboard.setData(ClipboardData(text: phone));
                 showFToast(
                   context: context,
-                  title: Text('Copied $phone'),
+                  title: Text(context.l10n.overdueCardCopiedPhone(phone)),
                   duration: const Duration(seconds: 2),
                 );
               },
@@ -550,7 +523,7 @@ class TriageSummaryCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Recent Visits',
+            context.l10n.scanRecentVisits,
             style: theme.typography.body.xs.copyWith(
               fontWeight: FontWeight.w600,
               color: tokens.ink,
@@ -579,7 +552,7 @@ class TriageSummaryCard extends ConsumerWidget {
           TextSpan(
             children: [
               TextSpan(
-                text: _formatDate(visit.visitDate),
+                text: formatUtcDate(visit.visitDate, l10n: context.l10n),
                 style: AppTheme.monoTextStyle(
                   context,
                   fontSize: 12,
@@ -607,7 +580,11 @@ class TriageSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildZeroFacilityNotice(FThemeData theme, AppVisualTokens tokens) {
+  Widget _buildZeroFacilityNotice(
+    BuildContext context,
+    FThemeData theme,
+    AppVisualTokens tokens,
+  ) {
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -631,7 +608,7 @@ class TriageSummaryCard extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Record Visit is disabled because your account has 0 assigned facilities.',
+                context.l10n.scanZeroFacilityNotice,
                 style: theme.typography.body.xs.copyWith(
                   color: tokens.warnText,
                 ),
@@ -687,7 +664,7 @@ class TriageSummaryCard extends ConsumerWidget {
                   ),
                   child: Flexible(
                     child: Text(
-                      'Record Visit',
+                      context.l10n.overdueCardRecordVisit,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.typography.body.xs.copyWith(
@@ -714,7 +691,7 @@ class TriageSummaryCard extends ConsumerWidget {
                   ),
                   child: Flexible(
                     child: Text(
-                      'Open Full Record',
+                      context.l10n.scanOpenFullRecord,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.typography.body.xs.copyWith(
@@ -737,7 +714,7 @@ class TriageSummaryCard extends ConsumerWidget {
               variant: .secondary,
               onPress: onReset,
               child: Text(
-                'New Scan',
+                context.l10n.scanNewScan,
                 style: theme.typography.body.xs.copyWith(
                   fontWeight: FontWeight.w600,
                   color: tokens.ink,

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
 /// Form section for anthropometric growth measurements (weight, height, head circumference).
@@ -25,21 +26,22 @@ class GrowthMeasurementSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     final weightField = FTextFormField(
       key: const Key('growth_weight_field'),
       control: FTextFieldControl.managed(controller: weightController),
-      label: const Text('Weight (kg) *'),
-      hint: 'e.g. 5.4',
+      label: Text(l10n.visitWeightLabel),
+      hint: l10n.visitWeightHint,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       validator: (val) {
         if (!enabled) return null;
         if (val == null || val.trim().isEmpty) {
-          return 'Weight required';
+          return l10n.visitWeightRequired;
         }
         final parsed = double.tryParse(val.trim());
         if (parsed == null) {
-          return 'Invalid number';
+          return l10n.visitInvalidNumber;
         }
         if (parsed < 0.5 || parsed > 200.0) {
           return '0.5 - 200 kg';
@@ -51,17 +53,17 @@ class GrowthMeasurementSection extends StatelessWidget {
     final heightField = FTextFormField(
       key: const Key('growth_height_field'),
       control: FTextFieldControl.managed(controller: heightController),
-      label: const Text('Height (cm) *'),
-      hint: 'e.g. 62.0',
+      label: Text(l10n.visitHeightLabel),
+      hint: l10n.visitHeightHint,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       validator: (val) {
         if (!enabled) return null;
         if (val == null || val.trim().isEmpty) {
-          return 'Height required';
+          return l10n.visitHeightRequired;
         }
         final parsed = double.tryParse(val.trim());
         if (parsed == null) {
-          return 'Invalid number';
+          return l10n.visitInvalidNumber;
         }
         if (parsed < 30.0 || parsed > 250.0) {
           return '30 - 250 cm';
@@ -81,7 +83,7 @@ class GrowthMeasurementSection extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Growth Measurement',
+                  l10n.visitGrowthSectionTitle,
                   style: context.theme.typography.display.xs,
                 ),
               ),
@@ -94,7 +96,7 @@ class GrowthMeasurementSection extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Record physical growth parameters (weight, height, and head circumference).',
+            l10n.visitGrowthSectionSubtitle,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
           if (enabled) ...[
@@ -127,8 +129,8 @@ class GrowthMeasurementSection extends StatelessWidget {
               control: FTextFieldControl.managed(
                 controller: headCircumferenceController,
               ),
-              label: const Text('Head Circumference (cm, Optional)'),
-              hint: 'e.g. 39.5',
+              label: Text(l10n.visitHeadCircLabel),
+              hint: l10n.visitHeadCircHint,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -138,7 +140,7 @@ class GrowthMeasurementSection extends StatelessWidget {
                 }
                 final parsed = double.tryParse(val.trim());
                 if (parsed == null) {
-                  return 'Invalid number';
+                  return l10n.visitInvalidNumber;
                 }
                 if (parsed < 20.0 || parsed > 100.0) {
                   return '20 - 100 cm';

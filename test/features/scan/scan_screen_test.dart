@@ -358,7 +358,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Lookup failed · Network error'), findsOneWidget);
+      expect(
+        find.text('Lookup failed · Something went wrong. Please try again.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets(

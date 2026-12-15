@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/providers/triage_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -98,7 +100,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       children: [
         Expanded(
           child: Text(
-            'Clinical Triage & Scan',
+            context.l10n.scanTitle,
             style: AppTheme.displayTextStyle(
               context,
               fontSize: 20,
@@ -129,7 +131,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   Icon(FLucideIcons.refreshCw, size: 14, color: tokens.ink),
                   const SizedBox(width: 4),
                   Text(
-                    'New Scan',
+                    context.l10n.scanNewScan,
                     style: typography.body.xs.copyWith(
                       fontWeight: FontWeight.w600,
                       color: tokens.ink,
@@ -272,7 +274,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 const FCircularProgress(),
                 const SizedBox(height: 8),
                 Text(
-                  'Looking up $medicalRecordId...',
+                  context.l10n.scanLookingUp(medicalRecordId),
                   style: AppTheme.monoTextStyle(
                     context,
                     fontSize: 12,
@@ -298,7 +300,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 '/scan/walk-in/${Uri.encodeComponent(medicalRecordId)}',
               ),
       ),
-      TriageLookupError(:final message) => Semantics(
+      TriageLookupError(:final error, :final message) => Semantics(
         liveRegion: true,
         child: AppSurfaceCard(
           padding: const EdgeInsets.all(16),
@@ -308,7 +310,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                message,
+                localizeError(error ?? Exception(message), context.l10n),
                 style: theme.typography.body.xs.copyWith(
                   fontWeight: FontWeight.w600,
                   color: tokens.crimson,
@@ -319,7 +321,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 variant: .outline,
                 onPress: _resetScan,
                 child: Text(
-                  'Reset',
+                  context.l10n.commonReset,
                   style: theme.typography.body.xs.copyWith(
                     fontWeight: FontWeight.w600,
                     color: tokens.ink,
@@ -350,7 +352,7 @@ class _IdleTriagePrompt extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Ready for Triage',
+              context.l10n.scanReadyTitle,
               style: theme.typography.body.sm.copyWith(
                 fontWeight: FontWeight.w600,
                 color: tokens.ink,
@@ -358,7 +360,7 @@ class _IdleTriagePrompt extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Scan a KMS QR/barcode, enter an MRID above, or select a recent child.',
+              context.l10n.scanReadySubtitle,
               style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
               textAlign: TextAlign.center,
             ),

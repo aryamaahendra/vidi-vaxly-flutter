@@ -39,9 +39,14 @@ final class TriageLookupNotFound extends TriageLookupState {
 
 /// Network or server error occurred during triage lookup.
 final class TriageLookupError extends TriageLookupState {
-  const TriageLookupError({required this.message, this.medicalRecordId});
+  const TriageLookupError({
+    required this.message,
+    this.error,
+    this.medicalRecordId,
+  });
 
   final String message;
+  final Object? error;
   final String? medicalRecordId;
 }
 
@@ -72,6 +77,7 @@ class TriageLookupNotifier extends Notifier<TriageLookupState> {
     } catch (e) {
       state = TriageLookupError(
         message: e.toString(),
+        error: e,
         medicalRecordId: trimmed,
       );
     }

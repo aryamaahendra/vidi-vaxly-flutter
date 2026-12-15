@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/facility.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -26,13 +27,14 @@ class FacilitySelectorSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     if (hasNoFacilitiesAssigned) {
-      return const AppAlertBanner(
-        key: Key('zero_facility_guard_banner'),
+      return AppAlertBanner(
+        key: const Key('zero_facility_guard_banner'),
         tone: AppAlertTone.warning,
-        title: 'No Assigned Facilities',
-        message: 'No assigned facilities. Please contact an administrator to assign a facility to your account.',
+        title: l10n.profileNoFacilitiesTitle,
+        message: l10n.homeNoFacilitiesMessage,
       );
     }
 
@@ -47,7 +49,7 @@ class FacilitySelectorSection extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Encounter Facility',
+                  l10n.visitFacilitySectionTitle,
                   style: context.theme.typography.display.xs,
                 ),
               ),
@@ -56,8 +58,8 @@ class FacilitySelectorSection extends StatelessWidget {
           const SizedBox(height: 12),
           FSelect<String>(
             key: const Key('facility_dropdown'),
-            label: const Text('Health Facility *'),
-            hint: 'Select a facility',
+            label: Text(l10n.visitFacilityLabel),
+            hint: l10n.visitFacilityHint,
             control: FSelectControl.lifted(
               value: selectedFacilityId,
               onChange: onFacilityChanged,
@@ -67,7 +69,7 @@ class FacilitySelectorSection extends StatelessWidget {
                 '${f.name} (${f.type.name.toUpperCase()})': f.id,
             },
             validator: (val) =>
-                val == null || val.isEmpty ? 'Please select a facility' : null,
+                val == null || val.isEmpty ? l10n.visitFacilityRequired : null,
           ),
         ],
       ),

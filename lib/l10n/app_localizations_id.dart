@@ -1404,4 +1404,398 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get editChildSaveChanges => 'Simpan Perubahan';
+
+  @override
+  String get commonReset => 'Reset';
+
+  @override
+  String get scanTitle => 'Triase Klinis & Pindai';
+
+  @override
+  String get scanNewScan => 'Pindai Baru';
+
+  @override
+  String scanLookingUp(String mrid) {
+    return 'Mencari $mrid...';
+  }
+
+  @override
+  String get scanReadyTitle => 'Siap untuk Triase';
+
+  @override
+  String get scanReadySubtitle =>
+      'Pindai kode QR/barcode KMS, masukkan MRID di atas, atau pilih anak terbaru.';
+
+  @override
+  String get scanBarcodeLookupTitle => 'Pindai Barcode / QR';
+
+  @override
+  String get scanUseCamera => 'Gunakan Kamera';
+
+  @override
+  String get scanStopCamera => 'Hentikan Kamera';
+
+  @override
+  String get scanCameraUnavailable =>
+      'Kamera tidak tersedia di perangkat ini. Gunakan input MRID manual atau pemindai barcode.';
+
+  @override
+  String get scanCodeCaptured => 'Kode terbaca · Mencari...';
+
+  @override
+  String get scanManualInputLabel => 'ID Rekam Medis atau URL KMS';
+
+  @override
+  String get scanSearchingMridSemantics => 'Mencari ID Rekam Medis';
+
+  @override
+  String get scanLookupMridSemantics => 'Cari ID Rekam Medis';
+
+  @override
+  String scanSearchingFor(String mrid) {
+    return 'Mencari $mrid...';
+  }
+
+  @override
+  String scanLookupCompleteFound(String name, String mrid) {
+    return 'Pemindaian & pencarian selesai · $name ($mrid)';
+  }
+
+  @override
+  String scanLookupCompleteNotFound(String mrid) {
+    return 'Pencarian selesai · Tidak ada data untuk $mrid';
+  }
+
+  @override
+  String scanLookupFailed(String message) {
+    return 'Pencarian gagal · $message';
+  }
+
+  @override
+  String get scanCameraPermissionDenied =>
+      'Izin kamera ditolak. Masukkan ID Rekam Medis secara manual di bawah.';
+
+  @override
+  String get scanCameraUnsupported =>
+      'Pemindaian kamera tidak didukung di perangkat ini. Masukkan ID Rekam Medis secara manual di bawah.';
+
+  @override
+  String get scanCameraFailed =>
+      'Kamera gagal dijalankan. Coba lagi atau masukkan ID Rekam Medis secara manual di bawah.';
+
+  @override
+  String get scanRecentChildrenLoadError => 'Gagal memuat daftar anak terbaru';
+
+  @override
+  String get scanNotFoundTitle => 'Data Anak Tidak Ditemukan';
+
+  @override
+  String get scanNotFoundPrefix =>
+      'Tidak ada anak yang cocok dengan ID Rekam Medis ';
+
+  @override
+  String get scanRecordWalkInVisit => 'Catat Kunjungan Luar Wilayah';
+
+  @override
+  String scanBloodType(String bloodType) {
+    return 'Gol. Darah $bloodType';
+  }
+
+  @override
+  String get scanStatusOffline => 'Status tersedia saat daring';
+
+  @override
+  String get scanDisabilitySpecialCare => 'Disabilitas / Perawatan Khusus';
+
+  @override
+  String get scanImmunizationSeries => 'Rangkaian Imunisasi';
+
+  @override
+  String get scanDueTodayPrefix => 'Jadwal hari ini: ';
+
+  @override
+  String get scanLatestGrowth => 'Pertumbuhan Terbaru';
+
+  @override
+  String scanHeadCircShort(String value) {
+    return 'LK $value cm';
+  }
+
+  @override
+  String get scanRecentVisits => 'Kunjungan Terbaru';
+
+  @override
+  String get scanZeroFacilityNotice =>
+      'Catat Kunjungan dinonaktifkan karena akun Anda belum memiliki fasilitas yang ditugaskan.';
+
+  @override
+  String get scanOpenFullRecord => 'Buka Catatan Lengkap';
+
+  @override
+  String get visitNewTitle => 'Catat Kunjungan Klinis';
+
+  @override
+  String get visitEditDraftTitle => 'Ubah Draf Kunjungan';
+
+  @override
+  String get visitWalkInLuarTitle => 'Kunjungan Luar Wilayah';
+
+  @override
+  String visitWalkInLuarMessage(String mrid) {
+    return 'Mencatat kunjungan luar wilayah luring untuk ID Rekam Medis $mrid.';
+  }
+
+  @override
+  String get visitSubmissionFailedTitle => 'Pengiriman Gagal';
+
+  @override
+  String get visitUpdateFailedTitle => 'Pembaruan Gagal';
+
+  @override
+  String get visitEditLoadErrorTitle => 'Gagal memuat detail kunjungan';
+
+  @override
+  String get visitCommittedLockedTitle => 'Kunjungan Final Terkunci';
+
+  @override
+  String get visitCommittedLockedBody =>
+      'Kunjungan yang sudah difinalisasi terkunci secara permanen dan tidak dapat diubah.';
+
+  @override
+  String get visitReturnToChildDetails => 'Kembali ke Detail Anak';
+
+  @override
+  String get visitDuplicateDoseError =>
+      'Dosis duplikat terdeteksi! Tidak dapat mencatat vaksin dan nomor dosis yang sama dua kali.';
+
+  @override
+  String get visitSavedToOutboxToast =>
+      'Kunjungan disimpan ke Antrean Sinkronisasi.';
+
+  @override
+  String get visitCommittedSuccessToast =>
+      'Kunjungan klinis berhasil difinalisasi.';
+
+  @override
+  String get visitDraftSavedToast => 'Draf kunjungan disimpan.';
+
+  @override
+  String get visitDraftUpdatedToast => 'Perubahan draf disimpan.';
+
+  @override
+  String get visitGenericSavedToOutboxToast =>
+      'Disimpan ke Antrean Sinkronisasi.';
+
+  @override
+  String visitPatientMeta(String age, String sex, String mrid) {
+    return '$age · $sex · MRN $mrid';
+  }
+
+  @override
+  String get visitFacilitySectionTitle => 'Fasilitas Kunjungan';
+
+  @override
+  String get visitFacilityReadonlyLabel => 'Fasilitas';
+
+  @override
+  String get visitFacilityLabel => 'Fasilitas Kesehatan *';
+
+  @override
+  String get visitFacilityHint => 'Pilih fasilitas';
+
+  @override
+  String get visitFacilityRequired => 'Silakan pilih fasilitas';
+
+  @override
+  String get visitDateVitalsSectionTitle => 'Tanggal Kunjungan & Tanda Vital';
+
+  @override
+  String get visitDateLabel => 'Tanggal Kunjungan *';
+
+  @override
+  String get visitTempLabel => 'Suhu (°C, Opsional)';
+
+  @override
+  String get visitTempHint => 'mis. 36.8';
+
+  @override
+  String get visitInvalidNumber => 'Angka tidak valid';
+
+  @override
+  String get visitTempRangeError => '30.0 - 45.0 °C';
+
+  @override
+  String get visitDateEstimatedLabel =>
+      'Tanggal kunjungan diperkirakan / perkiraan';
+
+  @override
+  String get visitImmunizationsTitle => 'Imunisasi';
+
+  @override
+  String visitSelectedCount(int count) {
+    return '$count dipilih';
+  }
+
+  @override
+  String get visitImmunizationsSubtitle =>
+      'Ketuk dosis yang jatuh tempo untuk menandai pemberian hari ini. Tambahkan nomor lot hanya jika diperlukan.';
+
+  @override
+  String get visitRecommendedLoadError =>
+      'Gagal mengevaluasi dosis yang direkomendasikan untuk tanggal ini.';
+
+  @override
+  String get visitRecommendedEmpty =>
+      'Tidak ada dosis terjadwal yang jatuh tempo atau terlambat pada tanggal kunjungan ini.';
+
+  @override
+  String get visitExtraDosesTitle => 'Dosis Tambahan / Di Luar Jadwal';
+
+  @override
+  String get visitAddOtherVaccine => 'Tambah Vaksin Lainnya';
+
+  @override
+  String get visitUnknownVaccine => 'Vaksin Tidak Diketahui';
+
+  @override
+  String visitVaccineDoseTitle(String vaccineName, int doseNumber) {
+    return '$vaccineName · Dosis $doseNumber';
+  }
+
+  @override
+  String visitScheduledAtAge(int months) {
+    return 'Dijadwalkan pada usia $months bln';
+  }
+
+  @override
+  String get visitDoseDueBadge => 'Jatuh Tempo';
+
+  @override
+  String get visitLotBatchShortLabel => 'No. Lot / Batch (Opsional)';
+
+  @override
+  String get visitLotBatchFullLabel => 'Nomor Lot / Batch (Opsional)';
+
+  @override
+  String get visitVaccineLabel => 'Vaksin';
+
+  @override
+  String get visitVaccineRequiredLabel => 'Vaksin *';
+
+  @override
+  String get visitVaccineHint => 'Pilih vaksin';
+
+  @override
+  String get visitVaccineRequiredError => 'Pilih vaksin';
+
+  @override
+  String get visitSelectDoseNumber => 'Pilih Dosis #';
+
+  @override
+  String get visitDoseNumberRequiredLabel => 'Dosis # *';
+
+  @override
+  String get visitAddDoseButton => 'Tambah Dosis';
+
+  @override
+  String get visitRemoveDoseTooltip => 'Hapus Dosis';
+
+  @override
+  String get visitRecommendedSectionTitle =>
+      'Dosis yang Direkomendasikan (per tanggal kunjungan)';
+
+  @override
+  String get visitRecommendedSectionSubtitle =>
+      'Ketuk chip dosis di bawah untuk menambahkan atau menghapus dari catatan pemberian.';
+
+  @override
+  String get visitAdministeredTitle => 'Imunisasi yang Diberikan';
+
+  @override
+  String get visitAdministeredEmpty =>
+      'Belum ada imunisasi ditambahkan untuk kunjungan ini.';
+
+  @override
+  String get visitGrowthSectionTitle => 'Pengukuran Pertumbuhan';
+
+  @override
+  String get visitGrowthSectionSubtitle =>
+      'Catat parameter pertumbuhan fisik (berat badan, tinggi badan, dan lingkar kepala).';
+
+  @override
+  String get visitWeightLabel => 'Berat (kg) *';
+
+  @override
+  String get visitWeightHint => 'mis. 5.4';
+
+  @override
+  String get visitWeightRequired => 'Berat wajib diisi';
+
+  @override
+  String get visitHeightLabel => 'Tinggi (cm) *';
+
+  @override
+  String get visitHeightHint => 'mis. 62.0';
+
+  @override
+  String get visitHeightRequired => 'Tinggi wajib diisi';
+
+  @override
+  String get visitHeadCircLabel => 'Lingkar Kepala (cm, Opsional)';
+
+  @override
+  String get visitHeadCircHint => 'mis. 39.5';
+
+  @override
+  String get visitKipiSectionTitle => 'Laporan KIPI (Kejadian Ikutan)';
+
+  @override
+  String get visitKipiSectionSubtitle =>
+      'Laporkan reaksi simpang terhadap dosis vaksin yang diberikan sebelumnya.';
+
+  @override
+  String get visitKipiPriorLoadError =>
+      'Gagal memuat riwayat imunisasi sebelumnya';
+
+  @override
+  String get visitKipiNoPriorDoses =>
+      'Tidak ada riwayat imunisasi sebelumnya untuk anak ini untuk ditautkan ke laporan KIPI.';
+
+  @override
+  String get visitKipiReportedEvents => 'Kejadian Dilaporkan';
+
+  @override
+  String get visitKipiAddEvent => 'Tambah Kejadian Ikutan';
+
+  @override
+  String get visitKipiEmptyRows =>
+      'Ketuk \"Tambah Kejadian Ikutan\" untuk menautkan reaksi ke dosis sebelumnya.';
+
+  @override
+  String get visitKipiPriorDoseLabel => 'Dosis Sebelumnya *';
+
+  @override
+  String get visitKipiPriorDoseHint => 'Pilih dosis sebelumnya';
+
+  @override
+  String get visitKipiRemoveEventTooltip => 'Hapus Kejadian';
+
+  @override
+  String get visitKipiReactionTypeLabel => 'Jenis Reaksi *';
+
+  @override
+  String get visitKipiReactionTypeHint => 'Pilih jenis reaksi';
+
+  @override
+  String get visitKipiNotesLabel => 'Catatan Klinis (Opsional)';
+
+  @override
+  String get visitKipiNotesHint =>
+      'Jelaskan awitan, gejala, atau tindakan yang dilakukan...';
+
+  @override
+  String get visitSaveAndCommitButton => 'Simpan & Finalisasi Kunjungan';
+
+  @override
+  String get visitSaveAsDraftButton => 'Simpan sebagai Draf';
 }

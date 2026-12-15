@@ -1459,4 +1459,395 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editChildSaveChanges => 'Save Changes';
+
+  @override
+  String get commonReset => 'Reset';
+
+  @override
+  String get scanTitle => 'Clinical Triage & Scan';
+
+  @override
+  String get scanNewScan => 'New Scan';
+
+  @override
+  String scanLookingUp(String mrid) {
+    return 'Looking up $mrid...';
+  }
+
+  @override
+  String get scanReadyTitle => 'Ready for Triage';
+
+  @override
+  String get scanReadySubtitle =>
+      'Scan a KMS QR/barcode, enter an MRID above, or select a recent child.';
+
+  @override
+  String get scanBarcodeLookupTitle => 'Barcode / QR Lookup';
+
+  @override
+  String get scanUseCamera => 'Use Camera';
+
+  @override
+  String get scanStopCamera => 'Stop Camera';
+
+  @override
+  String get scanCameraUnavailable =>
+      'Camera unavailable on this device. Use manual MRID entry or barcode wedge.';
+
+  @override
+  String get scanCodeCaptured => 'Code captured · Looking up...';
+
+  @override
+  String get scanManualInputLabel => 'Medical Record ID or KMS URL';
+
+  @override
+  String get scanSearchingMridSemantics => 'Searching Medical Record ID';
+
+  @override
+  String get scanLookupMridSemantics => 'Lookup Medical Record ID';
+
+  @override
+  String scanSearchingFor(String mrid) {
+    return 'Searching for $mrid...';
+  }
+
+  @override
+  String scanLookupCompleteFound(String name, String mrid) {
+    return 'Scan & lookup complete · $name ($mrid)';
+  }
+
+  @override
+  String scanLookupCompleteNotFound(String mrid) {
+    return 'Lookup complete · No record for $mrid';
+  }
+
+  @override
+  String scanLookupFailed(String message) {
+    return 'Lookup failed · $message';
+  }
+
+  @override
+  String get scanCameraPermissionDenied =>
+      'Camera permission denied. Enter the Medical Record ID manually below.';
+
+  @override
+  String get scanCameraUnsupported =>
+      'Camera scanning is unsupported on this device. Enter the Medical Record ID manually below.';
+
+  @override
+  String get scanCameraFailed =>
+      'Camera failed to start. Try again or enter the Medical Record ID manually below.';
+
+  @override
+  String get scanRecentChildrenLoadError => 'Unable to load recent children';
+
+  @override
+  String get scanNotFoundTitle => 'Child Record Not Found';
+
+  @override
+  String get scanNotFoundPrefix => 'No child matched Medical Record ID ';
+
+  @override
+  String get scanRecordWalkInVisit => 'Record Walk-in Visit';
+
+  @override
+  String scanBloodType(String bloodType) {
+    return 'Blood $bloodType';
+  }
+
+  @override
+  String get scanStatusOffline => 'Status available when online';
+
+  @override
+  String get scanDisabilitySpecialCare => 'Disability / Special Care';
+
+  @override
+  String get scanImmunizationSeries => 'Immunization Series';
+
+  @override
+  String get scanDueTodayPrefix => 'Due today: ';
+
+  @override
+  String get scanLatestGrowth => 'Latest Growth';
+
+  @override
+  String scanHeadCircShort(String value) {
+    return 'HC $value cm';
+  }
+
+  @override
+  String get scanRecentVisits => 'Recent Visits';
+
+  @override
+  String get scanZeroFacilityNotice =>
+      'Record Visit is disabled because your account has 0 assigned facilities.';
+
+  @override
+  String get scanOpenFullRecord => 'Open Full Record';
+
+  @override
+  String get visitNewTitle => 'Record Clinical Visit';
+
+  @override
+  String get visitEditDraftTitle => 'Edit Draft Visit';
+
+  @override
+  String get visitWalkInLuarTitle => 'Walk-in LUAR Visit';
+
+  @override
+  String visitWalkInLuarMessage(String mrid) {
+    return 'Recording offline walk-in visit for Medical Record ID $mrid.';
+  }
+
+  @override
+  String get visitSubmissionFailedTitle => 'Submission Failed';
+
+  @override
+  String get visitUpdateFailedTitle => 'Update Failed';
+
+  @override
+  String get visitEditLoadErrorTitle => 'Failed to load visit details';
+
+  @override
+  String get visitCommittedLockedTitle => 'Committed Visit Locked';
+
+  @override
+  String get visitCommittedLockedBody =>
+      'Committed visits are permanently locked and cannot be edited.';
+
+  @override
+  String get visitReturnToChildDetails => 'Return to Child Details';
+
+  @override
+  String get visitDuplicateDoseError =>
+      'Duplicate dose detected! Cannot record the same vaccine and dose number twice.';
+
+  @override
+  String get visitSavedToOutboxToast => 'Visit saved to Sync Outbox.';
+
+  @override
+  String get visitCommittedSuccessToast =>
+      'Clinical visit committed successfully.';
+
+  @override
+  String get visitDraftSavedToast => 'Visit draft saved.';
+
+  @override
+  String get visitDraftUpdatedToast => 'Draft changes saved.';
+
+  @override
+  String get visitGenericSavedToOutboxToast => 'Saved to Sync Outbox.';
+
+  @override
+  String visitPatientMeta(String age, String sex, String mrid) {
+    return '$age · $sex · MRN $mrid';
+  }
+
+  @override
+  String get visitFacilitySectionTitle => 'Encounter Facility';
+
+  @override
+  String get visitFacilityReadonlyLabel => 'Facility';
+
+  @override
+  String get visitFacilityLabel => 'Health Facility *';
+
+  @override
+  String get visitFacilityHint => 'Select a facility';
+
+  @override
+  String get visitFacilityRequired => 'Please select a facility';
+
+  @override
+  String get visitDateVitalsSectionTitle => 'Encounter Date & Vitals';
+
+  @override
+  String get visitDateLabel => 'Visit Date *';
+
+  @override
+  String get visitTempLabel => 'Temp (°C, Optional)';
+
+  @override
+  String get visitTempHint => 'e.g. 36.8';
+
+  @override
+  String get visitInvalidNumber => 'Invalid number';
+
+  @override
+  String get visitTempRangeError => '30.0 - 45.0 °C';
+
+  @override
+  String get visitDateEstimatedLabel =>
+      'Encounter date is estimated / approximate';
+
+  @override
+  String get visitImmunizationsTitle => 'Immunizations';
+
+  @override
+  String visitSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get visitImmunizationsSubtitle =>
+      'Tap any due dose to mark it given today. Add lot numbers only when needed.';
+
+  @override
+  String get visitRecommendedLoadError =>
+      'Unable to evaluate recommended doses for this date.';
+
+  @override
+  String get visitRecommendedEmpty =>
+      'No scheduled doses are due or overdue as of this visit date.';
+
+  @override
+  String get visitExtraDosesTitle => 'Additional / Off-Schedule Doses';
+
+  @override
+  String get visitAddOtherVaccine => 'Add Other Vaccine';
+
+  @override
+  String get visitUnknownVaccine => 'Unknown Vaccine';
+
+  @override
+  String visitVaccineDoseTitle(String vaccineName, int doseNumber) {
+    return '$vaccineName · Dose $doseNumber';
+  }
+
+  @override
+  String visitScheduledAtAge(int months) {
+    return 'Scheduled at $months mo';
+  }
+
+  @override
+  String get visitDoseDueBadge => 'Due';
+
+  @override
+  String get visitLotBatchShortLabel => 'Lot / Batch # (Optional)';
+
+  @override
+  String get visitLotBatchFullLabel => 'Lot / Batch Number (Optional)';
+
+  @override
+  String get visitVaccineLabel => 'Vaccine';
+
+  @override
+  String get visitVaccineRequiredLabel => 'Vaccine *';
+
+  @override
+  String get visitVaccineHint => 'Select vaccine';
+
+  @override
+  String get visitVaccineRequiredError => 'Select a vaccine';
+
+  @override
+  String get visitSelectDoseNumber => 'Select Dose #';
+
+  @override
+  String get visitDoseNumberRequiredLabel => 'Dose # *';
+
+  @override
+  String get visitAddDoseButton => 'Add Dose';
+
+  @override
+  String get visitRemoveDoseTooltip => 'Remove Dose';
+
+  @override
+  String get visitRecommendedSectionTitle =>
+      'Recommended Doses (as of visit date)';
+
+  @override
+  String get visitRecommendedSectionSubtitle =>
+      'Tap a recommended or overdue dose chip below to add or remove it from administered records.';
+
+  @override
+  String get visitAdministeredTitle => 'Administered Immunizations';
+
+  @override
+  String get visitAdministeredEmpty =>
+      'No immunizations added for this visit yet.';
+
+  @override
+  String get visitGrowthSectionTitle => 'Growth Measurement';
+
+  @override
+  String get visitGrowthSectionSubtitle =>
+      'Record physical growth parameters (weight, height, and head circumference).';
+
+  @override
+  String get visitWeightLabel => 'Weight (kg) *';
+
+  @override
+  String get visitWeightHint => 'e.g. 5.4';
+
+  @override
+  String get visitWeightRequired => 'Weight required';
+
+  @override
+  String get visitHeightLabel => 'Height (cm) *';
+
+  @override
+  String get visitHeightHint => 'e.g. 62.0';
+
+  @override
+  String get visitHeightRequired => 'Height required';
+
+  @override
+  String get visitHeadCircLabel => 'Head Circumference (cm, Optional)';
+
+  @override
+  String get visitHeadCircHint => 'e.g. 39.5';
+
+  @override
+  String get visitKipiSectionTitle => 'KIPI Report (Adverse Event)';
+
+  @override
+  String get visitKipiSectionSubtitle =>
+      'Report adverse reactions to previously administered vaccine doses.';
+
+  @override
+  String get visitKipiPriorLoadError =>
+      'Failed to load prior immunization records';
+
+  @override
+  String get visitKipiNoPriorDoses =>
+      'No prior immunization records found for this child to link a KIPI report.';
+
+  @override
+  String get visitKipiReportedEvents => 'Reported Events';
+
+  @override
+  String get visitKipiAddEvent => 'Add Adverse Event';
+
+  @override
+  String get visitKipiEmptyRows =>
+      'Click \"Add Adverse Event\" to link a reaction to a prior dose.';
+
+  @override
+  String get visitKipiPriorDoseLabel => 'Prior Dose *';
+
+  @override
+  String get visitKipiPriorDoseHint => 'Select prior dose';
+
+  @override
+  String get visitKipiRemoveEventTooltip => 'Remove Event';
+
+  @override
+  String get visitKipiReactionTypeLabel => 'Reaction Type *';
+
+  @override
+  String get visitKipiReactionTypeHint => 'Select reaction type';
+
+  @override
+  String get visitKipiNotesLabel => 'Clinical Notes (Optional)';
+
+  @override
+  String get visitKipiNotesHint =>
+      'Describe onset, symptoms, or interventions taken...';
+
+  @override
+  String get visitSaveAndCommitButton => 'Save & Commit Visit';
+
+  @override
+  String get visitSaveAsDraftButton => 'Save as Draft';
 }

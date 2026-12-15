@@ -6,6 +6,8 @@ import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/catalogs.dart';
@@ -184,7 +186,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
       if (d.vaccineId != null) {
         final key = '${d.vaccineId}_${d.doseNumber}';
         if (seen.contains(key)) {
-          _duplicateDoseError = 'Duplicate dose detected! Cannot record the same vaccine and dose number twice.';
+          _duplicateDoseError = context.l10n.visitDuplicateDoseError;
           return false;
         }
         seen.add(key);
@@ -239,12 +241,12 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Commit Clinical Visit?',
+                  context.l10n.visitCommitDialogTitle,
                   style: dialogStyle.titleTextStyle,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Are you sure you want to commit this clinical visit? Committed visits cannot be edited.',
+                  context.l10n.visitCommitDialogBody,
                   style: dialogStyle.bodyTextStyle,
                 ),
                 const SizedBox(height: 20),
@@ -254,7 +256,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                     FButton(
                       variant: .outline,
                       onPress: () => Navigator.of(ctx).pop(false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.commonCancel),
                     ),
                     const SizedBox(width: 8),
                     FButton(
@@ -278,7 +280,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                         ]),
                       ),
                       onPress: () => Navigator.of(ctx).pop(true),
-                      child: const Text('Commit Visit'),
+                      child: Text(context.l10n.visitCommitButton),
                     ),
                   ],
                 ),
@@ -369,10 +371,10 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
         context: context,
         title: Text(
           isOfflineQueued
-              ? 'Visit saved to Sync Outbox.'
+              ? context.l10n.visitSavedToOutboxToast
               : commit
-              ? 'Clinical visit committed successfully.'
-              : 'Visit draft saved.',
+              ? context.l10n.visitCommittedSuccessToast
+              : context.l10n.visitDraftSavedToast,
         ),
         icon: const Icon(FLucideIcons.circleCheck),
         duration: const Duration(seconds: 4),
@@ -392,7 +394,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
           if (!mounted || saved == null) return;
           showFToast(
             context: context,
-            title: const Text('Saved to Sync Outbox.'),
+            title: Text(context.l10n.visitGenericSavedToOutboxToast),
             icon: const Icon(FLucideIcons.circleCheck),
             duration: const Duration(seconds: 4),
           );
@@ -478,7 +480,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   FHeader.nested(
-                    title: const Text('Record Clinical Visit'),
+                    title: Text(context.l10n.visitNewTitle),
                     prefixes: [
                       FHeaderAction.back(
                         onPress: () => Navigator.of(context).maybePop(),
@@ -498,9 +500,10 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                   if (isWalkInLuar)
                     AppAlertBanner(
                       tone: AppAlertTone.warning,
-                      title: 'Walk-in LUAR Visit',
-                      message:
-                          'Recording offline walk-in visit for Medical Record ID ${widget.childMedicalRecordId}.',
+                      title: context.l10n.visitWalkInLuarTitle,
+                      message: context.l10n.visitWalkInLuarMessage(
+                        widget.childMedicalRecordId ?? '',
+                      ),
                     )
                   else
                     VisitPatientContextStrip(childAsync: childAsync!),
@@ -510,8 +513,11 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                     AppAlertBanner(
                       key: const Key('submission_error_banner'),
                       tone: AppAlertTone.danger,
-                      title: 'Submission Failed',
-                      message: '${submissionState.error}',
+                      title: context.l10n.visitSubmissionFailedTitle,
+                      message: localizeError(
+                        submissionState.error!,
+                        context.l10n,
+                      ),
                       action: FButton(
                         key: const Key('retry_submission_button'),
                         variant: .secondary,
@@ -522,7 +528,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                                 commit: _lastAttemptedCommit ?? false,
                                 isRetry: true,
                               ),
-                        child: const Text('Retry'),
+                        child: Text(context.l10n.commonRetry),
                       ),
                     ),
                     const SizedBox(height: 16),

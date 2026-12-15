@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/catalogs.dart';
 import '../../../../shared/models/immunization_record.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
@@ -39,6 +41,7 @@ class KipiReportingSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     return AppSurfaceCard(
       padding: const EdgeInsets.all(16),
@@ -51,7 +54,7 @@ class KipiReportingSection extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'KIPI Report (Adverse Event)',
+                  l10n.visitKipiSectionTitle,
                   style: context.theme.typography.display.xs,
                 ),
               ),
@@ -64,7 +67,7 @@ class KipiReportingSection extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Report adverse reactions to previously administered vaccine doses.',
+            l10n.visitKipiSectionSubtitle,
             style: typography.body.xs.copyWith(color: tokens.inkMuted),
           ),
           if (enabled) ...[
@@ -76,7 +79,8 @@ class KipiReportingSection extends StatelessWidget {
               ),
               error: (err, _) => AppAlertBanner(
                 tone: AppAlertTone.danger,
-                message: 'Failed to load prior immunization records: $err',
+                title: l10n.visitKipiPriorLoadError,
+                message: localizeError(err, l10n),
               ),
               data: (priorDoses) {
                 if (priorDoses.isEmpty) {
@@ -97,7 +101,7 @@ class KipiReportingSection extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'No prior immunization records found for this child to link a KIPI report.',
+                            l10n.visitKipiNoPriorDoses,
                             style: typography.body.sm.copyWith(
                               color: tokens.inkMuted,
                             ),
@@ -115,7 +119,7 @@ class KipiReportingSection extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Reported Events',
+                            l10n.visitKipiReportedEvents,
                             style: context.theme.typography.display.xs,
                           ),
                         ),
@@ -130,7 +134,7 @@ class KipiReportingSection extends StatelessWidget {
                             size: .sm,
                             prefix: const Icon(FLucideIcons.plus, size: 16),
                             onPress: onAddKipiRow,
-                            child: const Text('Add Adverse Event'),
+                            child: Text(l10n.visitKipiAddEvent),
                           ),
                         ),
                       ],
@@ -140,7 +144,7 @@ class KipiReportingSection extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          'Click "Add Adverse Event" to link a reaction to a prior dose.',
+                          l10n.visitKipiEmptyRows,
                           style: typography.body.xs.copyWith(
                             color: tokens.inkMuted,
                           ),
@@ -171,8 +175,8 @@ class KipiReportingSection extends StatelessWidget {
                                       key: Key(
                                         'kipi_prior_dose_dropdown_$index',
                                       ),
-                                      label: const Text('Prior Dose *'),
-                                      hint: 'Select prior dose',
+                                      label: Text(l10n.visitKipiPriorDoseLabel),
+                                      hint: l10n.visitKipiPriorDoseHint,
                                       control: FSelectControl.lifted(
                                         value: row.immunizationRecordId,
                                         onChange: (val) =>
@@ -186,7 +190,7 @@ class KipiReportingSection extends StatelessWidget {
                                       validator: (val) {
                                         if (!enabled) return null;
                                         return val == null || val.isEmpty
-                                            ? 'Select prior dose'
+                                            ? l10n.visitKipiPriorDoseHint
                                             : null;
                                       },
                                     ),
@@ -194,7 +198,7 @@ class KipiReportingSection extends StatelessWidget {
                                   const SizedBox(width: 8),
                                   FTooltip(
                                     tipBuilder: (_, _) =>
-                                        const Text('Remove Event'),
+                                        Text(l10n.visitKipiRemoveEventTooltip),
                                     child: ConstrainedBox(
                                       constraints: const BoxConstraints(
                                         minWidth: 48,
@@ -217,8 +221,8 @@ class KipiReportingSection extends StatelessWidget {
                               const SizedBox(height: 12),
                               FSelect<String>(
                                 key: Key('kipi_reaction_type_dropdown_$index'),
-                                label: const Text('Reaction Type *'),
-                                hint: 'Select reaction type',
+                                label: Text(l10n.visitKipiReactionTypeLabel),
+                                hint: l10n.visitKipiReactionTypeHint,
                                 control: FSelectControl.lifted(
                                   value: row.reactionTypeId,
                                   onChange: (val) =>
@@ -235,7 +239,7 @@ class KipiReportingSection extends StatelessWidget {
                                 validator: (val) {
                                   if (!enabled) return null;
                                   return val == null || val.isEmpty
-                                      ? 'Select reaction type'
+                                      ? l10n.visitKipiReactionTypeHint
                                       : null;
                                 },
                               ),
@@ -246,8 +250,8 @@ class KipiReportingSection extends StatelessWidget {
                                   controller: row.notesController,
                                 ),
                                 maxLines: 2,
-                                label: const Text('Clinical Notes (Optional)'),
-                                hint: 'Describe onset, symptoms, or interventions taken...',
+                                label: Text(l10n.visitKipiNotesLabel),
+                                hint: l10n.visitKipiNotesHint,
                               ),
                             ],
                           );

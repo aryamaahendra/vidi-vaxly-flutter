@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/child_list_item.dart';
 import '../../../../shared/providers/triage_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
@@ -27,7 +29,7 @@ class RecentChildrenQuickPick extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Recent Children',
+            context.l10n.homeRecentChildrenTitle,
             style: AppTheme.displayTextStyle(context, fontSize: 14),
           ),
           const SizedBox(height: 10),
@@ -42,13 +44,14 @@ class RecentChildrenQuickPick extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Recent Children',
+            context.l10n.homeRecentChildrenTitle,
             style: AppTheme.displayTextStyle(context, fontSize: 14),
           ),
           const SizedBox(height: 10),
           AppAlertBanner(
             tone: AppAlertTone.danger,
-            message: 'Unable to load recent children: $error',
+            title: context.l10n.scanRecentChildrenLoadError,
+            message: localizeError(error, context.l10n),
           ),
         ],
       ),
@@ -64,7 +67,7 @@ class RecentChildrenQuickPick extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Recent Children',
+              context.l10n.homeRecentChildrenTitle,
               style: AppTheme.displayTextStyle(context, fontSize: 14),
             ),
             const SizedBox(height: 10),

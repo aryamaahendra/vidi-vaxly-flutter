@@ -5,6 +5,9 @@ import 'package:forui/forui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/error_localizer.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/triage_providers.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
@@ -201,7 +204,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
 
     if (!canUseCamera) {
       setState(() {
-        _cameraError = 'Camera unavailable on this device. Use manual MRID entry or barcode wedge.';
+        _cameraError = context.l10n.scanCameraUnavailable;
       });
       return;
     }
@@ -231,7 +234,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
             children: [
               Expanded(
                 child: Text(
-                  'Barcode / QR Lookup',
+                  context.l10n.scanBarcodeLookupTitle,
                   style: AppTheme.displayTextStyle(context, fontSize: 14),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -281,6 +284,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                               _cameraActive = false;
                               _cameraError = cameraErrorMessageForCode(
                                 error.errorCode,
+                                l10n: context.l10n,
                               );
                             });
                           }
@@ -333,7 +337,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'Code captured · Looking up...',
+                                context.l10n.scanCodeCaptured,
                                 style: theme.typography.body.xs.copyWith(
                                   fontWeight: FontWeight.w600,
                                   color: tokens.ink,
@@ -366,7 +370,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
 
           // Manual Medical Record ID or KMS URL Input + Search Button
           Text(
-            'Medical Record ID or KMS URL',
+            context.l10n.scanManualInputLabel,
             style: theme.typography.body.xs.copyWith(
               fontWeight: FontWeight.w600,
               color: tokens.ink,
@@ -399,8 +403,8 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                   onPress: _isLoading ? null : _submitManual,
                   child: Semantics(
                     label: _isLoading
-                        ? 'Searching Medical Record ID'
-                        : 'Lookup Medical Record ID',
+                        ? context.l10n.scanSearchingMridSemantics
+                        : context.l10n.scanLookupMridSemantics,
                     child: _isLoading
                         ? const SizedBox(
                             width: 16,
@@ -458,7 +462,7 @@ class _ScannerStatusFeedback extends StatelessWidget {
           height: 16,
           child: FCircularProgress(size: .sm),
         ),
-        'Searching for $medicalRecordId...',
+        context.l10n.scanSearchingFor(medicalRecordId),
       ),
       TriageLookupFound(:final triage) => (
         tokens.primarySoft,
@@ -468,19 +472,24 @@ class _ScannerStatusFeedback extends StatelessWidget {
           size: 16,
           color: tokens.primarySoftText,
         ),
-        'Scan & lookup complete · ${triage.name} (${triage.medicalRecordId})',
+        context.l10n.scanLookupCompleteFound(
+          triage.name,
+          triage.medicalRecordId,
+        ),
       ),
       TriageLookupNotFound(:final medicalRecordId) => (
         tokens.ochreSoft,
         tokens.warnText,
         Icon(FLucideIcons.alertTriangle, size: 16, color: tokens.warnText),
-        'Lookup complete · No record for $medicalRecordId',
+        context.l10n.scanLookupCompleteNotFound(medicalRecordId),
       ),
-      TriageLookupError(:final message) => (
+      TriageLookupError(:final error, :final message) => (
         tokens.coralSoft,
         tokens.crimson,
         Icon(FLucideIcons.alertCircle, size: 16, color: tokens.crimson),
-        'Lookup failed · $message',
+        context.l10n.scanLookupFailed(
+          localizeError(error ?? Exception(message), context.l10n),
+        ),
       ),
     };
 
@@ -562,7 +571,9 @@ class _ScannerCameraButton extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              cameraActive ? 'Stop Camera' : 'Use Camera',
+              cameraActive
+                  ? context.l10n.scanStopCamera
+                  : context.l10n.scanUseCamera,
               style: typography.body.xs.copyWith(
                 fontWeight: FontWeight.w600,
                 color: tokens.ink,
@@ -622,14 +633,18 @@ class _DashedRectPainter extends CustomPainter {
 
 /// Maps [MobileScannerErrorCode] to an actionable clinician-facing fallback message.
 @visibleForTesting
-String cameraErrorMessageForCode(MobileScannerErrorCode code) => switch (code) {
+String cameraErrorMessageForCode(
+  MobileScannerErrorCode code, {
+  AppLocalizations? l10n,
+}) => switch (code) {
   MobileScannerErrorCode.permissionDenied =>
-    'Camera permission denied. Enter the Medical Record ID manually below.',
-  MobileScannerErrorCode.unsupported => 'Camera scanning is unsupported on this device. Enter the Medical Record ID manually below.',
+    l10n?.scanCameraPermissionDenied ??
+        'Camera permission denied. Enter the Medical Record ID manually below.',
+  MobileScannerErrorCode.unsupported => l10n?.scanCameraUnsupported ?? 'Camera scanning is unsupported on this device. Enter the Medical Record ID manually below.',
   MobileScannerErrorCode.controllerAlreadyInitialized ||
   MobileScannerErrorCode.controllerDisposed ||
   MobileScannerErrorCode.controllerUninitialized ||
   MobileScannerErrorCode.controllerInitializing ||
   MobileScannerErrorCode.controllerNotAttached ||
-  MobileScannerErrorCode.genericError => 'Camera failed to start. Try again or enter the Medical Record ID manually below.',
+  MobileScannerErrorCode.genericError => l10n?.scanCameraFailed ?? 'Camera failed to start. Try again or enter the Medical Record ID manually below.',
 };

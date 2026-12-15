@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/widgets/app_date_picker_field.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
@@ -25,10 +26,11 @@ class VisitDateAndVitalsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final l10n = context.l10n;
 
     final datePicker = AppDatePickerField(
       key: const Key('visit_date_picker_button'),
-      label: 'Visit Date *',
+      label: l10n.visitDateLabel,
       value: visitDate,
       clearable: false,
       onChanged: (picked) {
@@ -41,15 +43,15 @@ class VisitDateAndVitalsSection extends StatelessWidget {
     final tempField = FTextFormField(
       key: const Key('temperature_field'),
       control: FTextFieldControl.managed(controller: temperatureController),
-      label: const Text('Temp (°C, Optional)'),
-      hint: 'e.g. 36.8',
+      label: Text(l10n.visitTempLabel),
+      hint: l10n.visitTempHint,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       validator: (val) {
         if (val == null || val.trim().isEmpty) return null;
         final parsed = double.tryParse(val.trim());
-        if (parsed == null) return 'Invalid number';
+        if (parsed == null) return l10n.visitInvalidNumber;
         if (parsed < 30.0 || parsed > 45.0) {
-          return '30.0 - 45.0 °C';
+          return l10n.visitTempRangeError;
         }
         return null;
       },
@@ -66,7 +68,7 @@ class VisitDateAndVitalsSection extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Encounter Date & Vitals',
+                  l10n.visitDateVitalsSectionTitle,
                   style: context.theme.typography.display.xs,
                 ),
               ),
@@ -96,7 +98,7 @@ class VisitDateAndVitalsSection extends StatelessWidget {
             key: const Key('is_date_estimated_checkbox'),
             value: isDateEstimated,
             onChange: onDateEstimatedChanged,
-            label: const Text('Encounter date is estimated / approximate'),
+            label: Text(l10n.visitDateEstimatedLabel),
           ),
         ],
       ),

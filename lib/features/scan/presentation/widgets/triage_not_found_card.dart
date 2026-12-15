@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
 /// Card displayed when a Medical Record ID lookup returns 404 (not found).
@@ -34,7 +35,7 @@ class TriageNotFoundCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Child Record Not Found',
+              context.l10n.scanNotFoundTitle,
               style: theme.typography.body.sm.copyWith(
                 fontWeight: FontWeight.w700,
                 color: tokens.crimson,
@@ -45,7 +46,7 @@ class TriageNotFoundCard extends StatelessWidget {
               TextSpan(
                 style: theme.typography.body.xs.copyWith(color: tokens.ink),
                 children: [
-                  const TextSpan(text: 'No child matched Medical Record ID '),
+                  TextSpan(text: context.l10n.scanNotFoundPrefix),
                   TextSpan(
                     text: medicalRecordId,
                     style: AppTheme.monoTextStyle(
@@ -68,14 +69,14 @@ class TriageNotFoundCard extends StatelessWidget {
                   FButton(
                     key: const Key('triage_not_found_walk_in_button'),
                     onPress: onWalkInVisit,
-                    child: const Text('Record Walk-in Visit'),
+                    child: Text(context.l10n.scanRecordWalkInVisit),
                   ),
                 FButton(
                   key: const Key('triage_not_found_scan_again_button'),
                   variant: .outline,
                   onPress: onScanAgain,
                   child: Text(
-                    'New Scan',
+                    context.l10n.scanNewScan,
                     style: theme.typography.body.xs.copyWith(
                       fontWeight: FontWeight.w600,
                       color: tokens.ink,
