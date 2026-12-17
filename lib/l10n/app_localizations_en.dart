@@ -1348,7 +1348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get childFormDomicileRequired =>
-      'Child domicile village/ward (Desa/Kelurahan) is required.';
+      'Child domicile village/ward is required.';
 
   @override
   String get childFormGuardianSection => 'Primary Guardian';
@@ -1395,7 +1395,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get childFormGuardianDomicileRequired =>
-      'Guardian domicile village/ward (Desa/Kelurahan) is required.';
+      'Guardian domicile village/ward is required.';
 
   @override
   String get childFormRegistering => 'Registering...';
@@ -1592,7 +1592,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitEditDraftTitle => 'Edit Draft Visit';
 
   @override
-  String get visitWalkInLuarTitle => 'Walk-in LUAR Visit';
+  String get visitWalkInLuarTitle => 'Walk-in Visit';
 
   @override
   String visitWalkInLuarMessage(String mrid) {

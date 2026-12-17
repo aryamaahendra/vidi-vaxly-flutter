@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/breakpoints.dart';
 
 import '../../../../app/theme.dart';
@@ -55,7 +56,8 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
   bool _isInitialized = false;
   bool _isSubmitting = false;
-  String? _errorMessage;
+  // Resolve the message on rebuild because tabs retain state across locale changes.
+  String Function(AppLocalizations)? _errorMessage;
 
   @override
   void dispose() {
@@ -123,7 +125,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
     if (_dateOfBirth == null) {
       setState(() {
-        _errorMessage = context.l10n.childFormDobRequired;
+        _errorMessage = (strings) => strings.childFormDobRequired;
       });
       return;
     }
@@ -133,7 +135,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
     if (selectedLeafId == null || selectedLeafId.isEmpty) {
       setState(() {
-        _errorMessage = context.l10n.childFormDomicileRequired;
+        _errorMessage = (strings) => strings.childFormDomicileRequired;
       });
       return;
     }
@@ -196,7 +198,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         }
       }
       setState(() {
-        _errorMessage = localizeError(e, context.l10n);
+        _errorMessage = (strings) => localizeError(e, strings);
       });
     } finally {
       if (mounted) {
@@ -234,7 +236,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = localizeError(e, context.l10n);
+        _errorMessage = (strings) => localizeError(e, strings);
       });
     } finally {
       if (mounted) {
@@ -273,17 +275,15 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         context.push('/children/${triage.id}');
       } else {
         setState(() {
-          _errorMessage = context.l10n.childFormOpenExistingFailed(
-            medicalRecordId,
-          );
+          _errorMessage = (strings) =>
+              strings.childFormOpenExistingFailed(medicalRecordId);
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = context.l10n.childFormOpenExistingFailed(
-          medicalRecordId,
-        );
+        _errorMessage = (strings) =>
+            strings.childFormOpenExistingFailed(medicalRecordId);
       });
     } finally {
       if (mounted) {
@@ -395,7 +395,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                         AppAlertBanner(
                           key: const Key('edit_child_error_banner'),
                           tone: AppAlertTone.danger,
-                          message: _errorMessage!,
+                          message: _errorMessage!(context.l10n),
                         ),
                         const SizedBox(height: 20),
                       ],

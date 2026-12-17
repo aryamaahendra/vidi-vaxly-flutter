@@ -88,7 +88,8 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
   AppLifecycleListener? _lifecycleListener;
   MobileScannerController? _cameraController;
   late bool _cameraActive;
-  String? _cameraError;
+  // Resolve the message on rebuild because tabs retain state across locale changes.
+  String Function(AppLocalizations)? _cameraError;
 
   @override
   void initState() {
@@ -204,7 +205,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
 
     if (!canUseCamera) {
       setState(() {
-        _cameraError = context.l10n.scanCameraUnavailable;
+        _cameraError = (strings) => strings.scanCameraUnavailable;
       });
       return;
     }
@@ -282,10 +283,12 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                             _cameraController = null;
                             setState(() {
                               _cameraActive = false;
-                              _cameraError = cameraErrorMessageForCode(
-                                error.errorCode,
-                                l10n: context.l10n,
-                              );
+                              final code = error.errorCode;
+                              _cameraError = (strings) =>
+                                  cameraErrorMessageForCode(
+                                    code,
+                                    l10n: strings,
+                                  );
                             });
                           }
                         });
@@ -358,7 +361,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
             Semantics(
               liveRegion: true,
               child: Text(
-                _cameraError!,
+                _cameraError!(context.l10n),
                 style: theme.typography.body.xs.copyWith(
                   fontWeight: FontWeight.w500,
                   color: tokens.inkMuted,

@@ -56,7 +56,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
   final _temperatureController = TextEditingController();
 
   final List<AdministeredDoseRowData> _administeredDoses = [];
-  String? _duplicateDoseError;
+  bool _hasDuplicateDose = false;
 
   bool _growthEnabled = false;
   final _weightController = TextEditingController();
@@ -256,13 +256,13 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
       if (d.vaccineId != null) {
         final key = '${d.vaccineId}_${d.doseNumber}';
         if (seen.contains(key)) {
-          _duplicateDoseError = context.l10n.visitDuplicateDoseError;
+          _hasDuplicateDose = true;
           return false;
         }
         seen.add(key);
       }
     }
-    _duplicateDoseError = null;
+    _hasDuplicateDose = false;
     return true;
   }
 
@@ -838,7 +838,9 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                       AdministeredDosesSection(
                         doses: _administeredDoses,
                         vaccines: vaccinesList,
-                        duplicateError: _duplicateDoseError,
+                        duplicateError: _hasDuplicateDose
+                            ? context.l10n.visitDuplicateDoseError
+                            : null,
                         onAddDose: () => _addDoseRow(vaccinesList),
                         onRemoveDose: _removeDoseRow,
                         onVaccineChanged: (index, val) =>

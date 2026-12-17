@@ -707,7 +707,7 @@
   "childFormContraindicationsLabel": "Contraindication Notes",
   "childFormContraindicationsHint": "Optional clinical contraindications",
   "childFormDomicileLabel": "Child Domicile Region *",
-  "childFormDomicileRequired": "Child domicile village/ward (Desa/Kelurahan) is required.",
+  "childFormDomicileRequired": "Child domicile village/ward is required.",
   "childFormGuardianSection": "Primary Guardian",
   "childFormGuardianRelationship": "Relationship",
   "childFormGuardianFullNameLabel": "Guardian Full Name",
@@ -722,7 +722,7 @@
   "childFormGuardianAddressHint": "Optional street address",
   "childFormSameWilayahLabel": "Guardian region same as child",
   "childFormGuardianDomicileLabel": "Guardian Domicile Region",
-  "childFormGuardianDomicileRequired": "Guardian domicile village/ward (Desa/Kelurahan) is required.",
+  "childFormGuardianDomicileRequired": "Guardian domicile village/ward is required.",
   "childFormRegistering": "Registering...",
   "childFormSavedOutbox": "Saved {name} to Sync Outbox.",
   "@childFormSavedOutbox": {
@@ -827,7 +827,7 @@
 
   "visitNewTitle": "Record Clinical Visit",
   "visitEditDraftTitle": "Edit Draft Visit",
-  "visitWalkInLuarTitle": "Walk-in LUAR Visit",
+  "visitWalkInLuarTitle": "Walk-in Visit",
   "visitWalkInLuarMessage": "Recording offline walk-in visit for Medical Record ID {mrid}.",
   "@visitWalkInLuarMessage": {
     "placeholders": { "mrid": { "type": "String" } }

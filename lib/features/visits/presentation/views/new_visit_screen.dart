@@ -56,7 +56,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
 
   // Administered Doses
   final List<AdministeredDoseRowData> _administeredDoses = [];
-  String? _duplicateDoseError;
+  bool _hasDuplicateDose = false;
 
   // Growth Measurement
   bool _growthEnabled = false;
@@ -187,13 +187,13 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
       if (d.vaccineId != null) {
         final key = '${d.vaccineId}_${d.doseNumber}';
         if (seen.contains(key)) {
-          _duplicateDoseError = context.l10n.visitDuplicateDoseError;
+          _hasDuplicateDose = true;
           return false;
         }
         seen.add(key);
       }
     }
-    _duplicateDoseError = null;
+    _hasDuplicateDose = false;
     return true;
   }
 
@@ -571,7 +571,9 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
                     statusAsync: recommendedDosesAsync,
                     vaccines: vaccinesList,
                     selectedDoses: _administeredDoses,
-                    duplicateError: _duplicateDoseError,
+                    duplicateError: _hasDuplicateDose
+                        ? context.l10n.visitDuplicateDoseError
+                        : null,
                     onToggleRecommended: (dose) =>
                         _onRecommendedDoseToggled(dose, vaccinesList),
                     onAddCustomDose:

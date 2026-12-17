@@ -72,6 +72,11 @@ class _VersionConflictDialogBodyState
   bool _submitting = false;
   String? _errorMessage;
 
+  String _displayValue(String key, String value, AppLocalizations l10n) {
+    if (value.isEmpty) return '—';
+    return key == 'sex' ? localizeGender(value, l10n) : value;
+  }
+
   String _fieldLabel(String key, AppLocalizations l10n) => switch (key) {
     'name' || 'fullName' => l10n.syncFieldFullName,
     'nik' => l10n.syncFieldNik,
@@ -367,20 +372,20 @@ class _VersionConflictDialogBodyState
                         const SizedBox(height: 6),
                         ConflictMetadataRow(
                           label: l10n.syncVersionConflictServerLabel,
-                          value: field.serverValue.isEmpty
-                              ? '—'
-                              : field.key == 'sex'
-                              ? localizeGender(field.serverValue, l10n)
-                              : field.serverValue,
+                          value: _displayValue(
+                            field.key,
+                            field.serverValue,
+                            l10n,
+                          ),
                           mono: true,
                         ),
                         ConflictMetadataRow(
                           label: l10n.syncVersionConflictMineLabel,
-                          value: field.localValue.isEmpty
-                              ? '—'
-                              : field.key == 'sex'
-                              ? localizeGender(field.localValue, l10n)
-                              : field.localValue,
+                          value: _displayValue(
+                            field.key,
+                            field.localValue,
+                            l10n,
+                          ),
                           mono: true,
                         ),
                         const SizedBox(height: 8),

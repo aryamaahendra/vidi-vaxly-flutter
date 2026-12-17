@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/date_utils.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -477,6 +478,15 @@ void _openResolutionDialog(BuildContext context, SyncOutboxData item) {
     }
   } catch (_) {}
 
+  String? visitSubtitle() {
+    final raw = payload['visitDate']?.toString();
+    if (raw == null) return null;
+    final date = DateTime.tryParse(raw);
+    return l10n.syncOutboxDateSubtitle(
+      date == null ? raw : formatUtcDate(toUtcMidnight(date), l10n: l10n),
+    );
+  }
+
   final childName = (payload['name'] ?? payload['fullName'])?.toString();
 
   return switch (item.type) {
@@ -496,15 +506,11 @@ void _openResolutionDialog(BuildContext context, SyncOutboxData item) {
     ),
     OutboxOpType.createVisit => (
       title: l10n.syncOutboxOpNewVisit,
-      subtitle: payload['visitDate'] != null
-          ? l10n.syncOutboxDateSubtitle('${payload['visitDate']}')
-          : null,
+      subtitle: visitSubtitle(),
     ),
     OutboxOpType.updateVisit => (
       title: l10n.syncOutboxOpUpdateVisit,
-      subtitle: payload['visitDate'] != null
-          ? l10n.syncOutboxDateSubtitle('${payload['visitDate']}')
-          : null,
+      subtitle: visitSubtitle(),
     ),
     OutboxOpType.commitVisit => (
       title: l10n.syncOutboxOpCommitVisit,

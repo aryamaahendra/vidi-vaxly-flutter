@@ -12,6 +12,7 @@ void main() {
 
     await tester.pumpWidget(
       ForuiWrapper(
+        locale: const Locale('en'),
         child: FScaffold(
           child: Center(
             child: AppPillChip(

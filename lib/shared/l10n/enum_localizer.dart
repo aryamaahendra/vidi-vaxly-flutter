@@ -46,11 +46,10 @@ extension ChildOverallStatusL10n on ChildOverallStatus {
     ChildOverallStatus.overdue => l10n.immunizationStatusOverdue,
   };
 
-  String localizedShortLabel(AppLocalizations l10n) => switch (this) {
-    ChildOverallStatus.upToDate => l10n.immunizationStatusUpToDate,
-    ChildOverallStatus.completeForAge => l10n.immunizationStatusCompleteShort,
-    ChildOverallStatus.overdue => l10n.immunizationStatusOverdue,
-  };
+  String localizedShortLabel(AppLocalizations l10n) =>
+      this == ChildOverallStatus.completeForAge
+      ? l10n.immunizationStatusCompleteShort
+      : localizedLabel(l10n);
 }
 
 extension DoseStatusL10n on DoseStatus {

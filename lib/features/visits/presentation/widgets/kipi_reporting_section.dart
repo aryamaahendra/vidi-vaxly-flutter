@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../core/utils/date_utils.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -184,7 +185,7 @@ class KipiReportingSection extends StatelessWidget {
                                       ),
                                       items: {
                                         for (final rec in priorDoses)
-                                          '${rec.vaccineNameSnapshot} #${rec.doseNumber} (${rec.createdAt.toIso8601String().substring(0, 10)})':
+                                          '${rec.vaccineNameSnapshot} #${rec.doseNumber} (${formatUtcDate(rec.createdAt, l10n: l10n)})':
                                               rec.id,
                                       },
                                       validator: (val) {

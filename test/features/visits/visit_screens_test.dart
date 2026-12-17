@@ -999,7 +999,7 @@ void main() {
         // Switch should be enabled and dropdown should render synthesized label
         expect(find.byKey(const Key('kipi_reporting_switch')), findsOneWidget);
         expect(find.byKey(const Key('kipi_report_row_0')), findsOneWidget);
-        expect(find.text('BCG #1 (2024-05-20)'), findsOneWidget);
+        expect(find.text('BCG #1 (20 May 2024)'), findsOneWidget);
 
         // Submit changes and verify KIPI report is preserved
         await tester.tap(find.byKey(const Key('save_changes_button')));

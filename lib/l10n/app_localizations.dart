@@ -2337,7 +2337,7 @@ abstract class AppLocalizations {
   /// No description provided for @childFormDomicileRequired.
   ///
   /// In en, this message translates to:
-  /// **'Child domicile village/ward (Desa/Kelurahan) is required.'**
+  /// **'Child domicile village/ward is required.'**
   String get childFormDomicileRequired;
 
   /// No description provided for @childFormGuardianSection.
@@ -2427,7 +2427,7 @@ abstract class AppLocalizations {
   /// No description provided for @childFormGuardianDomicileRequired.
   ///
   /// In en, this message translates to:
-  /// **'Guardian domicile village/ward (Desa/Kelurahan) is required.'**
+  /// **'Guardian domicile village/ward is required.'**
   String get childFormGuardianDomicileRequired;
 
   /// No description provided for @childFormRegistering.
@@ -2751,7 +2751,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitWalkInLuarTitle.
   ///
   /// In en, this message translates to:
-  /// **'Walk-in LUAR Visit'**
+  /// **'Walk-in Visit'**
   String get visitWalkInLuarTitle;
 
   /// No description provided for @visitWalkInLuarMessage.

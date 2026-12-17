@@ -485,7 +485,8 @@ void main() {
             child: MaterialApp.router(
               localizationsDelegates: FLocalizations.localizationsDelegates,
               supportedLocales: FLocalizations.supportedLocales,
-              builder: (context, child) => ForuiWrapper(child: child!),
+              builder: (context, child) =>
+                  ForuiWrapper(locale: const Locale('en'), child: child!),
               routerConfig: router,
             ),
           ),
@@ -558,7 +559,8 @@ void main() {
             child: MaterialApp.router(
               localizationsDelegates: FLocalizations.localizationsDelegates,
               supportedLocales: FLocalizations.supportedLocales,
-              builder: (context, child) => ForuiWrapper(child: child!),
+              builder: (context, child) =>
+                  ForuiWrapper(locale: const Locale('en'), child: child!),
               routerConfig: router,
             ),
           ),

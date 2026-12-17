@@ -1912,7 +1912,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get syncOutboxDiscardDialogBody =>
-      'Operasi offline yang antre ini akan dihapus permanen dan tidak akan disinkronkan ke server.';
+      'Operasi luring yang antre ini akan dihapus permanen dan tidak akan disinkronkan ke server.';
 
   @override
   String get syncOutboxDiscardConfirm => 'Buang';
@@ -1953,7 +1953,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String syncVersionConflictSubtitle(int serverVersion, int baseVersion) {
-    return 'Versi server $serverVersion lebih baru dari suntingan offline Anda (dasar v$baseVersion). Pilih nilai yang dipertahankan lalu kirim ulang.';
+    return 'Versi server $serverVersion lebih baru dari suntingan luring Anda (dasar v$baseVersion). Pilih nilai yang dipertahankan lalu kirim ulang.';
   }
 
   @override

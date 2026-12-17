@@ -135,7 +135,7 @@ void main() {
         expect(find.text('Daftarkan Anak · Ayu Lestari'), findsOneWidget);
         expect(find.text('NIK: 3201012025010001'), findsOneWidget);
         expect(find.text('Kunjungan Baru'), findsOneWidget);
-        expect(find.text('Tanggal: 2026-12-13'), findsOneWidget);
+        expect(find.text('Tanggal: 13 Des 2026'), findsOneWidget);
         expect(find.text('Perbarui Kunjungan'), findsOneWidget);
         expect(find.text('Perbarui Anak · Budi Santoso'), findsOneWidget);
         expect(find.text('Selesaikan Konflik'), findsOneWidget);
@@ -228,7 +228,7 @@ void main() {
         expect(find.text('Selesaikan Konflik Versi'), findsOneWidget);
         expect(
           find.text(
-            'Versi server 4 lebih baru dari suntingan offline Anda (dasar v2). Pilih nilai yang dipertahankan lalu kirim ulang.',
+            'Versi server 4 lebih baru dari suntingan luring Anda (dasar v2). Pilih nilai yang dipertahankan lalu kirim ulang.',
           ),
           findsOneWidget,
         );

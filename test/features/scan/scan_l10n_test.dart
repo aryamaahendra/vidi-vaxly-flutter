@@ -166,6 +166,27 @@ void main() {
     );
   }
 
+  testWidgets('visible camera error follows a live language change', (
+    tester,
+  ) async {
+    final repo = FakeChildrenRepository(childrenList: testRecentChildren);
+    Future<void> showLocale(String code) async {
+      await tester.pumpWidget(
+        buildScanScreen(locale: Locale(code), fakeChildrenRepo: repo),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await showLocale('en');
+    await tester.tap(find.text('Use Camera'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Camera unavailable'), findsOneWidget);
+
+    await showLocale('id');
+    expect(find.textContaining('Camera unavailable'), findsNothing);
+    expect(find.textContaining('Kamera tidak tersedia'), findsOneWidget);
+  });
+
   group('ScanScreen localization (en & id)', () {
     testWidgets(
       'renders idle, found, not-found, and error states in Indonesian',

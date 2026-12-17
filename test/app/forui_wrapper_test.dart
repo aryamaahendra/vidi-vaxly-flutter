@@ -10,6 +10,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const ForuiWrapper(
+        locale: Locale('en'),
         colorTheme: ColorThemeId.obsidian,
         child: FScaffold(child: Center(child: Text('Wrapped'))),
       ),

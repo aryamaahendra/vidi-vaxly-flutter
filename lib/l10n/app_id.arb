@@ -596,7 +596,7 @@
   "syncOutboxDiscardLocalChange": "Buang Perubahan Lokal",
   "syncOutboxResolveConflict": "Selesaikan Konflik",
   "syncOutboxDiscardDialogTitle": "Buang perubahan lokal ini?",
-  "syncOutboxDiscardDialogBody": "Operasi offline yang antre ini akan dihapus permanen dan tidak akan disinkronkan ke server.",
+  "syncOutboxDiscardDialogBody": "Operasi luring yang antre ini akan dihapus permanen dan tidak akan disinkronkan ke server.",
   "syncOutboxDiscardConfirm": "Buang",
   "syncOutboxDiscardSuccessToast": "Perubahan lokal dibuang.",
   "syncErrorVersionConflict": "Data ini telah diperbarui di server. Tinjau perbedaan dan pilih nilai yang ingin dipertahankan.",
@@ -608,7 +608,7 @@
   "syncErrorGeneric": "Operasi ini tidak dapat disinkronkan. Tinjau atau buang perubahan lokal.",
 
   "syncVersionConflictTitle": "Selesaikan Konflik Versi",
-  "syncVersionConflictSubtitle": "Versi server {serverVersion} lebih baru dari suntingan offline Anda (dasar v{baseVersion}). Pilih nilai yang dipertahankan lalu kirim ulang.",
+  "syncVersionConflictSubtitle": "Versi server {serverVersion} lebih baru dari suntingan luring Anda (dasar v{baseVersion}). Pilih nilai yang dipertahankan lalu kirim ulang.",
   "syncVersionConflictServerVisitState": "Status Kunjungan Server",
   "syncVersionConflictKeepMine": "Pertahankan Milik Saya",
   "syncVersionConflictKeepServer": "Pertahankan Server",
