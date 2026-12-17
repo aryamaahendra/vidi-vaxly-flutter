@@ -21,6 +21,7 @@ import 'package:my_app/shared/widgets/status_badge.dart';
 import 'helpers/fake_auth_repository.dart';
 import 'helpers/fake_children_repository.dart';
 import 'helpers/fake_overdue_repository.dart';
+import 'helpers/fake_locale_storage.dart';
 import 'helpers/fake_token_storage.dart';
 
 void main() {
@@ -112,6 +113,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               databaseExecutorProvider.overrideWithValue(
                 NativeDatabase.memory(),
               ),
@@ -165,6 +167,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               databaseExecutorProvider.overrideWithValue(
                 NativeDatabase.memory(),
               ),
@@ -213,6 +216,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               databaseExecutorProvider.overrideWithValue(
                 NativeDatabase.memory(),
               ),
@@ -281,6 +285,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               databaseExecutorProvider.overrideWithValue(
                 NativeDatabase.memory(),
               ),
@@ -360,6 +365,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               databaseExecutorProvider.overrideWithValue(
                 NativeDatabase.memory(),
               ),
@@ -409,6 +415,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               databaseExecutorProvider.overrideWithValue(
                 NativeDatabase.memory(),
               ),
@@ -471,6 +478,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            fakeLocaleStorageOverride,
             databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),
@@ -505,6 +513,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            fakeLocaleStorageOverride,
             databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),
@@ -567,6 +576,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            fakeLocaleStorageOverride,
             databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),

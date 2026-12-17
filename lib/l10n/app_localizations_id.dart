@@ -154,7 +154,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loginDemoModeMessage =>
-      'Autentikasi simulasi aktif.\nDefault: kader.melati@vidi-vaxly.local';
+      'Autentikasi simulasi aktif.\nAkun bawaan: kader.melati@vidi-vaxly.local';
 
   @override
   String get loginAuthorizedOnly =>

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../providers/children_providers.dart';
@@ -48,7 +49,7 @@ class KmsCard extends ConsumerWidget {
     Clipboard.setData(ClipboardData(text: child.medicalRecordId));
     showFToast(
       context: context,
-      title: Text(context.l10n.kmsCopiedMrid),
+      title: LocalizedText((l10n) => l10n.kmsCopiedMrid),
       duration: const Duration(seconds: 2),
     );
   }

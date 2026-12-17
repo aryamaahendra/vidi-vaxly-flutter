@@ -193,8 +193,8 @@ void main() {
         'Lebih dari 3 bulan',
       );
 
-      expect(localizeWalkInLabel(l10nEn), 'Walk-in');
-      expect(localizeWalkInLabel(l10nId), 'Luar Wilayah');
+      expect(l10nEn.walkInLabel, 'Walk-in');
+      expect(l10nId.walkInLabel, 'Luar Wilayah');
     });
   });
 }

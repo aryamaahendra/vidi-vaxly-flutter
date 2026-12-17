@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
@@ -51,7 +52,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
     if (myFacilities.isEmpty) {
       showFToast(
         context: context,
-        title: Text(context.l10n.cannotRecordVisitNoFacilities),
+        title: LocalizedText((l10n) => l10n.cannotRecordVisitNoFacilities),
         icon: const Icon(FLucideIcons.alertCircle),
         variant: FToastVariant.destructive,
       );

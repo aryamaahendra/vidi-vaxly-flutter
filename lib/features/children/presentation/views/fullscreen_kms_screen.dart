@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/utils/clinical_formatters.dart';
 import '../../../../shared/widgets/content_constraint.dart';
@@ -85,7 +86,9 @@ class FullscreenKmsScreen extends ConsumerWidget {
                             );
                             showFToast(
                               context: context,
-                              title: Text(l10n.kmsCopiedMrid),
+                              title: LocalizedText(
+                                (l10n) => l10n.kmsCopiedMrid,
+                              ),
                               duration: const Duration(seconds: 2),
                             );
                           },

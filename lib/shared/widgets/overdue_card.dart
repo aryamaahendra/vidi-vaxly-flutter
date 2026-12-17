@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 
 import '../../app/theme.dart';
 import '../../core/l10n/l10n_extensions.dart';
+import '../../core/l10n/localized_text.dart';
 import '../utils/clinical_formatters.dart';
 import '../l10n/enum_localizer.dart';
 import '../models/overdue.dart';
@@ -23,11 +24,10 @@ class OverdueCard extends StatelessWidget {
   final VoidCallback onRecordVisit;
 
   void _copyPhoneNumber(BuildContext context, String phone) {
-    final l10n = context.l10n;
     Clipboard.setData(ClipboardData(text: phone));
     showFToast(
       context: context,
-      title: Text(l10n.overdueCardCopiedPhone(phone)),
+      title: LocalizedText((l10n) => l10n.overdueCardCopiedPhone(phone)),
       icon: const Icon(FLucideIcons.check),
       duration: const Duration(seconds: 2),
     );

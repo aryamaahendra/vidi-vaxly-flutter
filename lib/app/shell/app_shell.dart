@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/l10n_extensions.dart';
+import '../../core/l10n/localized_text.dart';
 import '../../core/sync/sync_engine.dart';
 import '../../core/sync/sync_state.dart';
 import '../../core/theme/app_visual_tokens.dart';
@@ -82,8 +83,10 @@ class AppShell extends ConsumerWidget {
       if (next != null && next.id != prev?.id && context.mounted) {
         showFToast(
           context: context,
-          title: Text(context.l10n.shellVisitAlreadyCommitted),
-          description: Text(context.l10n.shellVisitAlreadyCommittedDesc),
+          title: LocalizedText((l10n) => l10n.shellVisitAlreadyCommitted),
+          description: LocalizedText(
+            (l10n) => l10n.shellVisitAlreadyCommittedDesc,
+          ),
         );
       }
     });

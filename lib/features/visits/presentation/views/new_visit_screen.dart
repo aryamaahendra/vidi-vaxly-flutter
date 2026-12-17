@@ -8,6 +8,7 @@ import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/catalogs.dart';
@@ -369,12 +370,12 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
           result.isLocalOnly;
       showFToast(
         context: context,
-        title: Text(
-          isOfflineQueued
-              ? context.l10n.visitSavedToOutboxToast
+        title: LocalizedText(
+          (l10n) => isOfflineQueued
+              ? l10n.visitSavedToOutboxToast
               : commit
-              ? context.l10n.visitCommittedSuccessToast
-              : context.l10n.visitDraftSavedToast,
+              ? l10n.visitCommittedSuccessToast
+              : l10n.visitDraftSavedToast,
         ),
         icon: const Icon(FLucideIcons.circleCheck),
         duration: const Duration(seconds: 4),
@@ -394,7 +395,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
           if (!mounted || saved == null) return;
           showFToast(
             context: context,
-            title: Text(context.l10n.visitGenericSavedToOutboxToast),
+            title: LocalizedText((l10n) => l10n.visitGenericSavedToOutboxToast),
             icon: const Icon(FLucideIcons.circleCheck),
             duration: const Duration(seconds: 4),
           );

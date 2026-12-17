@@ -17,6 +17,7 @@ import 'package:my_app/shared/models/user.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_locale_storage.dart';
 import '../../helpers/fake_token_storage.dart';
 
 class _FakeConnectivitySource implements ConnectivitySource {
@@ -82,6 +83,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            fakeLocaleStorageOverride,
             databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             appDatabaseProvider.overrideWithValue(db),
             tokenStorageProvider.overrideWithValue(tokenStorage),
@@ -160,6 +162,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            fakeLocaleStorageOverride,
             databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             appDatabaseProvider.overrideWithValue(db),
             tokenStorageProvider.overrideWithValue(tokenStorage),
@@ -213,6 +216,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            fakeLocaleStorageOverride,
             databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             appDatabaseProvider.overrideWithValue(db),
             tokenStorageProvider.overrideWithValue(tokenStorage),
@@ -265,6 +269,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            fakeLocaleStorageOverride,
             databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             appDatabaseProvider.overrideWithValue(db),
             tokenStorageProvider.overrideWithValue(tokenStorage),

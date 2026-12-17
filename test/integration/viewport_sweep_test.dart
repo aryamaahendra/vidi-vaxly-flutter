@@ -34,6 +34,7 @@ import '../helpers/fake_immunization_status_repository.dart';
 import '../helpers/fake_overdue_repository.dart';
 import '../helpers/fake_token_storage.dart';
 import '../helpers/fake_visits_repository.dart';
+import '../helpers/fake_locale_storage.dart';
 import '../helpers/fake_wilayah_repository.dart';
 
 void main() {
@@ -145,6 +146,7 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
+        fakeLocaleStorageOverride,
         databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
         tokenStorageProvider.overrideWithValue(tokenStorage),
         authRepositoryProvider.overrideWithValue(authRepo),

@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/models/child_guardian.dart';
@@ -20,7 +21,7 @@ class GuardianCard extends StatelessWidget {
     Clipboard.setData(ClipboardData(text: phone));
     showFToast(
       context: context,
-      title: Text(context.l10n.guardiansCopiedPhone(phone)),
+      title: LocalizedText((l10n) => l10n.guardiansCopiedPhone(phone)),
       duration: const Duration(seconds: 2),
     );
   }

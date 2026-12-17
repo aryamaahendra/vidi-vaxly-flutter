@@ -12,6 +12,7 @@ import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/child_guardian_input.dart';
@@ -27,6 +28,7 @@ import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../../../../shared/widgets/content_constraint.dart';
+import '../../../../shared/utils/clinical_validators.dart';
 import '../providers/children_providers.dart';
 
 /// Screen for registering a new child with an accompanying guardian (`/children/new`),
@@ -246,10 +248,10 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
               !ref.read(connectivityProvider).isEffectivelyOnline;
           showFToast(
             context: context,
-            title: Text(
-              isQueuedOffline
-                  ? context.l10n.childFormSavedOutbox(child.name)
-                  : context.l10n.childFormRegisteredSuccess(
+            title: LocalizedText(
+              (l10n) => isQueuedOffline
+                  ? l10n.childFormSavedOutbox(child.name)
+                  : l10n.childFormRegisteredSuccess(
                       child.name,
                       child.medicalRecordId,
                     ),
@@ -604,14 +606,11 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                               hint: l10n.childFormOptionalHint,
                               keyboardType: TextInputType.number,
                               textInputAction: TextInputAction.next,
-                              validator: (v) {
-                                final text = v?.trim() ?? '';
-                                if (text.isNotEmpty &&
-                                    !RegExp(r'^\d{16}$').hasMatch(text)) {
-                                  return l10n.validatorNikInvalid;
-                                }
-                                return null;
-                              },
+                              validator: (v) => ClinicalValidators.validateNik(
+                                v,
+                                l10n: l10n,
+                                required: false,
+                              ),
                             );
                             final dobField = AppDatePickerField(
                               key: const Key('child_dob_picker'),
@@ -836,10 +835,10 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                                 if (text.isEmpty) {
                                   return l10n.childFormGuardianNikRequired;
                                 }
-                                if (!RegExp(r'^\d{16}$').hasMatch(text)) {
-                                  return l10n.validatorNikInvalid;
-                                }
-                                return null;
+                                return ClinicalValidators.validateNik(
+                                  text,
+                                  l10n: l10n,
+                                );
                               },
                             );
 

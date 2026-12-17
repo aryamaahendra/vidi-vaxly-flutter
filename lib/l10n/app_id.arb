@@ -46,7 +46,7 @@
   "loginPasswordLabel": "Kata Sandi",
   "loginSignInButton": "Masuk",
   "loginDemoModeTitle": "Mode Demo Aktif",
-  "loginDemoModeMessage": "Autentikasi simulasi aktif.\nDefault: kader.melati@vidi-vaxly.local",
+  "loginDemoModeMessage": "Autentikasi simulasi aktif.\nAkun bawaan: kader.melati@vidi-vaxly.local",
   "loginAuthorizedOnly": "Hanya untuk petugas wilayah & Posyandu yang berwenang.",
   "loginCrossUserTitle": "Catatan Belum Tersinkronisasi dari Akun Lain",
   "loginCrossUserMessage": "Akun Staf lain memiliki {count} catatan yang belum tersinkronisasi di Antrean Sinkronisasi. Masuk sebagai pengguna awal untuk menyinkronkannya, atau buang untuk melanjutkan sebagai {email}.",

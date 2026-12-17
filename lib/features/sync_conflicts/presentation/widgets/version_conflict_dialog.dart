@@ -9,6 +9,9 @@ import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/l10n/enum_localizer.dart';
+import '../../../../shared/models/child_guardian.dart';
+import '../../../../shared/widgets/app_segmented_control.dart';
 import 'conflict_dialog_helpers.dart';
 
 /// Guided resolution dialog for `VERSION_CONFLICT` on `update_child`,
@@ -30,7 +33,6 @@ Future<void> showVersionConflictDialog(
 class _EditableFieldSpec {
   _EditableFieldSpec({
     required this.key,
-    required this.label,
     required this.localValue,
     required this.serverValue,
     required this.isNumeric,
@@ -38,7 +40,6 @@ class _EditableFieldSpec {
   }) : controller = TextEditingController(text: localValue);
 
   final String key;
-  final String label;
   final String localValue;
   final String serverValue;
   final bool isNumeric;
@@ -82,6 +83,7 @@ class _VersionConflictDialogBodyState
     'contraindicationNotes' => l10n.syncFieldContraindicationNotes,
     'wilayahId' => l10n.syncFieldWilayahId,
     'visitDate' => l10n.syncFieldVisitDate,
+    'growthMeasurement' => l10n.visitGrowthSectionTitle,
     'temperature' => l10n.syncFieldTemperature,
     'isDateEstimated' => l10n.syncFieldDateEstimated,
     _ => key,
@@ -118,7 +120,6 @@ class _VersionConflictDialogBodyState
       specs.add(
         _EditableFieldSpec(
           key: key,
-          label: key,
           localValue: val?.toString() ?? '',
           serverValue: serverVal?.toString() ?? '',
           isNumeric: val is num || serverVal is num,
@@ -304,9 +305,10 @@ class _VersionConflictDialogBodyState
                       const SizedBox(height: 6),
                       ConflictMetadataRow(
                         label: l10n.syncFieldStatus,
-                        value:
-                            (_serverRecord['status'] as String?) ??
-                            l10n.commonUnknown,
+                        value: conflictVisitStatus(
+                          _serverRecord['status'] as String?,
+                          l10n,
+                        ),
                         mono: true,
                       ),
                       ConflictMetadataRow(
@@ -367,6 +369,8 @@ class _VersionConflictDialogBodyState
                           label: l10n.syncVersionConflictServerLabel,
                           value: field.serverValue.isEmpty
                               ? '—'
+                              : field.key == 'sex'
+                              ? localizeGender(field.serverValue, l10n)
                               : field.serverValue,
                           mono: true,
                         ),
@@ -374,17 +378,36 @@ class _VersionConflictDialogBodyState
                           label: l10n.syncVersionConflictMineLabel,
                           value: field.localValue.isEmpty
                               ? '—'
+                              : field.key == 'sex'
+                              ? localizeGender(field.localValue, l10n)
                               : field.localValue,
                           mono: true,
                         ),
                         const SizedBox(height: 8),
-                        FTextField(
-                          key: Key('version_conflict_field_${field.key}'),
-                          control: FTextFieldControl.managed(
-                            controller: field.controller,
+                        // Keep wire codes in the merge payload and translate only the options.
+                        if (field.key == 'sex')
+                          AppSegmentedControl<String>(
+                            key: const Key('version_conflict_field_sex'),
+                            options: [
+                              for (final sex in ChildSex.values)
+                                AppSegmentOption(
+                                  value: sex.toWire(),
+                                  label: sex.localizedLabel(l10n),
+                                ),
+                            ],
+                            selected: field.controller.text,
+                            enabled: !_submitting,
+                            onChanged: (code) =>
+                                setState(() => field.controller.text = code),
+                          )
+                        else
+                          FTextField(
+                            key: Key('version_conflict_field_${field.key}'),
+                            control: FTextFieldControl.managed(
+                              controller: field.controller,
+                            ),
+                            hint: l10n.syncVersionConflictMergedHint,
                           ),
-                          hint: l10n.syncVersionConflictMergedHint,
-                        ),
                       ],
                     ),
                   ),

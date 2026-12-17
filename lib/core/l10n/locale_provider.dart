@@ -20,19 +20,20 @@ final deviceLocaleProvider = Provider<Locale>(
 
 /// Manages the active UI [Locale] (`en` or `id`) with local persistence.
 class LocaleNotifier extends Notifier<Locale> {
-  bool _hasUserOverride = false;
+  Locale? _preference;
 
   @override
   Locale build() {
-    _hasUserOverride = false;
+    if (_preference != null) return _preference!;
     unawaited(Future.microtask(_loadSavedLocale));
-    return resolveSupportedLocale(ref.read(deviceLocaleProvider));
+    return resolveSupportedLocale(ref.watch(deviceLocaleProvider));
   }
 
   Future<void> _loadSavedLocale() async {
     final saved = await ref.read(localeStorageProvider).readLocale();
-    if (!ref.mounted || _hasUserOverride || saved == null) return;
+    if (!ref.mounted || _preference != null || saved == null) return;
     final normalized = resolveSupportedLocale(saved);
+    _preference = normalized;
     if (state != normalized) {
       state = normalized;
     }
@@ -40,8 +41,8 @@ class LocaleNotifier extends Notifier<Locale> {
 
   /// Switches the active UI locale and persists it locally.
   void setLocale(Locale next) {
-    _hasUserOverride = true;
     final normalized = resolveSupportedLocale(next);
+    _preference = normalized;
     if (state != normalized) {
       state = normalized;
     }

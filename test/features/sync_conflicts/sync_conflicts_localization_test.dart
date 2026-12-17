@@ -152,6 +152,38 @@ void main() {
   });
 
   group('Conflict resolution dialogs localization (id)', () {
+    testWidgets('Clearing growth data uses a localized conflict label', (
+      tester,
+    ) async {
+      await db
+          .into(db.syncOutbox)
+          .insert(
+            SyncOutboxCompanion.insert(
+              userId: 'user-1',
+              operationId: 'op-clear-growth',
+              type: OutboxOpType.updateVisit,
+              status: const Value(OutboxStatus.conflict),
+              errorCode: const Value(SyncErrorCode.versionConflict),
+              payloadJson: jsonEncode({'growthMeasurement': null}),
+              serverRecordJson: Value(jsonEncode({'version': 3})),
+            ),
+          );
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          locale: const Locale('id'),
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+          child: const SyncConflictsScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('resolve_conflict_op-clear-growth')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Pengukuran Pertumbuhan'), findsOneWidget);
+      expect(find.text('growthMeasurement'), findsNothing);
+    });
+
     testWidgets(
       'VERSION_CONFLICT dialog renders in id and preserves clinical values',
       (tester) async {
@@ -169,6 +201,7 @@ void main() {
                 payloadJson: jsonEncode({
                   'fullName': 'Siti Aminah',
                   'contraindicationNotes': 'Alergi telur',
+                  'sex': 'FEMALE',
                 }),
                 serverRecordJson: Value(
                   jsonEncode({
@@ -203,6 +236,8 @@ void main() {
         expect(find.text('Pertahankan Server'), findsOneWidget);
         expect(find.text('Buang Suntingan Lokal'), findsOneWidget);
         expect(find.text('Simpan & Kirim Ulang'), findsOneWidget);
+        expect(find.text('Perempuan'), findsWidgets);
+        expect(find.text('FEMALE'), findsNothing);
         expect(find.text('Nama Lengkap'), findsOneWidget);
         expect(find.text('Catatan Kontraindikasi'), findsOneWidget);
 
@@ -380,6 +415,8 @@ void main() {
         expect(find.text('Hapus Dosis Duplikat'), findsOneWidget);
         expect(find.text('Timpa & Kirim Ulang'), findsOneWidget);
         expect(find.text('Vaksin'), findsOneWidget);
+        expect(find.text('TERCATAT'), findsOneWidget);
+        expect(find.text('COMMITTED'), findsNothing);
         expect(find.text('Dosis 1'), findsOneWidget);
         expect(find.text('Fasilitas'), findsOneWidget);
 

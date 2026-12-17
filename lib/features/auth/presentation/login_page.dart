@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import '../../../app/theme.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/l10n/error_localizer.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
@@ -25,6 +26,7 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
+  bool _submitted = false;
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -37,6 +39,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _handleLogin() async {
+    _submitted = true;
     FocusScope.of(context).unfocus();
 
     if (_formKey.currentState?.validate() ?? false) {
@@ -115,6 +118,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Form fields cache errors, so refresh them once the new validators are built.
+    ref.listen(localeProvider, (_, _) {
+      if (!_submitted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _formKey.currentState?.validate();
+      });
+    });
     final loginState = ref.watch(authNotifierProvider);
     final isWide = context.isExpandedUp;
 

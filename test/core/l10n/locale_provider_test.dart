@@ -7,30 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/l10n/locale_provider.dart';
 import 'package:my_app/core/l10n/locale_storage.dart';
 
-class _InMemoryLocaleStorage extends LocaleStorage {
-  _InMemoryLocaleStorage({this.stored, this.readCompleter});
-
-  Locale? stored;
-  final Completer<Locale?>? readCompleter;
-
-  @override
-  Future<Locale?> readLocale() async {
-    if (readCompleter != null) {
-      return readCompleter!.future;
-    }
-    return stored;
-  }
-
-  @override
-  Future<void> saveLocale(Locale locale) async {
-    stored = locale;
-  }
-}
+import '../../helpers/fake_locale_storage.dart';
 
 void main() {
   group('localeProvider first-launch device locale resolution', () {
     test('resolves Indonesian device locale (id / id_ID) to Locale("id")', () {
-      final storage = _InMemoryLocaleStorage();
+      final storage = FakeLocaleStorage();
       final container = ProviderContainer(
         overrides: [
           localeStorageProvider.overrideWithValue(storage),
@@ -50,7 +32,7 @@ void main() {
           Locale('fr', 'FR'),
           Locale('ja'),
         ]) {
-          final storage = _InMemoryLocaleStorage();
+          final storage = FakeLocaleStorage();
           final container = ProviderContainer(
             overrides: [
               localeStorageProvider.overrideWithValue(storage),
@@ -73,7 +55,7 @@ void main() {
     test(
       'restores saved locale from LocaleStorage on startup over device locale',
       () async {
-        final storage = _InMemoryLocaleStorage(stored: const Locale('id'));
+        final storage = FakeLocaleStorage(stored: const Locale('id'));
         final container = ProviderContainer(
           overrides: [
             localeStorageProvider.overrideWithValue(storage),
@@ -90,7 +72,7 @@ void main() {
     );
 
     test('persists setLocale across container restarts', () async {
-      final storage = _InMemoryLocaleStorage();
+      final storage = FakeLocaleStorage();
       final first = ProviderContainer(
         overrides: [
           localeStorageProvider.overrideWithValue(storage),
@@ -117,7 +99,7 @@ void main() {
 
     test('user override takes precedence over delayed storage load', () async {
       final completer = Completer<Locale?>();
-      final storage = _InMemoryLocaleStorage(readCompleter: completer);
+      final storage = FakeLocaleStorage(readCompleter: completer);
       final container = ProviderContainer(
         overrides: [
           localeStorageProvider.overrideWithValue(storage),
@@ -138,7 +120,7 @@ void main() {
     });
 
     test('explicitly selecting current device default locale still persists choice', () async {
-      final storage = _InMemoryLocaleStorage();
+      final storage = FakeLocaleStorage();
       final container = ProviderContainer(
         overrides: [
           localeStorageProvider.overrideWithValue(storage),

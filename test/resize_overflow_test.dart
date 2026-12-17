@@ -8,6 +8,7 @@ import 'package:my_app/core/storage/token_storage.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 
 import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_locale_storage.dart';
 import 'helpers/fake_token_storage.dart';
 
 void main() {
@@ -21,6 +22,7 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
+        fakeLocaleStorageOverride,
         tokenStorageProvider.overrideWithValue(tokenStorage),
         authRepositoryProvider.overrideWithValue(authRepository),
       ],

@@ -7,6 +7,18 @@ import '../../../../app/theme.dart';
 import '../../../../core/sync/sync_constants.dart';
 import '../../../../l10n/app_localizations.dart';
 
+import '../../../../shared/l10n/enum_localizer.dart';
+import '../../../../shared/models/visit.dart';
+
+String conflictVisitStatus(String? code, AppLocalizations l10n) {
+  if (code == null) return l10n.commonUnknown;
+  try {
+    return VisitStatus.fromString(code).localizedLabel(l10n);
+  } on FormatException {
+    return l10n.commonUnknown;
+  }
+}
+
 /// Maps a coded sync outbox `errorCode` to a localized explanation without
 /// ever leaking raw server error prose into the UI.
 String localizeSyncErrorCode(String? errorCode, AppLocalizations l10n) {

@@ -8,6 +8,7 @@ import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
@@ -117,10 +118,10 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
           visit.isLocalOnly;
       showFToast(
         context: context,
-        title: Text(
-          isOfflineQueued
-              ? context.l10n.visitCommitQueuedToast
-              : context.l10n.visitCommittedToast,
+        title: LocalizedText(
+          (l10n) => isOfflineQueued
+              ? l10n.visitCommitQueuedToast
+              : l10n.visitCommittedToast,
         ),
       );
     } on AmbiguousWriteTimeoutException {
@@ -129,7 +130,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
       if (mounted) {
         showFToast(
           context: context,
-          title: Text(localizeError(e, context.l10n)),
+          title: LocalizedText((l10n) => localizeError(e, l10n)),
           variant: .destructive,
         );
       }

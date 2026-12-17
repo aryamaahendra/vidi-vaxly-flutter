@@ -17,6 +17,7 @@ import 'package:my_app/shared/repositories/children_repository.dart';
 import 'package:my_app/shared/repositories/facility_repository.dart';
 import 'package:my_app/shared/repositories/overdue_repository.dart';
 
+import '../helpers/fake_locale_storage.dart';
 import '../helpers/fake_token_storage.dart';
 
 void main() {
@@ -80,6 +81,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               databaseExecutorProvider.overrideWithValue(
                 NativeDatabase.memory(),
               ),

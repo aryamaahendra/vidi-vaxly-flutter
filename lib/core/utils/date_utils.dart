@@ -6,6 +6,7 @@
 library;
 
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_en.dart';
 
 /// Converts any [date] (local or UTC) into a UTC [DateTime] anchored at midnight (00:00:00.000Z).
 DateTime toUtcMidnight(DateTime date) {
@@ -21,35 +22,21 @@ String toUtcMidnightIsoString(DateTime date) {
 /// avoiding timezone day-shift.
 String formatUtcDate(DateTime date, {AppLocalizations? l10n}) {
   final utc = date.toUtc();
-  final months = l10n != null
-      ? [
-          l10n.dateMonthJanShort,
-          l10n.dateMonthFebShort,
-          l10n.dateMonthMarShort,
-          l10n.dateMonthAprShort,
-          l10n.dateMonthMayShort,
-          l10n.dateMonthJunShort,
-          l10n.dateMonthJulShort,
-          l10n.dateMonthAugShort,
-          l10n.dateMonthSepShort,
-          l10n.dateMonthOctShort,
-          l10n.dateMonthNovShort,
-          l10n.dateMonthDecShort,
-        ]
-      : const [
-          'Jan',
-          'Feb',
-          'Mar',
-          'Apr',
-          'May',
-          'Jun',
-          'Jul',
-          'Aug',
-          'Sep',
-          'Oct',
-          'Nov',
-          'Dec',
-        ];
+  l10n ??= AppLocalizationsEn();
+  final months = [
+    l10n.dateMonthJanShort,
+    l10n.dateMonthFebShort,
+    l10n.dateMonthMarShort,
+    l10n.dateMonthAprShort,
+    l10n.dateMonthMayShort,
+    l10n.dateMonthJunShort,
+    l10n.dateMonthJulShort,
+    l10n.dateMonthAugShort,
+    l10n.dateMonthSepShort,
+    l10n.dateMonthOctShort,
+    l10n.dateMonthNovShort,
+    l10n.dateMonthDecShort,
+  ];
   return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
 }
 

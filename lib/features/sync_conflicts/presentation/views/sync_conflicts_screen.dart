@@ -9,6 +9,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/sync/sync_constants.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_state.dart';
@@ -229,7 +230,6 @@ class _OutboxItemCard extends ConsumerWidget {
   final SyncOutboxData item;
 
   Future<void> _confirmAndDiscard(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
     final confirmed = await showFDialog<bool>(
       context: context,
       builder: (dialogContext, style, animation) => FDialog(
@@ -285,14 +285,14 @@ class _OutboxItemCard extends ConsumerWidget {
       if (!context.mounted) return;
       showFToast(
         context: context,
-        title: Text(l10n.syncOutboxDiscardSuccessToast),
+        title: LocalizedText((l10n) => l10n.syncOutboxDiscardSuccessToast),
         icon: const Icon(FLucideIcons.check),
       );
     } catch (e) {
       if (!context.mounted) return;
       showFToast(
         context: context,
-        title: Text(localizeError(e, l10n)),
+        title: LocalizedText((l10n) => localizeError(e, l10n)),
         variant: .destructive,
       );
     }

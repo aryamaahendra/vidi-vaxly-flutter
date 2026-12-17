@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/utils/clinical_formatters.dart';
 import '../../../../shared/l10n/enum_localizer.dart';
@@ -27,7 +28,7 @@ class OverdueTableRow extends StatelessWidget {
     Clipboard.setData(ClipboardData(text: phone));
     showFToast(
       context: context,
-      title: Text(context.l10n.overdueCardCopiedPhone(phone)),
+      title: LocalizedText((l10n) => l10n.overdueCardCopiedPhone(phone)),
       icon: const Icon(FLucideIcons.check),
       duration: const Duration(seconds: 2),
     );

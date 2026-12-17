@@ -21,6 +21,9 @@ import 'package:forui/forui.dart';
 import 'package:my_app/core/utils/breakpoints.dart';
 import 'package:my_app/shared/widgets/adaptive_grid.dart';
 import 'package:my_app/shared/widgets/content_constraint.dart';
+
+import 'helpers/fake_locale_storage.dart';
+
 import 'package:my_app/shared/widgets/responsive_builder.dart';
 
 void main() {
@@ -184,6 +187,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            fakeLocaleStorageOverride,
             databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(authRepository),

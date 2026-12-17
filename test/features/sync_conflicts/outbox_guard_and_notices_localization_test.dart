@@ -1,3 +1,4 @@
+import 'package:my_app/core/l10n/locale_provider.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,8 +103,8 @@ Widget _buildShellWithRouter({
   );
 
   return ForuiTestWrapper(
-    locale: locale,
     overrides: [
+      deviceLocaleProvider.overrideWithValue(locale),
       overdueBadgeCountProvider.overrideWith((ref) => 0),
       syncEngineProvider.overrideWith(() => syncNotifier),
     ],
@@ -155,6 +156,14 @@ void main() {
           find.text('RAW_ENGLISH_VISIT_ALREADY_COMMITTED_MSG'),
           findsNothing,
         );
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(AppShell)),
+          listen: false,
+        );
+        container.read(localeProvider.notifier).setLocale(const Locale('en'));
+        await tester.pumpAndSettle();
+        expect(find.text('Visit Already Committed'), findsOneWidget);
+        expect(find.text('Kunjungan Sudah Tercatat'), findsNothing);
       },
     );
 

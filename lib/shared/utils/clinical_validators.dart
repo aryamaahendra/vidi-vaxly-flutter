@@ -5,10 +5,12 @@ import '../../l10n/app_localizations.dart';
 class ClinicalValidators {
   ClinicalValidators._();
 
+  static bool isValidNik(String value) => RegExp(r'^\d{16}$').hasMatch(value);
+
   /// Validates a 16-digit Indonesian NIK when provided (or required).
   static String? validateNik(
     String? value, {
-    AppLocalizations? l10n,
+    required AppLocalizations l10n,
     bool required = true,
   }) {
     final trimmed = value?.trim() ?? '';
@@ -17,8 +19,8 @@ class ClinicalValidators {
           ? Validators.validateRequired(value, fieldName: 'NIK', l10n: l10n)
           : null;
     }
-    if (!RegExp(r'^\d{16}$').hasMatch(trimmed)) {
-      return l10n?.validatorNikInvalid ?? 'NIK must be 16 digits';
+    if (!isValidNik(trimmed)) {
+      return l10n.validatorNikInvalid;
     }
     return null;
   }

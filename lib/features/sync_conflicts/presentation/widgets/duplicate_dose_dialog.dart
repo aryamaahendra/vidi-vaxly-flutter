@@ -237,10 +237,11 @@ class _DuplicateDoseDialogBodyState
                         ),
                         ConflictMetadataRow(
                           label: l10n.syncFieldVisitStatus,
-                          value:
-                              (record['visitStatus'] as String?) ??
-                              (record['status'] as String?) ??
-                              '—',
+                          value: conflictVisitStatus(
+                            (record['visitStatus'] ?? record['status'])
+                                as String?,
+                            l10n,
+                          ),
                           mono: true,
                         ),
                       ],

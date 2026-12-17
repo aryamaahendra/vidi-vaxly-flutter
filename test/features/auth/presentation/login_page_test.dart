@@ -19,6 +19,7 @@ import 'package:my_app/shared/repositories/overdue_repository.dart';
 import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/fake_children_repository.dart';
 import '../../../helpers/fake_overdue_repository.dart';
+import '../../../helpers/fake_locale_storage.dart';
 import '../../../helpers/fake_token_storage.dart';
 
 void main() {
@@ -34,6 +35,7 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
+        fakeLocaleStorageOverride,
         deviceLocaleProvider.overrideWithValue(const Locale('en')),
         databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
         tokenStorageProvider.overrideWithValue(tokenStorage),
@@ -350,6 +352,10 @@ void main() {
         // Switch live back to English.
         await tester.tap(find.text('English'));
         await tester.pumpAndSettle();
+        expect(find.text('Masukkan email Anda'), findsNothing);
+        expect(find.text('Masukkan kata sandi Anda'), findsNothing);
+        expect(find.text('Please enter your email'), findsOneWidget);
+        expect(find.text('Please enter your password'), findsOneWidget);
 
         expect(find.text('Welcome back,\nClinician.'), findsOneWidget);
         expect(find.text('Sign In'), findsOneWidget);

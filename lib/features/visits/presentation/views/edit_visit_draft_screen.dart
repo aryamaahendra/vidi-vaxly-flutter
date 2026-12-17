@@ -10,6 +10,7 @@ import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/utils/date_utils.dart';
 
 import '../../../../shared/models/catalogs.dart';
@@ -469,7 +470,9 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
               }
               showFToast(
                 context: context,
-                title: Text(context.l10n.visitGenericSavedToOutboxToast),
+                title: LocalizedText(
+                  (l10n) => l10n.visitGenericSavedToOutboxToast,
+                ),
                 icon: const Icon(FLucideIcons.circleCheck),
                 duration: const Duration(seconds: 4),
               );
@@ -494,10 +497,10 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
           (updated?.isLocalOnly ?? false);
       showFToast(
         context: context,
-        title: Text(
-          isOfflineQueued
-              ? context.l10n.visitSavedToOutboxToast
-              : context.l10n.visitDraftUpdatedToast,
+        title: LocalizedText(
+          (l10n) => isOfflineQueued
+              ? l10n.visitSavedToOutboxToast
+              : l10n.visitDraftUpdatedToast,
         ),
         icon: const Icon(FLucideIcons.circleCheck),
         duration: const Duration(seconds: 4),
@@ -521,10 +524,10 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
           committed.isLocalOnly;
       showFToast(
         context: context,
-        title: Text(
-          isOfflineQueued
-              ? context.l10n.visitCommitQueuedToast
-              : context.l10n.visitCommittedSuccessToast,
+        title: LocalizedText(
+          (l10n) => isOfflineQueued
+              ? l10n.visitCommitQueuedToast
+              : l10n.visitCommittedSuccessToast,
         ),
         icon: const Icon(FLucideIcons.circleCheck),
         duration: const Duration(seconds: 4),
@@ -544,7 +547,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
           if (!mounted || saved == null) return;
           showFToast(
             context: context,
-            title: Text(context.l10n.visitGenericSavedToOutboxToast),
+            title: LocalizedText((l10n) => l10n.visitGenericSavedToOutboxToast),
             icon: const Icon(FLucideIcons.circleCheck),
             duration: const Duration(seconds: 4),
           );

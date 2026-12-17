@@ -1,4 +1,5 @@
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_en.dart';
 
 /// Formats a child's age from [dateOfBirth] using localized units.
 ///
@@ -11,6 +12,7 @@ String formatChildAge(
   AppLocalizations? l10n,
   bool compact = true,
 }) {
+  l10n ??= AppLocalizationsEn();
   final ref = now ?? DateTime.now();
   int months =
       (ref.year - dateOfBirth.year) * 12 + ref.month - dateOfBirth.month;
@@ -22,39 +24,33 @@ String formatChildAge(
 
   if (compact) {
     if (years == 0) {
-      return l10n?.ageMonthsShort(remainingMonths) ?? '$remainingMonths mo';
+      return l10n.ageMonthsShort(remainingMonths);
     }
     if (remainingMonths == 0) {
-      return l10n?.ageYearsShort(years) ?? '$years yr';
+      return l10n.ageYearsShort(years);
     }
-    return l10n?.ageYearsMonthsShort(years, remainingMonths) ??
-        '$years yr $remainingMonths mo';
+    return l10n.ageYearsMonthsShort(years, remainingMonths);
   }
 
   if (years == 0) {
-    return l10n?.ageMonthsFull(remainingMonths) ??
-        (remainingMonths == 1 ? '1 month' : '$remainingMonths months');
+    return l10n.ageMonthsFull(remainingMonths);
   }
-  final yearsLabel =
-      l10n?.ageYearsFull(years) ?? (years == 1 ? '1 year' : '$years years');
+  final yearsLabel = l10n.ageYearsFull(years);
   if (remainingMonths == 0) {
     return yearsLabel;
   }
-  final monthsLabel =
-      l10n?.ageMonthsFull(remainingMonths) ??
-      (remainingMonths == 1 ? '1 month' : '$remainingMonths months');
-  return l10n?.ageYearsMonthsFull(yearsLabel, monthsLabel) ??
-      '$yearsLabel $monthsLabel';
+  final monthsLabel = l10n.ageMonthsFull(remainingMonths);
+  return l10n.ageYearsMonthsFull(yearsLabel, monthsLabel);
 }
 
 /// Formats an overdue duration in days (e.g. `25d overdue` / `25h terlambat`).
 String formatOverdueDuration(int days, {AppLocalizations? l10n}) {
-  return l10n?.overdueDaysDuration(days) ?? '${days}d overdue';
+  return (l10n ?? AppLocalizationsEn()).overdueDaysDuration(days);
 }
 
 /// Formats a compact overdue days count (e.g. `14d` / `14h`).
 String formatOverdueDaysShort(int days, {AppLocalizations? l10n}) {
-  return l10n?.overdueDaysShort(days) ?? '${days}d';
+  return (l10n ?? AppLocalizationsEn()).overdueDaysShort(days);
 }
 
 /// Formats weight in kilograms using dot decimal and universal `kg` unit.

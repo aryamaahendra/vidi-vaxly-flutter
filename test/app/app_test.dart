@@ -13,6 +13,7 @@ import 'package:my_app/l10n/app_localizations.dart';
 import 'package:my_app/shared/repositories/auth_repository.dart';
 
 import '../helpers/fake_auth_repository.dart';
+import '../helpers/fake_locale_storage.dart';
 import '../helpers/fake_token_storage.dart';
 
 void main() {
@@ -27,6 +28,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
               tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
             ],
@@ -75,6 +77,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              fakeLocaleStorageOverride,
               deviceLocaleProvider.overrideWithValue(const Locale('en')),
               authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
               tokenStorageProvider.overrideWithValue(FakeTokenStorage()),

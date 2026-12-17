@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/widgets/content_constraint.dart';
@@ -217,7 +218,7 @@ class _DashboardContent extends StatelessWidget {
     if (summary.assignedFacilityCount == 0) {
       showFToast(
         context: context,
-        title: Text(context.l10n.cannotRecordVisitNoFacilities),
+        title: LocalizedText((l10n) => l10n.cannotRecordVisitNoFacilities),
         icon: const Icon(FLucideIcons.alertCircle),
         variant: FToastVariant.destructive,
       );

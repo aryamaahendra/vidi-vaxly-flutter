@@ -8,6 +8,7 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../shared/models/child_detail.dart';
 import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
@@ -41,7 +42,7 @@ class ChildDetailScreen extends ConsumerWidget {
     if (myFacilities.isEmpty) {
       showFToast(
         context: context,
-        title: Text(context.l10n.cannotRecordVisitNoFacilities),
+        title: LocalizedText((l10n) => l10n.cannotRecordVisitNoFacilities),
         variant: .destructive,
       );
       return;

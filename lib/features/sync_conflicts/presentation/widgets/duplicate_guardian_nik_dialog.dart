@@ -8,6 +8,7 @@ import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
+import '../../../../shared/utils/clinical_validators.dart';
 import 'conflict_dialog_helpers.dart';
 
 /// Guided resolution dialog for `DUPLICATE_GUARDIAN_NIK`.
@@ -93,7 +94,7 @@ class _DuplicateGuardianNikDialogBodyState
 
   Future<void> _editNikAndResubmit() async {
     final trimmedNik = _nikController.text.trim();
-    if (!RegExp(r'^\d{16}$').hasMatch(trimmedNik)) {
+    if (!ClinicalValidators.isValidNik(trimmedNik)) {
       setState(() => _errorMessage = context.l10n.syncNikDigitsError);
       return;
     }
