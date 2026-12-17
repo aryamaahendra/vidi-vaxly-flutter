@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_app/core/errors/app_exception.dart';
 import 'package:my_app/shared/models/wilayah.dart';
 import 'package:my_app/shared/repositories/wilayah_repository.dart';
 import 'package:my_app/shared/providers/reference_providers.dart';
@@ -149,6 +150,38 @@ void main() {
       await tester.tap(find.byKey(const Key('wilayah_picker_provinsi')));
       await tester.pumpAndSettle();
       expect(find.text('SULAWESI TENGAH'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'CascadingWilayahPicker localizes errors without leaking raw exception text',
+    (tester) async {
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          locale: const Locale('id'),
+          overrides: [
+            wilayahRepositoryProvider.overrideWithValue(
+              FakeWilayahRepository(
+                shouldFail: true,
+                failureException: const AppException('RAW_WILAYAH_ERR'),
+              ),
+            ),
+          ],
+          child: const SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: CascadingWilayahPicker(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('RAW_WILAYAH_ERR'), findsNothing);
+      expect(
+        find.text('Terjadi kesalahan. Silakan coba lagi.'),
+        findsOneWidget,
+      );
     },
   );
 }

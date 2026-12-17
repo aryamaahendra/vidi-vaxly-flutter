@@ -149,7 +149,7 @@ class _GrowthHistoryRow extends StatelessWidget {
               ),
               if (daysSincePrev != null)
                 Text(
-                  '+${daysSincePrev}d',
+                  context.l10n.growthDaysSincePrev(daysSincePrev),
                   style: AppTheme.monoTextStyle(
                     context,
                     fontSize: 11,
@@ -165,14 +165,14 @@ class _GrowthHistoryRow extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _MetricPart(
-                prefix: 'W: ',
+                prefix: context.l10n.growthWeightShort,
                 value: '${point.measurement.weightKg.toStringAsFixed(1)} kg',
                 delta: formatDelta(point.weightDeltaKg, 'kg'),
                 isPositive: (point.weightDeltaKg ?? 0) >= 0,
               ),
               Text('·', style: monoStyle),
               _MetricPart(
-                prefix: 'H: ',
+                prefix: context.l10n.growthHeightShort,
                 value: '${point.measurement.heightCm.toStringAsFixed(1)} cm',
                 delta: formatDelta(point.heightDeltaCm, 'cm'),
                 isPositive: (point.heightDeltaCm ?? 0) >= 0,
@@ -180,7 +180,7 @@ class _GrowthHistoryRow extends StatelessWidget {
               if (point.measurement.headCircumferenceCm != null) ...[
                 Text('·', style: monoStyle),
                 _MetricPart(
-                  prefix: 'HC: ',
+                  prefix: context.l10n.growthHeadCircShort,
                   value:
                       '${point.measurement.headCircumferenceCm!.toStringAsFixed(1)} cm',
                   delta: formatDelta(point.headCircumferenceDeltaCm, 'cm'),

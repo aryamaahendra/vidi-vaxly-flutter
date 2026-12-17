@@ -9,6 +9,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/utils/clinical_formatters.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/children_providers.dart';
 

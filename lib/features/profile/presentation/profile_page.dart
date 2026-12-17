@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/sync/sync_engine.dart';
 import '../../../core/theme/appearance_provider.dart';
 import '../../../core/utils/breakpoints.dart';
+import '../../../shared/l10n/enum_localizer.dart';
 import '../../../shared/models/user.dart';
 import '../../../shared/widgets/app_alert_banner.dart';
 import '../../../shared/widgets/app_surface_card.dart';
@@ -266,10 +267,7 @@ class _ProfileIdentityCard extends StatelessWidget {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
     final activeCount = user.facilities.where((f) => f.active).length;
-    final roleName = user.role.name;
-    final formattedRole = roleName.isEmpty
-        ? roleName
-        : '${roleName[0].toUpperCase()}${roleName.substring(1)}';
+    final formattedRole = user.role.localizedLabel(context.l10n);
 
     return AppSurfaceCard(
       padding: EdgeInsets.zero,

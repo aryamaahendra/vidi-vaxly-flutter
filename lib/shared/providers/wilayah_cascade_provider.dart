@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/errors/app_exception.dart';
 import '../models/wilayah.dart';
 import '../repositories/wilayah_repository.dart';
 
@@ -19,7 +20,7 @@ class WilayahCascadeState {
     this.kecamatanList = const [],
     this.desaKelurahanList = const [],
     this.isLoading = false,
-    this.errorMessage,
+    this.error,
   });
 
   final Wilayah? selectedProvinsi;
@@ -33,7 +34,10 @@ class WilayahCascadeState {
   final List<Wilayah> desaKelurahanList;
 
   final bool isLoading;
-  final String? errorMessage;
+  final Object? error;
+
+  /// Raw error string retained for backward-compatible inspection in tests.
+  String? get errorMessage => error?.toString();
 
   /// Whether a valid leaf-level `DESA_KELURAHAN` has been selected.
   bool get isComplete => selectedDesaKelurahan != null;
@@ -55,7 +59,7 @@ class WilayahCascadeState {
     List<Wilayah>? kecamatanList,
     List<Wilayah>? desaKelurahanList,
     bool? isLoading,
-    String? errorMessage,
+    Object? error,
     bool clearError = false,
   }) {
     return WilayahCascadeState(
@@ -76,7 +80,7 @@ class WilayahCascadeState {
       kecamatanList: kecamatanList ?? this.kecamatanList,
       desaKelurahanList: desaKelurahanList ?? this.desaKelurahanList,
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      error: clearError ? null : (error ?? this.error),
     );
   }
 }
@@ -104,7 +108,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       state = state.copyWith(provinsiList: res.items, isLoading: false);
     } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 
@@ -143,7 +147,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       );
       state = state.copyWith(kabupatenKotaList: res.items, isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 
@@ -178,7 +182,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       );
       state = state.copyWith(kecamatanList: res.items, isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 
@@ -209,7 +213,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       );
       state = state.copyWith(desaKelurahanList: res.items, isLoading: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 
@@ -318,15 +322,17 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       if (matched == null) {
         state = state.copyWith(
           isLoading: false,
-          errorMessage:
-              'Wilayah ${nameTerm ?? codeTerm ?? idTerm ?? ''} not found',
+          error: const AppException(
+            'Wilayah not found',
+            code: AppErrorCode.notFound,
+          ),
         );
         return;
       }
 
       await prefillFromWilayah(matched);
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 
@@ -495,7 +501,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         isLoading: false,
       );
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(isLoading: false, error: e);
     }
   }
 

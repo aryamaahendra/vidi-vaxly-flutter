@@ -56,10 +56,10 @@ class StatusBadge extends StatelessWidget {
     required this.type,
     this.icon,
     this.compact = false,
-  }) : _statusKey = null;
+  }) : _labelBuilder = null;
 
-  const StatusBadge._fromKey({
-    required String this._statusKey,
+  const StatusBadge._localized({
+    required String Function(AppLocalizations l10n) this._labelBuilder,
     required this.type,
     this.icon,
     this.compact = false,
@@ -69,134 +69,134 @@ class StatusBadge extends StatelessWidget {
   factory StatusBadge.fromStatus(String status, {bool compact = false}) {
     final normalized = status.trim().toLowerCase();
     return switch (normalized) {
-      'up_to_date' || 'uptodate' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'up_to_date' || 'uptodate' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.immunizationStatusUpToDate,
         type: StatusBadgeType.upToDate,
         icon: FLucideIcons.checkCircle,
         compact: compact,
       ),
-      'complete_for_age' || 'complete' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'complete_for_age' || 'complete' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.immunizationStatusCompleteForAge,
         type: StatusBadgeType.completeForAge,
         icon: FLucideIcons.badgeCheck,
         compact: compact,
       ),
-      'overdue' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'overdue' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.immunizationStatusOverdue,
         type: StatusBadgeType.overdue,
         icon: FLucideIcons.alertCircle,
         compact: compact,
       ),
-      'due_soon' || 'due' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'due_soon' || 'due' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.immunizationStatusDueSoon,
         type: StatusBadgeType.dueSoon,
         icon: FLucideIcons.clock,
         compact: compact,
       ),
-      'not_yet_due' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'not_yet_due' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.immunizationStatusNotYetDue,
         type: StatusBadgeType.notYetDue,
         icon: FLucideIcons.hourglass,
         compact: compact,
       ),
-      'administered' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'administered' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.immunizationStatusAdministered,
         type: StatusBadgeType.administered,
         icon: FLucideIcons.checkCheck,
         compact: compact,
       ),
-      'administered_off_schedule' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'administered_off_schedule' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.immunizationStatusOffSchedule,
         type: StatusBadgeType.administeredOffSchedule,
         icon: FLucideIcons.refreshCw,
         compact: compact,
       ),
-      'committed' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'committed' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.visitStatusCommitted,
         type: StatusBadgeType.committed,
         icon: FLucideIcons.lock,
         compact: compact,
       ),
-      'uncommitted' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'uncommitted' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.visitStatusUncommitted,
         type: StatusBadgeType.uncommitted,
         icon: FLucideIcons.fileEdit,
         compact: compact,
       ),
-      'draft' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'draft' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.visitStatusDraft,
         type: StatusBadgeType.draft,
         icon: FLucideIcons.fileEdit,
         compact: compact,
       ),
-      'staff' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'staff' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.roleStaff,
         type: StatusBadgeType.staff,
         icon: FLucideIcons.userCheck,
         compact: compact,
       ),
-      'admin' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'admin' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.roleAdmin,
         type: StatusBadgeType.admin,
         icon: FLucideIcons.shieldCheck,
         compact: compact,
       ),
-      'active' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'active' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.userStatusActive,
         type: StatusBadgeType.active,
         icon: FLucideIcons.check,
         compact: compact,
       ),
-      'inactive' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'inactive' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.userStatusInactive,
         type: StatusBadgeType.inactive,
         icon: FLucideIcons.pauseCircle,
         compact: compact,
       ),
-      'suspended' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'suspended' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.userStatusSuspended,
         type: StatusBadgeType.suspended,
         icon: FLucideIcons.ban,
         compact: compact,
       ),
-      'today' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'today' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.scheduleStatusToday,
         type: StatusBadgeType.scheduleToday,
         icon: FLucideIcons.calendarCheck,
         compact: compact,
       ),
-      'upcoming' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'upcoming' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.scheduleStatusUpcoming,
         type: StatusBadgeType.scheduleUpcoming,
         icon: FLucideIcons.calendar,
         compact: compact,
       ),
-      'completed' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'completed' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.scheduleStatusCompleted,
         type: StatusBadgeType.scheduleCompleted,
         icon: FLucideIcons.checkCircle2,
         compact: compact,
       ),
-      'pending' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'pending' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.eligibleChildStatusPending,
         type: StatusBadgeType.dueSoon,
         icon: FLucideIcons.hourglass,
         compact: compact,
       ),
-      'partial' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'partial' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.eligibleChildStatusPartial,
         type: StatusBadgeType.uncommitted,
         icon: FLucideIcons.refreshCw,
         compact: compact,
       ),
-      'served' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'served' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.eligibleChildStatusServed,
         type: StatusBadgeType.completeForAge,
         icon: FLucideIcons.checkCircle,
         compact: compact,
       ),
-      'due_on_date' => StatusBadge._fromKey(
-        statusKey: normalized,
+      'due_on_date' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.immunizationStatusDueOnDate,
         type: StatusBadgeType.dueSoon,
         icon: FLucideIcons.calendar,
         compact: compact,
@@ -210,40 +210,13 @@ class StatusBadge extends StatelessWidget {
   }
 
   final String label;
-  final String? _statusKey;
+  final String Function(AppLocalizations l10n)? _labelBuilder;
   final StatusBadgeType type;
   final IconData? icon;
   final bool compact;
 
-  String _resolveLabel(AppLocalizations l10n) {
-    final key = _statusKey;
-    if (key == null) return label;
-    return switch (key) {
-      'up_to_date' || 'uptodate' => l10n.immunizationStatusUpToDate,
-      'complete_for_age' || 'complete' => l10n.immunizationStatusCompleteForAge,
-      'overdue' => l10n.immunizationStatusOverdue,
-      'due_soon' || 'due' => l10n.immunizationStatusDueSoon,
-      'not_yet_due' => l10n.immunizationStatusNotYetDue,
-      'administered' => l10n.immunizationStatusAdministered,
-      'administered_off_schedule' => l10n.immunizationStatusOffSchedule,
-      'committed' => l10n.visitStatusCommitted,
-      'uncommitted' => l10n.visitStatusUncommitted,
-      'draft' => l10n.visitStatusDraft,
-      'staff' => l10n.roleStaff,
-      'admin' => l10n.roleAdmin,
-      'active' => l10n.userStatusActive,
-      'inactive' => l10n.userStatusInactive,
-      'suspended' => l10n.userStatusSuspended,
-      'today' => l10n.scheduleStatusToday,
-      'upcoming' => l10n.scheduleStatusUpcoming,
-      'completed' => l10n.scheduleStatusCompleted,
-      'pending' => l10n.eligibleChildStatusPending,
-      'partial' => l10n.eligibleChildStatusPartial,
-      'served' => l10n.eligibleChildStatusServed,
-      'due_on_date' => l10n.immunizationStatusDueOnDate,
-      _ => label,
-    };
-  }
+  String _resolveLabel(AppLocalizations l10n) =>
+      _labelBuilder?.call(l10n) ?? label;
 
   @override
   Widget build(BuildContext context) {

@@ -42,8 +42,9 @@ class LocaleNotifier extends Notifier<Locale> {
   void setLocale(Locale next) {
     _hasUserOverride = true;
     final normalized = resolveSupportedLocale(next);
-    if (state == normalized) return;
-    state = normalized;
+    if (state != normalized) {
+      state = normalized;
+    }
     unawaited(ref.read(localeStorageProvider).saveLocale(normalized));
   }
 }

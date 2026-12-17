@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:my_app/app/theme.dart';
 import 'package:my_app/core/l10n/l10n_extensions.dart';
 import 'package:my_app/core/utils/date_utils.dart';
+import 'package:my_app/shared/utils/clinical_formatters.dart';
 import 'package:my_app/shared/providers/visit_providers.dart';
 
 /// Compact, horizontally scrollable Forui-styled table displaying growth

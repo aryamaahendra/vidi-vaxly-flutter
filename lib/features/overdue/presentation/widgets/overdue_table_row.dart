@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/utils/clinical_formatters.dart';
 import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/widgets/initials_avatar.dart';
@@ -287,7 +288,7 @@ class OverdueTableRow extends StatelessWidget {
                   child: Text(
                     l10n.overdueCardRecordVisit,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12),
+                    style: context.theme.typography.body.xs,
                   ),
                 ),
               ),

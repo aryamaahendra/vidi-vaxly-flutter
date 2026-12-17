@@ -136,5 +136,22 @@ void main() {
 
       expect(container.read(localeProvider), const Locale('id'));
     });
+
+    test('explicitly selecting current device default locale still persists choice', () async {
+      final storage = _InMemoryLocaleStorage();
+      final container = ProviderContainer(
+        overrides: [
+          localeStorageProvider.overrideWithValue(storage),
+          deviceLocaleProvider.overrideWithValue(const Locale('id')),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(localeProvider), const Locale('id'));
+      container.read(localeProvider.notifier).setLocale(const Locale('id'));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(await storage.readLocale(), const Locale('id'));
+    });
   });
 }

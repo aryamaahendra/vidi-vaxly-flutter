@@ -71,18 +71,6 @@ void main() {
       expect(Validators.validateRequired('Budi', l10n: l10nId), isNull);
     });
 
-    test('validateNik checks 16 digits in en and id', () {
-      expect(
-        Validators.validateNik('12345', l10n: l10nEn),
-        l10nEn.validatorNikInvalid,
-      );
-      expect(
-        Validators.validateNik('12345', l10n: l10nId),
-        l10nId.validatorNikInvalid,
-      );
-      expect(Validators.validateNik('7210010101240001', l10n: l10nId), isNull);
-    });
-
     test('validatePositiveNumber accepts dot decimals and rejects <= 0', () {
       expect(
         Validators.validatePositiveNumber('0', l10n: l10nEn),

@@ -1058,8 +1058,8 @@
   "syncFieldBloodType": "Blood Type",
   "syncFieldDisability": "Disability",
   "syncFieldContraindicationNotes": "Contraindication Notes",
-  "syncFieldWilayah": "Wilayah",
-  "syncFieldWilayahId": "Wilayah ID",
+  "syncFieldWilayah": "Region",
+  "syncFieldWilayahId": "Region ID",
   "syncFieldVisitDate": "Visit Date",
   "syncFieldTemperature": "Temperature (°C)",
   "syncFieldDateEstimated": "Date Estimated",
@@ -1071,5 +1071,22 @@
   "syncFieldDose": "Dose",
   "syncFieldDate": "Date",
   "syncFieldFacility": "Facility",
-  "syncFieldVisitStatus": "Visit Status"
+  "syncFieldVisitStatus": "Visit Status",
+  "growthDaysSincePrev": "+{days}d",
+  "@growthDaysSincePrev": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "growthWeightShort": "W: ",
+  "growthHeightShort": "H: ",
+  "growthHeadCircShort": "HC: ",
+  "visitLotBatchHint": "e.g., LOT-2024-X1",
+  "visitLotBatchShortHint": "e.g. OPV-26B4",
+  "visitLotBatchAltHint": "e.g. LOT-2026-A1",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "wilayahNotFoundError": "Region not found"
 }

@@ -138,7 +138,7 @@ void main() {
 
         expect(find.text('Kader Melati'), findsOneWidget);
         expect(find.text('kader.melati@vidi-vaxly.local'), findsOneWidget);
-        expect(find.text('Staff'), findsOneWidget);
+        expect(find.text('STAFF'), findsOneWidget);
         expect(find.text('Posyandu Melati'), findsOneWidget);
 
         // 6. Sign Out

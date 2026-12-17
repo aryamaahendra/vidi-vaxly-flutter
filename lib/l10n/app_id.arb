@@ -500,7 +500,7 @@
   "visitDraftSavedToast": "Draf kunjungan disimpan.",
   "visitDraftUpdatedToast": "Perubahan draf disimpan.",
   "visitGenericSavedToOutboxToast": "Disimpan ke Antrean Sinkronisasi.",
-  "visitPatientMeta": "{age} · {sex} · MRN {mrid}",
+  "visitPatientMeta": "{age} · {sex} · No. RM {mrid}",
   "visitFacilitySectionTitle": "Fasilitas Kunjungan",
   "visitFacilityReadonlyLabel": "Fasilitas",
   "visitFacilityLabel": "Fasilitas Kesehatan *",
@@ -669,5 +669,15 @@
   "syncFieldDose": "Dosis",
   "syncFieldDate": "Tanggal",
   "syncFieldFacility": "Fasilitas",
-  "syncFieldVisitStatus": "Status Kunjungan"
+  "syncFieldVisitStatus": "Status Kunjungan",
+  "growthDaysSincePrev": "+{days}h",
+  "growthWeightShort": "BB: ",
+  "growthHeightShort": "TB: ",
+  "growthHeadCircShort": "LK: ",
+  "visitLotBatchHint": "cth. LOT-2024-X1",
+  "visitLotBatchShortHint": "cth. OPV-26B4",
+  "visitLotBatchAltHint": "cth. LOT-2026-A1",
+  "authShowPassword": "Tampilkan kata sandi",
+  "authHidePassword": "Sembunyikan kata sandi",
+  "wilayahNotFoundError": "Wilayah tidak ditemukan"
 }

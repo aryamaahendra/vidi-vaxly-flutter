@@ -2144,10 +2144,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncFieldContraindicationNotes => 'Contraindication Notes';
 
   @override
-  String get syncFieldWilayah => 'Wilayah';
+  String get syncFieldWilayah => 'Region';
 
   @override
-  String get syncFieldWilayahId => 'Wilayah ID';
+  String get syncFieldWilayahId => 'Region ID';
 
   @override
   String get syncFieldVisitDate => 'Visit Date';
@@ -2184,4 +2184,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncFieldVisitStatus => 'Visit Status';
+
+  @override
+  String growthDaysSincePrev(int days) {
+    return '+${days}d';
+  }
+
+  @override
+  String get growthWeightShort => 'W: ';
+
+  @override
+  String get growthHeightShort => 'H: ';
+
+  @override
+  String get growthHeadCircShort => 'HC: ';
+
+  @override
+  String get visitLotBatchHint => 'e.g., LOT-2024-X1';
+
+  @override
+  String get visitLotBatchShortHint => 'e.g. OPV-26B4';
+
+  @override
+  String get visitLotBatchAltHint => 'e.g. LOT-2026-A1';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get wilayahNotFoundError => 'Region not found';
 }

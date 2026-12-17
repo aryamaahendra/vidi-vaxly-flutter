@@ -309,7 +309,7 @@ void main() {
         expect(find.text('Facilities'), findsOneWidget);
         expect(find.text('1/1'), findsOneWidget);
         expect(find.text('Role'), findsOneWidget);
-        expect(find.text('Staff'), findsOneWidget);
+        expect(find.text('STAFF'), findsOneWidget);
         expect(find.text('Theme'), findsOneWidget);
         expect(find.text('Sage'), findsOneWidget);
 

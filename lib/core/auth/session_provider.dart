@@ -70,10 +70,12 @@ final class SessionBootError extends SessionState {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is SessionBootError && other.message == message);
+      (other is SessionBootError &&
+          other.message == message &&
+          other.error == error);
 
   @override
-  int get hashCode => Object.hash(runtimeType, message);
+  int get hashCode => Object.hash(runtimeType, message, error);
 }
 
 /// Manages application-wide session status read by router, home, and profile.

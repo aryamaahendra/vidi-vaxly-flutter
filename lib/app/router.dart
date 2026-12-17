@@ -44,7 +44,7 @@ class SplashScreen extends ConsumerWidget {
       childPad: false,
       child: SafeArea(
         child: switch (sessionState) {
-          SessionBootError(:final message, :final error) => Center(
+          SessionBootError(:final error) => Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: ContentConstraint(
@@ -84,9 +84,7 @@ class SplashScreen extends ConsumerWidget {
                       Text(
                         error != null
                             ? localizeError(error, l10n)
-                            : (message == 'No internet connection'
-                                  ? l10n.errorNetwork
-                                  : l10n.errorGeneric),
+                            : l10n.errorNetwork,
                         style: typography.body.md.copyWith(
                           color: tokens.inkMuted,
                           height: 1.45,

@@ -7,26 +7,14 @@ import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/utils/clinical_formatters.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/l10n/enum_localizer.dart';
-import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/eligible_child.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/initials_avatar.dart';
 import '../../../../shared/widgets/status_badge.dart';
 import '../providers/schedules_providers.dart';
-
-String _localizedGender(String? raw, AppLocalizations l10n) {
-  if (raw == null || raw.trim().isEmpty) return '-';
-  final normalized = raw.trim().toUpperCase();
-  if (normalized == 'MALE' || normalized == 'M') {
-    return ChildSex.male.localizedLabel(l10n);
-  }
-  if (normalized == 'FEMALE' || normalized == 'F') {
-    return ChildSex.female.localizedLabel(l10n);
-  }
-  return raw;
-}
 
 String _localizedFilterLabel(
   EligibleChildrenRosterStatusFilter filter,
@@ -297,7 +285,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${child.dateOfBirth != null ? formatChildAge(child.dateOfBirth!, l10n: l10n) : '-'} • ${_localizedGender(child.gender, l10n)}',
+                              '${child.dateOfBirth != null ? formatChildAge(child.dateOfBirth!, l10n: l10n) : '-'} • ${localizeGender(child.gender, l10n)}',
                               style: typography.body.xs.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -454,7 +442,7 @@ class _EligibleChildCard extends StatelessWidget {
                 child.dateOfBirth != null
                     ? formatUtcDate(child.dateOfBirth!, l10n: l10n)
                     : '-',
-                _localizedGender(child.gender, l10n),
+                localizeGender(child.gender, l10n),
               ),
               style: AppTheme.monoTextStyle(
                 context,

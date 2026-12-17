@@ -4,7 +4,7 @@ import 'package:forui/forui.dart';
 
 import '../../app/theme.dart';
 import '../../core/l10n/l10n_extensions.dart';
-import '../../core/utils/date_utils.dart';
+import '../utils/clinical_formatters.dart';
 import '../l10n/enum_localizer.dart';
 import '../models/overdue.dart';
 import 'app_surface_card.dart';

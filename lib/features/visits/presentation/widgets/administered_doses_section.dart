@@ -181,7 +181,7 @@ class AdministeredDosesSection extends StatelessWidget {
                         controller: row.lotBatchController,
                       ),
                       label: Text(l10n.visitLotBatchFullLabel),
-                      hint: 'e.g., LOT-2024-X1',
+                      hint: l10n.visitLotBatchHint,
                     ),
                   ],
                 );

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../core/l10n/l10n_extensions.dart';
+
 /// A reusable Forui text form field with optional password visibility toggle.
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -71,8 +73,8 @@ class _AppTextFieldState extends State<AppTextField> {
                   child: Icon(
                     _obscured ? FLucideIcons.eyeOff : FLucideIcons.eye,
                     semanticLabel: _obscured
-                        ? 'Show password'
-                        : 'Hide password',
+                        ? context.l10n.authShowPassword
+                        : context.l10n.authHidePassword,
                   ),
                 ),
               ),

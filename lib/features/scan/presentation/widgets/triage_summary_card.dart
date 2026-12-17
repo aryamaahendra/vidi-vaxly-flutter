@@ -8,6 +8,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../shared/utils/clinical_formatters.dart';
 import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/clinical_triage.dart';
 import '../../../../shared/models/immunization_status.dart';

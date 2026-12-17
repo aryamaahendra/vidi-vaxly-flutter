@@ -138,3 +138,14 @@ String localizeGuardianRelationship(String raw, AppLocalizations l10n) {
 
 /// Localized label for Walk-in / LUAR outreach visits.
 String localizeWalkInLabel(AppLocalizations l10n) => l10n.walkInLabel;
+
+/// Localizes a raw gender string (`MALE`/`M`/`FEMALE`/`F`), returning `'-'` when
+/// empty or [raw] unchanged if unrecognized.
+String localizeGender(String? raw, AppLocalizations l10n) {
+  if (raw == null || raw.trim().isEmpty) return '-';
+  return switch (raw.trim().toUpperCase()) {
+    'MALE' || 'M' => ChildSex.male.localizedLabel(l10n),
+    'FEMALE' || 'F' => ChildSex.female.localizedLabel(l10n),
+    _ => raw,
+  };
+}

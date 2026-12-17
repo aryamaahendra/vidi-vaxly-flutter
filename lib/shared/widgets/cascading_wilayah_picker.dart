@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
+import '../../core/l10n/error_localizer.dart';
 import '../../core/l10n/l10n_extensions.dart';
 import '../l10n/enum_localizer.dart';
 import '../models/wilayah.dart';
@@ -128,10 +129,10 @@ class CascadingWilayahPicker extends ConsumerWidget {
           },
         ),
 
-        if (state.errorMessage != null) ...[
+        if (state.error != null) ...[
           const SizedBox(height: 8),
           Text(
-            state.errorMessage!,
+            localizeError(state.error!, l10n),
             style: typography.body.xs.copyWith(color: colors.destructive),
           ),
         ],

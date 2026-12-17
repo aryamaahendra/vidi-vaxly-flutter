@@ -3729,13 +3729,13 @@ abstract class AppLocalizations {
   /// No description provided for @syncFieldWilayah.
   ///
   /// In en, this message translates to:
-  /// **'Wilayah'**
+  /// **'Region'**
   String get syncFieldWilayah;
 
   /// No description provided for @syncFieldWilayahId.
   ///
   /// In en, this message translates to:
-  /// **'Wilayah ID'**
+  /// **'Region ID'**
   String get syncFieldWilayahId;
 
   /// No description provided for @syncFieldVisitDate.
@@ -3809,6 +3809,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visit Status'**
   String get syncFieldVisitStatus;
+
+  /// No description provided for @growthDaysSincePrev.
+  ///
+  /// In en, this message translates to:
+  /// **'+{days}d'**
+  String growthDaysSincePrev(int days);
+
+  /// No description provided for @growthWeightShort.
+  ///
+  /// In en, this message translates to:
+  /// **'W: '**
+  String get growthWeightShort;
+
+  /// No description provided for @growthHeightShort.
+  ///
+  /// In en, this message translates to:
+  /// **'H: '**
+  String get growthHeightShort;
+
+  /// No description provided for @growthHeadCircShort.
+  ///
+  /// In en, this message translates to:
+  /// **'HC: '**
+  String get growthHeadCircShort;
+
+  /// No description provided for @visitLotBatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., LOT-2024-X1'**
+  String get visitLotBatchHint;
+
+  /// No description provided for @visitLotBatchShortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. OPV-26B4'**
+  String get visitLotBatchShortHint;
+
+  /// No description provided for @visitLotBatchAltHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. LOT-2026-A1'**
+  String get visitLotBatchAltHint;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @wilayahNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'Region not found'**
+  String get wilayahNotFoundError;
 }
 
 class _AppLocalizationsDelegate

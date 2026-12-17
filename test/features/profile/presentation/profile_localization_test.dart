@@ -58,6 +58,8 @@ void main() {
 
       // Initial English UI copy.
       expect(find.text('Language'), findsOneWidget);
+      expect(find.text('Role'), findsOneWidget);
+      expect(find.text('STAFF'), findsOneWidget);
       expect(find.text('Assigned Facilities'), findsOneWidget);
       expect(find.text('1 unit'), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
@@ -78,6 +80,8 @@ void main() {
 
       // UI copy updates immediately.
       expect(find.text('Bahasa'), findsOneWidget);
+      expect(find.text('Peran'), findsOneWidget);
+      expect(find.text('STAF'), findsOneWidget);
       expect(find.text('Fasilitas Ditugaskan'), findsOneWidget);
       expect(find.text('Aktif'), findsOneWidget);
       expect(find.text('Keluar'), findsOneWidget);

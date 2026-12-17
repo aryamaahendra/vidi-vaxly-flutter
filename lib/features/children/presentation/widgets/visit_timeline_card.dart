@@ -375,7 +375,10 @@ class _VisitCard extends StatelessWidget {
                   '${visit.growthMeasurement!.weightKg.toStringAsFixed(1)} kg',
                   '${visit.growthMeasurement!.heightCm.toStringAsFixed(1)} cm',
                   if (visit.growthMeasurement!.headCircumferenceCm != null)
-                    'HC ${visit.growthMeasurement!.headCircumferenceCm!.toStringAsFixed(1)} cm',
+                    l10n.scanHeadCircShort(
+                      visit.growthMeasurement!.headCircumferenceCm!
+                          .toStringAsFixed(1),
+                    ),
                 ].join(' · '),
               ),
               style: AppTheme.monoTextStyle(

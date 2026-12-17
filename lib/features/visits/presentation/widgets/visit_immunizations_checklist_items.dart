@@ -126,7 +126,7 @@ class ChecklistDoseTile extends StatelessWidget {
                     controller: selectedDose!.lotBatchController,
                   ),
                   label: Text(l10n.visitLotBatchShortLabel),
-                  hint: 'e.g. OPV-26B4',
+                  hint: l10n.visitLotBatchShortHint,
                 ),
               ),
             ),
@@ -206,7 +206,7 @@ class ExtraDoseTile extends StatelessWidget {
               controller: dose.lotBatchController,
             ),
             label: Text(l10n.visitLotBatchShortLabel),
-            hint: 'e.g. LOT-2026-A1',
+            hint: l10n.visitLotBatchAltHint,
           ),
         ],
       ),
@@ -310,7 +310,7 @@ class InlineCustomDoseComposer extends StatelessWidget {
           FTextFormField(
             control: FTextFieldControl.managed(controller: lotController),
             label: Text(l10n.visitLotBatchShortLabel),
-            hint: 'e.g. LOT-2026-A1',
+            hint: l10n.visitLotBatchAltHint,
           ),
           const SizedBox(height: 12),
           Row(

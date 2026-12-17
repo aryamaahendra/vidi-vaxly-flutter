@@ -1588,7 +1588,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String visitPatientMeta(String age, String sex, String mrid) {
-    return '$age · $sex · MRN $mrid';
+    return '$age · $sex · No. RM $mrid';
   }
 
   @override
@@ -2133,4 +2133,36 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get syncFieldVisitStatus => 'Status Kunjungan';
+
+  @override
+  String growthDaysSincePrev(int days) {
+    return '+${days}h';
+  }
+
+  @override
+  String get growthWeightShort => 'BB: ';
+
+  @override
+  String get growthHeightShort => 'TB: ';
+
+  @override
+  String get growthHeadCircShort => 'LK: ';
+
+  @override
+  String get visitLotBatchHint => 'cth. LOT-2024-X1';
+
+  @override
+  String get visitLotBatchShortHint => 'cth. OPV-26B4';
+
+  @override
+  String get visitLotBatchAltHint => 'cth. LOT-2026-A1';
+
+  @override
+  String get authShowPassword => 'Tampilkan kata sandi';
+
+  @override
+  String get authHidePassword => 'Sembunyikan kata sandi';
+
+  @override
+  String get wilayahNotFoundError => 'Wilayah tidak ditemukan';
 }

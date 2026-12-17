@@ -299,7 +299,7 @@ void main() {
       // Verify Profile page
       expect(find.text('Test Staff'), findsOneWidget);
       expect(find.text('staff@vidi-vaxly.local'), findsOneWidget);
-      expect(find.text('Staff'), findsOneWidget);
+      expect(find.text('STAFF'), findsOneWidget);
       expect(find.text('Puskesmas Test'), findsOneWidget);
 
       // Switch back to Home tab
