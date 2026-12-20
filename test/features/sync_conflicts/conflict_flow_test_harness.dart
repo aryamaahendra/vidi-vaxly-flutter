@@ -3,15 +3,15 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_source.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
-import 'package:my_app/shared/models/user.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_source.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
+import 'package:aldol/shared/models/user.dart';
 
 import '../../helpers/forui_test_wrapper.dart';
 

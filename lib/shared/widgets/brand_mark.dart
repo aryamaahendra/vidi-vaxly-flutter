@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/theme/app_visual_tokens.dart';
 
-/// Renders the Vidi-Vaxly clinical cross + dot mark in Classic style.
+/// Renders the AlDol clinical cross + dot mark in Classic style.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 32});
 

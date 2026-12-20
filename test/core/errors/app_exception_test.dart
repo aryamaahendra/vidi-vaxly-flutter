@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/errors/app_exception.dart';
+import 'package:aldol/core/errors/app_exception.dart';
 
 void main() {
   group('AppException.fromApiV1Error', () {

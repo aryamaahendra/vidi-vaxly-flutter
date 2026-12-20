@@ -1,11 +1,11 @@
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/features/visits/data/models/create_visit_request.dart';
-import 'package:my_app/features/visits/data/models/growth_measurement.dart';
-import 'package:my_app/features/visits/data/models/immunization_record.dart';
-import 'package:my_app/features/visits/data/models/kipi_report.dart';
-import 'package:my_app/features/visits/data/models/update_visit_request.dart';
-import 'package:my_app/features/visits/data/models/visit.dart';
-import 'package:my_app/features/visits/data/repositories/visits_repository.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/features/visits/data/models/create_visit_request.dart';
+import 'package:aldol/features/visits/data/models/growth_measurement.dart';
+import 'package:aldol/features/visits/data/models/immunization_record.dart';
+import 'package:aldol/features/visits/data/models/kipi_report.dart';
+import 'package:aldol/features/visits/data/models/update_visit_request.dart';
+import 'package:aldol/features/visits/data/models/visit.dart';
+import 'package:aldol/features/visits/data/repositories/visits_repository.dart';
 
 /// Test fake for [VisitsRepository] providing controllable in-memory data
 /// and recording calls for verification.

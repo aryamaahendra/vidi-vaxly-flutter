@@ -1,11 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/config/app_config.dart';
-import 'package:my_app/core/network/auth_interceptor.dart';
+import 'package:aldol/core/config/app_config.dart';
+import 'package:aldol/core/l10n/locale_storage.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/network/auth_interceptor.dart';
 
 import '../../helpers/fake_token_storage.dart';
 
@@ -232,4 +237,50 @@ void main() {
     expect(await tokenStorage.hasToken(), isFalse);
     expect(authFailedCount, 1);
   });
+
+  for (final restored in [false, true]) {
+    test(
+      'keeps the ${restored ? "restored" : "new"} session across a missing keyring read after switching language',
+      () async {
+        FlutterSecureStorage.setMockInitialValues({});
+        final tokens = TokenStorage();
+        await tokens.saveToken('test-session');
+        final active = restored ? TokenStorage() : tokens;
+        final client = Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl));
+        client.interceptors.add(
+          AuthInterceptor(
+            tokenStorage: active,
+            onAuthFailed: () => authFailedCount++,
+          ),
+        );
+        client.httpClientAdapter = FakeHttpClientAdapter((options) async {
+          final authorized =
+              options.headers['Authorization'] == 'Bearer test-session';
+          return jsonResponse({}, authorized ? 200 : 401);
+        });
+        await client.get<dynamic>(AppConfig.authMeEndpoint);
+        final directory = await Directory.systemTemp.createTemp('locale-test-');
+        addTearDown(() => directory.delete(recursive: true));
+        final locales = LocaleStorage(directoryProvider: () async => directory);
+        await locales.saveLocale(const Locale('id'));
+        expect(await TokenStorage().hasToken(), isTrue);
+        // Simulate the Linux keyring returning no entries on the next lookup.
+        FlutterSecureStorage.setMockInitialValues({});
+        expect(await locales.readLocale(), const Locale('id'));
+        await client.get<dynamic>(AppConfig.syncPullEndpoint);
+        expect(authFailedCount, 0);
+
+        client.httpClientAdapter = FakeHttpClientAdapter(
+          (_) async => jsonResponse({}, 401),
+        );
+        await expectLater(
+          client.get<dynamic>(AppConfig.syncPullEndpoint),
+          throwsA(isA<DioException>()),
+        );
+        expect(authFailedCount, 1);
+        expect(await active.hasToken(), isFalse);
+      },
+      skip: !Platform.isLinux,
+    );
+  }
 }

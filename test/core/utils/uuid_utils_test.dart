@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/utils/uuid_utils.dart';
+import 'package:aldol/core/utils/uuid_utils.dart';
 
 void main() {
   group('UuidUtils.v4', () {

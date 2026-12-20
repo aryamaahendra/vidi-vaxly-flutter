@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/config/app_config.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/shared/models/child_guardian.dart';
-import 'package:my_app/shared/models/overdue.dart';
-import 'package:my_app/shared/repositories/overdue_repository.dart';
+import 'package:aldol/core/config/app_config.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/shared/models/child_guardian.dart';
+import 'package:aldol/shared/models/overdue.dart';
+import 'package:aldol/shared/repositories/overdue_repository.dart';
 
 import '../../helpers/fake_token_storage.dart';
 

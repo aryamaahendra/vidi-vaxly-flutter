@@ -4,7 +4,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/database/app_database.dart';
+import 'package:aldol/core/database/app_database.dart';
 
 import 'conflict_flow_test_harness.dart';
 

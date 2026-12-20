@@ -2,10 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/l10n/locale_provider.dart';
-import 'package:my_app/features/profile/presentation/profile_page.dart';
-import 'package:my_app/shared/models/user.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/l10n/locale_provider.dart';
+import 'package:aldol/features/profile/presentation/profile_page.dart';
+import 'package:aldol/shared/models/user.dart';
 
 import '../../../helpers/forui_test_wrapper.dart';
 

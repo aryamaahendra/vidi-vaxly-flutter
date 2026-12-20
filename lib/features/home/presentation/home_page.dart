@@ -24,7 +24,7 @@ import 'widgets/recent_children_preview_card.dart';
 import 'widgets/top_overdue_preview_card.dart';
 import 'widgets/upcoming_schedules_preview_card.dart';
 
-/// Field Dashboard screen for Vidi-Vaxly healthcare staff.
+/// Field Dashboard screen for AlDol healthcare staff.
 ///
 /// Features:
 /// - Inline user avatar header with refresh action

@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/theme/appearance_provider.dart';
-import 'package:my_app/core/theme/appearance_storage.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/theme/appearance_provider.dart';
+import 'package:aldol/core/theme/appearance_storage.dart';
 
 class _InMemoryAppearanceStorage extends AppearanceStorage {
   _InMemoryAppearanceStorage({this.stored});

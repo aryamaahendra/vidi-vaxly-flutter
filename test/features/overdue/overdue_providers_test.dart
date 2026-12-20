@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/shared/models/child_guardian.dart';
-import 'package:my_app/features/overdue/presentation/providers/overdue_providers.dart';
-import 'package:my_app/shared/models/overdue.dart';
-import 'package:my_app/shared/providers/clinical_events_provider.dart';
-import 'package:my_app/shared/repositories/overdue_repository.dart';
+import 'package:aldol/shared/models/child_guardian.dart';
+import 'package:aldol/features/overdue/presentation/providers/overdue_providers.dart';
+import 'package:aldol/shared/models/overdue.dart';
+import 'package:aldol/shared/providers/clinical_events_provider.dart';
+import 'package:aldol/shared/repositories/overdue_repository.dart';
 
 import '../../helpers/fake_overdue_repository.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_token_storage.dart';
@@ -49,7 +49,7 @@ void main() {
     final state = container.read(sessionProvider);
     expect(state, isA<SessionAuthenticated>());
     final authState = state as SessionAuthenticated;
-    expect(authState.user.email, 'staff@vidi-vaxly.local');
+    expect(authState.user.email, 'staff@aldol.local');
   });
 
   test('Cold-start network error transitions to SessionBootError without wiping token', () async {

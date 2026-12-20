@@ -1,9 +1,9 @@
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/shared/models/catalogs.dart';
-import 'package:my_app/shared/models/facility.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/repositories/facility_repository.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/shared/models/catalogs.dart';
+import 'package:aldol/shared/models/facility.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/repositories/facility_repository.dart';
 
 /// Test fake for [FacilityRepository] providing controllable in-memory facility data.
 class FakeFacilityRepository implements FacilityRepository {

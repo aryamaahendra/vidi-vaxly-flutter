@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Vidi-Vaxly Clinical",
+  "appTitle": "AlDol – Aplikasi Imunisasi Dolo",
 
   "navDashboard": "Dashboard",
   "navScanner": "Scanner",
@@ -74,7 +74,7 @@
   "loginPasswordLabel": "Password",
   "loginSignInButton": "Sign In",
   "loginDemoModeTitle": "Demo Mode Active",
-  "loginDemoModeMessage": "Mock authentication is enabled.\nDefault: kader.melati@vidi-vaxly.local",
+  "loginDemoModeMessage": "Mock authentication is enabled.\nDefault: kader.dolo@aldol.local",
   "loginAuthorizedOnly": "Authorized district & Posyandu personnel only.",
   "loginCrossUserTitle": "Unsynced Records From Another Account",
   "loginCrossUserMessage": "{count, plural, =1{Another Staff account has 1 unsynced record in the Sync Outbox. Sign in as the original user to sync them, or discard it to continue as {email}.} other{Another Staff account has {count} unsynced records in the Sync Outbox. Sign in as the original user to sync them, or discard them to continue as {email}.}}",

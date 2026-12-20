@@ -1,5 +1,5 @@
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/shared/models/user.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/shared/models/user.dart';
 
 /// In-memory fake for TokenStorage avoiding FlutterSecureStorage platform channels in tests.
 class FakeTokenStorage implements TokenStorage {

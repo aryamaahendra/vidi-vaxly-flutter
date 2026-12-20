@@ -35,7 +35,7 @@ void main() {
           }
           for (final feature in featureDirs) {
             if (feature == currentFeature) continue;
-            // Matches package:my_app/features/<feature>/ or relative ../../<feature>/
+            // Matches package:aldol/features/<feature>/ or relative ../../<feature>/
             final crossFeaturePackage = 'features/$feature/';
             if (line.contains(crossFeaturePackage)) {
               violations.add(

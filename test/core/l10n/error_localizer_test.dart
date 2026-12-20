@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/l10n/error_localizer.dart';
-import 'package:my_app/l10n/app_localizations_en.dart';
-import 'package:my_app/l10n/app_localizations_id.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/l10n/error_localizer.dart';
+import 'package:aldol/l10n/app_localizations_en.dart';
+import 'package:aldol/l10n/app_localizations_id.dart';
 
 void main() {
   final l10nEn = AppLocalizationsEn();

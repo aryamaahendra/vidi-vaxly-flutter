@@ -1,4 +1,4 @@
-package com.vidivaxly.app
+package com.aldol.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -4,7 +4,7 @@ Guide for developing, testing, and building the Vidi-Vaxly Android application.
 
 ## Application Identity
 
-- **Application ID / Namespace:** `com.vidivaxly.app`
+- **Application ID / Namespace:** `com.aldol.app`
 - **Application Label:** `Vidi-Vaxly`
 - **Dart Package:** `my_app` (preserved across imports and tests)
 - **Min SDK:** 24 (Flutter default, compatible with `mobile_scanner` and `flutter_secure_storage`)

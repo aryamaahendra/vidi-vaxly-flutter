@@ -11,7 +11,7 @@ import 'app_database.dart';
 import 'database_key_storage.dart';
 
 /// Default filename for the encrypted local SQLite database.
-const String encryptedDatabaseFileName = 'vaxly_offline.db';
+const String encryptedDatabaseFileName = 'aldol_offline.db';
 
 /// Opens a SQLCipher-encrypted [QueryExecutor] with automatic
 /// delete-and-recreate recovery if the database cannot be opened due to

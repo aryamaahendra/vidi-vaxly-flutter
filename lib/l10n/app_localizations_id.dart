@@ -10,7 +10,7 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
-  String get appTitle => 'Vidi-Vaxly Klinis';
+  String get appTitle => 'AlDol – Aplikasi Imunisasi Dolo';
 
   @override
   String get navDashboard => 'Beranda';
@@ -154,7 +154,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loginDemoModeMessage =>
-      'Autentikasi simulasi aktif.\nAkun bawaan: kader.melati@vidi-vaxly.local';
+      'Autentikasi simulasi aktif.\nAkun bawaan: kader.dolo@aldol.local';
 
   @override
   String get loginAuthorizedOnly =>

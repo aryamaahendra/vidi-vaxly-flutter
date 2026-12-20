@@ -4,19 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:my_app/app/app.dart';
+import 'package:aldol/app/app.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/theme/appearance_provider.dart';
-import 'package:my_app/features/overdue/presentation/views/overdue_screen.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
-import 'package:my_app/shared/repositories/children_repository.dart';
-import 'package:my_app/shared/repositories/overdue_repository.dart';
-import 'package:my_app/shared/widgets/status_badge.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/theme/appearance_provider.dart';
+import 'package:aldol/features/overdue/presentation/views/overdue_screen.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
+import 'package:aldol/shared/repositories/children_repository.dart';
+import 'package:aldol/shared/repositories/overdue_repository.dart';
+import 'package:aldol/shared/widgets/status_badge.dart';
 
 import 'helpers/fake_auth_repository.dart';
 import 'helpers/fake_children_repository.dart';
@@ -207,7 +207,7 @@ void main() {
           currentUser: const CurrentUser(
             id: 'usr_guardian',
             name: 'Guardian User',
-            email: 'guardian@vidi-vaxly.local',
+            email: 'guardian@aldol.local',
             role: UserRole.guardian,
             status: UserStatus.active,
           ),
@@ -236,7 +236,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final textFields = find.byType(EditableText);
-        await tester.enterText(textFields.at(0), 'guardian@vidi-vaxly.local');
+        await tester.enterText(textFields.at(0), 'guardian@aldol.local');
         await tester.enterText(textFields.at(1), 'password123');
         await tester.tap(find.text('Sign In'));
         await tester.pumpAndSettle();

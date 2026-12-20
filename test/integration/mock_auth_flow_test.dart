@@ -5,17 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:my_app/app/app.dart';
-import 'package:my_app/core/config/app_config.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/shared/models/auth_models.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
-import 'package:my_app/shared/repositories/catalogs_repository.dart';
-import 'package:my_app/shared/repositories/children_repository.dart';
-import 'package:my_app/shared/repositories/facility_repository.dart';
-import 'package:my_app/shared/repositories/overdue_repository.dart';
+import 'package:aldol/app/app.dart';
+import 'package:aldol/core/config/app_config.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/shared/models/auth_models.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
+import 'package:aldol/shared/repositories/catalogs_repository.dart';
+import 'package:aldol/shared/repositories/children_repository.dart';
+import 'package:aldol/shared/repositories/facility_repository.dart';
+import 'package:aldol/shared/repositories/overdue_repository.dart';
 
 import '../helpers/fake_locale_storage.dart';
 import '../helpers/fake_token_storage.dart';
@@ -39,10 +39,10 @@ void main() {
 
       // Valid Staff
       final res = await mockRepo.login(
-        email: 'kader.melati@vidi-vaxly.local',
+        email: 'kader.dolo@aldol.local',
         password: 'password123',
       );
-      expect(res.user.email, 'kader.melati@vidi-vaxly.local');
+      expect(res.user.email, 'kader.dolo@aldol.local');
       expect(res.user.role, UserRole.staff);
       expect(res.user.facilities, isNotEmpty);
       expect(await tokenStorage.hasToken(), isTrue);
@@ -58,7 +58,7 @@ void main() {
       // Invalid Password
       expect(
         () => mockRepo.login(
-          email: 'kader.melati@vidi-vaxly.local',
+          email: 'kader.dolo@aldol.local',
           password: 'wrong_password',
         ),
         throwsException,
@@ -66,7 +66,7 @@ void main() {
     });
 
     testWidgets(
-      'Simulated Mock Auth environment logs in kader.melati and transitions into authenticated app',
+      'Simulated Mock Auth environment logs in kader.dolo and transitions into authenticated app',
       (tester) async {
         tester.view.physicalSize = const Size(1000, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -113,7 +113,7 @@ void main() {
         final emailFinder = find.byType(FTextFormField).first;
         final passwordFinder = find.byType(FTextFormField).at(1);
 
-        await tester.enterText(emailFinder, 'kader.melati@vidi-vaxly.local');
+        await tester.enterText(emailFinder, 'kader.dolo@aldol.local');
         await tester.enterText(passwordFinder, 'password123');
         await tester.pump();
 
@@ -139,7 +139,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Kader Melati'), findsOneWidget);
-        expect(find.text('kader.melati@vidi-vaxly.local'), findsOneWidget);
+        expect(find.text('kader.dolo@aldol.local'), findsOneWidget);
         expect(find.text('STAFF'), findsOneWidget);
         expect(find.text('Posyandu Melati'), findsOneWidget);
 

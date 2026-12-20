@@ -6,10 +6,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
 
 void main() {
   late AppDatabase db;

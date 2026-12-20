@@ -1,30 +1,30 @@
 import 'package:drift/native.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/storage/token_storage.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/storage/token_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:my_app/shared/repositories/children_repository.dart';
-import 'package:my_app/shared/repositories/overdue_repository.dart';
+import 'package:aldol/shared/repositories/children_repository.dart';
+import 'package:aldol/shared/repositories/overdue_repository.dart';
 
 import 'helpers/fake_children_repository.dart';
 import 'helpers/fake_overdue_repository.dart';
 
-import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
 
 import 'helpers/fake_auth_repository.dart';
 import 'helpers/fake_token_storage.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_app/app/app.dart';
+import 'package:aldol/app/app.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/core/utils/breakpoints.dart';
-import 'package:my_app/shared/widgets/adaptive_grid.dart';
-import 'package:my_app/shared/widgets/content_constraint.dart';
+import 'package:aldol/core/utils/breakpoints.dart';
+import 'package:aldol/shared/widgets/adaptive_grid.dart';
+import 'package:aldol/shared/widgets/content_constraint.dart';
 
 import 'helpers/fake_locale_storage.dart';
 
-import 'package:my_app/shared/widgets/responsive_builder.dart';
+import 'package:aldol/shared/widgets/responsive_builder.dart';
 
 void main() {
   setUp(() {
@@ -302,7 +302,7 @@ void main() {
 
       // Verify Profile page
       expect(find.text('Test Staff'), findsOneWidget);
-      expect(find.text('staff@vidi-vaxly.local'), findsOneWidget);
+      expect(find.text('staff@aldol.local'), findsOneWidget);
       expect(find.text('STAFF'), findsOneWidget);
       expect(find.text('Puskesmas Test'), findsOneWidget);
 

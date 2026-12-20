@@ -1,13 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/l10n/error_localizer.dart';
-import 'package:my_app/core/l10n/l10n_extensions.dart';
-import 'package:my_app/shared/widgets/ambiguous_write_timeout_dialog.dart';
-import 'package:my_app/shared/widgets/app_alert_banner.dart';
-import 'package:my_app/shared/widgets/app_date_picker_field.dart';
-import 'package:my_app/shared/widgets/roster_pagination_controls.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/l10n/error_localizer.dart';
+import 'package:aldol/core/l10n/l10n_extensions.dart';
+import 'package:aldol/shared/widgets/ambiguous_write_timeout_dialog.dart';
+import 'package:aldol/shared/widgets/app_alert_banner.dart';
+import 'package:aldol/shared/widgets/app_date_picker_field.dart';
+import 'package:aldol/shared/widgets/roster_pagination_controls.dart';
 
 import '../../helpers/forui_test_wrapper.dart';
 

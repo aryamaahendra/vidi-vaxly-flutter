@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/config/app_config.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/features/visits/data/models/create_visit_request.dart';
-import 'package:my_app/features/visits/data/models/update_visit_request.dart';
-import 'package:my_app/features/visits/data/models/visit.dart';
-import 'package:my_app/features/visits/data/repositories/visits_repository.dart';
+import 'package:aldol/core/config/app_config.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/features/visits/data/models/create_visit_request.dart';
+import 'package:aldol/features/visits/data/models/update_visit_request.dart';
+import 'package:aldol/features/visits/data/models/visit.dart';
+import 'package:aldol/features/visits/data/repositories/visits_repository.dart';
 
 import '../../helpers/fake_token_storage.dart';
 

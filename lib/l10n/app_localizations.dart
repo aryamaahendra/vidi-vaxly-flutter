@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Vidi-Vaxly Clinical'**
+  /// **'AlDol – Aplikasi Imunisasi Dolo'**
   String get appTitle;
 
   /// No description provided for @navDashboard.
@@ -347,7 +347,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginDemoModeMessage.
   ///
   /// In en, this message translates to:
-  /// **'Mock authentication is enabled.\nDefault: kader.melati@vidi-vaxly.local'**
+  /// **'Mock authentication is enabled.\nDefault: kader.dolo@aldol.local'**
   String get loginDemoModeMessage;
 
   /// No description provided for @loginAuthorizedOnly.

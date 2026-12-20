@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/features/home/presentation/widgets/dashboard_error_view.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/features/home/presentation/widgets/dashboard_error_view.dart';
 
 import '../../../helpers/forui_test_wrapper.dart';
 

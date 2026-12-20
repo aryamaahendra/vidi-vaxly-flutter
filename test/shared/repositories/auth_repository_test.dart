@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/config/app_config.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
-import 'package:my_app/shared/models/user.dart';
+import 'package:aldol/core/config/app_config.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
+import 'package:aldol/shared/models/user.dart';
 
 import '../../core/network/auth_interceptor_test.dart';
 import '../../helpers/fake_token_storage.dart';
@@ -398,7 +398,7 @@ void main() {
         return jsonResponse({
           'id': 'usr_admin',
           'name': 'Super Admin',
-          'email': 'admin@vaxly.id',
+          'email': 'admin@aldol.local',
           'role': 'ADMIN',
           'status': 'ACTIVE',
           'facilities': [],
@@ -421,7 +421,7 @@ void main() {
         return jsonResponse({
           'id': 'usr_suspended',
           'name': 'Suspended Staff',
-          'email': 'suspended@vaxly.id',
+          'email': 'suspended@aldol.local',
           'role': 'STAFF',
           'status': 'SUSPENDED',
           'facilities': [],
@@ -495,27 +495,24 @@ void main() {
       expect(mockRepo.apiClient, isNull);
     });
 
-    test(
-      'Allows login with seeded staff kader.melati and password123',
-      () async {
-        final res = await mockRepo.login(
-          email: 'kader.melati@vidi-vaxly.local',
-          password: 'password123',
-        );
-        expect(res.user.email, 'kader.melati@vidi-vaxly.local');
-        expect(res.user.role, UserRole.staff);
-        expect(await mockTokenStorage.hasToken(), isTrue);
-      },
-    );
+    test('Allows login with seeded staff kader.dolo and password123', () async {
+      final res = await mockRepo.login(
+        email: 'kader.dolo@aldol.local',
+        password: 'password123',
+      );
+      expect(res.user.email, 'kader.dolo@aldol.local');
+      expect(res.user.role, UserRole.staff);
+      expect(await mockTokenStorage.hasToken(), isTrue);
+    });
 
     test(
-      'Allows login with seeded staff perawat.gajahmada and password123',
+      'Allows login with seeded staff perawat.dolo and password123',
       () async {
         final res = await mockRepo.login(
-          email: 'perawat.gajahmada@vidi-vaxly.local',
+          email: 'perawat.dolo@aldol.local',
           password: 'password123',
         );
-        expect(res.user.email, 'perawat.gajahmada@vidi-vaxly.local');
+        expect(res.user.email, 'perawat.dolo@aldol.local');
         expect(res.user.role, UserRole.staff);
         expect(await mockTokenStorage.hasToken(), isTrue);
       },
@@ -537,7 +534,7 @@ void main() {
     test('Rejects invalid password with 401 AppException', () async {
       try {
         await mockRepo.login(
-          email: 'kader.melati@vidi-vaxly.local',
+          email: 'kader.dolo@aldol.local',
           password: 'wrong_password',
         );
         fail('Should throw AppException');
@@ -552,7 +549,7 @@ void main() {
     test('Rejects email containing guardian with 403 AppException', () async {
       try {
         await mockRepo.login(
-          email: 'guardian.parent@vidi-vaxly.local',
+          email: 'guardian.parent@aldol.local',
           password: 'password123',
         );
         fail('Should throw AppException');

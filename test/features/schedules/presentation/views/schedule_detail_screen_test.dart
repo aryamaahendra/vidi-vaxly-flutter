@@ -1,16 +1,16 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:my_app/shared/widgets/app_filter_chip.dart';
+import 'package:aldol/shared/widgets/app_filter_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/features/schedules/presentation/views/schedule_detail_screen.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
-import 'package:my_app/shared/models/posyandu_schedule.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/features/schedules/presentation/views/schedule_detail_screen.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/repositories/posyandu_schedules_repository.dart';
+import 'package:aldol/shared/models/posyandu_schedule.dart';
 
 import '../../../../helpers/fake_posyandu_schedules_repository.dart';
 

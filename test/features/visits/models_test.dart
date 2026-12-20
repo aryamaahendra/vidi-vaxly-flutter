@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/features/visits/data/models/create_visit_request.dart';
-import 'package:my_app/features/visits/data/models/growth_measurement.dart';
-import 'package:my_app/features/visits/data/models/immunization_record.dart';
-import 'package:my_app/features/visits/data/models/kipi_report.dart';
-import 'package:my_app/features/visits/data/models/update_visit_request.dart';
-import 'package:my_app/features/visits/data/models/visit.dart';
+import 'package:aldol/features/visits/data/models/create_visit_request.dart';
+import 'package:aldol/features/visits/data/models/growth_measurement.dart';
+import 'package:aldol/features/visits/data/models/immunization_record.dart';
+import 'package:aldol/features/visits/data/models/kipi_report.dart';
+import 'package:aldol/features/visits/data/models/update_visit_request.dart';
+import 'package:aldol/features/visits/data/models/visit.dart';
 
 void main() {
   group('Visit Models Serialization', () {

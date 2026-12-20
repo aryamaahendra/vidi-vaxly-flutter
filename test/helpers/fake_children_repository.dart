@@ -1,15 +1,15 @@
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/features/children/data/models/child_detail.dart';
-import 'package:my_app/features/children/data/models/child_guardian.dart';
-import 'package:my_app/features/children/data/models/child_list_item.dart';
-import 'package:my_app/features/children/data/models/child_registration_result.dart';
-import 'package:my_app/features/children/data/models/clinical_triage.dart';
-import 'package:my_app/features/children/data/models/create_child_request.dart';
-import 'package:my_app/features/children/data/models/paginated_children.dart';
-import 'package:my_app/features/children/data/models/update_child_request.dart';
-import 'package:my_app/features/children/data/repositories/children_repository.dart';
-import 'package:my_app/shared/models/immunization_status.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/features/children/data/models/child_detail.dart';
+import 'package:aldol/features/children/data/models/child_guardian.dart';
+import 'package:aldol/features/children/data/models/child_list_item.dart';
+import 'package:aldol/features/children/data/models/child_registration_result.dart';
+import 'package:aldol/features/children/data/models/clinical_triage.dart';
+import 'package:aldol/features/children/data/models/create_child_request.dart';
+import 'package:aldol/features/children/data/models/paginated_children.dart';
+import 'package:aldol/features/children/data/models/update_child_request.dart';
+import 'package:aldol/features/children/data/repositories/children_repository.dart';
+import 'package:aldol/shared/models/immunization_status.dart';
 
 /// Test fake for [ChildrenRepository] providing controllable in-memory data.
 class FakeChildrenRepository implements ChildrenRepository {

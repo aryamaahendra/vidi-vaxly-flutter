@@ -5,15 +5,15 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_source.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/sync/sync_engine.dart';
-import 'package:my_app/shared/models/user.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_source.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/sync/sync_engine.dart';
+import 'package:aldol/shared/models/user.dart';
 
 class _FakeHttpClientAdapter implements HttpClientAdapter {
   _FakeHttpClientAdapter(this.handler);

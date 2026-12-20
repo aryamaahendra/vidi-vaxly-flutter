@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:my_app/app/shell/app_shell.dart';
-import 'package:my_app/shared/providers/overdue_badge_provider.dart';
+import 'package:aldol/app/shell/app_shell.dart';
+import 'package:aldol/shared/providers/overdue_badge_provider.dart';
 
 import '../../helpers/forui_test_wrapper.dart';
 

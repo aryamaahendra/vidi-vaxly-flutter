@@ -7,25 +7,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/config/app_config.dart';
-import 'package:my_app/core/connectivity/connectivity_source.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/sync/sync_engine.dart';
-import 'package:my_app/shared/models/child_guardian.dart';
-import 'package:my_app/shared/models/child_guardian_input.dart';
-import 'package:my_app/shared/models/child_list_item.dart';
-import 'package:my_app/shared/models/child_registration_result.dart';
-import 'package:my_app/shared/models/create_child_request.dart';
-import 'package:my_app/shared/models/update_child_request.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/repositories/children_repository.dart';
-import 'package:my_app/shared/widgets/child_card.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/config/app_config.dart';
+import 'package:aldol/core/connectivity/connectivity_source.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/sync/sync_engine.dart';
+import 'package:aldol/shared/models/child_guardian.dart';
+import 'package:aldol/shared/models/child_guardian_input.dart';
+import 'package:aldol/shared/models/child_list_item.dart';
+import 'package:aldol/shared/models/child_registration_result.dart';
+import 'package:aldol/shared/models/create_child_request.dart';
+import 'package:aldol/shared/models/update_child_request.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/repositories/children_repository.dart';
+import 'package:aldol/shared/widgets/child_card.dart';
 
 class _FakeConnectivitySource implements ConnectivitySource {
   @override
@@ -63,7 +63,7 @@ class _FakeSessionNotifier extends SessionNotifier {
   SessionState build() => const SessionAuthenticated(
     CurrentUser(
       id: 'user-1',
-      email: 'staff@vaxly.id',
+      email: 'staff@aldol.local',
       name: 'Staff Satu',
       role: UserRole.staff,
       status: UserStatus.active,

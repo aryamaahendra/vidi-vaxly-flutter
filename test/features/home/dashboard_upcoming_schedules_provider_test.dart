@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/features/home/presentation/providers/dashboard_providers.dart';
-import 'package:my_app/shared/models/posyandu_schedule.dart';
-import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/providers/clinical_events_provider.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/features/home/presentation/providers/dashboard_providers.dart';
+import 'package:aldol/shared/models/posyandu_schedule.dart';
+import 'package:aldol/shared/repositories/posyandu_schedules_repository.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/providers/clinical_events_provider.dart';
 
 import '../../helpers/fake_posyandu_schedules_repository.dart';
 

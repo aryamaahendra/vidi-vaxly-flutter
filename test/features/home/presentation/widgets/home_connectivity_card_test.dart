@@ -5,14 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_source.dart';
-import 'package:my_app/core/sync/offline_read_helper.dart';
-import 'package:my_app/core/sync/sync_engine.dart';
-import 'package:my_app/core/sync/sync_state.dart';
-import 'package:my_app/features/home/presentation/widgets/home_connectivity_card.dart';
-import 'package:my_app/shared/models/user.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_source.dart';
+import 'package:aldol/core/sync/offline_read_helper.dart';
+import 'package:aldol/core/sync/sync_engine.dart';
+import 'package:aldol/core/sync/sync_state.dart';
+import 'package:aldol/features/home/presentation/widgets/home_connectivity_card.dart';
+import 'package:aldol/shared/models/user.dart';
 
 import '../../../../helpers/forui_test_wrapper.dart';
 

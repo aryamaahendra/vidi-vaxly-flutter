@@ -133,7 +133,7 @@ class SplashScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Vidi-Vaxly',
+                    'AlDol',
                     style: AppTheme.displayTextStyle(context, fontSize: 24),
                   ),
                   const SizedBox(height: 4),

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:my_app/app/theme.dart';
+import 'package:aldol/app/theme.dart';
 
 import 'forui_test_wrapper.dart';
 

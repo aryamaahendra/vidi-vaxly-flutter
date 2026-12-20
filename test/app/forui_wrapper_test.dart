@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/app/forui_wrapper.dart';
-import 'package:my_app/app/theme.dart';
+import 'package:aldol/app/forui_wrapper.dart';
+import 'package:aldol/app/theme.dart';
 
 void main() {
   testWidgets('ForuiWrapper provides FTheme, FLocalizations, and child', (

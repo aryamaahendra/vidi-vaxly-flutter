@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/shared/models/catalogs.dart';
-import 'package:my_app/shared/models/facility.dart';
-import 'package:my_app/shared/models/immunization_status.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/models/wilayah.dart';
+import 'package:aldol/shared/models/catalogs.dart';
+import 'package:aldol/shared/models/facility.dart';
+import 'package:aldol/shared/models/immunization_status.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/models/wilayah.dart';
 
 void main() {
   group('Catalogs & Vaccines Models', () {

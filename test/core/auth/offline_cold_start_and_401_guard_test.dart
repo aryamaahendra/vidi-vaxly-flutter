@@ -5,18 +5,18 @@ import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_source.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/database/outbox_guard_service.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/sync/offline_read_helper.dart';
-import 'package:my_app/features/auth/presentation/providers/auth_providers.dart';
-import 'package:my_app/shared/models/auth_models.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_source.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/database/outbox_guard_service.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/sync/offline_read_helper.dart';
+import 'package:aldol/features/auth/presentation/providers/auth_providers.dart';
+import 'package:aldol/shared/models/auth_models.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
 
 class _InMemoryTokenStorage extends TokenStorage {
   String? _token;
@@ -152,7 +152,7 @@ void main() {
 
   test('caches CurrentUser snapshot on online startup and enters offline '
       'session on offline cold-start, then re-verifies on reconnect', () async {
-    final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
+    final user1 = _makeUser(id: 'user-1', email: 'staff1@aldol.local');
     await tokenStorage.saveToken('tok-1');
     authRepository.onGetCurrentUser = () async => user1;
 
@@ -193,7 +193,7 @@ void main() {
 
   test('401 clears token and pauses sync while preserving Sync Outbox, '
       'and same-user re-auth resumes with original operationId', () async {
-    final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
+    final user1 = _makeUser(id: 'user-1', email: 'staff1@aldol.local');
     await tokenStorage.saveToken('tok-expired');
     await tokenStorage.saveUserSnapshot(user1);
 
@@ -258,7 +258,7 @@ void main() {
 
   test('manual sign-out guard detects non-empty outbox and clears local DB '
       'when discarded', () async {
-    final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
+    final user1 = _makeUser(id: 'user-1', email: 'staff1@aldol.local');
     await tokenStorage.saveUserSnapshot(user1);
     await db
         .into(db.syncStates)
@@ -288,7 +288,7 @@ void main() {
 
   test('cross-user login guard blocks different user when outbox is non-empty '
       'and supports cancel or discard', () async {
-    final user2 = _makeUser(id: 'user-2', email: 'staff2@vaxly.id');
+    final user2 = _makeUser(id: 'user-2', email: 'staff2@aldol.local');
     await db
         .into(db.syncOutbox)
         .insert(
@@ -338,8 +338,8 @@ void main() {
 
   test('cross-user login with empty outbox silently wipes previous user '
       'cached data before persisting new token', () async {
-    final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
-    final user2 = _makeUser(id: 'user-2', email: 'staff2@vaxly.id');
+    final user1 = _makeUser(id: 'user-1', email: 'staff1@aldol.local');
+    final user2 = _makeUser(id: 'user-2', email: 'staff2@aldol.local');
 
     // User 1 had a 401 (no token, but snapshot + sync_states + cachedChildren remain).
     await tokenStorage.saveUserSnapshot(user1);
@@ -384,7 +384,7 @@ void main() {
 
   test('SessionNotifier.logout always clears token, snapshot, and pauses sync '
       'even if server logout fails', () async {
-    final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
+    final user1 = _makeUser(id: 'user-1', email: 'staff1@aldol.local');
     await tokenStorage.saveToken('tok-1');
     await tokenStorage.saveUserSnapshot(user1);
     authRepository.onGetCurrentUser = () async => user1;
@@ -407,7 +407,7 @@ void main() {
       const userA = CurrentUser(
         id: 'user-1',
         name: 'Staff A',
-        email: 'a@vaxly.id',
+        email: 'a@aldol.local',
         role: UserRole.staff,
         status: UserStatus.active,
         facilities: [
@@ -421,7 +421,7 @@ void main() {
       const userB = CurrentUser(
         id: 'user-1',
         name: 'Staff A Updated',
-        email: 'a@vaxly.id',
+        email: 'a@aldol.local',
         role: UserRole.staff,
         status: UserStatus.active,
         facilities: [
@@ -443,7 +443,7 @@ void main() {
   test(
     'SessionNotifier awaits initial connectivity check on cold start',
     () async {
-      final user1 = _makeUser(id: 'user-1', email: 'staff1@vaxly.id');
+      final user1 = _makeUser(id: 'user-1', email: 'staff1@aldol.local');
       await tokenStorage.saveToken('tok-1');
       await tokenStorage.saveUserSnapshot(user1);
 

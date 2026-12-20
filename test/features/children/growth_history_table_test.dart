@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/features/children/presentation/widgets/growth_history_table.dart';
-import 'package:my_app/shared/models/growth_measurement.dart';
-import 'package:my_app/shared/providers/visit_providers.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/features/children/presentation/widgets/growth_history_table.dart';
+import 'package:aldol/shared/models/growth_measurement.dart';
+import 'package:aldol/shared/providers/visit_providers.dart';
 
 void main() {
   Widget wrapWithTheme(Widget child, {double width = 400}) {

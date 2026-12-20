@@ -1,11 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/shared/models/child_guardian.dart';
-import 'package:my_app/shared/models/child_list_item.dart';
-import 'package:my_app/shared/models/immunization_status.dart';
-import 'package:my_app/shared/models/overdue.dart';
-import 'package:my_app/shared/widgets/child_card.dart';
-import 'package:my_app/shared/widgets/overdue_card.dart';
+import 'package:aldol/shared/models/child_guardian.dart';
+import 'package:aldol/shared/models/child_list_item.dart';
+import 'package:aldol/shared/models/immunization_status.dart';
+import 'package:aldol/shared/models/overdue.dart';
+import 'package:aldol/shared/widgets/child_card.dart';
+import 'package:aldol/shared/widgets/overdue_card.dart';
 
 import '../../helpers/forui_test_wrapper.dart';
 

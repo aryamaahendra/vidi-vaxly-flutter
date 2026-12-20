@@ -10,31 +10,31 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_source.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/database/database_key_storage.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/sync/sync_constants.dart';
-import 'package:my_app/core/sync/sync_push_handler.dart';
-import 'package:my_app/features/children/presentation/widgets/visit_timeline_card.dart';
-import 'package:my_app/features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
-import 'package:my_app/shared/models/child_detail.dart';
-import 'package:my_app/shared/models/child_guardian.dart';
-import 'package:my_app/shared/models/child_guardian_input.dart';
-import 'package:my_app/shared/models/child_list_item.dart';
-import 'package:my_app/shared/models/create_child_request.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/models/wilayah.dart';
-import 'package:my_app/shared/providers/visit_providers.dart';
-import 'package:my_app/shared/repositories/catalogs_repository.dart';
-import 'package:my_app/shared/repositories/children_repository.dart';
-import 'package:my_app/shared/repositories/facility_repository.dart';
-import 'package:my_app/shared/repositories/wilayah_repository.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_source.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/database/database_key_storage.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/sync/sync_constants.dart';
+import 'package:aldol/core/sync/sync_push_handler.dart';
+import 'package:aldol/features/children/presentation/widgets/visit_timeline_card.dart';
+import 'package:aldol/features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
+import 'package:aldol/shared/models/child_detail.dart';
+import 'package:aldol/shared/models/child_guardian.dart';
+import 'package:aldol/shared/models/child_guardian_input.dart';
+import 'package:aldol/shared/models/child_list_item.dart';
+import 'package:aldol/shared/models/create_child_request.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/models/wilayah.dart';
+import 'package:aldol/shared/providers/visit_providers.dart';
+import 'package:aldol/shared/repositories/catalogs_repository.dart';
+import 'package:aldol/shared/repositories/children_repository.dart';
+import 'package:aldol/shared/repositories/facility_repository.dart';
+import 'package:aldol/shared/repositories/wilayah_repository.dart';
 
 import '../../helpers/fake_token_storage.dart';
 
@@ -436,7 +436,7 @@ void main() {
   );
 
   test('createEncryptedDatabaseExecutor fires onDatabaseRecreated on corrupted DB recovery', () async {
-    final tempDir = await Directory.systemTemp.createTemp('vaxly_recreate_');
+    final tempDir = await Directory.systemTemp.createTemp('aldol_recreate_');
     addTearDown(() async {
       if (await tempDir.exists()) {
         await tempDir.delete(recursive: true);

@@ -1,18 +1,18 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/models/wilayah.dart';
-import 'package:my_app/shared/providers/reference_providers.dart';
-import 'package:my_app/shared/repositories/catalogs_repository.dart';
-import 'package:my_app/shared/repositories/facility_repository.dart';
-import 'package:my_app/shared/repositories/immunization_status_repository.dart';
-import 'package:my_app/shared/repositories/wilayah_repository.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/models/wilayah.dart';
+import 'package:aldol/shared/providers/reference_providers.dart';
+import 'package:aldol/shared/repositories/catalogs_repository.dart';
+import 'package:aldol/shared/repositories/facility_repository.dart';
+import 'package:aldol/shared/repositories/immunization_status_repository.dart';
+import 'package:aldol/shared/repositories/wilayah_repository.dart';
 
 import '../../helpers/fake_catalogs_repository.dart';
 import '../../helpers/fake_facility_repository.dart';
@@ -24,7 +24,7 @@ void main() {
   const testStaffUser = CurrentUser(
     id: 'usr_staff_1',
     name: 'Bidan Nurlina',
-    email: 'nurlina@vaxly.local',
+    email: 'nurlina@aldol.local',
     role: UserRole.staff,
     status: UserStatus.active,
     facilities: [],

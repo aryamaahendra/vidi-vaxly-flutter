@@ -1,7 +1,7 @@
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/shared/models/immunization_status.dart';
-import 'package:my_app/shared/repositories/immunization_status_repository.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/shared/models/immunization_status.dart';
+import 'package:aldol/shared/repositories/immunization_status_repository.dart';
 
 /// Test fake for [ImmunizationStatusRepository] providing controllable in-memory status responses.
 class FakeImmunizationStatusRepository implements ImmunizationStatusRepository {

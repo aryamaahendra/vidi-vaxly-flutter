@@ -13,7 +13,7 @@ class DatabaseKeyStorage {
 
   final FlutterSecureStorage _storage;
 
-  static const String _dbKeyStorageKey = 'vaxly_sqlcipher_db_key_v1';
+  static const String _dbKeyStorageKey = 'aldol_sqlcipher_db_key_v1';
 
   /// Strict 256-bit (64-character hex) pattern required for raw SQLCipher keys.
   static final RegExp validHexKeyPattern = RegExp(r'^[0-9a-fA-F]{64}$');

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/connectivity/connectivity_provider.dart';
-import 'package:my_app/core/connectivity/connectivity_source.dart';
+import 'package:aldol/core/connectivity/connectivity_provider.dart';
+import 'package:aldol/core/connectivity/connectivity_source.dart';
 
 class FakeConnectivitySource implements ConnectivitySource {
   FakeConnectivitySource({bool initialConnected = true})

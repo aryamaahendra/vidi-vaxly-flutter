@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -15,21 +16,38 @@ class TokenStorage {
 
   final FlutterSecureStorage _storage;
 
+  // Linux stores every key in one keyring entry. A later write can make
+  // reads return null, so keep the active credential until logout or a 401.
+  String? _linuxToken;
+  int _revision = 0;
+
   static const String _sessionTokenKey = 'better_auth_session_token';
   static const String _userSnapshotKey = 'verified_current_user_snapshot';
 
   /// Saves the single Better Auth session token.
   Future<void> saveToken(String token) async {
     await _storage.write(key: _sessionTokenKey, value: token);
+    if (Platform.isLinux) {
+      _revision++;
+      _linuxToken = token;
+    }
   }
 
   /// Retrieves the saved session token, or null if not stored.
   Future<String?> getToken() async {
-    return _storage.read(key: _sessionTokenKey);
+    if (!Platform.isLinux) return _storage.read(key: _sessionTokenKey);
+    if (_linuxToken != null) return _linuxToken;
+    final revision = _revision;
+    final saved = await _storage.read(key: _sessionTokenKey);
+    // A lookup started before sign-out must never restore the old session.
+    if (revision == _revision) _linuxToken = saved;
+    return _linuxToken;
   }
 
   /// Deletes the saved session token on logout, expiration, or unauthorized access.
   Future<void> clearToken() async {
+    _revision++;
+    _linuxToken = null;
     await _storage.delete(key: _sessionTokenKey);
   }
 

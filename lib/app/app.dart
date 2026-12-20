@@ -47,7 +47,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     final foruiTheme = AppTheme.buildForui(appearance.colorTheme);
 
     return MaterialApp.router(
-      title: 'Vidi-Vaxly Clinical',
+      title: 'AlDol – Aplikasi Imunisasi Dolo',
       debugShowCheckedModeBanner: false,
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         scrollbars: false,

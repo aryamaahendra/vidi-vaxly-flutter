@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/config/app_config.dart';
+import 'package:aldol/core/config/app_config.dart';
 
 void main() {
   group('AppConfig.validateForStartup', () {
@@ -18,7 +18,7 @@ void main() {
       expect(
         () => AppConfig.validateForStartup(
           isRelease: true,
-          baseUrl: 'https://api.vidivaxly.example',
+          baseUrl: 'https://api.aldol.example',
           mockAuth: true,
         ),
         throwsA(isA<StateError>()),
@@ -29,7 +29,7 @@ void main() {
       expect(
         () => AppConfig.validateForStartup(
           isRelease: true,
-          baseUrl: 'http://api.vidivaxly.example',
+          baseUrl: 'http://api.aldol.example',
           mockAuth: false,
         ),
         throwsA(isA<StateError>()),
@@ -64,7 +64,7 @@ void main() {
       expect(
         () => AppConfig.validateForStartup(
           isRelease: true,
-          baseUrl: 'https://api.vidivaxly.example',
+          baseUrl: 'https://api.aldol.example',
           mockAuth: false,
         ),
         returnsNormally,

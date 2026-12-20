@@ -1,8 +1,8 @@
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/shared/models/auth_models.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/shared/models/auth_models.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
 
 import 'fake_token_storage.dart';
 
@@ -20,7 +20,7 @@ class FakeAuthRepository implements AuthRepository {
   static const defaultUser = CurrentUser(
     id: 'usr_test_staff',
     name: 'Test Staff',
-    email: 'staff@vidi-vaxly.local',
+    email: 'staff@aldol.local',
     role: UserRole.staff,
     status: UserStatus.active,
     facilities: [

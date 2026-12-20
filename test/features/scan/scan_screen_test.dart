@@ -2,22 +2,22 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:my_app/core/auth/session_provider.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/features/scan/presentation/views/scan_screen.dart';
-import 'package:my_app/features/scan/presentation/widgets/barcode_scanner_view.dart';
-import 'package:my_app/features/scan/presentation/widgets/recent_children_quick_pick.dart';
-import 'package:my_app/features/scan/presentation/widgets/triage_not_found_card.dart';
-import 'package:my_app/features/scan/presentation/widgets/triage_summary_card.dart';
-import 'package:my_app/shared/models/child_guardian.dart';
-import 'package:my_app/shared/models/child_list_item.dart';
-import 'package:my_app/shared/models/clinical_triage.dart';
-import 'package:my_app/shared/models/immunization_status.dart';
-import 'package:my_app/shared/models/paginated_children.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/providers/triage_providers.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
-import 'package:my_app/shared/repositories/children_repository.dart';
+import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/features/scan/presentation/views/scan_screen.dart';
+import 'package:aldol/features/scan/presentation/widgets/barcode_scanner_view.dart';
+import 'package:aldol/features/scan/presentation/widgets/recent_children_quick_pick.dart';
+import 'package:aldol/features/scan/presentation/widgets/triage_not_found_card.dart';
+import 'package:aldol/features/scan/presentation/widgets/triage_summary_card.dart';
+import 'package:aldol/shared/models/child_guardian.dart';
+import 'package:aldol/shared/models/child_list_item.dart';
+import 'package:aldol/shared/models/clinical_triage.dart';
+import 'package:aldol/shared/models/immunization_status.dart';
+import 'package:aldol/shared/models/paginated_children.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/providers/triage_providers.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
+import 'package:aldol/shared/repositories/children_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_children_repository.dart';
@@ -143,7 +143,7 @@ void main() {
 
   final testUserWithFacility = CurrentUser(
     id: 'user_1',
-    email: 'midwife@vaxly.id',
+    email: 'midwife@aldol.local',
     name: 'Bidan Dewi',
     role: UserRole.staff,
     status: UserStatus.active,
@@ -164,7 +164,7 @@ void main() {
 
   final testUserWithoutFacility = CurrentUser(
     id: 'user_2',
-    email: 'unassigned@vaxly.id',
+    email: 'unassigned@aldol.local',
     name: 'Bidan Baru',
     role: UserRole.staff,
     status: UserStatus.active,

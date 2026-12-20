@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Vidi-Vaxly Clinical';
+  String get appTitle => 'AlDol – Aplikasi Imunisasi Dolo';
 
   @override
   String get navDashboard => 'Dashboard';
@@ -168,7 +168,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginDemoModeMessage =>
-      'Mock authentication is enabled.\nDefault: kader.melati@vidi-vaxly.local';
+      'Mock authentication is enabled.\nDefault: kader.dolo@aldol.local';
 
   @override
   String get loginAuthorizedOnly =>

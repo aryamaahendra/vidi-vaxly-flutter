@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Live API Smoke Gate for Vidi-Vaxly Mobile/Desktop backend.
+/// Live API Smoke Gate for AlDol Mobile/Desktop backend.
 /// Connects to http://localhost:3099, logs in as Staff or Admin,
 /// and verifies critical endpoints across clinical modules.
 void main(List<String> args) async {
@@ -88,11 +88,11 @@ void main(List<String> args) async {
     } catch (_) {
       final loginRes = await post(
         '/api/auth/sign-in/email',
-        body: {'email': 'admin@vidi-vaxly.local', 'password': 'password123'},
+        body: {'email': 'admin@aldol.local', 'password': 'password123'},
       );
       token = loginRes['token'] as String;
       userRole = (loginRes['user'] as Map<String, dynamic>)['role'] as String;
-      log('   -> Authenticated as admin@vidi-vaxly.local (Role: $userRole)');
+      log('   -> Authenticated as admin@aldol.local (Role: $userRole)');
     }
 
     // 3. /api/v1/auth/me

@@ -1,7 +1,7 @@
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/shared/models/child_guardian.dart';
-import 'package:my_app/shared/models/overdue.dart';
-import 'package:my_app/shared/repositories/overdue_repository.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/shared/models/child_guardian.dart';
+import 'package:aldol/shared/models/overdue.dart';
+import 'package:aldol/shared/repositories/overdue_repository.dart';
 
 /// Test fake for [OverdueRepository] providing controllable in-memory data,
 /// recorded query parameters, and error simulation.

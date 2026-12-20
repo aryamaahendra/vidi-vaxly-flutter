@@ -8,7 +8,7 @@ class MockAuthRepository extends AuthRepository {
   static const CurrentUser mockStaffMelatiUser = CurrentUser(
     id: 'usr_staff_melati',
     name: 'Kader Melati',
-    email: 'kader.melati@vidi-vaxly.local',
+    email: 'kader.dolo@aldol.local',
     role: UserRole.staff,
     status: UserStatus.active,
     facilities: [
@@ -38,7 +38,7 @@ class MockAuthRepository extends AuthRepository {
   static const CurrentUser mockStaffGajahMadaUser = CurrentUser(
     id: 'usr_staff_gajahmada',
     name: 'Perawat Gajah Mada',
-    email: 'perawat.gajahmada@vidi-vaxly.local',
+    email: 'perawat.dolo@aldol.local',
     role: UserRole.staff,
     status: UserStatus.active,
     facilities: [
@@ -112,7 +112,7 @@ class MockAuthRepository extends AuthRepository {
     if (normalizedEmail == 'super@admin.com' ||
         normalizedEmail.contains('admin')) {
       user = mockAdminUser;
-    } else if (normalizedEmail == 'perawat.gajahmada@vidi-vaxly.local') {
+    } else if (normalizedEmail == 'perawat.dolo@aldol.local') {
       user = mockStaffGajahMadaUser;
     } else {
       user = mockStaffMelatiUser;

@@ -315,7 +315,7 @@ class AppTheme {
 
     return FThemeData(
       touch: true,
-      debugLabel: 'Vidi-Vaxly ${colorTheme.name} Touch',
+      debugLabel: 'AlDol ${colorTheme.name} Touch',
       colors: colors,
       typography: typography,
       style: style,

@@ -5,16 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_app/app/app.dart';
-import 'package:my_app/core/connectivity/connectivity_source.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/database/outbox_guard_service.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/features/profile/presentation/profile_page.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:aldol/app/app.dart';
+import 'package:aldol/core/connectivity/connectivity_source.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/database/outbox_guard_service.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/features/profile/presentation/profile_page.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_locale_storage.dart';
@@ -71,7 +71,7 @@ void main() {
       const user2 = CurrentUser(
         id: 'usr_2',
         name: 'Staff Two',
-        email: 'staff2@vidi-vaxly.local',
+        email: 'staff2@aldol.local',
         role: UserRole.staff,
         status: UserStatus.active,
       );

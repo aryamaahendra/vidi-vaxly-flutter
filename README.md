@@ -1,6 +1,6 @@
-# my_app
+# aldol
 
-A new Flutter project.
+AlDol – Aplikasi Imunisasi Dolo.
 
 ## Getting Started
 

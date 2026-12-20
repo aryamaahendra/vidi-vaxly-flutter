@@ -5,9 +5,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/database/database_key_storage.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/database/database_key_storage.dart';
 
 class _InMemorySecureStorage extends FlutterSecureStorage {
   _InMemorySecureStorage();
@@ -114,7 +114,7 @@ void main() {
     test('rejects non-hex 64-char key and regenerates valid hex key', () async {
       final storage = _InMemorySecureStorage();
       await storage.write(
-        key: 'vaxly_sqlcipher_db_key_v1',
+        key: 'aldol_sqlcipher_db_key_v1',
         value:
             'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz',
       );
@@ -127,7 +127,7 @@ void main() {
 
   group('Encrypted database recovery', () {
     test('deletes and recreates corrupted database without crashing', () async {
-      final tempDir = await Directory.systemTemp.createTemp('vaxly_db_test_');
+      final tempDir = await Directory.systemTemp.createTemp('aldol_db_test_');
       addTearDown(() async {
         if (await tempDir.exists()) {
           await tempDir.delete(recursive: true);
@@ -162,7 +162,7 @@ void main() {
     });
 
     test('opens background database when callbacks capture non-sendable objects like Completer', () async {
-      final tempDir = await Directory.systemTemp.createTemp('vaxly_db_iso_');
+      final tempDir = await Directory.systemTemp.createTemp('aldol_db_iso_');
       addTearDown(() async {
         if (await tempDir.exists()) {
           await tempDir.delete(recursive: true);

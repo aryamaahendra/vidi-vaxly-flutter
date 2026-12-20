@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:my_app/core/l10n/locale_storage.dart';
+import 'package:aldol/core/l10n/locale_storage.dart';
 
 class FakeLocaleStorage extends LocaleStorage {
   FakeLocaleStorage({this.stored, this.readCompleter});

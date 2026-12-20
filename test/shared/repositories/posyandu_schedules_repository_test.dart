@@ -3,11 +3,11 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/config/app_config.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/shared/models/posyandu_schedule.dart';
-import 'package:my_app/shared/repositories/posyandu_schedules_repository.dart';
+import 'package:aldol/core/config/app_config.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/shared/models/posyandu_schedule.dart';
+import 'package:aldol/shared/repositories/posyandu_schedules_repository.dart';
 
 import '../../helpers/fake_token_storage.dart';
 

@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:my_app/app/forui_wrapper.dart';
-import 'package:my_app/features/home/presentation/widgets/dashboard_quick_actions.dart';
+import 'package:aldol/app/forui_wrapper.dart';
+import 'package:aldol/features/home/presentation/widgets/dashboard_quick_actions.dart';
 
 import '../../../../helpers/forui_test_wrapper.dart';
 

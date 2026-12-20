@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/l10n/app_localizations.dart';
-import 'package:my_app/shared/utils/clinical_formatters.dart';
+import 'package:aldol/l10n/app_localizations.dart';
+import 'package:aldol/shared/utils/clinical_formatters.dart';
 
 void main() {
   final l10nEn = lookupAppLocalizations(const Locale('en'));

@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/features/home/presentation/widgets/home_user_header.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/widgets/initials_avatar.dart';
+import 'package:aldol/features/home/presentation/widgets/home_user_header.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/widgets/initials_avatar.dart';
 
 import '../../../../helpers/forui_test_wrapper.dart';
 

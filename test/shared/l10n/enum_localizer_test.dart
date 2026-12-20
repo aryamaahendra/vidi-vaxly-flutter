@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/shared/l10n/enum_localizer.dart';
-import 'package:my_app/l10n/app_localizations_en.dart';
-import 'package:my_app/l10n/app_localizations_id.dart';
-import 'package:my_app/shared/models/child_guardian.dart';
-import 'package:my_app/shared/models/eligible_child.dart';
-import 'package:my_app/shared/models/immunization_status.dart';
-import 'package:my_app/shared/models/overdue.dart';
-import 'package:my_app/shared/models/posyandu_schedule_query_status.dart';
-import 'package:my_app/shared/models/posyandu_schedule_status.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/models/visit.dart';
-import 'package:my_app/shared/models/wilayah.dart';
+import 'package:aldol/shared/l10n/enum_localizer.dart';
+import 'package:aldol/l10n/app_localizations_en.dart';
+import 'package:aldol/l10n/app_localizations_id.dart';
+import 'package:aldol/shared/models/child_guardian.dart';
+import 'package:aldol/shared/models/eligible_child.dart';
+import 'package:aldol/shared/models/immunization_status.dart';
+import 'package:aldol/shared/models/overdue.dart';
+import 'package:aldol/shared/models/posyandu_schedule_query_status.dart';
+import 'package:aldol/shared/models/posyandu_schedule_status.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/models/visit.dart';
+import 'package:aldol/shared/models/wilayah.dart';
 
 void main() {
   final l10nEn = AppLocalizationsEn();

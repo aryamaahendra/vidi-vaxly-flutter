@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/features/home/presentation/widgets/upcoming_schedules_preview_card.dart';
-import 'package:my_app/shared/models/posyandu_schedule.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/features/home/presentation/widgets/upcoming_schedules_preview_card.dart';
+import 'package:aldol/shared/models/posyandu_schedule.dart';
 
 import '../../../../helpers/forui_test_wrapper.dart';
 

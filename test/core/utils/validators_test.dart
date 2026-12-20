@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/utils/validators.dart';
-import 'package:my_app/l10n/app_localizations_en.dart';
-import 'package:my_app/l10n/app_localizations_id.dart';
+import 'package:aldol/core/utils/validators.dart';
+import 'package:aldol/l10n/app_localizations_en.dart';
+import 'package:aldol/l10n/app_localizations_id.dart';
 
 void main() {
   final l10nEn = AppLocalizationsEn();
@@ -26,7 +26,7 @@ void main() {
         l10nId.validatorEmailInvalid,
       );
       expect(
-        Validators.validateEmail('kader@vidi-vaxly.local', l10n: l10nId),
+        Validators.validateEmail('kader@aldol.local', l10n: l10nId),
         isNull,
       );
     });

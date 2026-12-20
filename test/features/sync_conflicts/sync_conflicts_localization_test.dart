@@ -4,10 +4,10 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/database/app_database.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/sync/sync_constants.dart';
-import 'package:my_app/features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
+import 'package:aldol/core/database/app_database.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/sync/sync_constants.dart';
+import 'package:aldol/features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
 
 import '../../helpers/forui_test_wrapper.dart';
 

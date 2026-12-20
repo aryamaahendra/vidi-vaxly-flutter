@@ -3,16 +3,16 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/core/config/app_config.dart';
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/models/immunization_status.dart';
-import 'package:my_app/shared/models/wilayah.dart';
-import 'package:my_app/shared/repositories/catalogs_repository.dart';
-import 'package:my_app/shared/repositories/facility_repository.dart';
-import 'package:my_app/shared/repositories/immunization_status_repository.dart';
-import 'package:my_app/shared/repositories/wilayah_repository.dart';
+import 'package:aldol/core/config/app_config.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/models/immunization_status.dart';
+import 'package:aldol/shared/models/wilayah.dart';
+import 'package:aldol/shared/repositories/catalogs_repository.dart';
+import 'package:aldol/shared/repositories/facility_repository.dart';
+import 'package:aldol/shared/repositories/immunization_status_repository.dart';
+import 'package:aldol/shared/repositories/wilayah_repository.dart';
 
 import '../../helpers/fake_token_storage.dart';
 

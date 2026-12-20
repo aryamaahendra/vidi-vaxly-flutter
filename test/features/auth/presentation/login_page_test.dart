@@ -4,17 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:my_app/app/app.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/l10n/locale_provider.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/utils/validators.dart';
-import 'package:my_app/shared/models/overdue.dart';
-import 'package:my_app/shared/models/paginated_children.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
-import 'package:my_app/shared/repositories/children_repository.dart';
-import 'package:my_app/shared/repositories/overdue_repository.dart';
+import 'package:aldol/app/app.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/l10n/locale_provider.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/utils/validators.dart';
+import 'package:aldol/shared/models/overdue.dart';
+import 'package:aldol/shared/models/paginated_children.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
+import 'package:aldol/shared/repositories/children_repository.dart';
+import 'package:aldol/shared/repositories/overdue_repository.dart';
 
 import '../../../helpers/fake_auth_repository.dart';
 import '../../../helpers/fake_children_repository.dart';
@@ -120,7 +120,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final textFields = find.byType(FTextFormField);
-        await tester.enterText(textFields.at(0), 'staff@vidi-vaxly.local');
+        await tester.enterText(textFields.at(0), 'staff@aldol.local');
         await tester.enterText(textFields.at(1), 'wrongpass');
         await tester.tap(find.text('Sign In'));
         await tester.pumpAndSettle();
@@ -228,7 +228,7 @@ void main() {
 
         // Enter valid credentials and tap Sign In
         final textFields = find.byType(FTextFormField);
-        await tester.enterText(textFields.at(0), 'staff@vidi-vaxly.local');
+        await tester.enterText(textFields.at(0), 'staff@aldol.local');
         await tester.enterText(textFields.at(1), 'password123');
         await tester.tap(find.text('Sign In'));
         await tester.pumpAndSettle();

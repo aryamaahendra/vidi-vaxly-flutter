@@ -4,27 +4,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:my_app/app/app.dart';
+import 'package:aldol/app/app.dart';
 import 'package:forui/forui.dart';
-import 'package:my_app/core/database/database_executor.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/features/children/data/models/child_detail.dart';
-import 'package:my_app/features/children/data/models/child_guardian.dart';
-import 'package:my_app/features/children/data/models/child_list_item.dart';
-import 'package:my_app/features/children/data/models/paginated_children.dart';
-import 'package:my_app/shared/models/catalogs.dart';
-import 'package:my_app/shared/models/facility.dart';
-import 'package:my_app/shared/models/immunization_status.dart';
-import 'package:my_app/shared/models/overdue.dart';
-import 'package:my_app/shared/models/user.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
-import 'package:my_app/shared/repositories/catalogs_repository.dart';
-import 'package:my_app/shared/repositories/children_repository.dart';
-import 'package:my_app/shared/repositories/facility_repository.dart';
-import 'package:my_app/shared/repositories/immunization_status_repository.dart';
-import 'package:my_app/shared/repositories/overdue_repository.dart';
-import 'package:my_app/shared/repositories/visits_repository.dart';
-import 'package:my_app/shared/repositories/wilayah_repository.dart';
+import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/features/children/data/models/child_detail.dart';
+import 'package:aldol/features/children/data/models/child_guardian.dart';
+import 'package:aldol/features/children/data/models/child_list_item.dart';
+import 'package:aldol/features/children/data/models/paginated_children.dart';
+import 'package:aldol/shared/models/catalogs.dart';
+import 'package:aldol/shared/models/facility.dart';
+import 'package:aldol/shared/models/immunization_status.dart';
+import 'package:aldol/shared/models/overdue.dart';
+import 'package:aldol/shared/models/user.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
+import 'package:aldol/shared/repositories/catalogs_repository.dart';
+import 'package:aldol/shared/repositories/children_repository.dart';
+import 'package:aldol/shared/repositories/facility_repository.dart';
+import 'package:aldol/shared/repositories/immunization_status_repository.dart';
+import 'package:aldol/shared/repositories/overdue_repository.dart';
+import 'package:aldol/shared/repositories/visits_repository.dart';
+import 'package:aldol/shared/repositories/wilayah_repository.dart';
 
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_catalogs_repository.dart';
@@ -45,7 +45,7 @@ void main() {
   const staffUser = CurrentUser(
     id: 'usr_staff_melati',
     name: 'Kader Melati',
-    email: 'kader.melati@vidi-vaxly.local',
+    email: 'kader.dolo@aldol.local',
     role: UserRole.staff,
     status: UserStatus.active,
     facilities: [

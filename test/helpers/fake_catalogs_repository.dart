@@ -1,7 +1,7 @@
-import 'package:my_app/core/errors/app_exception.dart';
-import 'package:my_app/core/network/api_client.dart';
-import 'package:my_app/shared/models/catalogs.dart';
-import 'package:my_app/shared/repositories/catalogs_repository.dart';
+import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/network/api_client.dart';
+import 'package:aldol/shared/models/catalogs.dart';
+import 'package:aldol/shared/repositories/catalogs_repository.dart';
 
 /// Test fake for [CatalogsRepository] providing controllable in-memory reference catalog data.
 class FakeCatalogsRepository implements CatalogsRepository {

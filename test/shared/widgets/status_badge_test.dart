@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 
-import 'package:my_app/shared/widgets/status_badge.dart';
+import 'package:aldol/shared/widgets/status_badge.dart';
 
 import '../../helpers/forui_test_wrapper.dart';
 

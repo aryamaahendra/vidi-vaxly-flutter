@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:my_app/app/app.dart';
-import 'package:my_app/app/theme.dart';
-import 'package:my_app/core/l10n/locale_provider.dart';
-import 'package:my_app/core/storage/token_storage.dart';
-import 'package:my_app/core/theme/appearance_provider.dart';
-import 'package:my_app/l10n/app_localizations.dart';
-import 'package:my_app/shared/repositories/auth_repository.dart';
+import 'package:aldol/app/app.dart';
+import 'package:aldol/app/theme.dart';
+import 'package:aldol/core/l10n/locale_provider.dart';
+import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/theme/appearance_provider.dart';
+import 'package:aldol/l10n/app_localizations.dart';
+import 'package:aldol/shared/repositories/auth_repository.dart';
 
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_locale_storage.dart';
