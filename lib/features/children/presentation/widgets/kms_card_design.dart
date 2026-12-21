@@ -103,6 +103,9 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final guardian = child.guardians.firstOrNull;
+    final extraGuardians = child.guardians.length > 1
+        ? ' (${l10n.kmsAdditionalGuardians(child.guardians.length - 1)})'
+        : '';
     final fields = [
       if (child.placeOfBirth?.trim().isNotEmpty ?? false)
         (l10n.childDemoPlaceOfBirth, child.placeOfBirth!),
@@ -112,7 +115,7 @@ class _Details extends StatelessWidget {
         l10n.relationshipGuardian,
         guardian == null
             ? '—'
-            : '${guardian.name} (${guardian.relationshipType.localizedLabel(l10n)})',
+            : '${guardian.name} (${guardian.relationshipType.localizedLabel(l10n)})$extraGuardians',
       ),
       (l10n.kmsRegion, child.wilayah.name),
     ];

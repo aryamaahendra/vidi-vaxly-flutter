@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+
+import '../../core/theme/app_visual_tokens.dart';
 
 /// Option item for [AppSegmentedControl].
 class AppSegmentOption<T> {
@@ -31,16 +35,21 @@ class AppSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final typography = context.theme.typography;
+    final tokens = context.visualTokens;
     final isInteractive = enabled && onChanged != null;
+    const inset = 4.0;
+    final outerRadius = tokens.inputRadius;
+    // Concentric inner corner radius accounting for padding inset and border width.
+    final innerRadius = math.max(0.0, outerRadius - inset - 1.0);
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.muted,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(outerRadius),
         border: Border.all(color: colors.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(inset),
         child: Row(
           children: [
             for (final option in options)
@@ -65,7 +74,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                           color: option.value == selected
                               ? colors.background
                               : colors.muted.withValues(alpha: 0),
-                          borderRadius: BorderRadius.circular(7),
+                          borderRadius: BorderRadius.circular(innerRadius),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(

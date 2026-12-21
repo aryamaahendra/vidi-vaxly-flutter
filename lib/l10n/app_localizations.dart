@@ -962,6 +962,12 @@ abstract class AppLocalizations {
   /// **'Doses'**
   String get childCardDoses;
 
+  /// No description provided for @childCardSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Series'**
+  String get childCardSeries;
+
   /// No description provided for @childCardWeight.
   ///
   /// In en, this message translates to:
@@ -1039,6 +1045,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a village or ward'**
   String get wilayahSelectDesaKelurahan;
+
+  /// No description provided for @wilayahLoadingOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading options…'**
+  String get wilayahLoadingOptions;
+
+  /// No description provided for @wilayahEmptyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No options available'**
+  String get wilayahEmptyOptions;
 
   /// No description provided for @paginationTotalItems.
   ///
@@ -1884,6 +1902,24 @@ abstract class AppLocalizations {
   /// **'Visit: {date}'**
   String childrenRowVisitPrefix(String date);
 
+  /// No description provided for @childrenFacilityLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load facilities'**
+  String get childrenFacilityLoadError;
+
+  /// No description provided for @childrenFacilityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No facilities assigned'**
+  String get childrenFacilityEmpty;
+
+  /// No description provided for @childrenFacilitySelectedFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected facility ({id})'**
+  String childrenFacilitySelectedFallback(String id);
+
   /// No description provided for @childDetailTitle.
   ///
   /// In en, this message translates to:
@@ -1949,6 +1985,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Special Care / Disability'**
   String get childDetailSpecialCare;
+
+  /// No description provided for @childDetailFacilitiesLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading assigned facilities…'**
+  String get childDetailFacilitiesLoading;
+
+  /// No description provided for @childDetailFacilitiesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify assigned facilities. Please retry.'**
+  String get childDetailFacilitiesError;
 
   /// No description provided for @childDemoDateOfBirth.
   ///
@@ -2039,6 +2087,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download PNG'**
   String get kmsDownloadButton;
+
+  /// No description provided for @kmsFullscreenButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Fullscreen'**
+  String get kmsFullscreenButton;
+
+  /// No description provided for @kmsAdditionalGuardians.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String kmsAdditionalGuardians(int count);
 
   /// No description provided for @kmsSaving.
   ///
@@ -2597,6 +2657,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The existing child record ({mrid}) could not be opened. Please verify the record or try again.'**
   String childFormOpenExistingFailed(String mrid);
+
+  /// No description provided for @childFormDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Changes?'**
+  String get childFormDiscardTitle;
+
+  /// No description provided for @childFormDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved registration details. Leaving now will discard them.'**
+  String get childFormDiscardBody;
+
+  /// No description provided for @childFormDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get childFormDiscardConfirm;
+
+  /// No description provided for @childFormKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Editing'**
+  String get childFormKeepEditing;
 
   /// No description provided for @editChildTitle.
   ///

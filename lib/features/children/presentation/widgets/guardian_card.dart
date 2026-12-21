@@ -103,22 +103,19 @@ class _GuardianRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  guardian.name,
-                  key: Key('guardian_name_${guardian.id}'),
-                  overflow: TextOverflow.ellipsis,
-                  style: typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: tokens.ink,
-                  ),
+              Text(
+                guardian.name,
+                key: Key('guardian_name_${guardian.id}'),
+                style: typography.body.sm.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: tokens.ink,
                 ),
               ),
-              const SizedBox(width: 8),
               Text(
                 '($relationshipLabel)',
                 style: typography.body.xs.copyWith(
@@ -154,7 +151,10 @@ class _GuardianRow extends StatelessWidget {
                     onPress: onCopyPhone,
                     builder: (_, _, child) => child!,
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 32),
+                      constraints: const BoxConstraints(
+                        minHeight: 48,
+                        minWidth: 48,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

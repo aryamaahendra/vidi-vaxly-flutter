@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/growth_measurement.dart';
 
-/// Zero-package CustomPainter that graphs weight-for-age and/or height-for-age.
-/// Draws axes, gridlines, data points, and connection lines cleanly.
+/// Zero-package CustomPainter that graphs either weight-for-age (kg) or
+/// height-for-age (cm) on separate Y-axes with proportional elapsed-time X spacing.
 class GrowthTrendChartPainter extends CustomPainter {
   GrowthTrendChartPainter({
     required this.points,
@@ -17,6 +19,10 @@ class GrowthTrendChartPainter extends CustomPainter {
     required this.secondaryColor,
     required this.gridColor,
     required this.textColor,
+    required this.axisTextStyle,
+    required this.valueTextStyle,
+    required this.formatDate,
+    this.textScaler = TextScaler.noScaling,
   });
 
   final List<GrowthMeasurementPoint> points;
@@ -26,43 +32,42 @@ class GrowthTrendChartPainter extends CustomPainter {
   final Color secondaryColor;
   final Color gridColor;
   final Color textColor;
+  final TextStyle axisTextStyle;
+  final TextStyle valueTextStyle;
+  final String Function(DateTime date) formatDate;
+  final TextScaler textScaler;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
 
-    // Padding for chart axes & labels
-    const leftPad = 45.0;
-    const rightPad = 20.0;
-    const topPad = 25.0;
-    const bottomPad = 35.0;
+    final sorted = List<GrowthMeasurementPoint>.from(points)
+      ..sort((a, b) => a.visitDate.compareTo(b.visitDate));
+
+    final useHeight = showHeight && !showWeight;
+    final values = sorted
+        .map((p) => useHeight ? p.measurement.heightCm : p.measurement.weightKg)
+        .toList();
+    final color = useHeight ? secondaryColor : primaryColor;
+    final unit = useHeight ? 'cm' : 'kg';
+
+    // Padding for chart axes & scaled labels
+    final scaledAxis = axisTextStyle.fontSize != null
+        ? textScaler.scale(axisTextStyle.fontSize!)
+        : 12.0;
+    final leftPad = math.max(46.0, scaledAxis * 4.2);
+    const rightPad = 24.0;
+    final topPad = math.max(24.0, scaledAxis * 2.1);
+    final bottomPad = math.max(34.0, scaledAxis * 2.8);
 
     final chartWidth = size.width - leftPad - rightPad;
     final chartHeight = size.height - topPad - bottomPad;
 
     if (chartWidth <= 0 || chartHeight <= 0) return;
 
-    // Calculate min & max values for domain (X = chronological index / date) and range (Y = value)
-    double minVal = double.infinity;
-    double maxVal = -double.infinity;
-
-    for (final p in points) {
-      if (showWeight) {
-        minVal = math.min(minVal, p.measurement.weightKg);
-        maxVal = math.max(maxVal, p.measurement.weightKg);
-      }
-      if (showHeight) {
-        minVal = math.min(minVal, p.measurement.heightCm);
-        maxVal = math.max(maxVal, p.measurement.heightCm);
-      }
-    }
-
-    if (minVal == double.infinity) {
-      minVal = 0;
-      maxVal = 10;
-    }
-
-    // Add safe buffer to min & max
+    // Y domain
+    double minVal = values.reduce(math.min);
+    double maxVal = values.reduce(math.max);
     if (minVal == maxVal) {
       minVal = math.max(0, minVal - 2);
       maxVal = maxVal + 2;
@@ -72,19 +77,39 @@ class GrowthTrendChartPainter extends CustomPainter {
       maxVal = maxVal + range * 0.15;
     }
 
+    // X domain based on actual elapsed timestamps (not equal index spacing)
+    final firstMs = sorted.first.visitDate.millisecondsSinceEpoch.toDouble();
+    final lastMs = sorted.last.visitDate.millisecondsSinceEpoch.toDouble();
+    final spanMs = lastMs - firstMs;
+
+    double getX(int index) {
+      if (sorted.length == 1 || spanMs <= 0) {
+        return leftPad + chartWidth / 2;
+      }
+      final ms = sorted[index].visitDate.millisecondsSinceEpoch.toDouble();
+      return leftPad + ((ms - firstMs) / spanMs) * chartWidth;
+    }
+
+    double getY(double value) {
+      final norm = (value - minVal) / (maxVal - minVal);
+      return topPad + chartHeight * (1 - norm);
+    }
+
     final gridPaint = Paint()
       ..color = gridColor
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
     final axisPaint = Paint()
-      ..color = textColor.withAlpha(150)
+      ..color = textColor.withValues(alpha: 0.6)
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
-    // Draw horizontal grid lines and Y-axis values
     const gridSteps = 4;
-    final textPainter = TextPainter(textDirection: TextDirection.ltr);
+    final textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    );
 
     for (int i = 0; i <= gridSteps; i++) {
       final yNorm = i / gridSteps;
@@ -97,10 +122,9 @@ class GrowthTrendChartPainter extends CustomPainter {
         gridPaint,
       );
 
-      // Y-axis label
       textPainter.text = TextSpan(
         text: value.toStringAsFixed(1),
-        style: TextStyle(color: textColor, fontSize: 10),
+        style: axisTextStyle.copyWith(color: textColor),
       );
       textPainter.layout();
       textPainter.paint(
@@ -109,119 +133,103 @@ class GrowthTrendChartPainter extends CustomPainter {
       );
     }
 
-    // Draw bottom X axis line
     canvas.drawLine(
       Offset(leftPad, topPad + chartHeight),
       Offset(size.width - rightPad, topPad + chartHeight),
       axisPaint,
     );
 
-    // Coordinate mapping helper
-    double getX(int index) {
-      if (points.length == 1) {
-        return leftPad + chartWidth / 2;
-      }
-      return leftPad + (index / (points.length - 1)) * chartWidth;
-    }
-
-    double getY(double value) {
-      final norm = (value - minVal) / (maxVal - minVal);
-      return topPad + chartHeight * (1 - norm);
-    }
-
-    // Draw X-axis labels
-    for (int i = 0; i < points.length; i++) {
+    // Draw X-axis labels with collision avoidance so labels never crowd.
+    double? lastLabelRight;
+    const minLabelGap = 12.0;
+    for (int i = 0; i < sorted.length; i++) {
       final x = getX(i);
-      final p = points[i];
-      final monthDay = '${p.visitDate.month}/${p.visitDate.day}';
-
+      final isFirst = i == 0;
+      final isLast = i == sorted.length - 1;
       textPainter.text = TextSpan(
-        text: monthDay,
-        style: TextStyle(color: textColor, fontSize: 10),
+        text: formatDate(sorted[i].visitDate),
+        style: axisTextStyle.copyWith(color: textColor),
       );
       textPainter.layout();
-      textPainter.paint(
-        canvas,
-        Offset(x - textPainter.width / 2, topPad + chartHeight + 6),
-      );
-    }
-
-    // Draw Series Lines and Points
-    void drawSeries({
-      required List<double> values,
-      required Color color,
-      required String unit,
-    }) {
-      final linePaint = Paint()
-        ..color = color
-        ..strokeWidth = 2.5
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round;
-
-      final pointPaint = Paint()
-        ..color = color
-        ..style = PaintingStyle.fill;
-
-      final pointStroke = Paint()
-        ..color = gridColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2;
-
-      final path = Path();
-      for (int i = 0; i < values.length; i++) {
-        final x = getX(i);
-        final y = getY(values[i]);
-        if (i == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
+      final left = (x - textPainter.width / 2)
+          .clamp(0.0, math.max(0.0, size.width - textPainter.width))
+          .toDouble();
+      final right = left + textPainter.width;
+      if (!isFirst && !isLast && lastLabelRight != null) {
+        if (left < lastLabelRight + minLabelGap) {
+          continue;
         }
       }
-
-      if (values.length > 1) {
-        canvas.drawPath(path, linePaint);
+      // Keep the first/last labels visible; skip penultimate if it collides with last.
+      if (lastLabelRight != null &&
+          !isLast &&
+          left < lastLabelRight + minLabelGap) {
+        continue;
       }
+      textPainter.paint(canvas, Offset(left, topPad + chartHeight + 6));
+      lastLabelRight = right;
+    }
 
-      for (int i = 0; i < values.length; i++) {
-        final x = getX(i);
-        final y = getY(values[i]);
+    // Draw series line and points
+    final linePaint = Paint()
+      ..color = color
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
 
-        // Draw dot
-        canvas.drawCircle(Offset(x, y), 5, pointPaint);
-        canvas.drawCircle(Offset(x, y), 5, pointStroke);
+    final pointPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
 
-        // Small value tooltip label above point
-        textPainter.text = TextSpan(
-          text: '${values[i]} $unit',
-          style: TextStyle(
-            color: color,
-            fontSize: 9,
-            fontWeight: FontWeight.bold,
-          ),
-        );
-        textPainter.layout();
-        textPainter.paint(
-          canvas,
-          Offset(x - textPainter.width / 2, y - textPainter.height - 4),
-        );
+    final pointStroke = Paint()
+      ..color = gridColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    final path = Path();
+    for (int i = 0; i < values.length; i++) {
+      final x = getX(i);
+      final y = getY(values[i]);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
       }
     }
 
-    if (showWeight) {
-      drawSeries(
-        values: points.map((p) => p.measurement.weightKg).toList(),
-        color: primaryColor,
-        unit: 'kg',
-      );
+    if (values.length > 1) {
+      canvas.drawPath(path, linePaint);
     }
 
-    if (showHeight) {
-      drawSeries(
-        values: points.map((p) => p.measurement.heightCm).toList(),
-        color: secondaryColor,
-        unit: 'cm',
+    double? lastValueRight;
+    for (int i = 0; i < values.length; i++) {
+      final x = getX(i);
+      final y = getY(values[i]);
+
+      canvas.drawCircle(Offset(x, y), 5, pointPaint);
+      canvas.drawCircle(Offset(x, y), 5, pointStroke);
+
+      final isEdge = i == 0 || i == values.length - 1;
+      textPainter.text = TextSpan(
+        text: '${values[i].toStringAsFixed(1)} $unit',
+        style: valueTextStyle.copyWith(color: color),
       );
+      textPainter.layout();
+      final labelLeft = (x - textPainter.width / 2)
+          .clamp(0.0, math.max(0.0, size.width - textPainter.width))
+          .toDouble();
+      final labelRight = labelLeft + textPainter.width;
+      if (!isEdge &&
+          lastValueRight != null &&
+          labelLeft < lastValueRight + 8.0) {
+        continue;
+      }
+      textPainter.paint(
+        canvas,
+        Offset(labelLeft, math.max(0.0, y - textPainter.height - 6)),
+      );
+      lastValueRight = labelRight;
     }
   }
 
@@ -231,7 +239,10 @@ class GrowthTrendChartPainter extends CustomPainter {
         oldDelegate.showWeight != showWeight ||
         oldDelegate.showHeight != showHeight ||
         oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.secondaryColor != secondaryColor;
+        oldDelegate.secondaryColor != secondaryColor ||
+        oldDelegate.gridColor != gridColor ||
+        oldDelegate.textColor != textColor ||
+        oldDelegate.textScaler != textScaler;
   }
 }
 
@@ -247,13 +258,15 @@ class GrowthTrendChart extends StatefulWidget {
 }
 
 class _GrowthTrendChartState extends State<GrowthTrendChart> {
-  bool _showWeight = true;
+  // Mutually exclusive so kg and cm never share a distorted Y-axis.
   bool _showHeight = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
+    final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
 
     if (widget.points.isEmpty) {
       return Container(
@@ -261,7 +274,7 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: colors.muted.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(tokens.innerRadius),
           border: Border.all(color: colors.border),
         ),
         child: Column(
@@ -274,7 +287,7 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
             ),
             const SizedBox(height: 8),
             Text(
-              context.l10n.growthEmptyMessage,
+              l10n.growthEmptyMessage,
               style: typography.body.sm.copyWith(color: colors.mutedForeground),
             ),
           ],
@@ -282,81 +295,70 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
       );
     }
 
-    final primaryColor = colors.primary;
-    final secondaryColor = colors.secondaryForeground;
-    final gridColor = colors.border;
-    final textColor = colors.mutedForeground;
+    final primaryColor = tokens.tealDeep;
+    final secondaryColor = colors.foreground;
+    final gridColor = tokens.divider;
+    final textColor = tokens.inkMuted;
+    final axisTextStyle = AppTheme.monoTextStyle(
+      context,
+      fontSize: typography.body.xs.fontSize,
+      color: textColor,
+    );
+    final valueTextStyle = AppTheme.monoTextStyle(
+      context,
+      fontSize: typography.body.xs.fontSize,
+      fontWeight: FontWeight.w600,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Metric toggles (Weight vs Height)
+        // Mutually exclusive metric toggles (separate scales for kg vs cm)
         Wrap(
           alignment: WrapAlignment.end,
           spacing: 8,
           runSpacing: 6,
           children: [
-            FButton(
-              key: const Key('growth_chart_toggle_weight'),
-              variant: _showWeight ? .primary : .outline,
-              prefix: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _showWeight
-                      ? colors.primaryForeground
-                      : primaryColor.withValues(alpha: 0.4),
-                ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: FButton(
+                key: const Key('growth_chart_toggle_weight'),
+                variant: !_showHeight ? .primary : .outline,
+                onPress: () => setState(() => _showHeight = false),
+                child: Text(l10n.growthWeightLabel),
               ),
-              onPress: () {
-                if (_showWeight && !_showHeight) {
-                  return; // Keep at least one selected
-                }
-                setState(() => _showWeight = !_showWeight);
-              },
-              child: Text(context.l10n.growthWeightLabel),
             ),
-            FButton(
-              key: const Key('growth_chart_toggle_height'),
-              variant: _showHeight ? .primary : .outline,
-              prefix: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _showHeight
-                      ? colors.primaryForeground
-                      : secondaryColor.withValues(alpha: 0.4),
-                ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: FButton(
+                key: const Key('growth_chart_toggle_height'),
+                variant: _showHeight ? .primary : .outline,
+                onPress: () => setState(() => _showHeight = true),
+                child: Text(l10n.growthHeightLabel),
               ),
-              onPress: () {
-                if (_showHeight && !_showWeight) {
-                  return; // Keep at least one selected
-                }
-                setState(() => _showHeight = !_showHeight);
-              },
-              child: Text(context.l10n.growthHeightLabel),
             ),
           ],
         ),
         const SizedBox(height: 12),
 
-        // Custom Paint Chart with safe bounded size
         SizedBox(
           height: widget.height,
           child: CustomPaint(
             key: const Key('growth_trend_chart_canvas'),
             painter: GrowthTrendChartPainter(
               points: widget.points,
-              showWeight: _showWeight,
+              showWeight: !_showHeight,
               showHeight: _showHeight,
               primaryColor: primaryColor,
               secondaryColor: secondaryColor,
               gridColor: gridColor,
               textColor: textColor,
+              axisTextStyle: axisTextStyle,
+              valueTextStyle: valueTextStyle,
+              textScaler: MediaQuery.textScalerOf(context),
+              formatDate: (date) => formatUtcDate(date, l10n: l10n),
             ),
-            child: Container(),
+            child: const SizedBox.expand(),
           ),
         ),
       ],

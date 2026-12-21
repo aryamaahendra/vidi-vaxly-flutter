@@ -23,17 +23,17 @@ class ChildContraindicationCard extends StatelessWidget {
 
     return AppSurfaceCard(
       padding: const EdgeInsets.all(16),
-      color: tokens.ochreSoft,
-      borderColor: tokens.warnBorder,
+      color: hasNotes ? tokens.ochreSoft : tokens.surface,
+      borderColor: hasNotes ? tokens.warnBorder : tokens.borderColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Icon(
-                FLucideIcons.alertTriangle,
+                hasNotes ? FLucideIcons.alertTriangle : FLucideIcons.info,
                 size: 16,
-                color: tokens.warnText,
+                color: hasNotes ? tokens.warnText : tokens.inkMuted,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -42,7 +42,7 @@ class ChildContraindicationCard extends StatelessWidget {
                   style: AppTheme.displayTextStyle(
                     context,
                     fontSize: 15,
-                    color: tokens.warnText,
+                    color: hasNotes ? tokens.warnText : tokens.ink,
                   ),
                 ),
               ),
@@ -53,9 +53,8 @@ class ChildContraindicationCard extends StatelessWidget {
             hasNotes ? trimmedNotes : l10n.childContraindicationEmpty,
             style: typography.body.xs.copyWith(
               fontWeight: hasNotes ? FontWeight.w500 : FontWeight.w400,
-              color: hasNotes
-                  ? tokens.warnText
-                  : tokens.warnText.withValues(alpha: 0.78),
+              height: 1.45,
+              color: hasNotes ? tokens.warnText : tokens.inkMuted,
             ),
           ),
         ],

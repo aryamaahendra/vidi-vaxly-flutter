@@ -18,7 +18,7 @@ import '../providers/children_providers.dart';
 /// Scope identifier for the Children roster Wilayah cascading picker state.
 const String kChildrenWilayahScope = 'children_roster_wilayah';
 
-const double _kFilterControlHeight = 44;
+const double _kFilterControlHeight = 48;
 
 /// Search & filter bar for the Children roster, matching `ChildrenPage.tsx`.
 ///
@@ -63,7 +63,7 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
     final l10n = context.l10n;
     final filter = ref.watch(childrenFilterProvider);
     final filterNotifier = ref.read(childrenFilterProvider.notifier);
-    final facilities = ref.watch(myFacilitiesProvider).value ?? const [];
+    final facilitiesAsync = ref.watch(myFacilitiesProvider);
 
     final hasSearch = filter.search != null && filter.search!.trim().isNotEmpty;
     final hasSecondaryFilters =
@@ -149,9 +149,10 @@ class _ChildrenFilterBarState extends ConsumerState<ChildrenFilterBar> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _FacilityDropdown(
-                        facilities: facilities,
+                        facilitiesAsync: facilitiesAsync,
                         selectedFacilityId: filter.facilityId,
                         onChanged: filterNotifier.setFacilityId,
+                        onRetry: () => ref.invalidate(myFacilitiesProvider),
                       ),
                     ),
                   ],
@@ -438,21 +439,84 @@ class _StatusSegmentedTabs extends StatelessWidget {
           width: tokens.borderWidth,
         ),
       ),
-      child: Row(
-        children: [
-          for (var i = 0; i < tabs.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(
-              child: _StatusTabButton(
-                key: tabs[i].$3,
-                label: tabs[i].$2,
-                selected: selectedStatus == tabs[i].$1,
-                onTap: () => onChanged(tabs[i].$1),
-                typography: typography,
-              ),
-            ),
-          ],
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          // Switch to two rows when narrow or scaled so labels like "Sesuai Jadwal" never truncate.
+          final useTwoRows = constraints.maxWidth < 400 || textScale >= 1.2;
+
+          if (useTwoRows) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatusTabButton(
+                        key: tabs[0].$3,
+                        label: tabs[0].$2,
+                        selected: selectedStatus == tabs[0].$1,
+                        onTap: () => onChanged(tabs[0].$1),
+                        typography: typography,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: _StatusTabButton(
+                        key: tabs[1].$3,
+                        label: tabs[1].$2,
+                        selected: selectedStatus == tabs[1].$1,
+                        onTap: () => onChanged(tabs[1].$1),
+                        typography: typography,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatusTabButton(
+                        key: tabs[2].$3,
+                        label: tabs[2].$2,
+                        selected: selectedStatus == tabs[2].$1,
+                        onTap: () => onChanged(tabs[2].$1),
+                        typography: typography,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: _StatusTabButton(
+                        key: tabs[3].$3,
+                        label: tabs[3].$2,
+                        selected: selectedStatus == tabs[3].$1,
+                        onTap: () => onChanged(tabs[3].$1),
+                        typography: typography,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }
+
+          return Row(
+            children: [
+              for (var i = 0; i < tabs.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: _StatusTabButton(
+                    key: tabs[i].$3,
+                    label: tabs[i].$2,
+                    selected: selectedStatus == tabs[i].$1,
+                    onTap: () => onChanged(tabs[i].$1),
+                    typography: typography,
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -483,8 +547,8 @@ class _StatusTabButton extends StatelessWidget {
       child: FTappable(
         onPress: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected
@@ -497,7 +561,7 @@ class _StatusTabButton extends StatelessWidget {
           ),
           child: Text(
             label,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: typography.body.xs3.copyWith(
@@ -565,25 +629,58 @@ class _SexDropdown extends StatelessWidget {
 
 class _FacilityDropdown extends StatelessWidget {
   const _FacilityDropdown({
-    required this.facilities,
+    required this.facilitiesAsync,
     required this.selectedFacilityId,
     required this.onChanged,
+    required this.onRetry,
   });
 
-  final List<Facility> facilities;
+  final AsyncValue<List<Facility>> facilitiesAsync;
   final String? selectedFacilityId;
   final ValueChanged<String?> onChanged;
+  final VoidCallback onRetry;
 
   static const _allValue = '__all__';
+
+  Map<String, String> _buildItems(
+    List<Facility> facilities,
+    String allLabel,
+    String Function(String id) fallbackLabel,
+  ) {
+    final nameCounts = <String, int>{};
+    for (final f in facilities) {
+      nameCounts[f.name] = (nameCounts[f.name] ?? 0) + 1;
+    }
+
+    final items = <String, String>{allLabel: _allValue};
+    for (final f in facilities) {
+      final isDuplicate = (nameCounts[f.name] ?? 0) > 1;
+      final suffix = f.wilayah?.name ?? f.id;
+      final label = isDuplicate ? '${f.name} ($suffix)' : f.name;
+      // Guarantee unique map keys even if both name and suffix match.
+      final uniqueLabel = items.containsKey(label) ? '$label [${f.id}]' : label;
+      items[uniqueLabel] = f.id;
+    }
+
+    if (selectedFacilityId != null &&
+        !items.values.contains(selectedFacilityId)) {
+      items[fallbackLabel(selectedFacilityId!)] = selectedFacilityId!;
+    }
+    return items;
+  }
 
   @override
   Widget build(BuildContext context) {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final l10n = context.l10n;
-    final safeValue = facilities.any((f) => f.id == selectedFacilityId)
-        ? selectedFacilityId!
-        : _allValue;
+    final facilities = facilitiesAsync.value ?? const [];
+    final safeValue = selectedFacilityId ?? _allValue;
+    final items = _buildItems(
+      facilities,
+      l10n.overdueFilterAllAssigned,
+      l10n.childrenFacilitySelectedFallback,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -599,19 +696,49 @@ class _FacilityDropdown extends StatelessWidget {
         const SizedBox(height: 4),
         FSelect<String>(
           key: ValueKey(
-            'children_filter_facility_${safeValue}_${l10n.localeName}',
+            'children_filter_facility_${safeValue}_${facilities.length}_${l10n.localeName}',
           ),
           control: FSelectControl.managed(
             initial: safeValue,
             onChange: (val) =>
                 onChanged(val == null || val == _allValue ? null : val),
           ),
-          hint: l10n.overdueFilterAllAssigned,
-          items: {
-            l10n.overdueFilterAllAssigned: _allValue,
-            for (final f in facilities) f.name: f.id,
-          },
+          hint: facilitiesAsync.isLoading
+              ? l10n.wilayahLoadingOptions
+              : l10n.overdueFilterAllAssigned,
+          items: items,
         ),
+        if (facilitiesAsync.hasError) ...[
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l10n.childrenFacilityLoadError,
+                style: typography.body.xs3.copyWith(color: tokens.crimson),
+              ),
+              FTappable(
+                key: const Key('children_filter_facility_retry'),
+                onPress: onRetry,
+                child: Text(
+                  l10n.commonRetry,
+                  style: typography.body.xs3.copyWith(
+                    color: tokens.tealDeep,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ] else if (facilitiesAsync.hasValue && facilities.isEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.childrenFacilityEmpty,
+            style: typography.body.xs3.copyWith(color: tokens.inkMuted),
+          ),
+        ],
       ],
     );
   }

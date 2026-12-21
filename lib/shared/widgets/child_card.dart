@@ -107,7 +107,7 @@ class ChildCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     child.name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.displayTextStyle(context, fontSize: 16),
                   ),
@@ -122,7 +122,7 @@ class ChildCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // 3-column metric strip between hairline dividers
+            // 3-column metric strip between hairline dividers (reflows when narrow/scaled)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
@@ -130,55 +130,70 @@ class ChildCard extends StatelessWidget {
                   horizontal: BorderSide(color: tokens.divider, width: 1),
                 ),
               ),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _MetricCell(
-                        label: l10n.childCardAgeAndSex,
-                        value:
-                            '${formatChildAge(child.dateOfBirth, l10n: l10n)} · $sexShort',
-                      ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final textScale =
+                      MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final compactMetrics =
+                      constraints.maxWidth < 290 || textScale >= 1.35;
+                  final ageCell = _MetricCell(
+                    label: l10n.childCardAgeAndSex,
+                    value:
+                        '${formatChildAge(child.dateOfBirth, l10n: l10n)} · $sexShort',
+                  );
+                  final seriesCell = _MetricCell(
+                    label: l10n.childCardSeries,
+                    value: dosesText,
+                    mono: true,
+                  );
+                  final weightCell = _MetricCell(
+                    label: l10n.childCardWeight,
+                    value: weightText,
+                    mono: true,
+                  );
+
+                  if (compactMetrics) {
+                    return Wrap(
+                      spacing: 16,
+                      runSpacing: 8,
+                      children: [ageCell, seriesCell, weightCell],
+                    );
+                  }
+
+                  return IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: ageCell),
+                        _MetricDivider(color: tokens.divider),
+                        Expanded(child: seriesCell),
+                        _MetricDivider(color: tokens.divider),
+                        Expanded(child: weightCell),
+                      ],
                     ),
-                    _MetricDivider(color: tokens.divider),
-                    Expanded(
-                      child: _MetricCell(
-                        label: l10n.childCardDoses,
-                        value: dosesText,
-                        mono: true,
-                      ),
-                    ),
-                    _MetricDivider(color: tokens.divider),
-                    Expanded(
-                      child: _MetricCell(
-                        label: l10n.childCardWeight,
-                        value: weightText,
-                        mono: true,
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
             const SizedBox(height: 8),
 
-            // Metadata row: Wilayah · Guardian on left, Last visit on right
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${child.wilayah.name} · ${primaryGuardian?.name ?? l10n.childCardNoGuardian}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: typography.body.xs3.copyWith(
-                      fontSize: 11,
-                      color: tokens.inkMuted,
-                    ),
+            // Metadata row: Wilayah · Guardian on left, Last visit on right (stacks when narrow)
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final textScale =
+                    MediaQuery.textScalerOf(context).scale(14) / 14;
+                final stackMeta =
+                    constraints.maxWidth < 280 || textScale >= 1.35;
+                final originText = Text(
+                  '${child.wilayah.name} · ${primaryGuardian?.name ?? l10n.childCardNoGuardian}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: typography.body.xs3.copyWith(
+                    fontSize: 11,
+                    color: tokens.inkMuted,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
+                );
+                final visitText = Text(
                   child.lastVisitDate != null
                       ? _formatDate(child.lastVisitDate!)
                       : l10n.childCardNoVisits,
@@ -187,8 +202,27 @@ class ChildCard extends StatelessWidget {
                     fontSize: 11,
                     color: tokens.inkMuted,
                   ),
-                ),
-              ],
+                );
+
+                if (stackMeta) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      originText,
+                      const SizedBox(height: 2),
+                      visitText,
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: originText),
+                    const SizedBox(width: 8),
+                    visitText,
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -245,7 +279,7 @@ class _MetricCell extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: mono
               ? AppTheme.monoTextStyle(

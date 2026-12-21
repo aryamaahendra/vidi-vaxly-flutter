@@ -281,6 +281,7 @@
   "childCardProvisionalSync": "Provisional · Pending Sync",
   "childCardAgeAndSex": "Age & Sex",
   "childCardDoses": "Doses",
+  "childCardSeries": "Series",
   "childCardWeight": "Weight",
   "childCardNoGuardian": "No guardian",
   "childCardNoVisits": "No visits",
@@ -306,6 +307,8 @@
   "wilayahSelectKecamatan": "Select district",
   "wilayahVillageRequiredLabel": "Village / Ward (Required)",
   "wilayahSelectDesaKelurahan": "Select a village or ward",
+  "wilayahLoadingOptions": "Loading options…",
+  "wilayahEmptyOptions": "No options available",
 
   "paginationTotalItems": "{count} total",
   "@paginationTotalItems": {
@@ -597,6 +600,14 @@
       "date": { "type": "String" }
     }
   },
+  "childrenFacilityLoadError": "Could not load facilities",
+  "childrenFacilityEmpty": "No facilities assigned",
+  "childrenFacilitySelectedFallback": "Selected facility ({id})",
+  "@childrenFacilitySelectedFallback": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
 
   "childDetailTitle": "Child Clinical Detail",
   "childDetailNotFoundTitle": "Child Not Found",
@@ -615,6 +626,8 @@
   },
   "childDetailContraindications": "Clinical Contraindications",
   "childDetailSpecialCare": "Special Care / Disability",
+  "childDetailFacilitiesLoading": "Loading assigned facilities…",
+  "childDetailFacilitiesError": "Could not verify assigned facilities. Please retry.",
 
   "childDemoDateOfBirth": "Date of Birth",
   "childDemoSexBloodType": "Sex & Blood Type",
@@ -632,6 +645,11 @@
   "kmsCopyMrid": "Copy medical record ID",
   "kmsCardTitle": "KMS Identification Card",
   "kmsDownloadButton": "Download PNG",
+  "kmsFullscreenButton": "Fullscreen",
+  "kmsAdditionalGuardians": "+{count} more",
+  "@kmsAdditionalGuardians": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "kmsSaving": "Saving…",
   "kmsSaved": "KMS image saved",
   "kmsSaveFailed": "Could not save the KMS image. Please try again.",
@@ -779,6 +797,10 @@
   "@childFormOpenExistingFailed": {
     "placeholders": { "mrid": { "type": "String" } }
   },
+  "childFormDiscardTitle": "Discard Changes?",
+  "childFormDiscardBody": "You have unsaved registration details. Leaving now will discard them.",
+  "childFormDiscardConfirm": "Discard",
+  "childFormKeepEditing": "Keep Editing",
 
   "editChildTitle": "Edit Child Details",
   "editChildLoadError": "Failed to load child record",

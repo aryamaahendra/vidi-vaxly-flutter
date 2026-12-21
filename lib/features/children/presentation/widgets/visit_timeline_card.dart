@@ -41,44 +41,52 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
       builder: (ctx, style, animation) => FDialog(
         style: style,
         animation: animation,
-        builder: (ctx, dialogStyle) => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.visitCommitDialogTitle,
-                style: dialogStyle.titleTextStyle,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.visitCommitDialogBody,
-                style: dialogStyle.bodyTextStyle,
-              ),
-              const SizedBox(height: 20),
-              Row(
+        builder: (ctx, dialogStyle) {
+          final maxHeight = MediaQuery.sizeOf(ctx).height * 0.75;
+          return ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: FButton(
-                      variant: .outline,
-                      onPress: () => Navigator.of(ctx).pop(false),
-                      child: Text(l10n.commonCancel),
+                  Text(
+                    l10n.visitCommitDialogTitle,
+                    style: AppTheme.displayTextStyle(
+                      ctx,
+                      fontSize: ctx.theme.typography.body.lg.fontSize,
+                      color: ctx.visualTokens.ink,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FButton(
-                      key: const Key('confirm_commit_draft_button'),
-                      onPress: () => Navigator.of(ctx).pop(true),
-                      child: Text(l10n.visitCommitButton),
-                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.visitCommitDialogBody,
+                    style: dialogStyle.bodyTextStyle.copyWith(height: 1.45),
+                  ),
+                  const SizedBox(height: 20),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      FButton(
+                        variant: .outline,
+                        onPress: () => Navigator.of(ctx).pop(false),
+                        child: Text(l10n.commonCancel),
+                      ),
+                      FButton(
+                        key: const Key('confirm_commit_draft_button'),
+                        onPress: () => Navigator.of(ctx).pop(true),
+                        child: Text(l10n.visitCommitButton),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
 
@@ -155,7 +163,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
     final typography = context.theme.typography;
     final l10n = context.l10n;
     final visitsAsync = ref.watch(childVisitsProvider(widget.child.id));
-    final visitCount = visitsAsync.value?.length ?? 0;
+    final visitCount = visitsAsync.hasValue ? visitsAsync.value!.length : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,14 +180,15 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
                 ),
               ),
             ),
-            Text(
-              l10n.visitTimelineCount(visitCount),
-              style: AppTheme.monoTextStyle(
-                context,
-                fontSize: 12,
-                color: tokens.inkMuted,
+            if (visitCount != null)
+              Text(
+                l10n.visitTimelineCount(visitCount),
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 12,
+                  color: tokens.inkMuted,
+                ),
               ),
-            ),
           ],
         ),
         const SizedBox(height: 10),
@@ -272,34 +281,36 @@ class _VisitCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header: Date + Status label
-          Row(
+          // Header: Date + estimated flag + status label (wraps when narrow/scaled)
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(FLucideIcons.calendar, size: 14, color: tokens.inkMuted),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Row(
-                  children: [
+              Wrap(
+                spacing: 6,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Icon(FLucideIcons.calendar, size: 14, color: tokens.inkMuted),
+                  Text(
+                    formatUtcDate(visit.visitDate, l10n: l10n),
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: tokens.ink,
+                    ),
+                  ),
+                  if (visit.isDateEstimated)
                     Text(
-                      formatUtcDate(visit.visitDate, l10n: l10n),
-                      style: AppTheme.monoTextStyle(
-                        context,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: tokens.ink,
+                      l10n.visitEstimatedBadge,
+                      style: typography.body.xs2.copyWith(
+                        color: tokens.inkMuted,
                       ),
                     ),
-                    if (visit.isDateEstimated) ...[
-                      const SizedBox(width: 4),
-                      Text(
-                        l10n.visitEstimatedBadge,
-                        style: typography.body.xs2.copyWith(
-                          color: tokens.inkMuted,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                ],
               ),
               Text(
                 isDraft ? l10n.visitStatusDraft : l10n.visitStatusCommitted,
@@ -544,32 +555,38 @@ class _VisitCard extends StatelessWidget {
                 Expanded(
                   child: FTappable(
                     key: Key('edit_draft_button_${visit.id}'),
-                    onPress: () => context.push(
-                      '/children/$childId/visits/${visit.id}/edit',
-                    ),
+                    onPress: (isCommitting || onCommit == null)
+                        ? null
+                        : () => context.push(
+                            '/children/$childId/visits/${visit.id}/edit',
+                          ),
                     builder: (_, _, child) => child!,
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 40),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.surface,
-                        borderRadius: BorderRadius.circular(
-                          tokens.buttonRadius,
+                    child: Opacity(
+                      opacity: (isCommitting || onCommit == null) ? 0.5 : 1,
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
                         ),
-                        border: Border.all(
-                          color: tokens.borderColor,
-                          width: tokens.borderWidth,
+                        decoration: BoxDecoration(
+                          color: tokens.surface,
+                          borderRadius: BorderRadius.circular(
+                            tokens.buttonRadius,
+                          ),
+                          border: Border.all(
+                            color: tokens.borderColor,
+                            width: tokens.borderWidth,
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        l10n.visitEditDraftButton,
-                        style: typography.body.xs.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: tokens.ink,
+                        child: Text(
+                          l10n.visitEditDraftButton,
+                          textAlign: TextAlign.center,
+                          style: typography.body.xs.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: tokens.ink,
+                          ),
                         ),
                       ),
                     ),
@@ -582,7 +599,7 @@ class _VisitCard extends StatelessWidget {
                     onPress: onCommit,
                     builder: (_, _, child) => child!,
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 40),
+                      constraints: const BoxConstraints(minHeight: 48),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -602,6 +619,7 @@ class _VisitCard extends StatelessWidget {
                         isCommitting
                             ? l10n.visitCommittingButton
                             : l10n.visitCommitButton,
+                        textAlign: TextAlign.center,
                         style: typography.body.xs.copyWith(
                           fontWeight: FontWeight.w700,
                           color: tokens.onPrimary,

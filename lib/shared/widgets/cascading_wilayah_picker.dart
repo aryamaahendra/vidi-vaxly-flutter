@@ -77,6 +77,10 @@ class CascadingWilayahPicker extends ConsumerWidget {
           value: state.selectedProvinsi,
           items: state.provinsiList,
           enabled: enabled,
+          isLoading: state.isLevelLoading(WilayahLevel.provinsi),
+          isLoaded: state.isLevelLoaded(WilayahLevel.provinsi),
+          error: state.errorForLevel(WilayahLevel.provinsi),
+          onRetry: () => controller.retryLevel(WilayahLevel.provinsi),
           onChanged: (val) {
             controller.selectProvinsi(val);
             onChanged?.call(null);
@@ -92,6 +96,12 @@ class CascadingWilayahPicker extends ConsumerWidget {
           value: state.selectedKabupatenKota,
           items: state.kabupatenKotaList,
           enabled: enabled && state.selectedProvinsi != null,
+          isLoading: state.isLevelLoading(WilayahLevel.kabupatenKota),
+          isLoaded:
+              state.selectedProvinsi != null &&
+              state.isLevelLoaded(WilayahLevel.kabupatenKota),
+          error: state.errorForLevel(WilayahLevel.kabupatenKota),
+          onRetry: () => controller.retryLevel(WilayahLevel.kabupatenKota),
           onChanged: (val) {
             controller.selectKabupatenKota(val);
             onChanged?.call(null);
@@ -107,6 +117,12 @@ class CascadingWilayahPicker extends ConsumerWidget {
           value: state.selectedKecamatan,
           items: state.kecamatanList,
           enabled: enabled && state.selectedKabupatenKota != null,
+          isLoading: state.isLevelLoading(WilayahLevel.kecamatan),
+          isLoaded:
+              state.selectedKabupatenKota != null &&
+              state.isLevelLoaded(WilayahLevel.kecamatan),
+          error: state.errorForLevel(WilayahLevel.kecamatan),
+          onRetry: () => controller.retryLevel(WilayahLevel.kecamatan),
           onChanged: (val) {
             controller.selectKecamatan(val);
             onChanged?.call(null);
@@ -123,13 +139,19 @@ class CascadingWilayahPicker extends ConsumerWidget {
           value: state.selectedDesaKelurahan,
           items: state.desaKelurahanList,
           enabled: enabled && state.selectedKecamatan != null,
+          isLoading: state.isLevelLoading(WilayahLevel.desaKelurahan),
+          isLoaded:
+              state.selectedKecamatan != null &&
+              state.isLevelLoaded(WilayahLevel.desaKelurahan),
+          error: state.errorForLevel(WilayahLevel.desaKelurahan),
+          onRetry: () => controller.retryLevel(WilayahLevel.desaKelurahan),
           onChanged: (val) {
             controller.selectDesaKelurahan(val);
             onChanged?.call(val);
           },
         ),
 
-        if (state.error != null) ...[
+        if (state.error != null && state.levelErrors.isEmpty) ...[
           const SizedBox(height: 8),
           Text(
             localizeError(state.error!, l10n),
@@ -149,6 +171,10 @@ class _WilayahLevelSelect extends StatelessWidget {
     required this.items,
     required this.enabled,
     required this.onChanged,
+    this.isLoading = false,
+    this.isLoaded = false,
+    this.error,
+    this.onRetry,
     this.description,
     super.key,
   });
@@ -159,18 +185,96 @@ class _WilayahLevelSelect extends StatelessWidget {
   final Wilayah? value;
   final List<Wilayah> items;
   final bool enabled;
+  final bool isLoading;
+  final bool isLoaded;
+  final Object? error;
+  final VoidCallback? onRetry;
   final ValueChanged<Wilayah?> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return FSelect<Wilayah>(
-      label: Text(label),
-      hint: hint,
-      description: description != null ? Text(description!) : null,
-      enabled: enabled,
-      // Lifted control keeps UI in sync with Riverpod cascade/prefill state.
-      control: FSelectControl.lifted(value: value, onChange: onChanged),
-      items: {for (final item in items) item.name: item},
+    final l10n = context.l10n;
+    final colors = context.theme.colors;
+    final typography = context.theme.typography;
+    final isEmptyAfterLoad =
+        enabled && !isLoading && error == null && isLoaded && items.isEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FSelect<Wilayah>(
+          label: Text(label),
+          hint: isLoading ? l10n.wilayahLoadingOptions : hint,
+          description: description != null ? Text(description!) : null,
+          enabled: enabled && !isLoading,
+          // Lifted control keeps UI in sync with Riverpod cascade/prefill state.
+          control: FSelectControl.lifted(value: value, onChange: onChanged),
+          items: {for (final item in items) item.name: item},
+        ),
+        if (isLoading) ...[
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              const SizedBox.square(dimension: 12, child: FCircularProgress()),
+              const SizedBox(width: 6),
+              Text(
+                l10n.wilayahLoadingOptions,
+                style: typography.body.xs.copyWith(
+                  color: colors.mutedForeground,
+                ),
+              ),
+            ],
+          ),
+        ] else if (error != null) ...[
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                localizeError(error!, l10n),
+                style: typography.body.xs.copyWith(color: colors.destructive),
+              ),
+              if (onRetry != null)
+                FTappable(
+                  onPress: onRetry,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 36),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            FLucideIcons.refreshCw,
+                            size: 12,
+                            color: colors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            l10n.commonRetry,
+                            style: typography.body.xs.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ] else if (isEmptyAfterLoad) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.wilayahEmptyOptions,
+            style: typography.body.xs.copyWith(color: colors.mutedForeground),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -209,9 +209,14 @@ class _MinimalPillStepperState extends State<_MinimalPillStepper> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 36,
-                        height: 28,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 32,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: tokens.paper,
@@ -220,28 +225,32 @@ class _MinimalPillStepperState extends State<_MinimalPillStepper> {
                           ),
                           border: Border.all(color: tokens.divider, width: 1),
                         ),
-                        child: EditableText(
-                          key: Key('${widget.keyPrefix}_pagination_page_input'),
-                          controller: _pageController,
-                          focusNode: _pageFocusNode,
-                          style: AppTheme.monoTextStyle(
-                            context,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: isEditable
-                                ? tokens.ink
-                                : tokens.ink.withValues(alpha: 0.6),
+                        child: IntrinsicWidth(
+                          child: EditableText(
+                            key: Key(
+                              '${widget.keyPrefix}_pagination_page_input',
+                            ),
+                            controller: _pageController,
+                            focusNode: _pageFocusNode,
+                            style: AppTheme.monoTextStyle(
+                              context,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: isEditable
+                                  ? tokens.ink
+                                  : tokens.ink.withValues(alpha: 0.6),
+                            ),
+                            cursorColor: tokens.primary,
+                            backgroundCursorColor: tokens.paper,
+                            textAlign: TextAlign.center,
+                            keyboardType: TextInputType.number,
+                            textInputAction: TextInputAction.done,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            readOnly: !isEditable,
+                            onSubmitted: (_) => _commitPageInput(),
                           ),
-                          cursorColor: tokens.primary,
-                          backgroundCursorColor: tokens.paper,
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          textInputAction: TextInputAction.done,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          readOnly: !isEditable,
-                          onSubmitted: (_) => _commitPageInput(),
                         ),
                       ),
                       const SizedBox(width: 4),

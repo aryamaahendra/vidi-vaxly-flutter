@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -105,32 +106,59 @@ class _KmsCardState extends ConsumerState<KmsCard> {
               selected: animal,
               onChanged: (value) => setState(() => animal = value),
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: FButton(
-                key: const Key('kms_download_button'),
-                style: .delta(
-                  decoration: .delta([
-                    .all(
-                      .value(
-                        BoxDecoration(
-                          color: context.theme.colors.primary,
-                          borderRadius: BorderRadius.circular(
-                            tokens.buttonRadius,
-                          ),
-                          border: Border.all(
-                            color: tokens.borderColor,
-                            width: tokens.borderWidth,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: FButton(
+                    key: const Key('kms_download_button'),
+                    style: .delta(
+                      decoration: .delta([
+                        .all(
+                          .value(
+                            BoxDecoration(
+                              color: context.theme.colors.primary,
+                              borderRadius: BorderRadius.circular(
+                                tokens.buttonRadius,
+                              ),
+                              border: Border.all(
+                                color: tokens.borderColor,
+                                width: tokens.borderWidth,
+                              ),
+                            ),
                           ),
                         ),
+                      ]),
+                    ),
+                    onPress: ready && !_saving ? _download : null,
+                    prefix: const Icon(FLucideIcons.download, size: 16),
+                    child: Flexible(
+                      child: Text(
+                        _saving ? l10n.kmsSaving : l10n.kmsDownloadButton,
+                        textAlign: TextAlign.center,
                       ),
                     ),
-                  ]),
+                  ),
                 ),
-                onPress: ready && !_saving ? _download : null,
-                prefix: const Icon(FLucideIcons.download),
-                child: Text(_saving ? l10n.kmsSaving : l10n.kmsDownloadButton),
-              ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: FButton(
+                    key: const Key('kms_fullscreen_button'),
+                    variant: .outline,
+                    onPress: () =>
+                        context.push('/children/${widget.child.id}/kms'),
+                    prefix: const Icon(FLucideIcons.maximize2, size: 16),
+                    child: Flexible(
+                      child: Text(
+                        l10n.kmsFullscreenButton,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

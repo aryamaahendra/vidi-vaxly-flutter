@@ -20,6 +20,9 @@ class WilayahCascadeState {
     this.kecamatanList = const [],
     this.desaKelurahanList = const [],
     this.isLoading = false,
+    this.loadingLevels = const {},
+    this.levelErrors = const {},
+    this.loadedLevels = const {},
     this.error,
   });
 
@@ -34,10 +37,17 @@ class WilayahCascadeState {
   final List<Wilayah> desaKelurahanList;
 
   final bool isLoading;
+  final Set<WilayahLevel> loadingLevels;
+  final Map<WilayahLevel, Object> levelErrors;
+  final Set<WilayahLevel> loadedLevels;
   final Object? error;
 
   /// Raw error string retained for backward-compatible inspection in tests.
   String? get errorMessage => error?.toString();
+
+  bool isLevelLoading(WilayahLevel level) => loadingLevels.contains(level);
+  Object? errorForLevel(WilayahLevel level) => levelErrors[level];
+  bool isLevelLoaded(WilayahLevel level) => loadedLevels.contains(level);
 
   /// Whether a valid leaf-level `DESA_KELURAHAN` has been selected.
   bool get isComplete => selectedDesaKelurahan != null;
@@ -59,9 +69,13 @@ class WilayahCascadeState {
     List<Wilayah>? kecamatanList,
     List<Wilayah>? desaKelurahanList,
     bool? isLoading,
+    Set<WilayahLevel>? loadingLevels,
+    Map<WilayahLevel, Object>? levelErrors,
+    Set<WilayahLevel>? loadedLevels,
     Object? error,
     bool clearError = false,
   }) {
+    final nextLoadingLevels = loadingLevels ?? this.loadingLevels;
     return WilayahCascadeState(
       selectedProvinsi: clearProvinsi
           ? null
@@ -79,7 +93,10 @@ class WilayahCascadeState {
       kabupatenKotaList: kabupatenKotaList ?? this.kabupatenKotaList,
       kecamatanList: kecamatanList ?? this.kecamatanList,
       desaKelurahanList: desaKelurahanList ?? this.desaKelurahanList,
-      isLoading: isLoading ?? this.isLoading,
+      isLoading: isLoading ?? nextLoadingLevels.isNotEmpty,
+      loadingLevels: nextLoadingLevels,
+      levelErrors: levelErrors ?? this.levelErrors,
+      loadedLevels: loadedLevels ?? this.loadedLevels,
       error: clearError ? null : (error ?? this.error),
     );
   }
@@ -87,34 +104,118 @@ class WilayahCascadeState {
 
 /// Controller managing 4-level cascading Wilayah selection and ancestor resolution.
 class WilayahCascadeController extends Notifier<WilayahCascadeState> {
+  // Monotonic tokens prevent older in-flight responses from overwriting newer selections.
+  int _provinsiToken = 0;
+  int _kabKotaToken = 0;
+  int _kecamatanToken = 0;
+  int _desaToken = 0;
+  int _prefillToken = 0;
+  bool _provinsiLoadInitiated = false;
+
   @override
   WilayahCascadeState build() {
-    // Initial state: load top-level Provinsi list
-    Future.microtask(loadProvinsiList);
-    return const WilayahCascadeState(isLoading: true);
+    // Initial state: load top-level Provinsi list unless a caller already started it.
+    Future.microtask(() {
+      if (ref.mounted && !_provinsiLoadInitiated) {
+        loadProvinsiList();
+      }
+    });
+    return const WilayahCascadeState(
+      isLoading: true,
+      loadingLevels: {WilayahLevel.provinsi},
+    );
   }
 
   WilayahRepository get _repository => ref.read(wilayahRepositoryProvider);
 
+  /// Retries loading options for the specified [level].
+  Future<void> retryLevel(WilayahLevel level) async {
+    switch (level) {
+      case WilayahLevel.provinsi:
+        await loadProvinsiList();
+      case WilayahLevel.kabupatenKota:
+        if (state.selectedProvinsi != null) {
+          await selectProvinsi(state.selectedProvinsi);
+        }
+      case WilayahLevel.kecamatan:
+        if (state.selectedKabupatenKota != null) {
+          await selectKabupatenKota(state.selectedKabupatenKota);
+        }
+      case WilayahLevel.desaKelurahan:
+        if (state.selectedKecamatan != null) {
+          await selectKecamatan(state.selectedKecamatan);
+        }
+    }
+  }
+
   /// Loads top-level Provinsi options.
   Future<void> loadProvinsiList() async {
+    _provinsiLoadInitiated = true;
+    final token = ++_provinsiToken;
     try {
-      state = state.copyWith(isLoading: true, clearError: true);
+      final nextLoading = {...state.loadingLevels, WilayahLevel.provinsi};
+      final nextErrors = Map<WilayahLevel, Object>.from(state.levelErrors)
+        ..remove(WilayahLevel.provinsi);
+      state = state.copyWith(
+        isLoading: true,
+        loadingLevels: nextLoading,
+        levelErrors: nextErrors,
+        clearError: true,
+      );
       final res = await _repository.getWilayah(
         level: WilayahLevel.provinsi,
         pageSize: 1000,
       );
-      if (!ref.mounted) return;
-      state = state.copyWith(provinsiList: res.items, isLoading: false);
+      if (!ref.mounted || token != _provinsiToken) return;
+      final doneLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.provinsi);
+      final doneLoaded = {...state.loadedLevels, WilayahLevel.provinsi};
+      state = state.copyWith(
+        provinsiList: res.items,
+        isLoading: doneLoading.isNotEmpty,
+        loadingLevels: doneLoading,
+        loadedLevels: doneLoaded,
+      );
     } catch (e) {
-      if (!ref.mounted) return;
-      state = state.copyWith(isLoading: false, error: e);
+      if (!ref.mounted || token != _provinsiToken) return;
+      final doneLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.provinsi);
+      final nextErrors = Map<WilayahLevel, Object>.from(state.levelErrors)
+        ..[WilayahLevel.provinsi] = e;
+      state = state.copyWith(
+        isLoading: doneLoading.isNotEmpty,
+        loadingLevels: doneLoading,
+        levelErrors: nextErrors,
+        error: e,
+      );
     }
   }
 
   /// Selects a [WilayahLevel.provinsi] and resets subordinate tiers.
   Future<void> selectProvinsi(Wilayah? provinsi) async {
+    // Invalidate subordinate in-flight requests whenever parent changes.
+    final token = ++_kabKotaToken;
+    ++_kecamatanToken;
+    ++_desaToken;
+    ++_prefillToken;
+
     if (provinsi == null) {
+      final nextLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..removeAll(const [
+          WilayahLevel.kabupatenKota,
+          WilayahLevel.kecamatan,
+          WilayahLevel.desaKelurahan,
+        ]);
+      final nextLoaded = Set<WilayahLevel>.from(state.loadedLevels)
+        ..removeAll(const [
+          WilayahLevel.kabupatenKota,
+          WilayahLevel.kecamatan,
+          WilayahLevel.desaKelurahan,
+        ]);
+      final nextErrors = Map<WilayahLevel, Object>.from(state.levelErrors)
+        ..remove(WilayahLevel.kabupatenKota)
+        ..remove(WilayahLevel.kecamatan)
+        ..remove(WilayahLevel.desaKelurahan);
       state = state.copyWith(
         clearProvinsi: true,
         clearKabupatenKota: true,
@@ -123,9 +224,26 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         kabupatenKotaList: const [],
         kecamatanList: const [],
         desaKelurahanList: const [],
+        loadingLevels: nextLoading,
+        loadedLevels: nextLoaded,
+        levelErrors: nextErrors,
+        clearError: true,
       );
       return;
     }
+
+    final nextLoading = {...state.loadingLevels, WilayahLevel.kabupatenKota}
+      ..removeAll(const [WilayahLevel.kecamatan, WilayahLevel.desaKelurahan]);
+    final nextLoaded = Set<WilayahLevel>.from(state.loadedLevels)
+      ..removeAll(const [
+        WilayahLevel.kabupatenKota,
+        WilayahLevel.kecamatan,
+        WilayahLevel.desaKelurahan,
+      ]);
+    final nextErrors = Map<WilayahLevel, Object>.from(state.levelErrors)
+      ..remove(WilayahLevel.kabupatenKota)
+      ..remove(WilayahLevel.kecamatan)
+      ..remove(WilayahLevel.desaKelurahan);
 
     state = state.copyWith(
       selectedProvinsi: provinsi,
@@ -136,6 +254,9 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       kecamatanList: const [],
       desaKelurahanList: const [],
       isLoading: true,
+      loadingLevels: nextLoading,
+      loadedLevels: nextLoaded,
+      levelErrors: nextErrors,
       clearError: true,
     );
 
@@ -145,24 +266,74 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         parentId: provinsi.id,
         pageSize: 1000,
       );
-      state = state.copyWith(kabupatenKotaList: res.items, isLoading: false);
+      if (!ref.mounted ||
+          token != _kabKotaToken ||
+          state.selectedProvinsi?.id != provinsi.id) {
+        return;
+      }
+      final doneLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.kabupatenKota);
+      final doneLoaded = {...state.loadedLevels, WilayahLevel.kabupatenKota};
+      state = state.copyWith(
+        kabupatenKotaList: res.items,
+        isLoading: doneLoading.isNotEmpty,
+        loadingLevels: doneLoading,
+        loadedLevels: doneLoaded,
+      );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e);
+      if (!ref.mounted ||
+          token != _kabKotaToken ||
+          state.selectedProvinsi?.id != provinsi.id) {
+        return;
+      }
+      final doneLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.kabupatenKota);
+      final errMap = Map<WilayahLevel, Object>.from(state.levelErrors)
+        ..[WilayahLevel.kabupatenKota] = e;
+      state = state.copyWith(
+        isLoading: doneLoading.isNotEmpty,
+        loadingLevels: doneLoading,
+        levelErrors: errMap,
+        error: e,
+      );
     }
   }
 
   /// Selects a [WilayahLevel.kabupatenKota] and resets subordinate tiers.
   Future<void> selectKabupatenKota(Wilayah? kabKota) async {
+    final token = ++_kecamatanToken;
+    ++_desaToken;
+    ++_prefillToken;
+
     if (kabKota == null) {
+      final nextLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..removeAll(const [WilayahLevel.kecamatan, WilayahLevel.desaKelurahan]);
+      final nextLoaded = Set<WilayahLevel>.from(state.loadedLevels)
+        ..removeAll(const [WilayahLevel.kecamatan, WilayahLevel.desaKelurahan]);
+      final nextErrors = Map<WilayahLevel, Object>.from(state.levelErrors)
+        ..remove(WilayahLevel.kecamatan)
+        ..remove(WilayahLevel.desaKelurahan);
       state = state.copyWith(
         clearKabupatenKota: true,
         clearKecamatan: true,
         clearDesaKelurahan: true,
         kecamatanList: const [],
         desaKelurahanList: const [],
+        loadingLevels: nextLoading,
+        loadedLevels: nextLoaded,
+        levelErrors: nextErrors,
+        clearError: true,
       );
       return;
     }
+
+    final nextLoading = {...state.loadingLevels, WilayahLevel.kecamatan}
+      ..remove(WilayahLevel.desaKelurahan);
+    final nextLoaded = Set<WilayahLevel>.from(state.loadedLevels)
+      ..removeAll(const [WilayahLevel.kecamatan, WilayahLevel.desaKelurahan]);
+    final nextErrors = Map<WilayahLevel, Object>.from(state.levelErrors)
+      ..remove(WilayahLevel.kecamatan)
+      ..remove(WilayahLevel.desaKelurahan);
 
     state = state.copyWith(
       selectedKabupatenKota: kabKota,
@@ -171,6 +342,9 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
       kecamatanList: const [],
       desaKelurahanList: const [],
       isLoading: true,
+      loadingLevels: nextLoading,
+      loadedLevels: nextLoaded,
+      levelErrors: nextErrors,
       clearError: true,
     );
 
@@ -180,28 +354,77 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         parentId: kabKota.id,
         pageSize: 1000,
       );
-      state = state.copyWith(kecamatanList: res.items, isLoading: false);
+      if (!ref.mounted ||
+          token != _kecamatanToken ||
+          state.selectedKabupatenKota?.id != kabKota.id) {
+        return;
+      }
+      final doneLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.kecamatan);
+      final doneLoaded = {...state.loadedLevels, WilayahLevel.kecamatan};
+      state = state.copyWith(
+        kecamatanList: res.items,
+        isLoading: doneLoading.isNotEmpty,
+        loadingLevels: doneLoading,
+        loadedLevels: doneLoaded,
+      );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e);
+      if (!ref.mounted ||
+          token != _kecamatanToken ||
+          state.selectedKabupatenKota?.id != kabKota.id) {
+        return;
+      }
+      final doneLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.kecamatan);
+      final errMap = Map<WilayahLevel, Object>.from(state.levelErrors)
+        ..[WilayahLevel.kecamatan] = e;
+      state = state.copyWith(
+        isLoading: doneLoading.isNotEmpty,
+        loadingLevels: doneLoading,
+        levelErrors: errMap,
+        error: e,
+      );
     }
   }
 
   /// Selects a [WilayahLevel.kecamatan] and resets subordinate tier.
   Future<void> selectKecamatan(Wilayah? kecamatan) async {
+    final token = ++_desaToken;
+    ++_prefillToken;
+
     if (kecamatan == null) {
+      final nextLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.desaKelurahan);
+      final nextLoaded = Set<WilayahLevel>.from(state.loadedLevels)
+        ..remove(WilayahLevel.desaKelurahan);
+      final nextErrors = Map<WilayahLevel, Object>.from(state.levelErrors)
+        ..remove(WilayahLevel.desaKelurahan);
       state = state.copyWith(
         clearKecamatan: true,
         clearDesaKelurahan: true,
         desaKelurahanList: const [],
+        loadingLevels: nextLoading,
+        loadedLevels: nextLoaded,
+        levelErrors: nextErrors,
+        clearError: true,
       );
       return;
     }
+
+    final nextLoading = {...state.loadingLevels, WilayahLevel.desaKelurahan};
+    final nextLoaded = Set<WilayahLevel>.from(state.loadedLevels)
+      ..remove(WilayahLevel.desaKelurahan);
+    final nextErrors = Map<WilayahLevel, Object>.from(state.levelErrors)
+      ..remove(WilayahLevel.desaKelurahan);
 
     state = state.copyWith(
       selectedKecamatan: kecamatan,
       clearDesaKelurahan: true,
       desaKelurahanList: const [],
       isLoading: true,
+      loadingLevels: nextLoading,
+      loadedLevels: nextLoaded,
+      levelErrors: nextErrors,
       clearError: true,
     );
 
@@ -211,9 +434,36 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         parentId: kecamatan.id,
         pageSize: 1000,
       );
-      state = state.copyWith(desaKelurahanList: res.items, isLoading: false);
+      if (!ref.mounted ||
+          token != _desaToken ||
+          state.selectedKecamatan?.id != kecamatan.id) {
+        return;
+      }
+      final doneLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.desaKelurahan);
+      final doneLoaded = {...state.loadedLevels, WilayahLevel.desaKelurahan};
+      state = state.copyWith(
+        desaKelurahanList: res.items,
+        isLoading: doneLoading.isNotEmpty,
+        loadingLevels: doneLoading,
+        loadedLevels: doneLoaded,
+      );
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e);
+      if (!ref.mounted ||
+          token != _desaToken ||
+          state.selectedKecamatan?.id != kecamatan.id) {
+        return;
+      }
+      final doneLoading = Set<WilayahLevel>.from(state.loadingLevels)
+        ..remove(WilayahLevel.desaKelurahan);
+      final errMap = Map<WilayahLevel, Object>.from(state.levelErrors)
+        ..[WilayahLevel.desaKelurahan] = e;
+      state = state.copyWith(
+        isLoading: doneLoading.isNotEmpty,
+        loadingLevels: doneLoading,
+        levelErrors: errMap,
+        error: e,
+      );
     }
   }
 
@@ -368,6 +618,7 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
 
   /// Pre-fills all levels from a known [Wilayah] instance by traversing its `.parent` chain.
   Future<void> prefillFromWilayah(Wilayah target) async {
+    final token = ++_prefillToken;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
@@ -489,6 +740,13 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         }
       }
 
+      if (!ref.mounted || token != _prefillToken) return;
+      final loadedLevels = <WilayahLevel>{
+        WilayahLevel.provinsi,
+        if (selectedProv != null) WilayahLevel.kabupatenKota,
+        if (selectedKabKota != null) WilayahLevel.kecamatan,
+        if (selectedKec != null) WilayahLevel.desaKelurahan,
+      };
       state = WilayahCascadeState(
         selectedProvinsi: selectedProv,
         selectedKabupatenKota: selectedKabKota,
@@ -498,17 +756,26 @@ class WilayahCascadeController extends Notifier<WilayahCascadeState> {
         kabupatenKotaList: kabKotaList,
         kecamatanList: kecList,
         desaKelurahanList: desaList,
+        loadedLevels: loadedLevels,
         isLoading: false,
       );
     } catch (e) {
+      if (!ref.mounted || token != _prefillToken) return;
       state = state.copyWith(isLoading: false, error: e);
     }
   }
 
   /// Resets all selections to empty while retaining top-level provinsi list.
   void reset() {
+    ++_kabKotaToken;
+    ++_kecamatanToken;
+    ++_desaToken;
+    ++_prefillToken;
     state = WilayahCascadeState(
       provinsiList: state.provinsiList,
+      loadedLevels: state.loadedLevels.contains(WilayahLevel.provinsi)
+          ? const {WilayahLevel.provinsi}
+          : const {},
       isLoading: false,
     );
   }

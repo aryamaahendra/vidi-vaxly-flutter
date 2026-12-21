@@ -64,103 +64,98 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
         filter.facilityId != null ||
         filter.wilayahId != null;
 
-    final bottomSafeInset = MediaQuery.paddingOf(context).bottom;
-    final floatingBottom =
-        (context.isCompact ? context.floatingDockBottomPadding : 16.0) +
-        bottomSafeInset;
-    final scrollBottomPadding = floatingBottom + 64.0;
+    // floatingDockBottomPadding already includes bottom safe inset on compact.
+    final scrollBottomPadding = context.floatingDockBottomPadding;
 
     return FScaffold(
       childPad: false,
-      child: Stack(
-        children: [
-          SafeArea(
-            bottom: false,
-            child: ContentConstraint(
-              maxWidth: 1200,
-              child: context.isExpandedUp
-                  ? _ExpandedRosterLayout(
+      child: SafeArea(
+        bottom: false,
+        child: ContentConstraint(
+          maxWidth: 1200,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Choose table vs dossier cards from available content width (after sidebar).
+              final showTable = constraints.maxWidth >= Breakpoints.expanded;
+
+              if (showTable) {
+                return _ExpandedRosterLayout(
+                  searchController: _searchController,
+                  paginated: paginated,
+                  rosterAsync: rosterAsync,
+                  filter: filter,
+                  filterNotifier: filterNotifier,
+                  hasActiveFilters: hasActiveFilters,
+                  onClearFilters: _clearAllFilters,
+                  onRetry: () => ref.invalidate(childrenRosterProvider),
+                  bottomPadding: scrollBottomPadding,
+                );
+              }
+
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.only(top: 16, bottom: scrollBottomPadding),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ChildrenFilterBar(
                       searchController: _searchController,
-                      paginated: paginated,
-                      rosterAsync: rosterAsync,
-                      filter: filter,
-                      filterNotifier: filterNotifier,
-                      hasActiveFilters: hasActiveFilters,
-                      onClearFilters: _clearAllFilters,
-                      onRetry: () => ref.invalidate(childrenRosterProvider),
-                      bottomPadding: scrollBottomPadding,
-                    )
-                  : SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.only(
-                        top: 16,
-                        bottom: scrollBottomPadding,
+                      shownCount: paginated?.items.length,
+                      totalCount: paginated?.total,
+                      onRegisterChild: () => context.push('/children/new'),
+                    ),
+                    const SizedBox(height: 16),
+                    rosterAsync.when(
+                      loading: () => const Padding(
+                        key: Key('children_roster_loading'),
+                        padding: EdgeInsets.symmetric(vertical: 48),
+                        child: Center(child: FCircularProgress()),
                       ),
-                      child: Column(
+                      error: (error, _) => _ChildrenErrorState(
+                        error: error,
+                        typography: typography,
+                        tokens: tokens,
+                        onRetry: () => ref.invalidate(childrenRosterProvider),
+                      ),
+                      data: (data) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          ChildrenFilterBar(
-                            searchController: _searchController,
-                            shownCount: paginated?.items.length,
-                            totalCount: paginated?.total,
-                            onRegisterChild: () =>
-                                context.push('/children/new'),
-                          ),
-                          const SizedBox(height: 16),
-                          rosterAsync.when(
-                            loading: () => const Padding(
-                              key: Key('children_roster_loading'),
-                              padding: EdgeInsets.symmetric(vertical: 48),
-                              child: Center(child: FCircularProgress()),
-                            ),
-                            error: (error, _) => _ChildrenErrorState(
-                              error: error,
-                              typography: typography,
-                              tokens: tokens,
-                              onRetry: () =>
-                                  ref.invalidate(childrenRosterProvider),
-                            ),
-                            data: (data) => Column(
+                          if (data.items.isEmpty)
+                            _ChildrenEmptyState(
+                              hasActiveFilters: hasActiveFilters,
+                              onClearFilters: _clearAllFilters,
+                            )
+                          else
+                            Column(
+                              key: const Key('children_compact_list'),
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                if (data.items.isEmpty)
-                                  _ChildrenEmptyState(
-                                    hasActiveFilters: hasActiveFilters,
-                                    onClearFilters: _clearAllFilters,
-                                  )
-                                else
-                                  Column(
-                                    key: const Key('children_compact_list'),
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      for (final child in data.items)
-                                        ChildCard(
-                                          child: child,
-                                          onTap: () => context.push(
-                                            '/children/${child.id}',
-                                          ),
-                                        ),
-                                    ],
+                                for (final child in data.items)
+                                  ChildCard(
+                                    child: child,
+                                    onTap: () =>
+                                        context.push('/children/${child.id}'),
                                   ),
-                                const SizedBox(height: 4),
-                                ChildrenPaginationControls(
-                                  currentPage: filter.page,
-                                  totalPages: data.totalPages,
-                                  totalItems: data.total,
-                                  pageSize: filter.pageSize,
-                                  onPageSelected: filterNotifier.setPage,
-                                  onPageSizeChanged: filterNotifier.setPageSize,
-                                ),
                               ],
                             ),
+                          const SizedBox(height: 4),
+                          ChildrenPaginationControls(
+                            currentPage: filter.page,
+                            totalPages: data.totalPages,
+                            totalItems: data.total,
+                            pageSize: filter.pageSize,
+                            onPageSelected: filterNotifier.setPage,
+                            onPageSizeChanged: filterNotifier.setPageSize,
                           ),
                         ],
                       ),
                     ),
-            ),
+                  ],
+                ),
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }
@@ -195,157 +190,162 @@ class _ExpandedRosterLayout extends StatelessWidget {
     final tokens = context.visualTokens;
     final l10n = context.l10n;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ChildrenFilterBar(
-            searchController: searchController,
-            shownCount: paginated?.items.length,
-            totalCount: paginated?.total,
-            onRegisterChild: () => context.push('/children/new'),
+    return CustomScrollView(
+      key: const Key('children_expanded_table'),
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          sliver: SliverToBoxAdapter(
+            child: ChildrenFilterBar(
+              searchController: searchController,
+              shownCount: paginated?.items.length,
+              totalCount: paginated?.total,
+              onRegisterChild: () => context.push('/children/new'),
+            ),
           ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: rosterAsync.when(
-              loading: () => const Center(
+        ),
+        ...rosterAsync.when(
+          loading: () => const [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
                 key: Key('children_roster_loading'),
                 child: FCircularProgress(),
               ),
-              error: (error, _) => Center(
-                child: SingleChildScrollView(
-                  child: _ChildrenErrorState(
-                    error: error,
-                    typography: typography,
-                    tokens: tokens,
-                    onRetry: onRetry,
+            ),
+          ],
+          error: (error, _) => [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPadding),
+              sliver: SliverToBoxAdapter(
+                child: _ChildrenErrorState(
+                  error: error,
+                  typography: typography,
+                  tokens: tokens,
+                  onRetry: onRetry,
+                ),
+              ),
+            ),
+          ],
+          data: (data) {
+            if (data.items.isEmpty) {
+              return [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPadding),
+                  sliver: SliverToBoxAdapter(
+                    child: _ChildrenEmptyState(
+                      hasActiveFilters: hasActiveFilters,
+                      onClearFilters: onClearFilters,
+                    ),
+                  ),
+                ),
+              ];
+            }
+
+            return [
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverToBoxAdapter(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.paperAlt,
+                      borderRadius: BorderRadius.circular(tokens.innerRadius),
+                      border: Border.all(
+                        color: tokens.borderColor,
+                        width: tokens.borderWidth,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Text(
+                            l10n.childrenColNameMrid,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            l10n.childrenColDobAge,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 70,
+                          child: Text(
+                            l10n.childrenColSex,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            l10n.childrenColWilayah,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            l10n.childrenColPrimaryGuardian,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            l10n.childrenColGrowthVisit,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 170,
+                          child: Text(
+                            l10n.childrenColStatus,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              data: (data) {
-                if (data.items.isEmpty) {
-                  return Center(
-                    child: SingleChildScrollView(
-                      child: _ChildrenEmptyState(
-                        hasActiveFilters: hasActiveFilters,
-                        onClearFilters: onClearFilters,
-                      ),
-                    ),
-                  );
-                }
-
-                return Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.paperAlt,
-                        borderRadius: BorderRadius.circular(tokens.innerRadius),
-                        border: Border.all(
-                          color: tokens.borderColor,
-                          width: tokens.borderWidth,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: Text(
-                              l10n.childrenColNameMrid,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              l10n.childrenColDobAge,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 70,
-                            child: Text(
-                              l10n.childrenColSex,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              l10n.childrenColWilayah,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              l10n.childrenColPrimaryGuardian,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: Text(
-                              l10n.childrenColGrowthVisit,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 170,
-                            child: Text(
-                              l10n.childrenColStatus,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: ListView.builder(
-                        key: const Key('children_expanded_table'),
-                        itemCount: data.items.length,
-                        itemBuilder: (context, index) {
-                          final child = data.items[index];
-                          return ChildTableRow(
-                            child: child,
-                            onTap: () => context.push('/children/${child.id}'),
-                          );
-                        },
-                      ),
-                    ),
-                    ChildrenPaginationControls(
-                      currentPage: filter.page,
-                      totalPages: data.totalPages,
-                      totalItems: data.total,
-                      pageSize: filter.pageSize,
-                      onPageSelected: filterNotifier.setPage,
-                      onPageSizeChanged: filterNotifier.setPageSize,
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.builder(
+                  itemCount: data.items.length,
+                  itemBuilder: (context, index) {
+                    final child = data.items[index];
+                    return ChildTableRow(
+                      child: child,
+                      onTap: () => context.push('/children/${child.id}'),
+                    );
+                  },
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding),
+                sliver: SliverToBoxAdapter(
+                  child: ChildrenPaginationControls(
+                    currentPage: filter.page,
+                    totalPages: data.totalPages,
+                    totalItems: data.total,
+                    pageSize: filter.pageSize,
+                    onPageSelected: filterNotifier.setPage,
+                    onPageSizeChanged: filterNotifier.setPageSize,
+                  ),
+                ),
+              ),
+            ];
+          },
+        ),
+      ],
     );
   }
 }

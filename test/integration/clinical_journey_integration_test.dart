@@ -437,7 +437,7 @@ void main() {
     expect(find.byType(KmsCard), findsOneWidget);
 
     expect(find.byKey(const Key('kms_download_button')), findsOneWidget);
-    expect(find.byKey(const Key('kms_fullscreen_button')), findsNothing);
+    expect(find.byKey(const Key('kms_fullscreen_button')), findsOneWidget);
     expect(find.byKey(const Key('kms_qr_svg')), findsOneWidget);
 
     // =========================================================================

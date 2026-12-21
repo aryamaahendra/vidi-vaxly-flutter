@@ -294,11 +294,11 @@ void main() {
     expect(find.text('/ 2'), findsOneWidget);
     expect(find.text('Showing 1 of 25 children'), findsOneWidget);
 
-    // Verify filter toggle matches search input height (44px) and pagination controls keep 48px touch targets
+    // Verify filter toggle and pagination controls keep 48px minimum touch targets
     final filterButtonHeight = tester
         .getSize(find.byKey(const Key('children_filter_toggle_button')))
         .height;
-    expect(filterButtonHeight, 44.0);
+    expect(filterButtonHeight, greaterThanOrEqualTo(48.0));
 
     final prevHeight = tester
         .getSize(find.byKey(const Key('children_pagination_prev_button')))

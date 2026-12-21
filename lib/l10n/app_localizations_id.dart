@@ -505,6 +505,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get childCardDoses => 'Dosis';
 
   @override
+  String get childCardSeries => 'Seri';
+
+  @override
   String get childCardWeight => 'Berat';
 
   @override
@@ -546,6 +549,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get wilayahSelectDesaKelurahan => 'Pilih desa atau kelurahan';
+
+  @override
+  String get wilayahLoadingOptions => 'Memuat pilihan…';
+
+  @override
+  String get wilayahEmptyOptions => 'Tidak ada pilihan tersedia';
 
   @override
   String paginationTotalItems(int count) {
@@ -1057,6 +1066,17 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get childrenFacilityLoadError => 'Gagal memuat fasilitas';
+
+  @override
+  String get childrenFacilityEmpty => 'Tidak ada fasilitas ditugaskan';
+
+  @override
+  String childrenFacilitySelectedFallback(String id) {
+    return 'Fasilitas terpilih ($id)';
+  }
+
+  @override
   String get childDetailTitle => 'Detail Klinis Anak';
 
   @override
@@ -1092,6 +1112,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get childDetailSpecialCare => 'Perawatan Khusus / Disabilitas';
+
+  @override
+  String get childDetailFacilitiesLoading =>
+      'Memuat fasilitas yang ditugaskan…';
+
+  @override
+  String get childDetailFacilitiesError =>
+      'Tidak dapat memverifikasi fasilitas yang ditugaskan. Silakan coba lagi.';
 
   @override
   String get childDemoDateOfBirth => 'Tanggal Lahir';
@@ -1137,6 +1165,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get kmsDownloadButton => 'Unduh PNG';
+
+  @override
+  String get kmsFullscreenButton => 'Layar Penuh';
+
+  @override
+  String kmsAdditionalGuardians(int count) {
+    return '+$count lainnya';
+  }
 
   @override
   String get kmsSaving => 'Menyimpan…';
@@ -1456,6 +1492,19 @@ class AppLocalizationsId extends AppLocalizations {
   String childFormOpenExistingFailed(String mrid) {
     return 'Data anak ($mrid) tidak dapat dibuka. Silakan periksa data atau coba lagi.';
   }
+
+  @override
+  String get childFormDiscardTitle => 'Buang Perubahan?';
+
+  @override
+  String get childFormDiscardBody =>
+      'Anda memiliki data pendaftaran yang belum disimpan. Keluar sekarang akan membuangnya.';
+
+  @override
+  String get childFormDiscardConfirm => 'Buang';
+
+  @override
+  String get childFormKeepEditing => 'Lanjutkan Mengisi';
 
   @override
   String get editChildTitle => 'Ubah Detail Anak';

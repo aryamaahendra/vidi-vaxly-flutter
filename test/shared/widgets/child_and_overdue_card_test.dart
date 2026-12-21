@@ -83,7 +83,7 @@ void main() {
         expect(find.text('Sementara · Menunggu Sinkronisasi'), findsOneWidget);
         expect(find.text('Terlambat'), findsOneWidget);
         expect(find.text('Usia & JK'), findsOneWidget);
-        expect(find.text('Dosis'), findsOneWidget);
+        expect(find.text('Seri'), findsOneWidget);
         expect(find.text('Berat'), findsOneWidget);
         expect(find.text('Desa Kabobona · Tanpa wali'), findsOneWidget);
         expect(find.text('Belum ada kunjungan'), findsOneWidget);

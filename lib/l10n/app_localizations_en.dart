@@ -541,6 +541,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get childCardDoses => 'Doses';
 
   @override
+  String get childCardSeries => 'Series';
+
+  @override
   String get childCardWeight => 'Weight';
 
   @override
@@ -582,6 +585,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wilayahSelectDesaKelurahan => 'Select a village or ward';
+
+  @override
+  String get wilayahLoadingOptions => 'Loading options…';
+
+  @override
+  String get wilayahEmptyOptions => 'No options available';
 
   @override
   String paginationTotalItems(int count) {
@@ -1113,6 +1122,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get childrenFacilityLoadError => 'Could not load facilities';
+
+  @override
+  String get childrenFacilityEmpty => 'No facilities assigned';
+
+  @override
+  String childrenFacilitySelectedFallback(String id) {
+    return 'Selected facility ($id)';
+  }
+
+  @override
   String get childDetailTitle => 'Child Clinical Detail';
 
   @override
@@ -1148,6 +1168,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get childDetailSpecialCare => 'Special Care / Disability';
+
+  @override
+  String get childDetailFacilitiesLoading => 'Loading assigned facilities…';
+
+  @override
+  String get childDetailFacilitiesError =>
+      'Could not verify assigned facilities. Please retry.';
 
   @override
   String get childDemoDateOfBirth => 'Date of Birth';
@@ -1193,6 +1220,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kmsDownloadButton => 'Download PNG';
+
+  @override
+  String get kmsFullscreenButton => 'Fullscreen';
+
+  @override
+  String kmsAdditionalGuardians(int count) {
+    return '+$count more';
+  }
 
   @override
   String get kmsSaving => 'Saving…';
@@ -1510,6 +1545,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String childFormOpenExistingFailed(String mrid) {
     return 'The existing child record ($mrid) could not be opened. Please verify the record or try again.';
   }
+
+  @override
+  String get childFormDiscardTitle => 'Discard Changes?';
+
+  @override
+  String get childFormDiscardBody =>
+      'You have unsaved registration details. Leaving now will discard them.';
+
+  @override
+  String get childFormDiscardConfirm => 'Discard';
+
+  @override
+  String get childFormKeepEditing => 'Keep Editing';
 
   @override
   String get editChildTitle => 'Edit Child Details';

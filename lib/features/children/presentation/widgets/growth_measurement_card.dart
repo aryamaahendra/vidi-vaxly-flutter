@@ -100,7 +100,17 @@ class GrowthMeasurementCard extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   l10n.growthLoadError,
+                  textAlign: TextAlign.center,
                   style: typography.body.sm.copyWith(color: tokens.crimson),
+                ),
+                const SizedBox(height: 12),
+                FButton(
+                  key: const Key('growth_retry_button'),
+                  variant: .outline,
+                  prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                  onPress: () =>
+                      ref.invalidate(childGrowthHistoryProvider(child.id)),
+                  child: Text(l10n.commonRetry),
                 ),
               ],
             ),
@@ -139,13 +149,14 @@ class _GrowthHistoryRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  formatUtcDate(point.visitDate, l10n: context.l10n),
-                  style: monoStyle.copyWith(fontWeight: FontWeight.w600),
-                ),
+              Text(
+                formatUtcDate(point.visitDate, l10n: context.l10n),
+                style: monoStyle.copyWith(fontWeight: FontWeight.w600),
               ),
               if (daysSincePrev != null)
                 Text(
@@ -217,20 +228,19 @@ class _MetricPart extends StatelessWidget {
       color: tokens.ink,
     );
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      spacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(prefix, style: monoStyle),
         Text(value, style: monoStyle),
-        if (delta.isNotEmpty) ...[
-          const SizedBox(width: 4),
+        if (delta.isNotEmpty)
           Text(
             delta,
             style: monoStyle.copyWith(
               color: isPositive ? tokens.tealDeep : tokens.crimson,
             ),
           ),
-        ],
       ],
     );
   }
