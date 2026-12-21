@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -15,6 +16,9 @@ class AppTextField extends StatefulWidget {
     this.validator,
     this.prefixIcon,
     this.autofillHints,
+    this.focusNode,
+    this.textInputAction,
+    this.onFieldSubmitted,
   });
 
   final TextEditingController controller;
@@ -25,6 +29,9 @@ class AppTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final Widget? prefixIcon;
   final Iterable<String>? autofillHints;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -49,9 +56,12 @@ class _AppTextFieldState extends State<AppTextField> {
       keyboardType: widget.keyboardType,
       validator: widget.validator,
       autofillHints: widget.autofillHints,
+      focusNode: widget.focusNode,
+      textInputAction: widget.textInputAction,
+      onSubmit: widget.onFieldSubmitted,
       prefixBuilder: widget.prefixIcon != null
           ? (context, style, states) => Padding(
-              padding: const EdgeInsets.only(left: 12),
+              padding: const EdgeInsetsDirectional.only(start: 12),
               child: IconTheme(
                 data: style.iconStyle.resolve(states),
                 child: widget.prefixIcon!,

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -10,6 +11,7 @@ import '../../../core/l10n/l10n_extensions.dart';
 import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_alert_banner.dart';
+import '../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../shared/widgets/app_surface_card.dart';
 import '../../../shared/widgets/content_constraint.dart';
 import '../../../shared/widgets/language_switcher.dart';
@@ -27,93 +29,80 @@ class LoginPage extends ConsumerStatefulWidget {
 
 class _LoginPageState extends ConsumerState<LoginPage> {
   bool _submitted = false;
+  bool _isSubmitting = false;
   final _formKey = GlobalKey<FormState>();
+  final _errorBannerKey = GlobalKey();
+  final _scrollController = ScrollController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
+  void _revealErrorBanner() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final bannerContext = _errorBannerKey.currentContext;
+      if (bannerContext != null) {
+        Scrollable.ensureVisible(
+          bannerContext,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          alignment: 0.1,
+        );
+      }
+    });
+  }
+
   Future<void> _handleLogin() async {
+    if (_isSubmitting || ref.read(authNotifierProvider).isLoading) return;
     _submitted = true;
     FocusScope.of(context).unfocus();
 
-    if (_formKey.currentState?.validate() ?? false) {
-      final notifier = ref.read(authNotifierProvider.notifier);
-      final success = await notifier.login(
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    _isSubmitting = true;
+    final notifier = ref.read(authNotifierProvider.notifier);
+    final bool success;
+    try {
+      success = await notifier.login(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      if (!mounted || success) return;
-
-      final pending = notifier.pendingConflict;
-      if (pending == null) return;
-
-      final count = pending.conflict.pendingCount;
-      await showFDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext, style, animation) => PopScope(
-          canPop: false,
-          child: FDialog(
-            animation: animation,
-            builder: (dialogBodyContext, style) => Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    dialogBodyContext.l10n.loginCrossUserTitle,
-                    style: dialogBodyContext.theme.typography.body.lg,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    dialogBodyContext.l10n.loginCrossUserMessage(
-                      count,
-                      pending.user.email,
-                    ),
-                    style: dialogBodyContext.theme.typography.body.sm,
-                  ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FButton(
-                        variant: .outline,
-                        onPress: () async {
-                          Navigator.of(dialogContext).pop();
-                          await notifier.cancelCrossUserLogin();
-                        },
-                        child: Text(dialogBodyContext.l10n.commonCancel),
-                      ),
-                      FButton(
-                        variant: .destructive,
-                        onPress: () async {
-                          Navigator.of(dialogContext).pop();
-                          await notifier.confirmDiscardAndLogin();
-                        },
-                        child: Text(
-                          dialogBodyContext.l10n.loginCrossUserDiscardContinue(
-                            count,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
+    } finally {
+      _isSubmitting = false;
     }
+    if (!mounted || success) return;
+
+    final pending = notifier.pendingConflict;
+    if (pending == null) return;
+
+    final count = pending.conflict.pendingCount;
+    await showFDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext, style, animation) => _CrossUserConflictDialog(
+        animation: animation,
+        pendingCount: count,
+        email: pending.user.email,
+        onCancel: () async {
+          await notifier.cancelCrossUserLogin();
+        },
+        onConfirmDiscard: () async {
+          await notifier.confirmDiscardAndLogin();
+        },
+      ),
+    );
   }
 
   @override
@@ -125,6 +114,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         if (mounted) _formKey.currentState?.validate();
       });
     });
+    // Scroll newly surfaced sign-in errors into view for users at the password field.
+    ref.listen<AsyncValue<void>>(authNotifierProvider, (prev, next) {
+      if (next.hasError && prev?.error != next.error) {
+        _revealErrorBanner();
+      }
+    });
     final loginState = ref.watch(authNotifierProvider);
     final isWide = context.isExpandedUp;
 
@@ -134,8 +129,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     final formContent = _LoginFormSection(
       formKey: _formKey,
+      errorBannerKey: _errorBannerKey,
       emailController: _emailController,
       passwordController: _passwordController,
+      emailFocusNode: _emailFocusNode,
+      passwordFocusNode: _passwordFocusNode,
       isLoading: loginState.isLoading,
       errorMessage: errorMessage,
       onSubmit: _handleLogin,
@@ -146,6 +144,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
+            controller: _scrollController,
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: ContentConstraint(
               maxWidth: isWide ? 920 : 440,
@@ -155,7 +154,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 children: [
                   Align(
                     alignment: isWide
-                        ? Alignment.centerRight
+                        ? AlignmentDirectional.centerEnd
                         : Alignment.center,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 360),
@@ -333,16 +332,22 @@ class _EditorialFormCard extends StatelessWidget {
 class _LoginFormSection extends StatelessWidget {
   const _LoginFormSection({
     required this.formKey,
+    required this.errorBannerKey,
     required this.emailController,
     required this.passwordController,
+    required this.emailFocusNode,
+    required this.passwordFocusNode,
     required this.isLoading,
     required this.errorMessage,
     required this.onSubmit,
   });
 
   final GlobalKey<FormState> formKey;
+  final GlobalKey errorBannerKey;
   final TextEditingController emailController;
   final TextEditingController passwordController;
+  final FocusNode emailFocusNode;
+  final FocusNode passwordFocusNode;
   final bool isLoading;
   final String? errorMessage;
   final VoidCallback onSubmit;
@@ -360,14 +365,21 @@ class _LoginFormSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (errorMessage != null) ...[
-            AppAlertBanner(message: errorMessage!, tone: AppAlertTone.danger),
+            AppAlertBanner(
+              key: errorBannerKey,
+              message: errorMessage!,
+              tone: AppAlertTone.danger,
+            ),
             const SizedBox(height: 16),
           ],
           AppTextField(
             controller: emailController,
+            focusNode: emailFocusNode,
             label: l10n.loginEmailLabel,
             hint: 'kader@puskesmas.go.id',
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted: (_) => passwordFocusNode.requestFocus(),
             prefixIcon: const Icon(FLucideIcons.mail, size: 20),
             autofillHints: const [AutofillHints.email],
             validator: (value) => Validators.validateEmail(value, l10n: l10n),
@@ -375,9 +387,12 @@ class _LoginFormSection extends StatelessWidget {
           const SizedBox(height: 14),
           AppTextField(
             controller: passwordController,
+            focusNode: passwordFocusNode,
             label: l10n.loginPasswordLabel,
             hint: '••••••••',
             obscureText: true,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => onSubmit(),
             prefixIcon: const Icon(FLucideIcons.lock, size: 20),
             autofillHints: const [AutofillHints.password],
             validator: (value) =>
@@ -447,6 +462,83 @@ class _DossierMetaItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CrossUserConflictDialog extends StatefulWidget {
+  const _CrossUserConflictDialog({
+    required this.animation,
+    required this.pendingCount,
+    required this.email,
+    required this.onCancel,
+    required this.onConfirmDiscard,
+  });
+
+  final Animation<double> animation;
+  final int pendingCount;
+  final String email;
+  final Future<void> Function() onCancel;
+  final Future<void> Function() onConfirmDiscard;
+
+  @override
+  State<_CrossUserConflictDialog> createState() =>
+      _CrossUserConflictDialogState();
+}
+
+class _CrossUserConflictDialogState extends State<_CrossUserConflictDialog> {
+  bool _isBusy = false;
+  String? _errorMessage;
+
+  Future<void> _handleCancel() async {
+    if (_isBusy) return;
+    setState(() {
+      _isBusy = true;
+      _errorMessage = null;
+    });
+    try {
+      await widget.onCancel();
+    } finally {
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
+  Future<void> _handleConfirm() async {
+    if (_isBusy) return;
+    setState(() {
+      _isBusy = true;
+      _errorMessage = null;
+    });
+    try {
+      await widget.onConfirmDiscard();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isBusy = false;
+        _errorMessage = context.l10n.outboxCleanupFailed;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppConfirmDialog(
+      animation: widget.animation,
+      title: l10n.loginCrossUserTitle,
+      message: l10n.loginCrossUserMessage(widget.pendingCount, widget.email),
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.loginCrossUserDiscardContinue(widget.pendingCount),
+      isDestructive: true,
+      isBusy: _isBusy,
+      errorMessage: _errorMessage,
+      onCancel: _handleCancel,
+      onConfirm: _handleConfirm,
     );
   }
 }
