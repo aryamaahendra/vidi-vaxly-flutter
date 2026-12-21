@@ -245,9 +245,12 @@ class _FloatingDockItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final label = destination.localizedLabel(context.l10n);
+    final semanticsLabel = badgeCount > 0 ? '$label ($badgeCount)' : label;
 
     return Semantics(
-      label: destination.localizedLabel(context.l10n),
+      label: semanticsLabel,
       button: true,
       selected: selected,
       child: FTappable(
@@ -256,7 +259,9 @@ class _FloatingDockItem extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Center(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
+              duration: disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 160),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: selected ? colors.foreground : null,
@@ -294,14 +299,14 @@ class _DestinationIcon extends StatelessWidget {
 
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final badgeLabel = badgeCount > 99 ? '99' : '$badgeCount';
+    final badgeLabel = badgeCount > 99 ? '99+' : '$badgeCount';
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Icon(icon, color: color),
-        Positioned(
-          right: -8,
+        PositionedDirectional(
+          end: -8,
           bottom: -5,
           child: FBadge(
             variant: .destructive,

@@ -74,11 +74,11 @@ class OverdueCard extends StatelessWidget {
                       children: [
                         Text(
                           child.name,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTheme.displayTextStyle(
                             context,
-                            fontSize: 16,
+                            fontSize: theme.typography.body.md.fontSize,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -206,28 +206,43 @@ class OverdueCard extends StatelessWidget {
 
             // Action buttons row: Record Visit + Child Detail
             const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _CardActionButton(
-                    key: Key('record_visit_${child.id}'),
-                    label: l10n.overdueCardRecordVisit,
-                    leadingIcon: FLucideIcons.stethoscope,
-                    isPrimary: true,
-                    onTap: onRecordVisit,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _CardActionButton(
-                    key: Key('child_detail_${child.id}'),
-                    label: l10n.overdueCardChildDetail,
-                    trailingIcon: FLucideIcons.chevronRight,
-                    isPrimary: false,
-                    onTap: onTap,
-                  ),
-                ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+                final primaryButton = _CardActionButton(
+                  key: Key('record_visit_${child.id}'),
+                  label: l10n.overdueCardRecordVisit,
+                  leadingIcon: FLucideIcons.stethoscope,
+                  isPrimary: true,
+                  onTap: onRecordVisit,
+                );
+                final detailButton = _CardActionButton(
+                  key: Key('child_detail_${child.id}'),
+                  label: l10n.overdueCardChildDetail,
+                  trailingIcon: FLucideIcons.chevronRight,
+                  isPrimary: false,
+                  onTap: onTap,
+                );
+
+                if (constraints.maxWidth < 290 * textScale) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      primaryButton,
+                      const SizedBox(height: 8),
+                      detailButton,
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: primaryButton),
+                    const SizedBox(width: 10),
+                    Expanded(child: detailButton),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -280,11 +295,11 @@ class _GuardianRow extends StatelessWidget {
               key: copyButtonKey,
               onPress: () => onCopyPhone(phone),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 28),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 4,
+                    horizontal: 8,
+                    vertical: 6,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -293,12 +308,18 @@ class _GuardianRow extends StatelessWidget {
                         phone,
                         style: AppTheme.monoTextStyle(
                           context,
-                          fontSize: 11,
+                          fontSize: theme.typography.body.xs.fontSize,
                           color: tokens.ink,
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Icon(FLucideIcons.copy, size: 12, color: tokens.ink),
+                      const SizedBox(width: 6),
+                      ExcludeSemantics(
+                        child: Icon(
+                          FLucideIcons.copy,
+                          size: 16,
+                          color: tokens.ink,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -341,7 +362,7 @@ class _CardActionButton extends StatelessWidget {
       child: FTappable(
         onPress: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: bg,

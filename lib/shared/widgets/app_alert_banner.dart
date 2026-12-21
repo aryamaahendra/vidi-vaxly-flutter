@@ -15,6 +15,7 @@ class AppAlertBanner extends StatelessWidget {
     this.title,
     this.icon,
     this.action,
+    this.liveRegion,
   });
 
   final String message;
@@ -22,6 +23,10 @@ class AppAlertBanner extends StatelessWidget {
   final String? title;
   final IconData? icon;
   final Widget? action;
+
+  /// When null, defaults to `true` for [AppAlertTone.danger] so new errors
+  /// are announced automatically by screen readers.
+  final bool? liveRegion;
 
   @override
   Widget build(BuildContext context) {
@@ -37,55 +42,62 @@ class AppAlertBanner extends StatelessWidget {
         icon ??
         (isWarning ? FLucideIcons.alertTriangle : FLucideIcons.alertCircle);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: border, width: tokens.borderWidth),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(tokens.innerRadius),
-              border: Border.all(color: tokens.borderColor, width: 1.25),
+    final isLive = liveRegion ?? !isWarning;
+
+    return Semantics(
+      liveRegion: isLive,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          border: Border.all(color: border, width: tokens.borderWidth),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(tokens.innerRadius),
+                  border: Border.all(color: tokens.borderColor, width: 1.25),
+                ),
+                child: Icon(effectiveIcon, size: 18, color: fg),
+              ),
             ),
-            child: Icon(effectiveIcon, size: 18, color: fg),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (title != null && title!.isNotEmpty) ...[
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (title != null && title!.isNotEmpty) ...[
+                    Text(
+                      title!,
+                      style: typography.body.xs.copyWith(
+                        color: fg,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
                   Text(
-                    title!,
-                    style: typography.body.xs.copyWith(
+                    message,
+                    style: typography.body.xs2.copyWith(
                       color: fg,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
+                      height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  if (action != null) ...[const SizedBox(height: 8), action!],
                 ],
-                Text(
-                  message,
-                  style: typography.body.xs2.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w500,
-                    height: 1.35,
-                  ),
-                ),
-                if (action != null) ...[const SizedBox(height: 8), action!],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -116,7 +116,7 @@ void main() {
         expect(find.textContaining('Desa Kabobona'), findsOneWidget);
         expect(find.text('Jl. Kenanga No. 1'), findsOneWidget);
         expect(find.text('6 Nov 2026'), findsOneWidget);
-        expect(find.text('08:00 - 11:00'), findsOneWidget);
+        expect(find.text('08:00 – 11:00'), findsOneWidget);
         expect(find.text('Staff: Bidan Siti'), findsOneWidget);
         expect(find.text('Morning session notes'), findsOneWidget);
 

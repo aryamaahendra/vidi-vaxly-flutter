@@ -296,7 +296,7 @@ void main() {
       expect(find.text('Staff Scheduling Conflict Detected'), findsOneWidget);
       expect(
         find.text(
-          'Bidan Siti is also assigned to Posyandu Anggrek (09:00 - 11:00)',
+          'Bidan Siti is also assigned to Posyandu Anggrek (09:00 – 11:00)',
         ),
         findsOneWidget,
       );
@@ -332,7 +332,7 @@ void main() {
         expect(find.text('Konflik Jadwal Staf Terdeteksi'), findsOneWidget);
         expect(
           find.text(
-            'Bidan Siti juga ditugaskan di Posyandu Anggrek (09:00 - 11:00)',
+            'Bidan Siti juga ditugaskan di Posyandu Anggrek (09:00 – 11:00)',
           ),
           findsOneWidget,
         );

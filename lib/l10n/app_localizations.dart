@@ -209,8 +209,20 @@ abstract class AppLocalizations {
   /// No description provided for @splashVerifyingSession.
   ///
   /// In en, this message translates to:
-  /// **'Verifying clinical session...'**
+  /// **'Verifying clinical session…'**
   String get splashVerifyingSession;
+
+  /// No description provided for @outboxCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify unsynced records. Try again before signing out.'**
+  String get outboxCheckFailed;
+
+  /// No description provided for @outboxCleanupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear local data. Try again.'**
+  String get outboxCleanupFailed;
 
   /// No description provided for @outboxUnsyncedTitle.
   ///
@@ -1319,8 +1331,44 @@ abstract class AppLocalizations {
   /// No description provided for @connectivitySyncing.
   ///
   /// In en, this message translates to:
-  /// **'Syncing...'**
+  /// **'Syncing…'**
   String get connectivitySyncing;
+
+  /// No description provided for @connectivitySyncPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync paused — sign in again to continue.'**
+  String get connectivitySyncPaused;
+
+  /// No description provided for @connectivitySyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed. Please try again.'**
+  String get connectivitySyncFailed;
+
+  /// No description provided for @connectivitySyncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
+  String connectivitySyncPending(int count);
+
+  /// No description provided for @connectivitySyncConflictsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 conflict requires review} other{{count} conflicts require review}}'**
+  String connectivitySyncConflictsFound(int count);
+
+  /// No description provided for @connectivitySyncUnavailableOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Go online to sync your changes.'**
+  String get connectivitySyncUnavailableOffline;
+
+  /// No description provided for @connectivitySyncComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync complete.'**
+  String get connectivitySyncComplete;
 
   /// No description provided for @connectivitySyncNow.
   ///

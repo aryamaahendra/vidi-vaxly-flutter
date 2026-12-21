@@ -55,7 +55,7 @@ void main() {
         status: PosyanduScheduleStatus.today,
       );
       expect(item.formattedDate, '15 Jun 2026');
-      expect(item.formattedTime, '08:00 - 11:00');
+      expect(item.formattedTime, '08:00 – 11:00');
       expect(item.assignedStaffNames, 'Unassigned');
     });
 
@@ -403,7 +403,7 @@ void main() {
       expect(detail.wilayahName, 'RW 01 Melati');
       expect(detail.formattedDate, '6 Nov 2026');
       expect(detail.scheduledDate.isUtc, isTrue);
-      expect(detail.formattedTime, '08:00 - 11:30');
+      expect(detail.formattedTime, '08:00 – 11:30');
       expect(detail.status, PosyanduScheduleStatus.today);
       expect(detail.notes, 'Please bring cold box temperature log.');
       expect(detail.hasStaffConflicts, isTrue);

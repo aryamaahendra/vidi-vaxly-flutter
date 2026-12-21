@@ -340,7 +340,7 @@ void main() {
               await tester.tap(
                 find.descendant(
                   of: find.byKey(const Key('compact_floating_dock')),
-                  matching: find.bySemanticsLabel('Overdue'),
+                  matching: find.bySemanticsLabel(RegExp(r'^Overdue')),
                 ),
               );
             } else {

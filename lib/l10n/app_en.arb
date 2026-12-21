@@ -29,7 +29,9 @@
   "cannotRecordVisitNoFacilities": "Cannot record visit: staff account has 0 assigned facilities.",
 
   "splashConnectionFailed": "Connection Failed",
-  "splashVerifyingSession": "Verifying clinical session...",
+  "splashVerifyingSession": "Verifying clinical session…",
+  "outboxCheckFailed": "Could not verify unsynced records. Try again before signing out.",
+  "outboxCleanupFailed": "Could not clear local data. Try again.",
   "outboxUnsyncedTitle": "Unsynced Records",
   "outboxSplashDiscardPrompt": "{count, plural, =1{You have 1 unsynced record in the Sync Outbox. Signing out now will permanently discard it.} other{You have {count} unsynced records in the Sync Outbox. Signing out now will permanently discard them.}}",
   "@outboxSplashDiscardPrompt": {
@@ -388,7 +390,23 @@
   "connectivityLastSynced": "Last synced ",
   "connectivityAllChangesSynced": "All changes synced",
   "connectivityChangesSavedLocally": "Changes saved locally",
-  "connectivitySyncing": "Syncing...",
+  "connectivitySyncing": "Syncing…",
+  "connectivitySyncPaused": "Sync paused — sign in again to continue.",
+  "connectivitySyncFailed": "Sync failed. Please try again.",
+  "connectivitySyncPending": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@connectivitySyncPending": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "connectivitySyncConflictsFound": "{count, plural, =1{1 conflict requires review} other{{count} conflicts require review}}",
+  "@connectivitySyncConflictsFound": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "connectivitySyncUnavailableOffline": "You're offline. Go online to sync your changes.",
+  "connectivitySyncComplete": "Sync complete.",
   "connectivitySyncNow": "Sync Now",
   "connectivitySyncQueue": "Sync & Conflicts",
   "connectivitySyncQueueWithConflicts": "{count, plural, =1{Sync & Conflicts (1 conflict)} other{Sync & Conflicts ({count} conflicts)}}",

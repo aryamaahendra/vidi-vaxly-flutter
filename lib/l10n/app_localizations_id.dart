@@ -73,7 +73,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get splashConnectionFailed => 'Koneksi Gagal';
 
   @override
-  String get splashVerifyingSession => 'Memverifikasi sesi klinis...';
+  String get splashVerifyingSession => 'Memverifikasi sesi klinis…';
+
+  @override
+  String get outboxCheckFailed =>
+      'Tidak dapat memverifikasi catatan yang belum tersinkronisasi. Coba lagi sebelum keluar.';
+
+  @override
+  String get outboxCleanupFailed =>
+      'Tidak dapat menghapus data lokal. Coba lagi.';
 
   @override
   String get outboxUnsyncedTitle => 'Catatan Belum Tersinkronisasi';
@@ -702,7 +710,43 @@ class AppLocalizationsId extends AppLocalizations {
       'Perubahan disimpan secara lokal';
 
   @override
-  String get connectivitySyncing => 'Menyinkronkan...';
+  String get connectivitySyncing => 'Menyinkronkan…';
+
+  @override
+  String get connectivitySyncPaused =>
+      'Sinkronisasi dijeda — masuk kembali untuk melanjutkan.';
+
+  @override
+  String get connectivitySyncFailed => 'Sinkronisasi gagal. Silakan coba lagi.';
+
+  @override
+  String connectivitySyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perubahan menunggu sinkronisasi',
+      one: '1 perubahan menunggu sinkronisasi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connectivitySyncConflictsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count konflik perlu ditinjau',
+      one: '1 konflik perlu ditinjau',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectivitySyncUnavailableOffline =>
+      'Anda sedang luring. Kembali daring untuk menyinkronkan perubahan.';
+
+  @override
+  String get connectivitySyncComplete => 'Sinkronisasi selesai.';
 
   @override
   String get connectivitySyncNow => 'Sinkronkan Sekarang';

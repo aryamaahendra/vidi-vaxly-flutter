@@ -65,7 +65,7 @@ void main() {
     });
 
     test('formatSessionTime formats range or single start time', () {
-      expect(formatSessionTime('08:00', '11:30'), '08:00 - 11:30');
+      expect(formatSessionTime('08:00', '11:30'), '08:00 – 11:30');
       expect(formatSessionTime('08:00', null), '08:00');
       expect(formatSessionTime('08:00', ''), '08:00');
     });

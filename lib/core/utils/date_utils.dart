@@ -40,10 +40,10 @@ String formatUtcDate(DateTime date, {AppLocalizations? l10n}) {
   return '${utc.day} ${months[utc.month - 1]} ${utc.year}';
 }
 
-/// Formats a session time range (e.g. "08:00 - 11:30" or "08:00").
+/// Formats a session time range (e.g. "08:00 – 11:30" or "08:00").
 String formatSessionTime(String startTime, String? endTime) {
   if (endTime != null && endTime.isNotEmpty) {
-    return '$startTime - $endTime';
+    return '$startTime – $endTime';
   }
   return startTime;
 }

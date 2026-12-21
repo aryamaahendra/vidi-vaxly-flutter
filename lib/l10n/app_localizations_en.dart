@@ -73,7 +73,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashConnectionFailed => 'Connection Failed';
 
   @override
-  String get splashVerifyingSession => 'Verifying clinical session...';
+  String get splashVerifyingSession => 'Verifying clinical session…';
+
+  @override
+  String get outboxCheckFailed =>
+      'Could not verify unsynced records. Try again before signing out.';
+
+  @override
+  String get outboxCleanupFailed => 'Could not clear local data. Try again.';
 
   @override
   String get outboxUnsyncedTitle => 'Unsynced Records';
@@ -744,7 +751,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectivityChangesSavedLocally => 'Changes saved locally';
 
   @override
-  String get connectivitySyncing => 'Syncing...';
+  String get connectivitySyncing => 'Syncing…';
+
+  @override
+  String get connectivitySyncPaused =>
+      'Sync paused — sign in again to continue.';
+
+  @override
+  String get connectivitySyncFailed => 'Sync failed. Please try again.';
+
+  @override
+  String connectivitySyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to sync',
+      one: '1 change waiting to sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String connectivitySyncConflictsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conflicts require review',
+      one: '1 conflict requires review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectivitySyncUnavailableOffline =>
+      'You\'re offline. Go online to sync your changes.';
+
+  @override
+  String get connectivitySyncComplete => 'Sync complete.';
 
   @override
   String get connectivitySyncNow => 'Sync Now';
