@@ -7,9 +7,11 @@ import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/sync/offline_read_helper.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_state.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
 /// Dashboard card displaying connectivity mode, sync freshness, and offline/sync controls.
@@ -41,70 +43,17 @@ class HomeConnectivityCard extends ConsumerWidget {
       if (!data.isManualOffline) {
         final confirmed = await showFDialog<bool>(
           context: context,
-          builder: (ctx, style, animation) => FDialog(
-            style: style,
+          builder: (ctx, style, animation) => AppConfirmDialog(
             animation: animation,
-            builder: (ctx, dialogStyle) => Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    ctx.l10n.connectivitySwitchOfflineTitle,
-                    style: dialogStyle.titleTextStyle,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    ctx.l10n.connectivitySwitchOfflineMessage,
-                    style: dialogStyle.bodyTextStyle,
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FButton.raw(
-                          variant: .outline,
-                          onPress: () => Navigator.of(ctx).pop(false),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            child: Text(
-                              ctx.l10n.commonCancel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FButton.raw(
-                          key: const Key('confirm_work_offline_button'),
-                          variant: .destructive,
-                          onPress: () => Navigator.of(ctx).pop(true),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            child: Text(
-                              ctx.l10n.connectivityWorkOffline,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+            canPop: true,
+            title: ctx.l10n.connectivitySwitchOfflineTitle,
+            message: ctx.l10n.connectivitySwitchOfflineMessage,
+            cancelLabel: ctx.l10n.commonCancel,
+            confirmLabel: ctx.l10n.connectivityWorkOffline,
+            confirmKey: const Key('confirm_work_offline_button'),
+            isDestructive: true,
+            onCancel: () => Navigator.of(ctx).pop(false),
+            onConfirm: () => Navigator.of(ctx).pop(true),
           ),
         );
         if (confirmed != true || !context.mounted) return;
@@ -113,7 +62,71 @@ class HomeConnectivityCard extends ConsumerWidget {
       ref.read(connectivityProvider.notifier).toggleManualOffline();
     }
 
-    void onSyncNow() => ref.read(syncEngineProvider.notifier).syncNow();
+    Future<void> onSyncNow() async {
+      if (data.syncStatus == SyncStatus.pausedAuthRequired) {
+        showFToast(
+          context: context,
+          title: LocalizedText((l10n) => l10n.connectivitySyncPaused),
+          icon: const Icon(FLucideIcons.alertTriangle),
+          variant: FToastVariant.destructive,
+        );
+        return;
+      }
+
+      if (!data.isOnline) {
+        showFToast(
+          context: context,
+          title: LocalizedText(
+            (l10n) => l10n.connectivitySyncUnavailableOffline,
+          ),
+          icon: const Icon(FLucideIcons.wifiOff),
+        );
+        return;
+      }
+
+      await ref.read(syncEngineProvider.notifier).syncNow();
+      if (!context.mounted) return;
+
+      final after = ref.read(syncEngineProvider);
+      if (after.status == SyncStatus.pausedAuthRequired) {
+        showFToast(
+          context: context,
+          title: LocalizedText((l10n) => l10n.connectivitySyncPaused),
+          icon: const Icon(FLucideIcons.alertTriangle),
+          variant: FToastVariant.destructive,
+        );
+      } else if (after.status == SyncStatus.error) {
+        showFToast(
+          context: context,
+          title: LocalizedText((l10n) => l10n.connectivitySyncFailed),
+          icon: const Icon(FLucideIcons.alertCircle),
+          variant: FToastVariant.destructive,
+        );
+      } else if (after.status == SyncStatus.offline) {
+        showFToast(
+          context: context,
+          title: LocalizedText(
+            (l10n) => l10n.connectivitySyncUnavailableOffline,
+          ),
+          icon: const Icon(FLucideIcons.wifiOff),
+        );
+      } else if (after.conflictCount > 0) {
+        showFToast(
+          context: context,
+          title: LocalizedText(
+            (l10n) => l10n.connectivitySyncConflictsFound(after.conflictCount),
+          ),
+          icon: const Icon(FLucideIcons.alertTriangle),
+        );
+      } else {
+        showFToast(
+          context: context,
+          title: LocalizedText((l10n) => l10n.connectivitySyncComplete),
+          icon: const Icon(FLucideIcons.check),
+        );
+      }
+    }
+
     void onOpenSyncQueue() =>
         GoRouter.maybeOf(context)?.push('/sync-conflicts');
 
@@ -187,6 +200,8 @@ class _ConnectivityCardData {
     required this.isOfflineSession,
     required this.servingCached,
     required this.cachedTimestamp,
+    required this.syncStatus,
+    this.syncErrorMessage,
   });
 
   final String label;
@@ -203,6 +218,8 @@ class _ConnectivityCardData {
   final bool isOfflineSession;
   final bool servingCached;
   final String? cachedTimestamp;
+  final SyncStatus syncStatus;
+  final String? syncErrorMessage;
 
   bool get hasSecondaryMeta => isOfflineSession || servingCached;
 
@@ -262,6 +279,8 @@ class _ConnectivityCardData {
       cachedTimestamp: cachedFetchedAt != null
           ? _formatHm(cachedFetchedAt)
           : null,
+      syncStatus: syncState.status,
+      syncErrorMessage: syncState.errorMessage,
     );
   }
 }
@@ -306,11 +325,9 @@ class _StatusHeader extends StatelessWidget {
                     data.label,
                     style: AppTheme.displayTextStyle(
                       context,
-                      fontSize: 15,
+                      fontSize: typography.body.md.fontSize,
                       color: tokens.ink,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                   if (data.pendingCount > 0)
                     _PendingBadge(count: data.pendingCount),
@@ -322,7 +339,10 @@ class _StatusHeader extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text.rich(
                   TextSpan(
-                    style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                    style: typography.body.xs.copyWith(
+                      color: tokens.inkMuted,
+                      height: 1.4,
+                    ),
                     children: [
                       if (data.isOfflineSession)
                         TextSpan(text: context.l10n.connectivityOfflineSession),
@@ -337,14 +357,12 @@ class _StatusHeader extends StatelessWidget {
                           text: ' (${data.cachedTimestamp})',
                           style: AppTheme.monoTextStyle(
                             context,
-                            fontSize: 11,
+                            fontSize: typography.body.xs.fontSize,
                             color: tokens.inkMuted,
                           ),
                         ),
                     ],
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ],
@@ -363,6 +381,7 @@ class _PendingBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final typography = context.theme.typography;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -375,7 +394,7 @@ class _PendingBadge extends StatelessWidget {
         context.l10n.connectivityPendingCount(count),
         style: AppTheme.monoTextStyle(
           context,
-          fontSize: 11,
+          fontSize: typography.body.xs2.fontSize,
           fontWeight: FontWeight.w600,
           color: tokens.warnText,
         ),
@@ -393,39 +412,71 @@ class _SyncSubtitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
+    final baseStyle = typography.body.xs.copyWith(
+      color: tokens.inkMuted,
+      height: 1.4,
+    );
+
+    // Prioritize active failures, paused auth, conflicts, and pending queue
+    // items over last-synced timestamps or the "All changes synced" fallback.
+    if (data.syncStatus == SyncStatus.syncing) {
+      return Text(l10n.connectivitySyncing, style: baseStyle);
+    }
+
+    if (data.syncStatus == SyncStatus.pausedAuthRequired) {
+      return Text(
+        l10n.connectivitySyncPaused,
+        style: baseStyle.copyWith(color: tokens.warnText),
+      );
+    }
+
+    if (data.syncStatus == SyncStatus.error) {
+      return Text(
+        l10n.connectivitySyncFailed,
+        style: baseStyle.copyWith(color: tokens.crimson),
+      );
+    }
+
+    if (data.conflictCount > 0) {
+      return Text(
+        l10n.connectivitySyncConflictsFound(data.conflictCount),
+        style: baseStyle.copyWith(color: tokens.crimson),
+      );
+    }
+
+    if (data.pendingCount > 0) {
+      return Text(
+        l10n.connectivitySyncPending(data.pendingCount),
+        style: baseStyle.copyWith(color: tokens.warnText),
+      );
+    }
+
+    if (!data.isOnline) {
+      return Text(l10n.connectivityChangesSavedLocally, style: baseStyle);
+    }
 
     if (data.syncedTimestamp != null) {
       return Text.rich(
         TextSpan(
-          style: typography.body.xs.copyWith(color: tokens.inkMuted),
+          style: baseStyle,
           children: [
-            TextSpan(text: context.l10n.connectivityLastSynced),
+            TextSpan(text: l10n.connectivityLastSynced),
             TextSpan(
               text: data.syncedTimestamp,
               style: AppTheme.monoTextStyle(
                 context,
-                fontSize: 12,
+                fontSize: typography.body.xs.fontSize,
                 fontWeight: FontWeight.w600,
                 color: tokens.inkMuted,
               ),
             ),
           ],
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
       );
     }
 
-    final fallback = data.isOnline
-        ? context.l10n.connectivityAllChangesSynced
-        : context.l10n.connectivityChangesSavedLocally;
-
-    return Text(
-      fallback,
-      style: typography.body.xs.copyWith(color: tokens.inkMuted),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
+    return Text(l10n.connectivityAllChangesSynced, style: baseStyle);
   }
 }
 
@@ -501,13 +552,12 @@ class _ActionControls extends StatelessWidget {
                   FLucideIcons.listChecks,
                   size: 20,
                   color: tokens.ink,
-                  shadows: [Shadow(color: tokens.ink, blurRadius: 0.5)],
                 ),
               ),
               if (conflictCount > 0)
-                Positioned(
+                PositionedDirectional(
                   top: -5,
-                  right: -5,
+                  end: -5,
                   child: _ConflictBadge(count: conflictCount),
                 ),
             ],
@@ -522,12 +572,28 @@ class _ActionControls extends StatelessWidget {
       children: [
         syncButton,
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: toggleButton),
-            const SizedBox(width: 8),
-            queueButton,
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+            final stackRow = constraints.maxWidth < 210 * textScale;
+            if (stackRow) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  toggleButton,
+                  const SizedBox(height: 8),
+                  queueButton,
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: toggleButton),
+                const SizedBox(width: 8),
+                queueButton,
+              ],
+            );
+          },
         ),
       ],
     );
@@ -542,6 +608,7 @@ class _ConflictBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
+    final typography = context.theme.typography;
     final label = count > 99 ? '99+' : '$count';
 
     return Container(
@@ -558,7 +625,7 @@ class _ConflictBadge extends StatelessWidget {
         label,
         style: AppTheme.monoTextStyle(
           context,
-          fontSize: 10,
+          fontSize: typography.body.xs2.fontSize,
           fontWeight: FontWeight.w700,
           color: tokens.onCoral,
         ),
@@ -602,18 +669,15 @@ class _CardActionButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 18,
-              color: foregroundColor,
-              shadows: [Shadow(color: foregroundColor, blurRadius: 0.5)],
+            ExcludeSemantics(
+              child: Icon(icon, size: 18, color: foregroundColor),
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+                textAlign: TextAlign.center,
                 style: typography.body.sm.copyWith(
                   color: foregroundColor,
                   fontWeight: FontWeight.w600,

@@ -45,34 +45,48 @@ class HomePage extends ConsumerWidget {
       _ => null,
     };
 
+    void onRefresh() {
+      ref.read(dashboardProvider.notifier).refresh();
+      ref.read(dashboardUpcomingSchedulesProvider.notifier).refresh();
+    }
+
     return FScaffold(
       childPad: false,
       child: SafeArea(
-        child: dashboardAsync.when(
-          loading: () => const Center(child: FCircularProgress()),
-          error: (error, _) => DashboardErrorView(
-            error: error,
-            onRetry: () => ref.read(dashboardProvider.notifier).refresh(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            top: 6,
+            bottom: context.floatingDockBottomPadding,
           ),
-          data: (summary) => SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(
-              top: 6,
-              bottom: context.floatingDockBottomPadding,
-            ),
-            child: ContentConstraint(
-              maxWidth: 1200,
-              child: _DashboardContent(
-                summary: summary,
-                user: user,
-                onRefresh: () {
-                  ref.read(dashboardProvider.notifier).refresh();
-                  ref
-                      .read(dashboardUpcomingSchedulesProvider.notifier)
-                      .refresh();
-                },
-                onProfileTap: () => context.go('/profile'),
-              ),
+          child: ContentConstraint(
+            maxWidth: 1200,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 10, 0, 14),
+                  child: HomeUserHeader(
+                    user: user,
+                    onRefresh: onRefresh,
+                    onProfileTap: () => context.go('/profile'),
+                  ),
+                ),
+                // Keep connectivity controls visible even when roster reads fail
+                // so users can leave manual offline mode without a deadlock.
+                const HomeConnectivityCard(),
+                const SizedBox(height: 14),
+                dashboardAsync.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 48),
+                    child: Center(child: FCircularProgress()),
+                  ),
+                  error: (error, _) =>
+                      DashboardErrorView(error: error, onRetry: onRefresh),
+                  data: (summary) =>
+                      _DashboardContent(summary: summary, user: user),
+                ),
+              ],
             ),
           ),
         ),
@@ -83,17 +97,10 @@ class HomePage extends ConsumerWidget {
 
 /// Content layout when dashboard summary has loaded.
 class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({
-    required this.summary,
-    required this.user,
-    required this.onRefresh,
-    required this.onProfileTap,
-  });
+  const _DashboardContent({required this.summary, required this.user});
 
   final DashboardSummary summary;
   final CurrentUser? user;
-  final VoidCallback onRefresh;
-  final VoidCallback onProfileTap;
 
   @override
   Widget build(BuildContext context) {
@@ -107,16 +114,6 @@ class _DashboardContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(0, 10, 0, 14),
-          child: HomeUserHeader(
-            user: user,
-            onRefresh: onRefresh,
-            onProfileTap: onProfileTap,
-          ),
-        ),
-        const HomeConnectivityCard(),
-        const SizedBox(height: 14),
         // 0-facility warning callout
         if (isStaffWithoutFacilities) ...[
           const NoFacilitiesWarningBanner(),
@@ -151,7 +148,6 @@ class _DashboardContent extends StatelessWidget {
     ClinicalStatusColors clinicalColors,
   ) {
     final l10n = context.l10n;
-    final windowSize = context.windowSize;
     final overdueTone = summary.overdueCount > 0;
 
     final cards = [
@@ -186,31 +182,55 @@ class _DashboardContent extends StatelessWidget {
       ),
     ];
 
-    // Responsive arrangement for the 3 KPI cards:
-    // On compact: column of 3 cards
-    // On medium: 2 on row 1, 1 spanning on row 2
-    // On expanded+: row of 3 cards
-    if (windowSize == WindowSize.compact) {
-      return Column(
-        children: [
-          cards[0],
-          const SizedBox(height: 12),
-          cards[1],
-          const SizedBox(height: 12),
-          cards[2],
-        ],
-      );
-    }
+    // Base KPI layout on the actual available content width (after the 256px
+    // sidebar on medium+ windows) and text scale so cards never squeeze to 0px.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+        final width = constraints.maxWidth;
 
-    // medium, expanded, large, extraLarge
-    return Row(
-      children: [
-        Expanded(child: cards[0]),
-        const SizedBox(width: 14),
-        Expanded(child: cards[1]),
-        const SizedBox(width: 14),
-        Expanded(child: cards[2]),
-      ],
+        if (width >= 560 * textScale) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: cards[0]),
+              const SizedBox(width: 14),
+              Expanded(child: cards[1]),
+              const SizedBox(width: 14),
+              Expanded(child: cards[2]),
+            ],
+          );
+        }
+
+        if (width >= 360 * textScale) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: cards[0]),
+                  const SizedBox(width: 12),
+                  Expanded(child: cards[1]),
+                ],
+              ),
+              const SizedBox(height: 12),
+              cards[2],
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            cards[0],
+            const SizedBox(height: 12),
+            cards[1],
+            const SizedBox(height: 12),
+            cards[2],
+          ],
+        );
+      },
     );
   }
 

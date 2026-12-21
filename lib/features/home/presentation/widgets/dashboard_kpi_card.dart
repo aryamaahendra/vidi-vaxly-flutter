@@ -44,15 +44,17 @@ class DashboardKpiCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: effectiveIconColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(tokens.innerRadius),
-              border: Border.all(color: tokens.borderColor, width: 1.25),
+          ExcludeSemantics(
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: effectiveIconColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(tokens.innerRadius),
+                border: Border.all(color: tokens.borderColor, width: 1.25),
+              ),
+              child: Icon(icon, color: effectiveIconColor, size: 22),
             ),
-            child: Icon(icon, color: effectiveIconColor, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -62,7 +64,7 @@ class DashboardKpiCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: typography.body.xs.copyWith(
                     color: tokens.inkMuted,

@@ -7,6 +7,7 @@ import '../../../../shared/models/paginated_children.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_provider.dart';
+import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../../../shared/repositories/children_repository.dart';
@@ -35,6 +36,15 @@ class DashboardNotifier extends AsyncNotifier<DashboardSummary> {
 
     // Auto-refresh when clinical events (vaccinations, registrations, etc.) occur
     ref.watch(clinicalEpochProvider);
+    // Re-fetch automatically when returning online after a manual-offline cache miss.
+    ref.listen<bool>(
+      connectivityProvider.select((c) => c.isEffectivelyOnline),
+      (prev, isOnline) {
+        if (isOnline && prev == false && state.hasError) {
+          ref.invalidateSelf();
+        }
+      },
+    );
     final childrenRepo = ref.watch(childrenRepositoryProvider);
     final overdueRepo = ref.watch(overdueRepositoryProvider);
 
@@ -100,6 +110,15 @@ class DashboardUpcomingSchedulesNotifier
 
     // Auto-refresh when clinical mutations occur
     ref.watch(clinicalEpochProvider);
+    // Re-fetch automatically when returning online after a manual-offline cache miss.
+    ref.listen<bool>(
+      connectivityProvider.select((c) => c.isEffectivelyOnline),
+      (prev, isOnline) {
+        if (isOnline && prev == false && state.hasError) {
+          ref.invalidateSelf();
+        }
+      },
+    );
 
     final userRole = session.user.role;
     final mySchedules = userRole == UserRole.staff;

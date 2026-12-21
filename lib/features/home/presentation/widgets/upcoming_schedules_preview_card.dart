@@ -201,99 +201,121 @@ class _UpcomingScheduleCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        schedule.facilityName,
-                        style: AppTheme.displayTextStyle(context, fontSize: 15),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+                final stackBadge = constraints.maxWidth < 300 * textScale;
+                final headerDetails = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      schedule.facilityName,
+                      style: AppTheme.displayTextStyle(
+                        context,
+                        fontSize: typography.body.md.fontSize,
                       ),
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ExcludeSemantics(
+                              child: Icon(
                                 FLucideIcons.calendar,
-                                size: 13,
+                                size: 16,
                                 color: tokens.inkMuted,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                formatUtcDate(
-                                  schedule.scheduledDate,
-                                  l10n: context.l10n,
-                                ),
-                                style: AppTheme.monoTextStyle(
-                                  context,
-                                  fontSize: 12,
-                                  color: tokens.inkMuted,
-                                ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              formatUtcDate(
+                                schedule.scheduledDate,
+                                l10n: context.l10n,
                               ),
-                            ],
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
+                              style: AppTheme.monoTextStyle(
+                                context,
+                                fontSize: typography.body.xs.fontSize,
+                                color: tokens.inkMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ExcludeSemantics(
+                              child: Icon(
                                 FLucideIcons.clock,
-                                size: 13,
+                                size: 16,
                                 color: tokens.inkMuted,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                schedule.formattedTime,
-                                style: AppTheme.monoTextStyle(
-                                  context,
-                                  fontSize: 12,
-                                  color: tokens.inkMuted,
-                                ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              schedule.formattedTime,
+                              style: AppTheme.monoTextStyle(
+                                context,
+                                fontSize: typography.body.xs.fontSize,
+                                color: tokens.inkMuted,
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                StatusBadge.fromStatus(schedule.status.toWire(), compact: true),
-              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+                final badge = StatusBadge.fromStatus(
+                  schedule.status.toWire(),
+                  compact: true,
+                );
+
+                if (stackBadge) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [headerDetails, const SizedBox(height: 8), badge],
+                  );
+                }
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: headerDetails),
+                    const SizedBox(width: 12),
+                    badge,
+                  ],
+                );
+              },
             ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.homeScheduleEligibleAndDoses(
-                      eligibleCount,
-                      dosesCount,
-                    ),
-                    style: typography.body.xs2.copyWith(
-                      color: tokens.tealDeep,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                Text(
+                  context.l10n.homeScheduleEligibleAndDoses(
+                    eligibleCount,
+                    dosesCount,
+                  ),
+                  style: typography.body.xs2.copyWith(
+                    color: tokens.tealDeep,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(width: 8),
                 Text(
                   '$servedCount/$eligibleCount ($pct%)',
                   style: AppTheme.monoTextStyle(
                     context,
-                    fontSize: 11,
+                    fontSize: typography.body.xs2.fontSize,
                     fontWeight: FontWeight.w600,
                     color: tokens.ink,
                   ),

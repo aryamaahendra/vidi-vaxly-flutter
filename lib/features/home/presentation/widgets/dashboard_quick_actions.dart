@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
-import '../../../../core/utils/breakpoints.dart';
 
 /// Prominent quick-action controls for Field Officers:
 /// - Scan KMS Card -> navigates to `/scan` (omitted when already in Soft Care Hero CTA)
@@ -18,7 +17,6 @@ class DashboardQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isCompact = context.isCompact;
     final tokens = context.visualTokens;
 
     final scanButton = FButton.raw(
@@ -41,21 +39,25 @@ class DashboardQuickActions extends StatelessWidget {
         ]),
       ),
       onPress: () => context.go('/scan'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(FLucideIcons.qrCode, size: 20),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                l10n.homeQuickActionScan,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const ExcludeSemantics(
+                child: Icon(FLucideIcons.qrCode, size: 20),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.homeQuickActionScan,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -65,21 +67,25 @@ class DashboardQuickActions extends StatelessWidget {
       variant: .outline,
       size: .lg,
       onPress: () => context.push('/children/new'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(FLucideIcons.userPlus, size: 18),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                l10n.homeQuickActionRegisterChild,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const ExcludeSemantics(
+                child: Icon(FLucideIcons.userPlus, size: 18),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.homeQuickActionRegisterChild,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -89,47 +95,60 @@ class DashboardQuickActions extends StatelessWidget {
       variant: .outline,
       size: .lg,
       onPress: () => context.push('/schedules'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(FLucideIcons.calendar, size: 18),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                l10n.schedulesTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const ExcludeSemantics(
+                child: Icon(FLucideIcons.calendar, size: 18),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(l10n.schedulesTitle, textAlign: TextAlign.center),
+              ),
+            ],
+          ),
         ),
       ),
     );
 
-    if (isCompact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (includeScanAction) ...[scanButton, const SizedBox(height: 10)],
-          registerButton,
-          const SizedBox(height: 10),
-          schedulesButton,
-        ],
-      );
-    }
+    // Base quick-action arrangement on available content width (after sidebar)
+    // and text scale so labels never truncate or overflow on 600–700px windows.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+        final useRow = constraints.maxWidth >= 520 * textScale;
 
-    return Row(
-      children: [
-        if (includeScanAction) ...[
-          Expanded(child: scanButton),
-          const SizedBox(width: 12),
-        ],
-        Expanded(child: registerButton),
-        const SizedBox(width: 12),
-        Expanded(child: schedulesButton),
-      ],
+        if (!useRow) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (includeScanAction) ...[
+                scanButton,
+                const SizedBox(height: 10),
+              ],
+              registerButton,
+              const SizedBox(height: 10),
+              schedulesButton,
+            ],
+          );
+        }
+
+        return Row(
+          children: [
+            if (includeScanAction) ...[
+              Expanded(child: scanButton),
+              const SizedBox(width: 12),
+            ],
+            Expanded(child: registerButton),
+            const SizedBox(width: 12),
+            Expanded(child: schedulesButton),
+          ],
+        );
+      },
     );
   }
 }

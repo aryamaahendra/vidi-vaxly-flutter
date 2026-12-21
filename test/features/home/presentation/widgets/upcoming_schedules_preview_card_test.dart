@@ -98,7 +98,7 @@ void main() {
         expect(find.text('Upcoming'), findsOneWidget);
         expect(find.text('6 Nov 2026'), findsOneWidget);
         expect(find.text('10 Nov 2026'), findsOneWidget);
-        expect(find.text('08:00 - 11:00'), findsOneWidget);
+        expect(find.text('08:00 – 11:00'), findsOneWidget);
         expect(find.text('09:00'), findsOneWidget);
         expect(find.text('12 eligible children • 18 doses'), findsOneWidget);
         expect(find.text('5 eligible children • 8 doses'), findsOneWidget);
