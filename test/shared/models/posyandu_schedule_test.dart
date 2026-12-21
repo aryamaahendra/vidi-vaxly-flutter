@@ -30,19 +30,16 @@ void main() {
       expect(PosyanduScheduleStatus.completed.label, 'Completed');
     });
 
-    test(
-      'PosyanduScheduleStatus falls back safely to upcoming on unknown string',
-      () {
-        expect(
-          PosyanduScheduleStatus.fromString('UNKNOWN_FUTURE_STATUS'),
-          PosyanduScheduleStatus.upcoming,
-        );
-        expect(
-          PosyanduScheduleStatus.fromString(''),
-          PosyanduScheduleStatus.upcoming,
-        );
-      },
-    );
+    test('PosyanduScheduleStatus maps unknown strings to unknown instead of upcoming', () {
+      expect(
+        PosyanduScheduleStatus.fromString('UNKNOWN_FUTURE_STATUS'),
+        PosyanduScheduleStatus.unknown,
+      );
+      expect(
+        PosyanduScheduleStatus.fromString(''),
+        PosyanduScheduleStatus.unknown,
+      );
+    });
 
     test('PosyanduScheduleListItem formatting helpers avoid timezone shifts and handle empty staff', () {
       final item = PosyanduScheduleListItem(
@@ -402,7 +399,7 @@ void main() {
       expect(detail.facilityAddress, 'Jl. Kenanga No. 12');
       expect(detail.wilayahName, 'RW 01 Melati');
       expect(detail.formattedDate, '6 Nov 2026');
-      expect(detail.scheduledDate.isUtc, isTrue);
+      expect(detail.scheduledDate?.isUtc, isTrue);
       expect(detail.formattedTime, '08:00 – 11:30');
       expect(detail.status, PosyanduScheduleStatus.today);
       expect(detail.notes, 'Please bring cold box temperature log.');

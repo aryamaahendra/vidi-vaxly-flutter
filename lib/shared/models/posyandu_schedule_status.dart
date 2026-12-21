@@ -2,14 +2,15 @@
 enum PosyanduScheduleStatus {
   upcoming,
   today,
-  completed;
+  completed,
+  unknown;
 
   static PosyanduScheduleStatus fromString(String value) {
     return switch (value.toUpperCase()) {
       'UPCOMING' => PosyanduScheduleStatus.upcoming,
       'TODAY' => PosyanduScheduleStatus.today,
       'COMPLETED' => PosyanduScheduleStatus.completed,
-      _ => PosyanduScheduleStatus.upcoming,
+      _ => PosyanduScheduleStatus.unknown,
     };
   }
 
@@ -18,6 +19,7 @@ enum PosyanduScheduleStatus {
       PosyanduScheduleStatus.upcoming => 'UPCOMING',
       PosyanduScheduleStatus.today => 'TODAY',
       PosyanduScheduleStatus.completed => 'COMPLETED',
+      PosyanduScheduleStatus.unknown => 'UNKNOWN',
     };
   }
 
@@ -26,6 +28,7 @@ enum PosyanduScheduleStatus {
       PosyanduScheduleStatus.upcoming => 'Upcoming',
       PosyanduScheduleStatus.today => 'Today',
       PosyanduScheduleStatus.completed => 'Completed',
+      PosyanduScheduleStatus.unknown => 'Unknown',
     };
   }
 }

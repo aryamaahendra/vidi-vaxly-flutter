@@ -177,6 +177,12 @@ class StatusBadge extends StatelessWidget {
         icon: FLucideIcons.checkCircle2,
         compact: compact,
       ),
+      'unknown' => StatusBadge._localized(
+        labelBuilder: (l10n) => l10n.scheduleStatusUnknown,
+        type: StatusBadgeType.inactive,
+        icon: FLucideIcons.helpCircle,
+        compact: compact,
+      ),
       'pending' => StatusBadge._localized(
         labelBuilder: (l10n) => l10n.eligibleChildStatusPending,
         type: StatusBadgeType.dueSoon,
@@ -279,12 +285,15 @@ class StatusBadge extends StatelessWidget {
           Icon(icon, size: compact ? 12 : 14, color: foreground),
           SizedBox(width: compact ? 4 : 6),
         ],
-        Text(
-          resolvedLabel,
-          style: context.theme.typography.body.xs3.copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.3,
+        Flexible(
+          child: Text(
+            resolvedLabel,
+            softWrap: true,
+            style: context.theme.typography.body.xs3.copyWith(
+              color: foreground,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.3,
+            ),
           ),
         ),
       ],

@@ -232,7 +232,7 @@ class _DuplicateGuardianNikDialogBodyState
                 child: Flexible(
                   child: Text(
                     l10n.syncDuplicateGuardianLinkButton,
-                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),

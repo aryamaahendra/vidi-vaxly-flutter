@@ -43,8 +43,11 @@ class SchedulesPaginationControls extends StatelessWidget {
               color: tokens.inkMuted,
             ),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               Semantics(
                 label: l10n.paginationPreviousPage,
@@ -55,19 +58,16 @@ class SchedulesPaginationControls extends StatelessWidget {
                   child: const Icon(FLucideIcons.chevronLeft),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  l10n.schedulesPaginationPageOf(
-                    currentPage,
-                    totalPages < 1 ? 1 : totalPages,
-                  ),
-                  style: AppTheme.monoTextStyle(
-                    context,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.ink,
-                  ),
+              Text(
+                l10n.schedulesPaginationPageOf(
+                  currentPage,
+                  totalPages < 1 ? 1 : totalPages,
+                ),
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: tokens.ink,
                 ),
               ),
               Semantics(

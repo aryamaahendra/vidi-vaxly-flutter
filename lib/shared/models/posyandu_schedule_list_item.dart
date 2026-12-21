@@ -29,14 +29,14 @@ class PosyanduScheduleListItem {
 
   factory PosyanduScheduleListItem.fromJson(Map<String, dynamic> json) {
     final rawDate = json['scheduledDate'];
-    final parsedDate = rawDate != null
-        ? (rawDate is String
-              ? (DateTime.tryParse(rawDate) ?? DateTime.now())
-              : (rawDate is DateTime ? rawDate : DateTime.now()))
-        : DateTime.now();
-    final scheduledDate = toUtcMidnight(parsedDate);
+    final DateTime? parsedDate = switch (rawDate) {
+      final String s => DateTime.tryParse(s),
+      final DateTime d => d,
+      _ => null,
+    };
+    final scheduledDate = parsedDate != null ? toUtcMidnight(parsedDate) : null;
 
-    final rawStatus = json['status'] as String? ?? 'UPCOMING';
+    final rawStatus = json['status'] as String? ?? '';
 
     final rawStaff = json['staff'] as List<dynamic>? ?? [];
     final staff = rawStaff
@@ -73,7 +73,7 @@ class PosyanduScheduleListItem {
   final String id;
   final String facilityId;
   final String facilityName;
-  final DateTime scheduledDate;
+  final DateTime? scheduledDate;
   final String startTime;
   final String? endTime;
   final PosyanduScheduleStatus status;
@@ -87,10 +87,12 @@ class PosyanduScheduleListItem {
   final int totalSuggestedDoses;
   final List<ScheduleVaccineSummary> vaccineSummary;
 
-  /// Formatted calendar date (e.g. "6 Nov 2026").
-  String get formattedDate => formatUtcDate(scheduledDate);
+  /// Formatted calendar date (e.g. "6 Nov 2026"), or "Date unavailable".
+  String get formattedDate => scheduledDate != null
+      ? formatUtcDate(scheduledDate!)
+      : 'Date unavailable';
 
-  /// Formatted time window (e.g. "08:00 - 11:30").
+  /// Formatted time window (e.g. "08:00 – 11:30").
   String get formattedTime => formatSessionTime(startTime, endTime);
 
   /// Comma-separated assigned staff names or "Unassigned".

@@ -66,6 +66,7 @@ extension PosyanduScheduleStatusL10n on PosyanduScheduleStatus {
     PosyanduScheduleStatus.upcoming => l10n.scheduleStatusUpcoming,
     PosyanduScheduleStatus.today => l10n.scheduleStatusToday,
     PosyanduScheduleStatus.completed => l10n.scheduleStatusCompleted,
+    PosyanduScheduleStatus.unknown => l10n.scheduleStatusUnknown,
   };
 }
 

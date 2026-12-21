@@ -59,12 +59,10 @@ class PosyanduScheduleDetail {
         .toList();
 
     final rawDate = json['scheduledDate'] as String?;
-    final parsedDate = rawDate != null
-        ? (DateTime.tryParse(rawDate) ?? DateTime.now())
-        : DateTime.now();
-    final scheduledDate = toUtcMidnight(parsedDate);
+    final parsedDate = rawDate != null ? DateTime.tryParse(rawDate) : null;
+    final scheduledDate = parsedDate != null ? toUtcMidnight(parsedDate) : null;
 
-    final rawStatus = json['status'] as String? ?? 'UPCOMING';
+    final rawStatus = json['status'] as String? ?? '';
 
     // Derive counts if omitted
     final eligibleCount =
@@ -110,7 +108,7 @@ class PosyanduScheduleDetail {
   final String facilityName;
   final String? facilityCode;
   final String? facilityAddress;
-  final DateTime scheduledDate;
+  final DateTime? scheduledDate;
   final String startTime;
   final String? endTime;
   final PosyanduScheduleStatus status;
@@ -128,10 +126,12 @@ class PosyanduScheduleDetail {
 
   bool get hasStaffConflicts => staffConflicts.isNotEmpty;
 
-  /// Formatted calendar date (e.g. "6 Nov 2026").
-  String get formattedDate => formatUtcDate(scheduledDate);
+  /// Formatted calendar date (e.g. "6 Nov 2026"), or "Date unavailable".
+  String get formattedDate => scheduledDate != null
+      ? formatUtcDate(scheduledDate!)
+      : 'Date unavailable';
 
-  /// Formatted time window (e.g. "08:00 - 11:30").
+  /// Formatted time window (e.g. "08:00 – 11:30").
   String get formattedTime => formatSessionTime(startTime, endTime);
 
   /// Comma-separated assigned staff names or "Unassigned".

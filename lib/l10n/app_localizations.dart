@@ -4247,6 +4247,129 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not copy phone number.'**
   String get scanPhoneCopyFailed;
+
+  /// No description provided for @commonRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get commonRefresh;
+
+  /// No description provided for @schedulesStaffUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get schedulesStaffUnassigned;
+
+  /// No description provided for @schedulesDateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Date unavailable'**
+  String get schedulesDateUnavailable;
+
+  /// No description provided for @scheduleStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get scheduleStatusUnknown;
+
+  /// No description provided for @schedulesPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous Page'**
+  String get schedulesPreviousPage;
+
+  /// No description provided for @syncConflictsOfflineNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Reconnect to retry queued changes.'**
+  String get syncConflictsOfflineNotice;
+
+  /// No description provided for @syncConflictsPausedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused until you sign in again.'**
+  String get syncConflictsPausedNotice;
+
+  /// No description provided for @syncOutboxDiscardChildImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Discarding registration for {childName} will also permanently delete {visitCount, plural, =0{no local visits} =1{1 queued local visit} other{{visitCount} queued local visits}} linked to this child.'**
+  String syncOutboxDiscardChildImpact(String childName, int visitCount);
+
+  /// No description provided for @syncDuplicateDoseSelectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued Visit Immunizations'**
+  String get syncDuplicateDoseSelectTitle;
+
+  /// No description provided for @syncDuplicateDoseAmbiguousWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No exact match was found between the queued doses and the server record. Select the specific dose(s) to remove or override.'**
+  String get syncDuplicateDoseAmbiguousWarning;
+
+  /// No description provided for @syncDuplicateDoseKipiWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 linked KIPI report will also be removed.} other{{count} linked KIPI reports will also be removed.}}'**
+  String syncDuplicateDoseKipiWarning(int count);
+
+  /// No description provided for @syncDuplicateDoseConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm immunization removal'**
+  String get syncDuplicateDoseConfirmTitle;
+
+  /// No description provided for @syncDuplicateDoseConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{kipiCount, plural, =0{Remove {doseCount} selected immunization dose(s) from this queued visit?} other{Remove {doseCount} selected immunization dose(s) and {kipiCount} linked KIPI report(s) from this queued visit?}}'**
+  String syncDuplicateDoseConfirmBody(int doseCount, int kipiCount);
+
+  /// No description provided for @syncVersionConflictNestedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Server only updates top-level fields above. Local nested visit data ({summary}) will still be submitted unless you discard this local edit.'**
+  String syncVersionConflictNestedNotice(String summary);
+
+  /// No description provided for @syncVersionConflictNestedImmunizations.
+  ///
+  /// In en, this message translates to:
+  /// **'{localCount} local vs {serverCount} server immunizations'**
+  String syncVersionConflictNestedImmunizations(
+    int localCount,
+    int serverCount,
+  );
+
+  /// No description provided for @syncVersionConflictNestedGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'growth measurement'**
+  String get syncVersionConflictNestedGrowth;
+
+  /// No description provided for @syncVersionConflictNestedKipi.
+  ///
+  /// In en, this message translates to:
+  /// **'{localCount} local vs {serverCount} server KIPI reports'**
+  String syncVersionConflictNestedKipi(int localCount, int serverCount);
+
+  /// No description provided for @profileSignOutSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing pending changes…'**
+  String get profileSignOutSyncing;
+
+  /// No description provided for @profileSignOutSyncSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending changes synced.'**
+  String get profileSignOutSyncSuccess;
+
+  /// No description provided for @profileSignOutSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync all changes. Resolve pending items or try again.'**
+  String get profileSignOutSyncFailed;
 }
 
 class _AppLocalizationsDelegate

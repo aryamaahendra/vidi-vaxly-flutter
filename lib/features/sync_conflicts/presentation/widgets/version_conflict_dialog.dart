@@ -72,6 +72,35 @@ class _VersionConflictDialogBodyState
   bool _submitting = false;
   String? _errorMessage;
 
+  String? _nestedDataSummary(AppLocalizations l10n) {
+    final parts = <String>[];
+    final localImms = _localPayload['immunizations'];
+    final serverImms = _serverRecord['immunizations'];
+    if (localImms is List || serverImms is List) {
+      parts.add(
+        l10n.syncVersionConflictNestedImmunizations(
+          localImms is List ? localImms.length : 0,
+          serverImms is List ? serverImms.length : 0,
+        ),
+      );
+    }
+    if (_localPayload['growthMeasurement'] is Map ||
+        _serverRecord['growthMeasurement'] is Map) {
+      parts.add(l10n.syncVersionConflictNestedGrowth);
+    }
+    final localKipi = _localPayload['kipiReports'];
+    final serverKipi = _serverRecord['kipiReports'];
+    if (localKipi is List || serverKipi is List) {
+      parts.add(
+        l10n.syncVersionConflictNestedKipi(
+          localKipi is List ? localKipi.length : 0,
+          serverKipi is List ? serverKipi.length : 0,
+        ),
+      );
+    }
+    return parts.isEmpty ? null : parts.join(', ');
+  }
+
   String _displayValue(String key, String value, AppLocalizations l10n) {
     if (value.isEmpty) return '—';
     return key == 'sex' ? localizeGender(value, l10n) : value;
@@ -332,6 +361,14 @@ class _VersionConflictDialogBodyState
                 ),
                 const SizedBox(height: 16),
               ] else ...[
+                if (_nestedDataSummary(l10n) case final summary?) ...[
+                  AppAlertBanner(
+                    key: const Key('version_conflict_nested_notice'),
+                    tone: AppAlertTone.warning,
+                    message: l10n.syncVersionConflictNestedNotice(summary),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

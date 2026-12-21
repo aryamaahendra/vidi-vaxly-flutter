@@ -235,10 +235,12 @@ class _UpcomingScheduleCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              formatUtcDate(
-                                schedule.scheduledDate,
-                                l10n: context.l10n,
-                              ),
+                              schedule.scheduledDate != null
+                                  ? formatUtcDate(
+                                      schedule.scheduledDate!,
+                                      l10n: context.l10n,
+                                    )
+                                  : context.l10n.schedulesDateUnavailable,
                               style: AppTheme.monoTextStyle(
                                 context,
                                 fontSize: typography.body.xs.fontSize,

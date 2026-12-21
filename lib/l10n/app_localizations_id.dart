@@ -2408,4 +2408,106 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get scanPhoneCopyFailed => 'Gagal menyalin nomor telepon.';
+
+  @override
+  String get commonRefresh => 'Muat Ulang';
+
+  @override
+  String get schedulesStaffUnassigned => 'Belum ditugaskan';
+
+  @override
+  String get schedulesDateUnavailable => 'Tanggal tidak tersedia';
+
+  @override
+  String get scheduleStatusUnknown => 'Tidak diketahui';
+
+  @override
+  String get schedulesPreviousPage => 'Halaman Sebelumnya';
+
+  @override
+  String get syncConflictsOfflineNotice =>
+      'Anda sedang offline. Sambungkan kembali untuk mencoba ulang antrean.';
+
+  @override
+  String get syncConflictsPausedNotice =>
+      'Sinkronisasi dijeda sampai Anda masuk kembali.';
+
+  @override
+  String syncOutboxDiscardChildImpact(String childName, int visitCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      visitCount,
+      locale: localeName,
+      other: '$visitCount kunjungan lokal dalam antrean',
+      one: '1 kunjungan lokal dalam antrean',
+      zero: 'tidak ada kunjungan lokal',
+    );
+    return 'Membuang pendaftaran $childName juga akan menghapus permanen $_temp0 yang terhubung ke anak ini.';
+  }
+
+  @override
+  String get syncDuplicateDoseSelectTitle => 'Imunisasi pada Kunjungan Antrean';
+
+  @override
+  String get syncDuplicateDoseAmbiguousWarning =>
+      'Tidak ditemukan kecocokan persis antara dosis antrean dan data server. Pilih dosis tertentu yang akan dihapus atau ditimpa.';
+
+  @override
+  String syncDuplicateDoseKipiWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count laporan KIPI terkait juga akan dihapus.',
+      one: '1 laporan KIPI terkait juga akan dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncDuplicateDoseConfirmTitle =>
+      'Konfirmasi penghapusan imunisasi';
+
+  @override
+  String syncDuplicateDoseConfirmBody(int doseCount, int kipiCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kipiCount,
+      locale: localeName,
+      other:
+          'Hapus $doseCount dosis imunisasi yang dipilih dan $kipiCount laporan KIPI terkait dari kunjungan antrean ini?',
+      zero:
+          'Hapus $doseCount dosis imunisasi yang dipilih dari kunjungan antrean ini?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncVersionConflictNestedNotice(String summary) {
+    return 'Gunakan Server hanya memperbarui kolom utama di atas. Data kunjungan lokal bersarang ($summary) akan tetap dikirim kecuali Anda membuang perubahan lokal ini.';
+  }
+
+  @override
+  String syncVersionConflictNestedImmunizations(
+    int localCount,
+    int serverCount,
+  ) {
+    return '$localCount imunisasi lokal vs $serverCount server';
+  }
+
+  @override
+  String get syncVersionConflictNestedGrowth => 'pengukuran tumbuh kembang';
+
+  @override
+  String syncVersionConflictNestedKipi(int localCount, int serverCount) {
+    return '$localCount laporan KIPI lokal vs $serverCount server';
+  }
+
+  @override
+  String get profileSignOutSyncing => 'Menyinkronkan perubahan tertunda…';
+
+  @override
+  String get profileSignOutSyncSuccess =>
+      'Perubahan tertunda berhasil disinkronkan.';
+
+  @override
+  String get profileSignOutSyncFailed =>
+      'Tidak dapat menyinkronkan semua perubahan. Selesaikan item tertunda atau coba lagi.';
 }

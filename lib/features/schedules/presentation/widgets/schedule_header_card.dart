@@ -5,6 +5,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/models/posyandu_schedule_detail.dart';
+import '../../../../shared/models/schedule_staff.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
@@ -80,10 +81,12 @@ class ScheduleHeaderCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(FLucideIcons.calendar, size: 18, color: tokens.primary),
+                  Icon(FLucideIcons.calendar, size: 18, color: tokens.tealDeep),
                   const SizedBox(width: 8),
                   Text(
-                    formatUtcDate(detail.scheduledDate, l10n: l10n),
+                    detail.scheduledDate != null
+                        ? formatUtcDate(detail.scheduledDate!, l10n: l10n)
+                        : l10n.schedulesDateUnavailable,
                     style: AppTheme.monoTextStyle(
                       context,
                       fontSize: 13,
@@ -96,7 +99,7 @@ class ScheduleHeaderCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(FLucideIcons.clock, size: 18, color: tokens.primary),
+                  Icon(FLucideIcons.clock, size: 18, color: tokens.tealDeep),
                   const SizedBox(width: 8),
                   Text(
                     detail.formattedTime,
@@ -117,11 +120,13 @@ class ScheduleHeaderCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(FLucideIcons.users, size: 18, color: tokens.primary),
+              Icon(FLucideIcons.users, size: 18, color: tokens.tealDeep),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  l10n.schedulesStaffLabel(detail.assignedStaffNames),
+                  l10n.schedulesStaffLabel(
+                    formatAssignedStaff(detail.staff, l10n: l10n),
+                  ),
                   style: typography.body.sm,
                 ),
               ),
@@ -198,7 +203,7 @@ class _ProgressMetric extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 20, color: tokens.primary),
+            Icon(icon, size: 20, color: tokens.tealDeep),
             const SizedBox(width: 6),
             Text(
               value,
@@ -206,7 +211,7 @@ class _ProgressMetric extends StatelessWidget {
                 context,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: tokens.primary,
+                color: tokens.tealDeep,
               ),
             ),
           ],

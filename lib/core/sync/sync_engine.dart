@@ -223,10 +223,27 @@ class SyncEngine extends Notifier<SyncEngineState> {
   }
 
   /// Resets `dependency_failed` or backoff-delayed outbox items to `pending`
-  /// and triggers an immediate sync.
-  Future<void> retryOutbox() async {
+  /// and triggers an immediate sync when online and authenticated.
+  ///
+  /// Returns `false` without mutating queue statuses when offline or paused.
+  Future<bool> retryOutbox() async {
     await _waitForInFlightSync();
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
+    if (ref.read(syncPausedProvider)) {
+      await refreshCounts();
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        status: SyncStatus.pausedAuthRequired,
+        clearError: true,
+      );
+      return false;
+    }
+    if (!ref.read(connectivityProvider).isEffectivelyOnline) {
+      await refreshCounts();
+      if (!ref.mounted) return false;
+      state = state.copyWith(status: SyncStatus.offline, clearError: true);
+      return false;
+    }
     final db = ref.read(appDatabaseProvider);
     await (db.update(db.syncOutbox)..where(
           (t) =>
@@ -242,6 +259,14 @@ class SyncEngine extends Notifier<SyncEngineState> {
         );
     await refreshCounts();
     await syncNow();
+    return true;
+  }
+
+  /// Previews cascading local records that would be deleted when discarding
+  /// [operationId].
+  Future<DiscardImpact> previewDiscardImpact({required String operationId}) {
+    final db = ref.read(appDatabaseProvider);
+    return ConflictResolver.previewDiscardImpact(db, operationId: operationId);
   }
 
   /// Resolves a `VERSION_CONFLICT` by submitting merged [updatedPayload] with
@@ -372,6 +397,7 @@ class SyncEngine extends Notifier<SyncEngineState> {
   /// with `overrideDuplicate: true` and resubmitting with a new `operationId`.
   Future<void> resolveDuplicateDoseOverride({
     required String operationId,
+    List<int>? indicesToOverride,
   }) async {
     await _waitForInFlightSync();
     if (!ref.mounted) return;
@@ -379,6 +405,7 @@ class SyncEngine extends Notifier<SyncEngineState> {
     await ConflictResolver.resolveDuplicateDoseOverride(
       db,
       operationId: operationId,
+      indicesToOverride: indicesToOverride,
     );
     await _afterConflictResolved();
   }

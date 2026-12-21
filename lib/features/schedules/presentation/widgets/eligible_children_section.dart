@@ -5,7 +5,6 @@ import '../../../../shared/widgets/app_filter_chip.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
-import '../../../../core/utils/breakpoints.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../shared/utils/clinical_formatters.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -40,6 +39,7 @@ class EligibleChildrenSection extends StatelessWidget {
     required this.searchController,
     required this.onFilterChanged,
     required this.onChildTap,
+    this.sessionDate,
   });
 
   final int totalChildrenInSchedule;
@@ -48,12 +48,14 @@ class EligibleChildrenSection extends StatelessWidget {
   final TextEditingController searchController;
   final ValueChanged<EligibleChildrenRosterStatusFilter> onFilterChanged;
   final ValueChanged<EligibleChild> onChildTap;
+  final DateTime? sessionDate;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,15 +76,19 @@ class EligibleChildrenSection extends StatelessWidget {
                 ),
                 hint: l10n.scheduleEligibleSearchHint,
                 prefixBuilder: (context, style, states) => const Padding(
-                  padding: EdgeInsets.only(left: 12),
+                  padding: EdgeInsetsDirectional.only(start: 12),
                   child: Icon(FLucideIcons.search, size: 20),
                 ),
                 suffixBuilder: (context, style, states) =>
                     searchController.text.isNotEmpty
-                    ? FButton.icon(
-                        variant: FButtonVariant.ghost,
-                        onPress: () => searchController.clear(),
-                        child: const Icon(FLucideIcons.x, size: 18),
+                    ? Semantics(
+                        label: l10n.commonClearSearch,
+                        button: true,
+                        child: FButton.icon(
+                          variant: FButtonVariant.ghost,
+                          onPress: () => searchController.clear(),
+                          child: const Icon(FLucideIcons.x, size: 18),
+                        ),
                       )
                     : const SizedBox.shrink(),
               ),
@@ -125,19 +131,27 @@ class EligibleChildrenSection extends StatelessWidget {
               style: typography.body.sm.copyWith(color: tokens.inkMuted),
             ),
           )
-        else if (context.isExpandedUp)
-          _EligibleChildrenTable(
-            children: filteredChildren,
-            onChildTap: onChildTap,
-          )
         else
-          Column(
-            children: filteredChildren.map((child) {
-              return _EligibleChildCard(
-                child: child,
-                onTap: () => onChildTap(child),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final useTable = constraints.maxWidth >= 780 && textScale <= 1.25;
+              if (useTable) {
+                return _EligibleChildrenTable(
+                  children: filteredChildren,
+                  sessionDate: sessionDate,
+                  onChildTap: onChildTap,
+                );
+              }
+              return Column(
+                children: filteredChildren.map((child) {
+                  return _EligibleChildCard(
+                    child: child,
+                    sessionDate: sessionDate,
+                    onTap: () => onChildTap(child),
+                  );
+                }).toList(),
               );
-            }).toList(),
+            },
           ),
       ],
     );
@@ -149,10 +163,12 @@ class _EligibleChildrenTable extends StatelessWidget {
   const _EligibleChildrenTable({
     required this.children,
     required this.onChildTap,
+    this.sessionDate,
   });
 
   final List<EligibleChild> children;
   final ValueChanged<EligibleChild> onChildTap;
+  final DateTime? sessionDate;
 
   @override
   Widget build(BuildContext context) {
@@ -345,7 +361,7 @@ class _EligibleChildrenTable extends StatelessWidget {
                       Expanded(
                         flex: 2,
                         child: Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: StatusBadge.fromStatus(
                             child.serviceStatus.label,
                             compact: true,
@@ -359,7 +375,10 @@ class _EligibleChildrenTable extends StatelessWidget {
                           spacing: 4,
                           runSpacing: 4,
                           children: child.suggestedDoses.map((dose) {
-                            return _SuggestedDoseBadge(dose: dose);
+                            return _SuggestedDoseBadge(
+                              dose: dose,
+                              sessionDate: sessionDate,
+                            );
                           }).toList(),
                         ),
                       ),
@@ -377,10 +396,15 @@ class _EligibleChildrenTable extends StatelessWidget {
 
 /// Compact screen card view for an eligible child (< 840px).
 class _EligibleChildCard extends StatelessWidget {
-  const _EligibleChildCard({required this.child, required this.onTap});
+  const _EligibleChildCard({
+    required this.child,
+    required this.onTap,
+    this.sessionDate,
+  });
 
   final EligibleChild child;
   final VoidCallback onTap;
+  final DateTime? sessionDate;
 
   @override
   Widget build(BuildContext context) {
@@ -465,7 +489,10 @@ class _EligibleChildCard extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 4,
                 children: child.suggestedDoses.map((dose) {
-                  return _SuggestedDoseBadge(dose: dose);
+                  return _SuggestedDoseBadge(
+                    dose: dose,
+                    sessionDate: sessionDate,
+                  );
                 }).toList(),
               ),
             ],
@@ -478,9 +505,19 @@ class _EligibleChildCard extends StatelessWidget {
 
 /// Suggested dose badge with urgency, administration indicators, and UTC date tooltip.
 class _SuggestedDoseBadge extends StatelessWidget {
-  const _SuggestedDoseBadge({required this.dose});
+  const _SuggestedDoseBadge({required this.dose, this.sessionDate});
 
   final SuggestedDose dose;
+  final DateTime? sessionDate;
+
+  bool _isTodayUtc(DateTime? date) {
+    if (date == null) return false;
+    final utcDate = toUtcMidnight(date);
+    final todayUtc = toUtcMidnight(DateTime.now());
+    return utcDate.year == todayUtc.year &&
+        utcDate.month == todayUtc.month &&
+        utcDate.day == todayUtc.day;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -489,11 +526,18 @@ class _SuggestedDoseBadge extends StatelessWidget {
         ? 'administered'
         : (dose.isOverdue ? 'overdue' : 'due_on_date');
     final baseBadge = StatusBadge.fromStatus(statusKey, compact: true);
-    final urgencyLabel = dose.administeredOnScheduleDate
-        ? l10n.scheduleDoseDone
-        : (dose.isOverdue
-              ? l10n.immunizationStatusOverdue
-              : l10n.scheduleDoseDueToday);
+    final String urgencyLabel;
+    if (dose.administeredOnScheduleDate) {
+      urgencyLabel = l10n.scheduleDoseDone;
+    } else if (dose.isOverdue) {
+      urgencyLabel = l10n.immunizationStatusOverdue;
+    } else if (_isTodayUtc(dose.dueDate ?? sessionDate)) {
+      urgencyLabel = l10n.scheduleDoseDueToday;
+    } else if (dose.dueDate != null) {
+      urgencyLabel = formatUtcDate(dose.dueDate!, l10n: l10n);
+    } else {
+      urgencyLabel = l10n.immunizationStatusDueOnDate;
+    }
 
     final badge = StatusBadge(
       label: '${dose.vaccineName} • $urgencyLabel',

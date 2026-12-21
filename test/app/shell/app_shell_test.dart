@@ -87,14 +87,13 @@ void main() {
       },
     );
 
-    testWidgets('caps overdue badge indicator at 99 when count exceeds 99', (
+    testWidgets('caps overdue badge indicator at 99+ when count exceeds 99', (
       tester,
     ) async {
       await tester.pumpWidget(_buildShellApp(width: 400, overdueCount: 120));
       await tester.pumpAndSettle();
 
-      expect(find.text('99'), findsOneWidget);
-      expect(find.text('99+'), findsNothing);
+      expect(find.text('99+'), findsOneWidget);
       expect(find.text('120'), findsNothing);
     });
 

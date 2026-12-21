@@ -299,14 +299,15 @@ class _DestinationIcon extends StatelessWidget {
 
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final badgeLabel = badgeCount > 99 ? '99' : '$badgeCount';
+    final isCapped = badgeCount > 99;
+    final badgeLabel = isCapped ? '99+' : '$badgeCount';
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Icon(icon, color: color),
         PositionedDirectional(
-          end: -8,
+          end: isCapped ? -12 : -8,
           bottom: -5,
           child: FBadge(
             variant: .destructive,
@@ -314,7 +315,8 @@ class _DestinationIcon extends StatelessWidget {
               decoration: .value(
                 BoxDecoration(
                   color: colors.destructive,
-                  shape: BoxShape.circle,
+                  shape: isCapped ? BoxShape.rectangle : BoxShape.circle,
+                  borderRadius: isCapped ? BorderRadius.circular(999) : null,
                 ),
               ),
               labelTextStyle: .value(
@@ -323,7 +325,11 @@ class _DestinationIcon extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              padding: .value(const EdgeInsets.all(4)),
+              padding: .value(
+                isCapped
+                    ? const EdgeInsets.symmetric(horizontal: 5, vertical: 3)
+                    : const EdgeInsets.all(4),
+              ),
             ),
             child: Text(badgeLabel),
           ),

@@ -7,6 +7,19 @@ import '../utils/uuid_utils.dart';
 import 'duplicate_conflict_resolver.dart';
 import 'sync_constants.dart';
 
+/// Summary of cascading local records affected by discarding an outbox item.
+class DiscardImpact {
+  const DiscardImpact({
+    this.isProvisionalChild = false,
+    this.childName,
+    this.affectedVisitCount = 0,
+  });
+
+  final bool isProvisionalChild;
+  final String? childName;
+  final int affectedVisitCount;
+}
+
 /// Transactional resolution handlers for Sync Outbox conflicts.
 ///
 /// Each handler updates the local SQLite database and `sync_outbox` atomically,
@@ -14,6 +27,39 @@ import 'sync_constants.dart';
 /// downstream operations.
 class ConflictResolver {
   const ConflictResolver._();
+
+  /// Reads the cascading local impact of discarding [operationId] without
+  /// modifying the database.
+  static Future<DiscardImpact> previewDiscardImpact(
+    AppDatabase db, {
+    required String operationId,
+  }) async {
+    final row = await (db.select(
+      db.syncOutbox,
+    )..where((t) => t.operationId.equals(operationId))).getSingleOrNull();
+    if (row == null) return const DiscardImpact();
+
+    if (row.type == OutboxOpType.createChild &&
+        row.targetClientId != null &&
+        row.targetClientId!.isNotEmpty) {
+      final childClientId = row.targetClientId!;
+      final payload = decodeJsonMap(row.payloadJson);
+      final childName = (payload?['name'] ?? payload?['fullName'])?.toString();
+      final provisionalVisits =
+          await (db.select(db.cachedVisits)..where(
+                (t) =>
+                    t.childClientId.equals(childClientId) & t.serverId.isNull(),
+              ))
+              .get();
+      return DiscardImpact(
+        isProvisionalChild: true,
+        childName: childName,
+        affectedVisitCount: provisionalVisits.length,
+      );
+    }
+
+    return const DiscardImpact();
+  }
 
   /// Updates the conflicted operation with merged [updatedPayload], rotates
   /// `baseVersion` to [serverVersion], assigns a new `operationId`, and unblocks
@@ -208,9 +254,11 @@ class ConflictResolver {
   static Future<void> resolveDuplicateDoseOverride(
     AppDatabase db, {
     required String operationId,
+    List<int>? indicesToOverride,
   }) => DuplicateConflictResolver.resolveDuplicateDoseOverride(
     db,
     operationId: operationId,
+    indicesToOverride: indicesToOverride,
   );
 
   static Future<SyncOutboxData> requireOutboxRow(

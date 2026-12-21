@@ -111,7 +111,9 @@ void main() {
 
         expect(find.byType(SchedulesScreen), findsOneWidget);
 
-        if (width < 840) {
+        // Sidebar takes 256px at >= 600px, so remaining width at 1000px is
+        // < 780px (cards), while 1400px fits the full table.
+        if (width < 1100) {
           expect(
             find.byType(ScheduleCard),
             findsOneWidget,

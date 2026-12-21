@@ -25,7 +25,7 @@ class VaccineSummarySection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(FLucideIcons.syringe, size: 20, color: tokens.primary),
+              Icon(FLucideIcons.syringe, size: 20, color: tokens.tealDeep),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -73,7 +73,7 @@ class VaccineSummarySection extends StatelessWidget {
                         context,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: tokens.primary,
+                        color: tokens.tealDeep,
                       ),
                     ),
                     Text(

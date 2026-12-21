@@ -22,86 +22,89 @@ class StaffConflictsBanner extends StatelessWidget {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
-    return Container(
-      key: const Key('staff_conflicts_banner'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: tokens.coralSoft,
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(
-          color: tokens.borderColor,
-          width: tokens.borderWidth,
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const Key('staff_conflicts_banner'),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: tokens.coralSoft,
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          border: Border.all(
+            color: tokens.borderColor,
+            width: tokens.borderWidth,
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: tokens.dangerIconBg,
-                  borderRadius: BorderRadius.circular(tokens.innerRadius),
-                  border: Border.all(color: tokens.borderColor, width: 1.25),
-                ),
-                child: Icon(
-                  FLucideIcons.triangleAlert,
-                  color: tokens.crimson,
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.scheduleStaffConflictTitle,
-                  style: AppTheme.displayTextStyle(
-                    context,
-                    fontSize: 15,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: tokens.dangerIconBg,
+                    borderRadius: BorderRadius.circular(tokens.innerRadius),
+                    border: Border.all(color: tokens.borderColor, width: 1.25),
+                  ),
+                  child: Icon(
+                    FLucideIcons.triangleAlert,
                     color: tokens.crimson,
+                    size: 18,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ...conflicts.map((conflict) {
-            return FTappable(
-              onPress: () => onConflictTap(conflict.conflictingScheduleId),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.scheduleStaffConflictItem(
-                            conflict.staffName,
-                            conflict.conflictingFacilityName,
-                            conflict.formattedConflictTime,
-                          ),
-                          style: typography.body.sm.copyWith(
-                            color: tokens.crimson,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.scheduleStaffConflictTitle,
+                    style: AppTheme.displayTextStyle(
+                      context,
+                      fontSize: 15,
+                      color: tokens.crimson,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ...conflicts.map((conflict) {
+              return FTappable(
+                onPress: () => onConflictTap(conflict.conflictingScheduleId),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.scheduleStaffConflictItem(
+                              conflict.staffName,
+                              conflict.conflictingFacilityName,
+                              conflict.formattedConflictTime,
+                            ),
+                            style: typography.body.sm.copyWith(
+                              color: tokens.crimson,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(
-                        FLucideIcons.chevronRight,
-                        size: 14,
-                        color: tokens.crimson,
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Icon(
+                          FLucideIcons.chevronRight,
+                          size: 14,
+                          color: tokens.crimson,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
-        ],
+              );
+            }),
+          ],
+        ),
       ),
     );
   }

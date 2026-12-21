@@ -335,11 +335,16 @@ class DuplicateConflictResolver {
     });
   }
 
-  /// Marks duplicate immunization doses with `overrideDuplicate: true`,
+  /// Marks selected duplicate immunization doses with `overrideDuplicate: true`,
   /// assigns a new `operationId`, and unblocks downstream operations.
+  ///
+  /// When [indicesToOverride] is provided, only those exact payload indices are
+  /// marked. Otherwise only exact `(vaccineId, doseNumber)` matches are marked;
+  /// ambiguous requests never fall back to overriding every immunization.
   static Future<void> resolveDuplicateDoseOverride(
     AppDatabase db, {
     required String operationId,
+    List<int>? indicesToOverride,
   }) async {
     await db.transaction(() async {
       final row = await ConflictResolver.requireOutboxRow(db, operationId);
@@ -362,25 +367,27 @@ class DuplicateConflictResolver {
         }
       }
 
-      var matchedAny = false;
-      final updated = immunizations.map((item) {
-        if (item is! Map<String, dynamic>) return item;
-        final key = '${item['vaccineId']}:${item['doseNumber']}';
-        if (existingDoseKeys.contains(key)) {
-          matchedAny = true;
-          return <String, dynamic>{...item, 'overrideDuplicate': true};
+      final explicitSet = indicesToOverride?.toSet();
+      final updated = <dynamic>[];
+      for (var i = 0; i < immunizations.length; i++) {
+        final item = immunizations[i];
+        if (item is! Map<String, dynamic>) {
+          updated.add(item);
+          continue;
         }
-        return item;
-      }).toList();
+        final shouldOverride = explicitSet != null
+            ? explicitSet.contains(i)
+            : existingDoseKeys.contains(
+                '${item['vaccineId']}:${item['doseNumber']}',
+              );
+        updated.add(
+          shouldOverride
+              ? <String, dynamic>{...item, 'overrideDuplicate': true}
+              : item,
+        );
+      }
 
-      payload['immunizations'] = matchedAny
-          ? updated
-          : immunizations.map((item) {
-              if (item is Map<String, dynamic>) {
-                return <String, dynamic>{...item, 'overrideDuplicate': true};
-              }
-              return item;
-            }).toList();
+      payload['immunizations'] = updated;
 
       await ConflictResolver.resubmitOutboxRow(db, row, payload: payload);
       await ConflictResolver.unblockDependentOps(db, row.userId);

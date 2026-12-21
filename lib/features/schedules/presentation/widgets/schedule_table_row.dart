@@ -6,7 +6,7 @@ import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
-/// Table row view for a single Posyandu Schedule item on wide screens (>= 840px).
+/// Table row view for a single Posyandu Schedule item when content width fits.
 class ScheduleTableRow extends StatelessWidget {
   const ScheduleTableRow({super.key, required this.schedule, this.onTap});
 
@@ -18,9 +18,11 @@ class ScheduleTableRow extends StatelessWidget {
     final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
-    final dateString = formatUtcDate(schedule.scheduledDate, l10n: l10n);
+    final dateString = schedule.scheduledDate != null
+        ? formatUtcDate(schedule.scheduledDate!, l10n: l10n)
+        : l10n.schedulesDateUnavailable;
     final timeString = schedule.formattedTime;
-    final staffNames = schedule.assignedStaffNames;
+    final staffNames = formatAssignedStaff(schedule.staff, l10n: l10n);
 
     return FTappable(
       onPress: onTap,
@@ -46,14 +48,15 @@ class ScheduleTableRow extends StatelessWidget {
                       color: tokens.ink,
                     ),
                   ),
-                  Text(
-                    timeString,
-                    style: AppTheme.monoTextStyle(
-                      context,
-                      fontSize: 12,
-                      color: tokens.inkMuted,
+                  if (timeString.isNotEmpty)
+                    Text(
+                      timeString,
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 12,
+                        color: tokens.inkMuted,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -80,10 +83,10 @@ class ScheduleTableRow extends StatelessWidget {
               ),
             ),
             // Status
-            SizedBox(
-              width: 156,
+            Expanded(
+              flex: 2,
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: StatusBadge.fromStatus(
                   schedule.status.toWire(),
                   compact: true,
@@ -94,7 +97,7 @@ class ScheduleTableRow extends StatelessWidget {
             Expanded(
               flex: 3,
               child: Text(
-                staffNames.isNotEmpty ? staffNames : '—',
+                staffNames,
                 style: typography.body.xs.copyWith(color: tokens.inkMuted),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

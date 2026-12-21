@@ -277,6 +277,16 @@ void main() {
       await tester.tap(find.byKey(const Key('duplicate_dose_remove_button')));
       await tester.pumpAndSettle();
 
+      // Linked KIPI report requires explicit confirmation before removal.
+      expect(
+        find.byKey(const Key('duplicate_dose_confirm_remove_button')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('duplicate_dose_confirm_remove_button')),
+      );
+      await tester.pumpAndSettle();
+
       expect(pushedOps.length, 1);
       final op = pushedOps.first;
       expect(op['operationId'], isNot('op-dup-dose-rm'));

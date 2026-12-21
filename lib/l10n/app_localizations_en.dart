@@ -2464,4 +2464,104 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanPhoneCopyFailed => 'Could not copy phone number.';
+
+  @override
+  String get commonRefresh => 'Refresh';
+
+  @override
+  String get schedulesStaffUnassigned => 'Unassigned';
+
+  @override
+  String get schedulesDateUnavailable => 'Date unavailable';
+
+  @override
+  String get scheduleStatusUnknown => 'Unknown';
+
+  @override
+  String get schedulesPreviousPage => 'Previous Page';
+
+  @override
+  String get syncConflictsOfflineNotice =>
+      'You are offline. Reconnect to retry queued changes.';
+
+  @override
+  String get syncConflictsPausedNotice =>
+      'Sync is paused until you sign in again.';
+
+  @override
+  String syncOutboxDiscardChildImpact(String childName, int visitCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      visitCount,
+      locale: localeName,
+      other: '$visitCount queued local visits',
+      one: '1 queued local visit',
+      zero: 'no local visits',
+    );
+    return 'Discarding registration for $childName will also permanently delete $_temp0 linked to this child.';
+  }
+
+  @override
+  String get syncDuplicateDoseSelectTitle => 'Queued Visit Immunizations';
+
+  @override
+  String get syncDuplicateDoseAmbiguousWarning =>
+      'No exact match was found between the queued doses and the server record. Select the specific dose(s) to remove or override.';
+
+  @override
+  String syncDuplicateDoseKipiWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linked KIPI reports will also be removed.',
+      one: '1 linked KIPI report will also be removed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncDuplicateDoseConfirmTitle => 'Confirm immunization removal';
+
+  @override
+  String syncDuplicateDoseConfirmBody(int doseCount, int kipiCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      kipiCount,
+      locale: localeName,
+      other:
+          'Remove $doseCount selected immunization dose(s) and $kipiCount linked KIPI report(s) from this queued visit?',
+      zero:
+          'Remove $doseCount selected immunization dose(s) from this queued visit?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncVersionConflictNestedNotice(String summary) {
+    return 'Keep Server only updates top-level fields above. Local nested visit data ($summary) will still be submitted unless you discard this local edit.';
+  }
+
+  @override
+  String syncVersionConflictNestedImmunizations(
+    int localCount,
+    int serverCount,
+  ) {
+    return '$localCount local vs $serverCount server immunizations';
+  }
+
+  @override
+  String get syncVersionConflictNestedGrowth => 'growth measurement';
+
+  @override
+  String syncVersionConflictNestedKipi(int localCount, int serverCount) {
+    return '$localCount local vs $serverCount server KIPI reports';
+  }
+
+  @override
+  String get profileSignOutSyncing => 'Syncing pending changes…';
+
+  @override
+  String get profileSignOutSyncSuccess => 'Pending changes synced.';
+
+  @override
+  String get profileSignOutSyncFailed =>
+      'Could not sync all changes. Resolve pending items or try again.';
 }

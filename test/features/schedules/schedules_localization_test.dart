@@ -309,7 +309,7 @@ void main() {
       expect(find.text('Eligible Children Roster'), findsOneWidget);
       expect(find.text('Child Name & ID'), findsOneWidget);
       expect(find.text('Suggested Doses'), findsOneWidget);
-      expect(find.text('BCG • Due Today'), findsOneWidget);
+      expect(find.text('BCG • 15 May 2026'), findsOneWidget);
 
       // Untouched data
       expect(find.text('Posyandu Melati'), findsOneWidget);
@@ -345,7 +345,7 @@ void main() {
         expect(find.text('Daftar Anak Sasaran'), findsOneWidget);
         expect(find.text('Nama Anak & ID'), findsOneWidget);
         expect(find.text('Dosis Disarankan'), findsOneWidget);
-        expect(find.text('BCG • Jatuh Tempo Hari Ini'), findsOneWidget);
+        expect(find.text('BCG • 15 Mei 2026'), findsOneWidget);
         expect(find.text('15 Mei 2026'), findsOneWidget);
 
         // Untouched data

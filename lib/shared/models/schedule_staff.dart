@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Assigned healthcare worker / staff member on a schedule.
 @immutable
 class ScheduleStaff {
@@ -25,8 +27,13 @@ class ScheduleStaff {
   final String? role;
 }
 
-/// Formats assigned staff names as comma-separated or "Unassigned".
-String formatAssignedStaff(List<ScheduleStaff> staff) {
-  if (staff.isEmpty) return 'Unassigned';
+/// Formats assigned staff names as comma-separated or a localized unassigned label.
+String formatAssignedStaff(
+  List<ScheduleStaff> staff, {
+  AppLocalizations? l10n,
+}) {
+  if (staff.isEmpty) {
+    return l10n?.schedulesStaffUnassigned ?? 'Unassigned';
+  }
   return staff.map((s) => s.name).join(', ');
 }

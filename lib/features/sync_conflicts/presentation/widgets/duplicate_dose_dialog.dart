@@ -44,8 +44,10 @@ class _DuplicateDoseDialogBody extends ConsumerStatefulWidget {
 class _DuplicateDoseDialogBodyState
     extends ConsumerState<_DuplicateDoseDialogBody> {
   late final Map<String, dynamic> _localPayload;
+  late final List<Map<String, dynamic>> _localImmunizations;
   late final List<Map<String, dynamic>> _existingImmunizations;
-  late final List<int> _duplicateIndices;
+  late final Set<int> _selectedIndices;
+  late final bool _hasExactMatch;
   bool _submitting = false;
   String? _errorMessage;
 
@@ -53,16 +55,21 @@ class _DuplicateDoseDialogBodyState
   void initState() {
     super.initState();
     _localPayload = decodeConflictJsonMap(widget.item.payloadJson);
+    _localImmunizations =
+        ((_localPayload['immunizations'] as List<dynamic>?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .toList();
     _existingImmunizations = decodeConflictJsonList(
       widget.item.existingImmunizationsJson,
     );
-    _duplicateIndices = _findDuplicatePayloadIndices();
+    final exactMatches = _findExactDuplicateIndices();
+    _hasExactMatch = exactMatches.isNotEmpty;
+    // Never fall back to selecting all immunizations when matching is ambiguous.
+    _selectedIndices = exactMatches.toSet();
   }
 
-  List<int> _findDuplicatePayloadIndices() {
-    final immunizations =
-        (_localPayload['immunizations'] as List<dynamic>?) ?? const [];
-    if (immunizations.isEmpty) return const [];
+  List<int> _findExactDuplicateIndices() {
+    if (_localImmunizations.isEmpty) return const [];
 
     final existingKeys = <String>{};
     for (final existing in _existingImmunizations) {
@@ -74,21 +81,103 @@ class _DuplicateDoseDialogBodyState
     }
 
     final matched = <int>[];
-    for (var i = 0; i < immunizations.length; i++) {
-      final item = immunizations[i];
-      if (item is Map<String, dynamic>) {
-        final key = '${item['vaccineId']}:${item['doseNumber']}';
-        if (existingKeys.contains(key)) {
-          matched.add(i);
+    for (var i = 0; i < _localImmunizations.length; i++) {
+      final item = _localImmunizations[i];
+      final key = '${item['vaccineId']}:${item['doseNumber']}';
+      if (existingKeys.contains(key)) {
+        matched.add(i);
+      }
+    }
+    return matched;
+  }
+
+  int _linkedKipiCount(Set<int> indices) {
+    final kipiReports = _localPayload['kipiReports'];
+    if (kipiReports is! List) return 0;
+    final selectedClientIds = <String>{};
+    for (final idx in indices) {
+      if (idx < 0 || idx >= _localImmunizations.length) continue;
+      final clientId = _localImmunizations[idx]['clientId'] as String?;
+      if (clientId != null && clientId.isNotEmpty) {
+        selectedClientIds.add(clientId);
+      }
+    }
+    if (selectedClientIds.isEmpty) return 0;
+    var count = 0;
+    for (final report in kipiReports) {
+      if (report is Map<String, dynamic>) {
+        final refId = report['immunizationClientId'] as String?;
+        if (refId != null && selectedClientIds.contains(refId)) {
+          count++;
         }
       }
     }
+    return count;
+  }
 
-    if (matched.isNotEmpty) return matched;
-    return List<int>.generate(immunizations.length, (i) => i);
+  Future<bool> _confirmRemoval(int doseCount, int kipiCount) async {
+    final confirmed = await showFDialog<bool>(
+      context: context,
+      builder: (dialogContext, style, animation) => FDialog(
+        animation: animation,
+        builder: (ctx, dialogStyle) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  ctx.l10n.syncDuplicateDoseConfirmTitle,
+                  style: AppTheme.displayTextStyle(
+                    ctx,
+                    fontSize: ctx.theme.typography.display.xs.fontSize,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  ctx.l10n.syncDuplicateDoseConfirmBody(doseCount, kipiCount),
+                  style: dialogStyle.bodyTextStyle.copyWith(height: 1.4),
+                ),
+                const SizedBox(height: 20),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () => Navigator.of(dialogContext).pop(false),
+                      child: Text(ctx.l10n.commonCancel),
+                    ),
+                    FButton(
+                      key: const Key('duplicate_dose_confirm_remove_button'),
+                      variant: FButtonVariant.destructive,
+                      onPress: () => Navigator.of(dialogContext).pop(true),
+                      child: Text(ctx.l10n.syncDuplicateDoseRemoveButton),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return confirmed == true;
   }
 
   Future<void> _removeDuplicateDose() async {
+    if (_selectedIndices.isEmpty) return;
+    final kipiCount = _linkedKipiCount(_selectedIndices);
+    if (_selectedIndices.length > 1 || kipiCount > 0 || !_hasExactMatch) {
+      final ok = await _confirmRemoval(_selectedIndices.length, kipiCount);
+      if (!ok || !mounted) return;
+    }
+
     setState(() {
       _submitting = true;
       _errorMessage = null;
@@ -98,7 +187,7 @@ class _DuplicateDoseDialogBodyState
           .read(syncEngineProvider.notifier)
           .resolveDuplicateDoseRemove(
             operationId: widget.item.operationId,
-            indicesToRemove: _duplicateIndices,
+            indicesToRemove: _selectedIndices.toList()..sort(),
           );
       if (!mounted) return;
       widget.onClose();
@@ -113,6 +202,7 @@ class _DuplicateDoseDialogBodyState
   }
 
   Future<void> _overrideDuplicate() async {
+    if (_selectedIndices.isEmpty) return;
     setState(() {
       _submitting = true;
       _errorMessage = null;
@@ -120,7 +210,10 @@ class _DuplicateDoseDialogBodyState
     try {
       await ref
           .read(syncEngineProvider.notifier)
-          .resolveDuplicateDoseOverride(operationId: widget.item.operationId);
+          .resolveDuplicateDoseOverride(
+            operationId: widget.item.operationId,
+            indicesToOverride: _selectedIndices.toList()..sort(),
+          );
       if (!mounted) return;
       widget.onClose();
     } catch (e) {
@@ -133,11 +226,22 @@ class _DuplicateDoseDialogBodyState
     }
   }
 
+  String _vaccineDisplayName(Map<String, dynamic> record) {
+    final l10n = context.l10n;
+    return (record['vaccineName'] as String?) ??
+        (record['vaccineNameSnapshot'] as String?) ??
+        (record['vaccineCode'] as String?) ??
+        (record['vaccineId'] as String?) ??
+        l10n.commonUnknown;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final l10n = context.l10n;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
+    final linkedKipiCount = _linkedKipiCount(_selectedIndices);
+    final canAct = !_submitting && _selectedIndices.isNotEmpty;
 
     return FDialog(
       key: const Key('duplicate_dose_dialog'),
@@ -161,12 +265,16 @@ class _DuplicateDoseDialogBodyState
                       children: [
                         Text(
                           l10n.syncDuplicateDoseTitle,
-                          style: style.titleTextStyle,
+                          style: AppTheme.displayTextStyle(
+                            context,
+                            fontSize:
+                                context.theme.typography.display.xs.fontSize,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           l10n.syncDuplicateDoseSubtitle,
-                          style: style.bodyTextStyle,
+                          style: style.bodyTextStyle.copyWith(height: 1.4),
                         ),
                       ],
                     ),
@@ -181,6 +289,102 @@ class _DuplicateDoseDialogBodyState
                   message: _errorMessage!,
                 ),
                 const SizedBox(height: 16),
+              ],
+              if (!_hasExactMatch && _localImmunizations.isNotEmpty) ...[
+                AppAlertBanner(
+                  key: const Key('duplicate_dose_ambiguous_banner'),
+                  tone: AppAlertTone.warning,
+                  message: l10n.syncDuplicateDoseAmbiguousWarning,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_localImmunizations.isNotEmpty) ...[
+                Text(
+                  l10n.syncDuplicateDoseSelectTitle,
+                  style: AppTheme.displayTextStyle(
+                    context,
+                    fontSize: context.theme.typography.body.md.fontSize,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (var i = 0; i < _localImmunizations.length; i++) ...[
+                  Builder(
+                    builder: (context) {
+                      final entry = _localImmunizations[i];
+                      final selected = _selectedIndices.contains(i);
+                      final label =
+                          '${_vaccineDisplayName(entry)} · ${l10n.syncDuplicateDoseValue('${entry['doseNumber'] ?? '?'}')}';
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Semantics(
+                          checked: selected,
+                          child: FTappable(
+                            key: Key('duplicate_dose_select_$i'),
+                            onPress: _submitting
+                                ? null
+                                : () {
+                                    setState(() {
+                                      if (selected) {
+                                        _selectedIndices.remove(i);
+                                      } else {
+                                        _selectedIndices.add(i);
+                                      }
+                                    });
+                                  },
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? tokens.coralSoft
+                                    : tokens.paperAlt,
+                                borderRadius: BorderRadius.circular(
+                                  tokens.innerRadius,
+                                ),
+                                border: Border.all(
+                                  color: selected
+                                      ? tokens.crimson
+                                      : tokens.borderColor,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    selected
+                                        ? FLucideIcons.squareCheck
+                                        : FLucideIcons.square,
+                                    size: 18,
+                                    color: selected
+                                        ? tokens.crimson
+                                        : tokens.inkMuted,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      label,
+                                      style: context.theme.typography.body.sm
+                                          .copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: tokens.ink,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+                if (linkedKipiCount > 0) ...[
+                  AppAlertBanner(
+                    key: const Key('duplicate_dose_kipi_warning'),
+                    tone: AppAlertTone.warning,
+                    message: l10n.syncDuplicateDoseKipiWarning(linkedKipiCount),
+                  ),
+                  const SizedBox(height: 12),
+                ],
               ],
               if (_existingImmunizations.isNotEmpty) ...[
                 Text(
@@ -204,12 +408,7 @@ class _DuplicateDoseDialogBodyState
                       children: [
                         ConflictMetadataRow(
                           label: l10n.syncFieldVaccine,
-                          value:
-                              (record['vaccineName'] as String?) ??
-                              (record['vaccineNameSnapshot'] as String?) ??
-                              (record['vaccineCode'] as String?) ??
-                              (record['vaccineId'] as String?) ??
-                              l10n.commonUnknown,
+                          value: _vaccineDisplayName(record),
                         ),
                         ConflictMetadataRow(
                           label: l10n.syncFieldDose,
@@ -220,10 +419,11 @@ class _DuplicateDoseDialogBodyState
                         ),
                         ConflictMetadataRow(
                           label: l10n.syncFieldDate,
-                          value:
-                              (record['administeredAt'] as String?) ??
-                              (record['visitDate'] as String?) ??
-                              '—',
+                          value: formatConflictDate(
+                            (record['administeredAt'] as String?) ??
+                                (record['visitDate'] as String?),
+                            l10n,
+                          ),
                           mono: true,
                         ),
                         ConflictMetadataRow(
@@ -264,12 +464,12 @@ class _DuplicateDoseDialogBodyState
                   FButton(
                     key: const Key('duplicate_dose_remove_button'),
                     variant: FButtonVariant.outline,
-                    onPress: _submitting ? null : _removeDuplicateDose,
+                    onPress: canAct ? _removeDuplicateDose : null,
                     child: Text(l10n.syncDuplicateDoseRemoveButton),
                   ),
                   FButton(
                     key: const Key('duplicate_dose_override_button'),
-                    onPress: _submitting ? null : _overrideDuplicate,
+                    onPress: canAct ? _overrideDuplicate : null,
                     child: Text(l10n.syncDuplicateDoseOverrideButton),
                   ),
                 ],

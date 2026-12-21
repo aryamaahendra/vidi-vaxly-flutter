@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
+import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/schedules_providers.dart';
 import '../widgets/eligible_children_section.dart';
@@ -87,11 +88,16 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
             loading: () => const Center(child: FCircularProgress()),
             error: (error, _) {
               final message = localizeError(error, l10n);
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  24,
+                  24,
+                  context.floatingDockBottomPadding,
+                ),
+                child: Center(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         FLucideIcons.circleAlert,
@@ -104,6 +110,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                         textAlign: TextAlign.center,
                         style: typography.body.md.copyWith(
                           color: context.visualTokens.crimson,
+                          height: 1.4,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -127,9 +134,11 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
               );
 
               return SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  context.floatingDockBottomPadding,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,6 +168,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                       filteredChildren: filteredChildren,
                       currentFilter: _statusFilter,
                       searchController: _searchController,
+                      sessionDate: detail.scheduledDate,
                       onFilterChanged: (filter) {
                         setState(() => _statusFilter = filter);
                       },
@@ -166,7 +176,6 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                         context.push('/children/${child.canonicalChildId}');
                       },
                     ),
-                    const SizedBox(height: 32),
                   ],
                 ),
               );

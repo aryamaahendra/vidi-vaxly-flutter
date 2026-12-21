@@ -7,7 +7,7 @@ import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
 
-/// Card view for a single Posyandu Schedule item on compact screens (< 840px).
+/// Card view for a single Posyandu Schedule item when content width is narrow.
 class ScheduleCard extends StatelessWidget {
   const ScheduleCard({super.key, required this.schedule, this.onTap});
 
@@ -19,9 +19,11 @@ class ScheduleCard extends StatelessWidget {
     final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
-    final dateString = formatUtcDate(schedule.scheduledDate, l10n: l10n);
+    final dateString = schedule.scheduledDate != null
+        ? formatUtcDate(schedule.scheduledDate!, l10n: l10n)
+        : l10n.schedulesDateUnavailable;
     final timeString = schedule.formattedTime;
-    final staffNames = schedule.assignedStaffNames;
+    final staffNames = formatAssignedStaff(schedule.staff, l10n: l10n);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -32,30 +34,30 @@ class ScheduleCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header: Facility & Status Badge
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.start,
+              spacing: 8,
+              runSpacing: 6,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      schedule.facilityName,
+                      style: AppTheme.displayTextStyle(context, fontSize: 16),
+                    ),
+                    if (schedule.wilayahName != null) ...[
+                      const SizedBox(height: 2),
                       Text(
-                        schedule.facilityName,
-                        style: AppTheme.displayTextStyle(context, fontSize: 16),
-                      ),
-                      if (schedule.wilayahName != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          schedule.wilayahName!,
-                          style: typography.body.xs.copyWith(
-                            color: tokens.inkMuted,
-                          ),
+                        schedule.wilayahName!,
+                        style: typography.body.xs.copyWith(
+                          color: tokens.inkMuted,
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 8),
                 StatusBadge.fromStatus(schedule.status.toWire()),
               ],
             ),
@@ -72,55 +74,60 @@ class ScheduleCard extends StatelessWidget {
                     Icon(
                       FLucideIcons.calendar,
                       size: 16,
-                      color: tokens.primary,
+                      color: tokens.tealDeep,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      dateString,
-                      style: AppTheme.monoTextStyle(
-                        context,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: tokens.ink,
+                    Flexible(
+                      child: Text(
+                        dateString,
+                        style: AppTheme.monoTextStyle(
+                          context,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: tokens.ink,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(FLucideIcons.clock, size: 16, color: tokens.inkMuted),
-                    const SizedBox(width: 6),
-                    Text(
-                      timeString,
-                      style: AppTheme.monoTextStyle(
-                        context,
-                        fontSize: 13,
+                if (timeString.isNotEmpty)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        FLucideIcons.clock,
+                        size: 16,
                         color: tokens.inkMuted,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          timeString,
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: 13,
+                            color: tokens.inkMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(FLucideIcons.users, size: 16, color: tokens.inkMuted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.schedulesStaffLabel(staffNames),
+                    style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                  ),
                 ),
               ],
             ),
-            if (staffNames.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(FLucideIcons.users, size: 16, color: tokens.inkMuted),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      l10n.schedulesStaffLabel(staffNames),
-                      style: typography.body.xs.copyWith(
-                        color: tokens.inkMuted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
             const SizedBox(height: 12),
             // Metrics: Attendance & Doses
             Wrap(
