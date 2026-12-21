@@ -1068,10 +1068,40 @@ class AppLocalizationsId extends AppLocalizations {
   String get childDemoNik => 'NIK';
 
   @override
+  String get kmsTiger => 'Harimau';
+
+  @override
+  String get kmsElephant => 'Gajah';
+
+  @override
+  String get kmsPanda => 'Panda';
+
+  @override
+  String get kmsLion => 'Singa';
+
+  @override
+  String get kmsRegion => 'Wilayah';
+
+  @override
+  String get kmsQrUnavailable => 'Kode QR tidak tersedia';
+
+  @override
+  String get kmsCopyMrid => 'Salin ID rekam medis';
+
+  @override
   String get kmsCardTitle => 'Kartu Identitas KMS';
 
   @override
-  String get kmsFullscreenButton => 'Layar Penuh KMS';
+  String get kmsDownloadButton => 'Unduh PNG';
+
+  @override
+  String get kmsSaving => 'Menyimpan…';
+
+  @override
+  String get kmsSaved => 'Gambar KMS tersimpan';
+
+  @override
+  String get kmsSaveFailed => 'Gagal menyimpan gambar KMS. Silakan coba lagi.';
 
   @override
   String get kmsCopiedMrid => 'Medical Record ID disalin ke papan klip';

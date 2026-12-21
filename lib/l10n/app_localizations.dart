@@ -1938,17 +1938,77 @@ abstract class AppLocalizations {
   /// **'NIK'**
   String get childDemoNik;
 
+  /// No description provided for @kmsTiger.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiger'**
+  String get kmsTiger;
+
+  /// No description provided for @kmsElephant.
+  ///
+  /// In en, this message translates to:
+  /// **'Elephant'**
+  String get kmsElephant;
+
+  /// No description provided for @kmsPanda.
+  ///
+  /// In en, this message translates to:
+  /// **'Panda'**
+  String get kmsPanda;
+
+  /// No description provided for @kmsLion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lion'**
+  String get kmsLion;
+
+  /// No description provided for @kmsRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get kmsRegion;
+
+  /// No description provided for @kmsQrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code unavailable'**
+  String get kmsQrUnavailable;
+
+  /// No description provided for @kmsCopyMrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy medical record ID'**
+  String get kmsCopyMrid;
+
   /// No description provided for @kmsCardTitle.
   ///
   /// In en, this message translates to:
   /// **'KMS Identification Card'**
   String get kmsCardTitle;
 
-  /// No description provided for @kmsFullscreenButton.
+  /// No description provided for @kmsDownloadButton.
   ///
   /// In en, this message translates to:
-  /// **'Fullscreen KMS'**
-  String get kmsFullscreenButton;
+  /// **'Download PNG'**
+  String get kmsDownloadButton;
+
+  /// No description provided for @kmsSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get kmsSaving;
+
+  /// No description provided for @kmsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'KMS image saved'**
+  String get kmsSaved;
+
+  /// No description provided for @kmsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the KMS image. Please try again.'**
+  String get kmsSaveFailed;
 
   /// No description provided for @kmsCopiedMrid.
   ///

@@ -13,21 +13,20 @@ import 'kms_card.dart';
 Widget _kmsCardWrapper(Widget child) {
   return ProviderScope(
     overrides: [
-      childBarcodeSvgProvider.overrideWith(
-        (ref, id) => '<svg width="200" height="50"><rect width="200" height="50" fill="black"/></svg>',
-      ),
       childQrCodeSvgProvider.overrideWith(
         (ref, id) => '<svg width="100" height="100"><rect width="100" height="100" fill="black"/></svg>',
       ),
     ],
     child: ForuiWrapper(
       child: FScaffold(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: child,
+        child: SingleChildScrollView(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: child,
+              ),
             ),
           ),
         ),
@@ -66,7 +65,3 @@ final _previewChild = ChildDetail(
 
 @Preview(name: 'KMS Card Standard', group: 'Children KMS')
 Widget kmsCardPreview() => _kmsCardWrapper(KmsCard(child: _previewChild));
-
-@Preview(name: 'KMS Card Without Fullscreen', group: 'Children KMS')
-Widget kmsCardNoFullscreenPreview() =>
-    _kmsCardWrapper(KmsCard(child: _previewChild, allowFullscreen: false));

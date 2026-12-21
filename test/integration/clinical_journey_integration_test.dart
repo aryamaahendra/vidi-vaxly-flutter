@@ -436,20 +436,9 @@ void main() {
     expect(find.text('IMN-2024-00042'), findsWidgets);
     expect(find.byType(KmsCard), findsOneWidget);
 
-    // Tap fullscreen KMS card button
-    final fullscreenKmsBtn = find.byKey(const Key('kms_fullscreen_button'));
-    expect(fullscreenKmsBtn, findsOneWidget);
-    await tester.tap(fullscreenKmsBtn);
-    await tester.pumpAndSettle();
-
-    // Verify Fullscreen KMS view
-    expect(find.byKey(const Key('fullscreen_kms_back_button')), findsOneWidget);
-    expect(find.byKey(const Key('fullscreen_barcode_svg')), findsOneWidget);
-    expect(find.byKey(const Key('fullscreen_qr_svg')), findsOneWidget);
-
-    // Tap back to Child Detail
-    await tester.tap(find.byKey(const Key('fullscreen_kms_back_button')));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kms_download_button')), findsOneWidget);
+    expect(find.byKey(const Key('kms_fullscreen_button')), findsNothing);
+    expect(find.byKey(const Key('kms_qr_svg')), findsOneWidget);
 
     // =========================================================================
     // Step 6: Save Draft Visit
@@ -458,6 +447,7 @@ void main() {
       const Key('child_detail_record_visit_button'),
     );
     expect(recordVisitBtn, findsOneWidget);
+    await tester.ensureVisible(recordVisitBtn);
     await tester.tap(recordVisitBtn);
     await tester.pumpAndSettle();
 

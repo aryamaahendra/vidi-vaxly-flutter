@@ -208,8 +208,8 @@ void main() {
 
         expect(find.text('Child Clinical Detail'), findsOneWidget);
         expect(find.text('KMS Identification Card'), findsOneWidget);
-        expect(find.text('Fullscreen KMS'), findsOneWidget);
-        expect(find.text('Date of Birth'), findsOneWidget);
+        expect(find.text('Download PNG'), findsOneWidget);
+        expect(find.text('Date of Birth'), findsNWidgets(2));
         expect(find.text('Domicile Region'), findsOneWidget);
         expect(find.text('NIK'), findsNWidgets(2));
         expect(find.text('Guardians'), findsOneWidget);
@@ -226,10 +226,10 @@ void main() {
         expect(find.text('COMMITTED'), findsOneWidget);
         expect(find.textContaining('HC 44.5 cm'), findsOneWidget);
 
-        expect(find.text('Muhammad Rizky'), findsOneWidget);
+        expect(find.text('Muhammad Rizky'), findsNWidgets(2));
         expect(find.text('IMN-2024-00042'), findsNWidgets(2));
-        expect(find.text('Kabobona'), findsOneWidget);
-        expect(find.text('Bogor'), findsOneWidget);
+        expect(find.text('Kabobona'), findsNWidgets(2));
+        expect(find.text('Bogor'), findsNWidgets(2));
         expect(find.text('Siti Rahma'), findsOneWidget);
         expect(find.text('Jl. Melati No. 12'), findsOneWidget);
         expect(find.text('BCG'), findsOneWidget);
@@ -242,11 +242,11 @@ void main() {
 
         expect(find.text('Detail Klinis Anak'), findsOneWidget);
         expect(find.text('Kartu Identitas KMS'), findsOneWidget);
-        expect(find.text('Layar Penuh KMS'), findsOneWidget);
-        expect(find.text('Tanggal Lahir'), findsOneWidget);
+        expect(find.text('Unduh PNG'), findsOneWidget);
+        expect(find.text('Tanggal Lahir'), findsNWidgets(2));
         expect(find.text('Wilayah Domisili'), findsOneWidget);
         expect(find.text('NIK'), findsNWidgets(2));
-        expect(find.text('Wali'), findsOneWidget);
+        expect(find.text('Wali'), findsNWidgets(2));
         expect(find.text('(Ibu)'), findsOneWidget);
         expect(find.text('Jadwal Imunisasi'), findsOneWidget);
         expect(find.text('1 / 1 dosis selesai'), findsOneWidget);
@@ -261,9 +261,9 @@ void main() {
         expect(find.textContaining('LK 44.5 cm'), findsOneWidget);
         expect(find.textContaining('HC 44.5 cm'), findsNothing);
 
-        expect(find.text('Muhammad Rizky'), findsOneWidget);
+        expect(find.text('Muhammad Rizky'), findsNWidgets(2));
         expect(find.text('IMN-2024-00042'), findsNWidgets(2));
-        expect(find.text('Kabobona'), findsOneWidget);
+        expect(find.text('Kabobona'), findsNWidgets(2));
         expect(find.text('Siti Rahma'), findsOneWidget);
         expect(find.text('BCG'), findsOneWidget);
         expect(find.text('8.5 kg'), findsOneWidget);

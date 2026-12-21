@@ -1125,10 +1125,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get childDemoNik => 'NIK';
 
   @override
+  String get kmsTiger => 'Tiger';
+
+  @override
+  String get kmsElephant => 'Elephant';
+
+  @override
+  String get kmsPanda => 'Panda';
+
+  @override
+  String get kmsLion => 'Lion';
+
+  @override
+  String get kmsRegion => 'Region';
+
+  @override
+  String get kmsQrUnavailable => 'QR code unavailable';
+
+  @override
+  String get kmsCopyMrid => 'Copy medical record ID';
+
+  @override
   String get kmsCardTitle => 'KMS Identification Card';
 
   @override
-  String get kmsFullscreenButton => 'Fullscreen KMS';
+  String get kmsDownloadButton => 'Download PNG';
+
+  @override
+  String get kmsSaving => 'Saving…';
+
+  @override
+  String get kmsSaved => 'KMS image saved';
+
+  @override
+  String get kmsSaveFailed => 'Could not save the KMS image. Please try again.';
 
   @override
   String get kmsCopiedMrid => 'Copied Medical Record ID to clipboard';

@@ -1,179 +1,120 @@
-import 'package:flutter/services.dart';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/l10n/localized_text.dart';
 import '../../../../shared/models/child_detail.dart';
-import '../../../../shared/widgets/app_surface_card.dart';
 import '../providers/children_providers.dart';
+import '../providers/kms_image_provider.dart';
+import 'kms_animal_selector.dart';
+import 'kms_card_design.dart';
 
-/// KMS Identification Card matching ChildDetailPage.tsx:
-/// Header with Fullscreen KMS button, QR code on left, Copy MRID + Code 128 barcode on right.
-class KmsCard extends ConsumerWidget {
-  const KmsCard({super.key, required this.child, this.allowFullscreen = true});
+class KmsCard extends ConsumerStatefulWidget {
+  const KmsCard({super.key, required this.child});
 
   final ChildDetail child;
-  final bool allowFullscreen;
 
-  static String formatAge(DateTime dob) {
-    final now = DateTime.now();
-    int months = (now.year - dob.year) * 12 + now.month - dob.month;
-    if (now.day < dob.day) months--;
-    if (months < 0) months = 0;
+  @override
+  ConsumerState<KmsCard> createState() => _KmsCardState();
+}
 
-    final years = months ~/ 12;
-    final remainingMonths = months % 12;
+class _KmsCardState extends ConsumerState<KmsCard> {
+  // The illustration is a local preference, never part of the child's record.
+  KmsAnimal animal = KmsAnimal.tiger;
 
-    if (years == 0) {
-      return '$months mos';
-    } else if (remainingMonths == 0) {
-      return '$years yrs';
-    } else {
-      return '$years yrs $remainingMonths mos';
+  final _cardKey = GlobalKey();
+  final _animalPending = GlobalKey();
+  final _qrPending = GlobalKey();
+  bool _saving = false;
+
+  Future<void> _download() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    var saved = false;
+    try {
+      // The SVGs may still be decoding after the provider returns.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      if (_animalPending.currentContext != null ||
+          _qrPending.currentContext != null ||
+          ref.read(childQrCodeSvgProvider(widget.child.id)).asData == null) {
+        throw StateError('Card is not ready');
+      }
+      final boundary =
+          _cardKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 3);
+      final ByteData? bytes;
+      try {
+        bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      } finally {
+        image.dispose();
+      }
+      if (!mounted) return;
+      saved = await ref.read(saveKmsImageProvider)(bytes!.buffer.asUint8List());
+      if (!saved) return; // The user dismissed the save dialog.
+    } catch (_) {
+      saved = false;
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-  }
-
-  static String formatDate(DateTime date) {
-    final year = date.year.toString().padLeft(4, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '$year-$month-$day';
-  }
-
-  void _copyMedicalRecordId(BuildContext context) {
-    Clipboard.setData(ClipboardData(text: child.medicalRecordId));
+    if (!mounted) return;
     showFToast(
       context: context,
-      title: LocalizedText((l10n) => l10n.kmsCopiedMrid),
-      duration: const Duration(seconds: 2),
+      title: LocalizedText(
+        (l10n) => saved ? l10n.kmsSaved : l10n.kmsSaveFailed,
+      ),
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final typography = context.theme.typography;
-    final tokens = context.visualTokens;
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final barcodeAsync = ref.watch(childBarcodeSvgProvider(child.id));
-    final qrCodeAsync = ref.watch(childQrCodeSvgProvider(child.id));
-
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.kmsCardTitle,
-                  style: AppTheme.displayTextStyle(
-                    context,
-                    fontSize: 16,
-                    color: tokens.ink,
-                  ),
-                ),
+    final tokens = context.visualTokens;
+    final ready =
+        ref.watch(childQrCodeSvgProvider(widget.child.id)).asData != null;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 448),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text(
+              l10n.kmsCardTitle,
+              style: AppTheme.displayTextStyle(
+                context,
+                fontSize: context.theme.typography.body.lg.fontSize,
               ),
-              if (allowFullscreen) ...[
-                const SizedBox(width: 8),
-                FTappable(
-                  key: const Key('kms_fullscreen_button'),
-                  onPress: () => context.push('/children/${child.id}/kms'),
-                  builder: (_, _, child) => child!,
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 38),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tokens.ochreSoft,
-                      borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                      border: Border.all(
-                        color: tokens.borderColor,
-                        width: tokens.borderWidth,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          FLucideIcons.maximize2,
-                          size: 14,
-                          color: tokens.warnText,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          l10n.kmsFullscreenButton,
-                          style: typography.body.xs.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: tokens.warnText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // QR Code Box (high-contrast white background for reliable scanning)
-              Container(
-                width: 108,
-                height: 108,
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFFFF),
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  border: Border.all(color: tokens.borderColor),
-                ),
-                alignment: Alignment.center,
-                child: qrCodeAsync.when(
-                  data: (svgString) => SvgPicture.string(
-                    svgString,
-                    key: const Key('kms_qr_svg'),
-                    fit: BoxFit.contain,
-                    width: 96,
-                    height: 96,
-                  ),
-                  loading: () => const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: FCircularProgress(),
-                  ),
-                  error: (_, _) => Icon(
-                    FLucideIcons.alertCircle,
-                    size: 24,
-                    color: tokens.crimson,
-                  ),
-                ),
+            ),
+            RepaintBoundary(
+              key: _cardKey,
+              child: KmsCardDesign(
+                child: widget.child,
+                animal: animal,
+                animalPending: _animalPending,
+                qrPending: _qrPending,
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FTappable(
-                      key: const Key('copy_mrid_button'),
-                      onPress: () => _copyMedicalRecordId(context),
-                      builder: (_, _, child) => child!,
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 36),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: tokens.paper,
+            ),
+            KmsAnimalSelector(
+              selected: animal,
+              onChanged: (value) => setState(() => animal = value),
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: FButton(
+                key: const Key('kms_download_button'),
+                style: .delta(
+                  decoration: .delta([
+                    .all(
+                      .value(
+                        BoxDecoration(
+                          color: context.theme.colors.primary,
                           borderRadius: BorderRadius.circular(
                             tokens.buttonRadius,
                           ),
@@ -182,82 +123,17 @@ class KmsCard extends ConsumerWidget {
                             width: tokens.borderWidth,
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                child.medicalRecordId,
-                                key: const Key('kms_child_mrid'),
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTheme.monoTextStyle(
-                                  context,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: tokens.ink,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              FLucideIcons.copy,
-                              size: 14,
-                              color: tokens.ink,
-                            ),
-                          ],
-                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    // Code 128 Barcode Box (high-contrast white background for reliable scanning)
-                    Container(
-                      height: 56,
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFFFFF),
-                        borderRadius: BorderRadius.circular(tokens.innerRadius),
-                        border: Border.all(color: tokens.borderColor),
-                      ),
-                      alignment: Alignment.center,
-                      child: barcodeAsync.when(
-                        data: (svgString) => SvgPicture.string(
-                          svgString,
-                          key: const Key('kms_barcode_svg'),
-                          fit: BoxFit.contain,
-                          height: 44,
-                        ),
-                        loading: () => const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: FCircularProgress(),
-                        ),
-                        error: (_, _) => Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              FLucideIcons.qrCode,
-                              size: 20,
-                              color: tokens.inkMuted,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                l10n.kmsBarcodeUnavailable,
-                                overflow: TextOverflow.ellipsis,
-                                style: typography.body.xs.copyWith(
-                                  color: tokens.crimson,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                  ]),
                 ),
+                onPress: ready && !_saving ? _download : null,
+                prefix: const Icon(FLucideIcons.download),
+                child: Text(_saving ? l10n.kmsSaving : l10n.kmsDownloadButton),
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

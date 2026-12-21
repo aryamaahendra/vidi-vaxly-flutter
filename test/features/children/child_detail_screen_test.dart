@@ -405,6 +405,7 @@ void main() {
       expect(find.byKey(const Key('kms_child_name')), findsOneWidget);
       expect(find.byKey(const Key('kms_child_mrid')), findsOneWidget);
 
+      await tester.ensureVisible(find.byKey(const Key('copy_mrid_button')));
       await tester.tap(find.byKey(const Key('copy_mrid_button')));
       await tester.pump();
 
