@@ -189,7 +189,10 @@ class _DashboardContent extends StatelessWidget {
         final textScale = MediaQuery.textScalerOf(context).scale(1.0);
         final width = constraints.maxWidth;
 
-        if (width >= 560 * textScale) {
+        // Stack full-width across the entire compact (mobile) range and on
+        // narrow sidebar content areas so longer labels never wrap unevenly
+        // in side-by-side cards.
+        if (!context.isCompact && width >= 560 * textScale) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -198,24 +201,6 @@ class _DashboardContent extends StatelessWidget {
               Expanded(child: cards[1]),
               const SizedBox(width: 14),
               Expanded(child: cards[2]),
-            ],
-          );
-        }
-
-        if (width >= 360 * textScale) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: cards[0]),
-                  const SizedBox(width: 12),
-                  Expanded(child: cards[1]),
-                ],
-              ),
-              const SizedBox(height: 12),
-              cards[2],
             ],
           );
         }
