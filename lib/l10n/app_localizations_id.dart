@@ -1523,7 +1523,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get editChildSaving => 'Menyimpan...';
+  String get editChildSaving => 'Menyimpan…';
 
   @override
   String get editChildSaveChanges => 'Simpan Perubahan';
@@ -1539,7 +1539,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String scanLookingUp(String mrid) {
-    return 'Mencari $mrid...';
+    return 'Mencari $mrid…';
   }
 
   @override
@@ -1563,7 +1563,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Kamera tidak tersedia di perangkat ini. Gunakan input MRID manual atau pemindai barcode.';
 
   @override
-  String get scanCodeCaptured => 'Kode terbaca · Mencari...';
+  String get scanCodeCaptured => 'Kode terbaca · Mencari…';
 
   @override
   String get scanManualInputLabel => 'ID Rekam Medis atau URL KMS';
@@ -1576,7 +1576,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String scanSearchingFor(String mrid) {
-    return 'Mencari $mrid...';
+    return 'Mencari $mrid…';
   }
 
   @override
@@ -2358,4 +2358,54 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guardiansAddressLabel => 'Alamat';
+
+  @override
+  String get editChildOpenExistingShort => 'Buka Data yang Ada';
+
+  @override
+  String get kmsQrLoadError => 'Gagal memuat kode QR.';
+
+  @override
+  String get kmsBarcodeLoadError => 'Gagal memuat barcode.';
+
+  @override
+  String get kmsCodeFallbackHint =>
+      'Gunakan ID Rekam Medis di atas jika kode tidak dapat dipindai.';
+
+  @override
+  String kmsCopyMridSemantics(String mrid) {
+    return 'Salin ID Rekam Medis $mrid';
+  }
+
+  @override
+  String get kmsCopyFailed => 'Gagal menyalin ID Rekam Medis.';
+
+  @override
+  String get scanOfflineNotFoundTitle => 'Tidak Tersedia Offline';
+
+  @override
+  String get scanOfflineNotFoundPrefix =>
+      'Tidak ada data tersimpan di perangkat ini untuk ';
+
+  @override
+  String get scanOfflineNotFoundHint =>
+      'Hubungkan kembali dan coba lagi untuk memeriksa registri pusat, atau catat kunjungan langsung.';
+
+  @override
+  String scanDosesRecorded(int count) {
+    return '$count dosis tercatat';
+  }
+
+  @override
+  String scanSeriesProgress(int completed, int total, int pct) {
+    return '$completed/$total seri ($pct%)';
+  }
+
+  @override
+  String scanDosesProgress(int completed, int total, int pct) {
+    return '$completed/$total dosis ($pct%)';
+  }
+
+  @override
+  String get scanPhoneCopyFailed => 'Gagal menyalin nomor telepon.';
 }

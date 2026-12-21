@@ -14,6 +14,7 @@ import 'package:aldol/features/children/presentation/views/edit_child_screen.dar
 import 'package:aldol/shared/models/user.dart';
 import 'package:aldol/shared/models/wilayah.dart';
 import 'package:aldol/shared/providers/reference_providers.dart';
+import 'package:aldol/shared/widgets/cascading_wilayah_picker.dart';
 import 'package:aldol/shared/repositories/auth_repository.dart';
 import 'package:aldol/shared/models/clinical_triage.dart';
 import 'package:aldol/shared/models/immunization_status.dart';
@@ -235,7 +236,12 @@ void main() {
 
       final element = tester.element(find.byType(EditChildScreen));
       final container = ProviderScope.containerOf(element);
-      final state = container.read(wilayahCascadeFamily('edit_child_domicile'));
+      final picker = tester.widget<CascadingWilayahPicker>(
+        find.byType(CascadingWilayahPicker),
+      );
+      expect(picker.scope, isNotNull);
+      expect(picker.scope, isNot('edit_child_domicile'));
+      final state = container.read(wilayahCascadeFamily(picker.scope!));
       expect(state.selectedProvinsi?.name, 'SULAWESI TENGAH');
       expect(state.selectedKabupatenKota?.name, 'KABUPATEN SIGI');
       expect(state.selectedKecamatan?.name, 'KECAMATAN DOLO');

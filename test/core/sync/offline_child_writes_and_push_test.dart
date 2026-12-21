@@ -322,11 +322,12 @@ void main() {
       isEffectivelyOnline: () => true,
       currentUserId: () => 'user-1',
     );
-    final updated = await onlineRepo.updateChild(
+    final result = await onlineRepo.updateChild(
       provisional.id,
       const UpdateChildRequest(name: 'Budi Updated'),
     );
-    expect(updated.name, 'Budi Updated');
+    expect(result.child.name, 'Budi Updated');
+    expect(result.queuedOffline, isTrue);
     final outbox = await db.select(db.syncOutbox).get();
     expect(outbox, hasLength(2));
     expect(outbox.last.type, 'update_child');

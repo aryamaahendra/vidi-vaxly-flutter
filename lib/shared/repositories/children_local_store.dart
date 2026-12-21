@@ -345,7 +345,11 @@ class ChildrenLocalStore {
       )..where((t) => t.localId.equals(existing.localId))).write(
         CachedChildrenCompanion(
           fullName: Value(request.name ?? existing.fullName),
-          nik: Value(request.nik ?? existing.nik),
+          nik: Value(
+            request.clearedFields.contains('nik')
+                ? null
+                : (request.nik ?? existing.nik),
+          ),
           wilayahId: Value(request.wilayahId ?? existing.wilayahId),
           rawJson: Value(jsonEncode(rawMap)),
         ),
@@ -492,6 +496,7 @@ class ChildrenLocalStore {
       wilayah: detail.wilayah,
       bloodType: detail.bloodType,
       disability: detail.disability,
+      contraindications: detail.contraindicationNotes,
       guardians: detail.guardians
           .map(
             (g) => TriageGuardian(
@@ -526,12 +531,17 @@ class ChildrenLocalStore {
     if (cachedImm != null) {
       try {
         final immStatus = ImmunizationStatus.fromJson(cachedImm.payload);
+        // Never mix seriesCompletion.completedSeries into dosesCompleted.
+        final completedFromVaccines = immStatus.vaccines.fold<int>(
+          0,
+          (sum, v) => sum + v.administeredDoses,
+        );
         return TriageImmunizationStatus(
           childId: childId,
           childOverallStatus: immStatus.childOverallStatus,
-          dosesCompleted:
-              immStatus.seriesCompletion?.completedSeries ??
-              localDosesCompleted,
+          dosesCompleted: immStatus.vaccines.isNotEmpty
+              ? completedFromVaccines
+              : localDosesCompleted,
           vaccines: immStatus.vaccines,
           overdueDoses: immStatus.overdueDoses,
           nextDueDoses: immStatus.nextDueDoses,

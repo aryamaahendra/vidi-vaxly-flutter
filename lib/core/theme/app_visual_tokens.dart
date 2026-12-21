@@ -76,6 +76,7 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
     this.modalRadius = 22.0,
     this.innerRadius = 12.0,
     this.brandMarkRadius = 12.0,
+    this.cameraSurface = const Color(0xFF14171A),
     required this.avatarTones,
   });
 
@@ -152,6 +153,7 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
   final double modalRadius;
   final double innerRadius;
   final double brandMarkRadius;
+  final Color cameraSurface;
 
   // Avatar Tones
   final List<AvatarTone> avatarTones;
@@ -342,6 +344,7 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
     double? modalRadius,
     double? innerRadius,
     double? brandMarkRadius,
+    Color? cameraSurface,
     List<AvatarTone>? avatarTones,
   }) {
     return AppVisualTokens(
@@ -401,6 +404,7 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
       modalRadius: modalRadius ?? this.modalRadius,
       innerRadius: innerRadius ?? this.innerRadius,
       brandMarkRadius: brandMarkRadius ?? this.brandMarkRadius,
+      cameraSurface: cameraSurface ?? this.cameraSurface,
       avatarTones: avatarTones ?? this.avatarTones,
     );
   }
@@ -480,6 +484,8 @@ class AppVisualTokens extends ThemeExtension<AppVisualTokens> {
       brandMarkRadius:
           lerpDouble(brandMarkRadius, other.brandMarkRadius, t) ??
           brandMarkRadius,
+      cameraSurface:
+          Color.lerp(cameraSurface, other.cameraSurface, t) ?? cameraSurface,
       avatarTones: t < 0.5 ? avatarTones : other.avatarTones,
     );
   }

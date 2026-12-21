@@ -383,7 +383,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Anak Tidak Ditemukan'), findsOneWidget);
+        expect(find.text('Ubah Detail Anak'), findsOneWidget);
+        expect(find.text('Anak Tidak Ditemukan'), findsNothing);
         expect(find.text('Gagal memuat data anak'), findsOneWidget);
         expect(find.text('Coba Lagi'), findsOneWidget);
         expect(find.textContaining('Raw edit load error'), findsNothing);

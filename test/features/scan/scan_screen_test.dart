@@ -300,8 +300,8 @@ void main() {
           find.byKey(const Key('scanner_status_feedback')),
           findsOneWidget,
         );
-        expect(find.text('Searching for IMN-2024-00042...'), findsOneWidget);
-        expect(find.text('Code captured · Looking up...'), findsOneWidget);
+        expect(find.text('Searching for IMN-2024-00042…'), findsOneWidget);
+        expect(find.text('Code captured · Looking up…'), findsOneWidget);
 
         await tester.tap(submitBtn);
         await tester.pump(const Duration(milliseconds: 200));
@@ -464,7 +464,7 @@ void main() {
         // Immunization status & summary
         expect(find.text('Overdue'), findsOneWidget);
         expect(find.text('Immunization Series'), findsOneWidget);
-        expect(find.text('5/10 (50%)'), findsOneWidget);
+        expect(find.text('5/10 series (50%)'), findsOneWidget);
         expect(find.textContaining('Polio 3 #3'), findsOneWidget);
         expect(find.textContaining('DPT-HB-Hib 3 #3'), findsOneWidget);
 

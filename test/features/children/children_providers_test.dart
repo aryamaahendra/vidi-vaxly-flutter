@@ -256,11 +256,11 @@ void main() {
       await container.read(childDetailProvider('ch_test_1').future);
       expect(fakeRepository.getChildCallCount, 1);
 
-      final updated = await controller.updateChild(
+      final result = await controller.updateChild(
         'ch_test_1',
         const UpdateChildRequest(name: 'Updated'),
       );
-      expect(updated.name, 'Updated');
+      expect(result.child.name, 'Updated');
 
       // Fetch detail again - triggers new call due to invalidation
       await container.read(childDetailProvider('ch_test_1').future);

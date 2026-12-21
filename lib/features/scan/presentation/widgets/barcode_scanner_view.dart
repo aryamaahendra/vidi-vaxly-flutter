@@ -230,18 +230,19 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           // Header: Title & Use Camera / Stop Camera toggle
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Expanded(
-                child: Text(
-                  context.l10n.scanBarcodeLookupTitle,
-                  style: AppTheme.displayTextStyle(context, fontSize: 14),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                context.l10n.scanBarcodeLookupTitle,
+                style: AppTheme.displayTextStyle(
+                  context,
+                  fontSize: theme.typography.body.md.fontSize,
                 ),
               ),
-              const SizedBox(width: 8),
               _ScannerCameraButton(
                 key: const Key('scanner_camera_toggle_button'),
                 cameraActive: _cameraActive,
@@ -256,7 +257,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
             Container(
               height: 176,
               decoration: BoxDecoration(
-                color: const Color(0xFF14171A),
+                color: tokens.cameraSurface,
                 borderRadius: BorderRadius.circular(tokens.cardRadius),
                 border: Border.all(
                   color: tokens.borderColor,
@@ -339,11 +340,14 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                                 child: FCircularProgress(size: .sm),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                context.l10n.scanCodeCaptured,
-                                style: theme.typography.body.xs.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: tokens.ink,
+                              Flexible(
+                                child: Text(
+                                  context.l10n.scanCodeCaptured,
+                                  textAlign: TextAlign.center,
+                                  style: theme.typography.body.xs.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: tokens.ink,
+                                  ),
                                 ),
                               ),
                             ],
@@ -523,9 +527,8 @@ class _ScannerStatusFeedback extends StatelessWidget {
                 style: theme.typography.body.xs.copyWith(
                   fontWeight: FontWeight.w600,
                   color: fg,
+                  height: 1.4,
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -569,7 +572,7 @@ class _ScannerCameraButton extends StatelessWidget {
           children: [
             Icon(
               cameraActive ? FLucideIcons.cameraOff : FLucideIcons.camera,
-              size: 14,
+              size: 16,
               color: tokens.ink,
             ),
             const SizedBox(width: 6),

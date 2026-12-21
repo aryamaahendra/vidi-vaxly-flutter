@@ -148,6 +148,18 @@ Future<void> showDuplicateChildNikDialog(
                               height: 1.45,
                             ),
                           ),
+                          const SizedBox(height: 6),
+                          Text(
+                            medicalRecordId,
+                            key: const Key('duplicate_child_nik_mrid'),
+                            style: AppTheme.monoTextStyle(
+                              context,
+                              fontSize:
+                                  context.theme.typography.body.xs.fontSize,
+                              fontWeight: FontWeight.w700,
+                              color: tokens.ink,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -157,26 +169,30 @@ Future<void> showDuplicateChildNikDialog(
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    FButton(
-                      key: const Key('open_existing_child_button'),
-                      onPress: () {
-                        Navigator.of(dialogContext).pop();
-                        onOpenExisting();
-                      },
-                      child: Flexible(
-                        child: Text(
-                          context.l10n.childFormOpenExistingChild(
-                            medicalRecordId,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: FButton(
+                        key: const Key('open_existing_child_button'),
+                        onPress: () {
+                          Navigator.of(dialogContext).pop();
+                          onOpenExisting();
+                        },
+                        child: Flexible(
+                          child: Text(
+                            context.l10n.editChildOpenExistingShort,
+                            textAlign: TextAlign.center,
                           ),
-                          textAlign: TextAlign.center,
                         ),
                       ),
                     ),
                     const SizedBox(height: 8),
-                    FButton(
-                      variant: FButtonVariant.outline,
-                      onPress: () => Navigator.of(dialogContext).pop(),
-                      child: Text(context.l10n.commonCancel),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: FButton(
+                        variant: FButtonVariant.outline,
+                        onPress: () => Navigator.of(dialogContext).pop(),
+                        child: Text(context.l10n.commonCancel),
+                      ),
                     ),
                   ],
                 ),

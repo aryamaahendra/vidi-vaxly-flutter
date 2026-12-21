@@ -128,7 +128,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(FLucideIcons.refreshCw, size: 14, color: tokens.ink),
+                  Icon(FLucideIcons.refreshCw, size: 16, color: tokens.ink),
                   const SizedBox(width: 4),
                   Text(
                     context.l10n.scanNewScan,
@@ -291,15 +291,22 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         triage: triage,
         onReset: _resetScan,
       ),
-      TriageLookupNotFound(:final medicalRecordId) => TriageNotFoundCard(
-        medicalRecordId: medicalRecordId,
-        onScanAgain: _resetScan,
-        onWalkInVisit: ref.watch(connectivityProvider).isEffectivelyOnline
-            ? null
-            : () => context.push(
-                '/scan/walk-in/${Uri.encodeComponent(medicalRecordId)}',
-              ),
-      ),
+      TriageLookupNotFound(:final medicalRecordId, :final isOfflineMiss) =>
+        TriageNotFoundCard(
+          medicalRecordId: medicalRecordId,
+          isOfflineMiss: isOfflineMiss,
+          onRetry: isOfflineMiss
+              ? () => ref
+                    .read(triageLookupProvider.notifier)
+                    .lookup(medicalRecordId)
+              : null,
+          onScanAgain: _resetScan,
+          onWalkInVisit: ref.watch(connectivityProvider).isEffectivelyOnline
+              ? null
+              : () => context.push(
+                  '/scan/walk-in/${Uri.encodeComponent(medicalRecordId)}',
+                ),
+        ),
       TriageLookupError(:final error, :final message) => Semantics(
         liveRegion: true,
         child: AppSurfaceCard(

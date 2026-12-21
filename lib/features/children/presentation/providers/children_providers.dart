@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_provider.dart';
+import '../../../../shared/models/child_update_result.dart';
 import '../../../../shared/models/immunization_status.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
 import '../../../../shared/providers/child_providers.dart';
@@ -259,13 +260,13 @@ class ChildActionsController {
   }
 
   /// Updates child demographics, invalidating roster & detail on success.
-  Future<ChildDetail> updateChild(
+  Future<ChildUpdateResult> updateChild(
     String id,
     UpdateChildRequest request, {
     bool forceOutbox = false,
   }) async {
     final repository = _ref.read(childrenRepositoryProvider);
-    final updated = await repository.updateChild(
+    final result = await repository.updateChild(
       id,
       request,
       forceOutbox: forceOutbox,
@@ -275,7 +276,7 @@ class ChildActionsController {
     _ref.invalidate(childrenRosterProvider);
     _ref.read(clinicalEpochProvider.notifier).notifyMutation();
 
-    return updated;
+    return result;
   }
 }
 

@@ -283,12 +283,32 @@ class TriageSummaryCard extends ConsumerWidget {
       0,
       (sum, v) => sum + v.totalDoses,
     );
-    final totalScheduled = totalFromVaccines > 0
-        ? totalFromVaccines
-        : (status.seriesCompletion?.totalSeries ?? status.dosesCompleted);
-    final completionPct = totalScheduled > 0
-        ? ((status.dosesCompleted / totalScheduled) * 100).round()
-        : 0;
+    final series = status.seriesCompletion;
+
+    // Pair matching units only: never divide dosesCompleted by totalSeries,
+    // and omit denominator/percentage when total is unknown.
+    final String progressLabel;
+    if (totalFromVaccines > 0) {
+      final pct = ((status.dosesCompleted / totalFromVaccines) * 100)
+          .round()
+          .clamp(0, 100);
+      progressLabel = context.l10n.scanDosesProgress(
+        status.dosesCompleted,
+        totalFromVaccines,
+        pct,
+      );
+    } else if (series != null && series.totalSeries > 0) {
+      final pct = ((series.completedSeries / series.totalSeries) * 100)
+          .round()
+          .clamp(0, 100);
+      progressLabel = context.l10n.scanSeriesProgress(
+        series.completedSeries,
+        series.totalSeries,
+        pct,
+      );
+    } else {
+      progressLabel = context.l10n.scanDosesRecorded(status.dosesCompleted);
+    }
 
     return Container(
       padding: const EdgeInsets.only(top: 12),
@@ -298,8 +318,11 @@ class TriageSummaryCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Text(
                 context.l10n.scanImmunizationSeries,
@@ -309,10 +332,10 @@ class TriageSummaryCard extends ConsumerWidget {
                 ),
               ),
               Text(
-                '${status.dosesCompleted}/$totalScheduled ($completionPct%)',
+                progressLabel,
                 style: AppTheme.monoTextStyle(
                   context,
-                  fontSize: 12,
+                  fontSize: theme.typography.body.xs.fontSize,
                   fontWeight: FontWeight.w600,
                   color: tokens.ink,
                 ),
@@ -371,8 +394,11 @@ class TriageSummaryCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Text(
                 context.l10n.scanLatestGrowth,
@@ -385,7 +411,7 @@ class TriageSummaryCard extends ConsumerWidget {
                 formatUtcDate(growth.visitDate, l10n: context.l10n),
                 style: AppTheme.monoTextStyle(
                   context,
-                  fontSize: 12,
+                  fontSize: theme.typography.body.xs.fontSize,
                   color: tokens.inkMuted,
                 ),
               ),
@@ -458,37 +484,50 @@ class TriageSummaryCard extends ConsumerWidget {
     TriageGuardian guardian,
   ) {
     final phone = guardian.phone?.trim();
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      runSpacing: 4,
       children: [
-        Expanded(
-          child: Text(
-            '${guardian.name} (${localizeGuardianRelationship(guardian.relationship, context.l10n)})',
-            style: theme.typography.body.xs.copyWith(color: tokens.ink),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        Text(
+          '${guardian.name} (${localizeGuardianRelationship(guardian.relationship, context.l10n)})',
+          style: theme.typography.body.xs.copyWith(
+            color: tokens.ink,
+            height: 1.4,
           ),
         ),
-        if (phone != null && phone.isNotEmpty) ...[
-          const SizedBox(width: 8),
+        if (phone != null && phone.isNotEmpty)
           Semantics(
             label: context.l10n.overdueCardCopyPhoneSemantics(phone),
             button: true,
             child: FTappable(
-              onPress: () {
-                Clipboard.setData(ClipboardData(text: phone));
-                showFToast(
-                  context: context,
-                  title: LocalizedText(
-                    (l10n) => l10n.overdueCardCopiedPhone(phone),
-                  ),
-                  duration: const Duration(seconds: 2),
-                );
+              onPress: () async {
+                try {
+                  await Clipboard.setData(ClipboardData(text: phone));
+                  if (!context.mounted) return;
+                  showFToast(
+                    context: context,
+                    title: LocalizedText(
+                      (l10n) => l10n.overdueCardCopiedPhone(phone),
+                    ),
+                    duration: const Duration(seconds: 2),
+                  );
+                } catch (_) {
+                  if (!context.mounted) return;
+                  showFToast(
+                    context: context,
+                    title: LocalizedText((l10n) => l10n.scanPhoneCopyFailed),
+                    icon: const Icon(FLucideIcons.alertCircle, size: 16),
+                    duration: const Duration(seconds: 3),
+                  );
+                }
               },
               builder: (_, _, child) => child!,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 28),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -496,19 +535,24 @@ class TriageSummaryCard extends ConsumerWidget {
                         phone,
                         style: AppTheme.monoTextStyle(
                           context,
-                          fontSize: 11,
+                          fontSize: theme.typography.body.xs.fontSize,
                           color: tokens.ink,
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Icon(FLucideIcons.copy, size: 12, color: tokens.ink),
+                      const SizedBox(width: 6),
+                      ExcludeSemantics(
+                        child: Icon(
+                          FLucideIcons.copy,
+                          size: 16,
+                          color: tokens.ink,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
           ),
-        ],
       ],
     );
   }
@@ -630,89 +674,97 @@ class TriageSummaryCard extends ConsumerWidget {
     AppVisualTokens tokens,
     bool canRecordVisit,
   ) {
+    final textScale = MediaQuery.textScalerOf(context).scale(14);
+    final recordVisitButton = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: FButton(
+        key: const Key('triage_record_visit_button'),
+        style: .delta(
+          decoration: .delta([
+            .all(
+              .value(
+                BoxDecoration(
+                  color: theme.colors.primary,
+                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                  border: Border.all(
+                    color: tokens.borderColor,
+                    width: tokens.borderWidth,
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+        onPress: canRecordVisit
+            ? () => context.push('/children/${triage.id}/visits/new')
+            : null,
+        prefix: Icon(
+          FLucideIcons.stethoscope,
+          size: 16,
+          color: tokens.onPrimary,
+        ),
+        child: Flexible(
+          child: Text(
+            context.l10n.overdueCardRecordVisit,
+            textAlign: TextAlign.center,
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: FontWeight.w700,
+              color: tokens.onPrimary,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final openRecordButton = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: FButton(
+        key: const Key('triage_open_record_button'),
+        variant: .outline,
+        onPress: () => context.push('/children/${triage.id}'),
+        suffix: Icon(FLucideIcons.chevronRight, size: 16, color: tokens.ink),
+        child: Flexible(
+          child: Text(
+            context.l10n.scanOpenFullRecord,
+            textAlign: TextAlign.center,
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: FontWeight.w600,
+              color: tokens.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 46),
-                child: FButton(
-                  key: const Key('triage_record_visit_button'),
-                  style: .delta(
-                    decoration: .delta([
-                      .all(
-                        .value(
-                          BoxDecoration(
-                            color: theme.colors.primary,
-                            borderRadius: BorderRadius.circular(
-                              tokens.buttonRadius,
-                            ),
-                            border: Border.all(
-                              color: tokens.borderColor,
-                              width: tokens.borderWidth,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ]),
-                  ),
-                  onPress: canRecordVisit
-                      ? () => context.push('/children/${triage.id}/visits/new')
-                      : null,
-                  prefix: Icon(
-                    FLucideIcons.stethoscope,
-                    size: 16,
-                    color: tokens.onPrimary,
-                  ),
-                  child: Flexible(
-                    child: Text(
-                      context.l10n.overdueCardRecordVisit,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.xs.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: tokens.onPrimary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 46),
-                child: FButton(
-                  key: const Key('triage_open_record_button'),
-                  variant: .outline,
-                  onPress: () => context.push('/children/${triage.id}'),
-                  suffix: Icon(
-                    FLucideIcons.chevronRight,
-                    size: 16,
-                    color: tokens.ink,
-                  ),
-                  child: Flexible(
-                    child: Text(
-                      context.l10n.scanOpenFullRecord,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.xs.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: tokens.ink,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final stackButtons = constraints.maxWidth < 380 || textScale > 17;
+            if (stackButtons) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  recordVisitButton,
+                  const SizedBox(height: 8),
+                  openRecordButton,
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: recordVisitButton),
+                const SizedBox(width: 10),
+                Expanded(child: openRecordButton),
+              ],
+            );
+          },
         ),
         if (onReset != null) ...[
           const SizedBox(height: 8),
           ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 42),
+            constraints: const BoxConstraints(minHeight: 48),
             child: FButton(
               key: const Key('triage_scan_again_action'),
               variant: .secondary,

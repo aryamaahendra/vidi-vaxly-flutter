@@ -288,7 +288,10 @@ void main() {
       triage.immunizationStatus.childOverallStatus,
       ChildOverallStatus.overdue,
     );
-    expect(triage.immunizationStatus.dosesCompleted, 3);
+    // Series completion stays separate from administered dose count.
+    expect(triage.immunizationStatus.dosesCompleted, 1);
+    expect(triage.immunizationStatus.seriesCompletion?.completedSeries, 3);
+    expect(triage.immunizationStatus.seriesCompletion?.totalSeries, 5);
   });
 
   test(

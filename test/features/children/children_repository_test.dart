@@ -300,7 +300,7 @@ void main() {
         }, 200);
       });
 
-      final updated = await repository.updateChild(
+      final result = await repository.updateChild(
         'ch_1',
         UpdateChildRequest(
           name: 'Updated Name',
@@ -311,7 +311,8 @@ void main() {
 
       expect(captured!.method, 'PATCH');
       expect(captured!.path, AppConfig.childDetailEndpoint('ch_1'));
-      expect(updated.name, 'Updated Name');
+      expect(result.child.name, 'Updated Name');
+      expect(result.queuedOffline, isFalse);
       expect(
         (captured!.data as Map)['dateOfBirth'],
         '2024-02-20T00:00:00.000Z',

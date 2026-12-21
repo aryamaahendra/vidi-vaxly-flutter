@@ -16,6 +16,7 @@ import '../../core/sync/sync_engine.dart';
 import '../models/child_detail.dart';
 import '../models/child_guardian.dart';
 import '../models/child_registration_result.dart';
+import '../models/child_update_result.dart';
 import '../models/clinical_triage.dart';
 import '../models/create_child_request.dart';
 import '../models/immunization_status.dart';
@@ -260,7 +261,7 @@ class ChildrenRepository {
   ///
   /// Calls `PATCH /api/v1/children/{id}` when online with no pending outbox
   /// items, or writes optimistically to Drift + Sync Outbox.
-  Future<ChildDetail> updateChild(
+  Future<ChildUpdateResult> updateChild(
     String id,
     UpdateChildRequest request, {
     bool forceOutbox = false,
@@ -286,14 +287,15 @@ class ChildrenRepository {
 
         final child = ChildDetail.fromJson(data);
         await local?.upsertChild(child);
-        return child;
+        return ChildUpdateResult(child: child, queuedOffline: false);
       } on DioException catch (e) {
         if (e.type == DioExceptionType.receiveTimeout ||
             e.type == DioExceptionType.sendTimeout) {
           throw const AmbiguousWriteTimeoutException();
         }
         if (isPreSendConnectionError(e) && local != null) {
-          return _updateChildOffline(id, request);
+          final updated = await _updateChildOffline(id, request);
+          return ChildUpdateResult(child: updated, queuedOffline: true);
         }
         final parsed = AppException.fromDio(
           e,
@@ -313,7 +315,12 @@ class ChildrenRepository {
       }
     }
 
-    return _updateChildOffline(id, request, triggerSync: !forceOutbox);
+    final updated = await _updateChildOffline(
+      id,
+      request,
+      triggerSync: !forceOutbox,
+    );
+    return ChildUpdateResult(child: updated, queuedOffline: true);
   }
 
   Future<ChildDetail> _updateChildOffline(
@@ -387,17 +394,23 @@ class ChildrenRepository {
     }
   }
 
-  /// Looks up enriched clinical triage summary by scanned Medical Record ID.
-  Future<ClinicalTriage?> lookupTriage(String medicalRecordId) async {
+  /// Looks up enriched clinical triage summary by scanned Medical Record ID,
+  /// distinguishing a confirmed server 404 from an offline local-cache miss.
+  Future<TriageLookupOutcome> lookupTriageOutcome(
+    String medicalRecordId,
+  ) async {
     final normalizedId = medicalRecordId.trim().toUpperCase();
     if (normalizedId.isEmpty) {
-      return null;
+      return const TriageOutcomeNotFound(isOfflineMiss: false);
     }
 
     final local = _local;
     if (!_online && local != null) {
       _onServingCached?.call(true);
-      return local.lookupTriage(normalizedId);
+      final cached = await local.lookupTriage(normalizedId);
+      return cached != null
+          ? TriageOutcomeFound(cached)
+          : const TriageOutcomeNotFound(isOfflineMiss: true);
     }
 
     try {
@@ -422,17 +435,29 @@ class ChildrenRepository {
           payload: data,
         );
       }
-      return triage;
+      return TriageOutcomeFound(triage);
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) {
-        return null;
+        return const TriageOutcomeNotFound(isOfflineMiss: false);
       }
       if (isNetworkOrTimeoutError(e) && local != null) {
         _onServingCached?.call(true);
-        return local.lookupTriage(normalizedId);
+        final cached = await local.lookupTriage(normalizedId);
+        return cached != null
+            ? TriageOutcomeFound(cached)
+            : const TriageOutcomeNotFound(isOfflineMiss: true);
       }
       throw AppException.fromDio(e, notFoundMessage: 'Child not found');
     }
+  }
+
+  /// Looks up enriched clinical triage summary by scanned Medical Record ID.
+  Future<ClinicalTriage?> lookupTriage(String medicalRecordId) async {
+    final outcome = await lookupTriageOutcome(medicalRecordId);
+    return switch (outcome) {
+      TriageOutcomeFound(:final triage) => triage,
+      TriageOutcomeNotFound() => null,
+    };
   }
 
   AppException _parseSvgDioException(
@@ -453,6 +478,22 @@ class ChildrenRepository {
     }
     return AppException.fromDio(e, notFoundMessage: notFoundMessage);
   }
+}
+
+/// Result of [ChildrenRepository.lookupTriageOutcome], distinguishing a
+/// confirmed server 404 from an offline local-cache miss.
+sealed class TriageLookupOutcome {
+  const TriageLookupOutcome();
+}
+
+final class TriageOutcomeFound extends TriageLookupOutcome {
+  const TriageOutcomeFound(this.triage);
+  final ClinicalTriage triage;
+}
+
+final class TriageOutcomeNotFound extends TriageLookupOutcome {
+  const TriageOutcomeNotFound({this.isOfflineMiss = false});
+  final bool isOfflineMiss;
 }
 
 /// Simulated mock implementation of [ChildrenRepository] for offline demo mode (`USE_MOCK_AUTH=true`).

@@ -4,6 +4,7 @@ import 'package:aldol/features/children/data/models/child_detail.dart';
 import 'package:aldol/features/children/data/models/child_guardian.dart';
 import 'package:aldol/features/children/data/models/child_list_item.dart';
 import 'package:aldol/features/children/data/models/child_registration_result.dart';
+import 'package:aldol/shared/models/child_update_result.dart';
 import 'package:aldol/features/children/data/models/clinical_triage.dart';
 import 'package:aldol/features/children/data/models/create_child_request.dart';
 import 'package:aldol/features/children/data/models/paginated_children.dart';
@@ -146,8 +147,11 @@ class FakeChildrenRepository implements ChildrenRepository {
     return childDetail ?? defaultChildDetail;
   }
 
+  bool lastUpdateQueuedOffline = false;
+  bool nextLookupIsOfflineMiss = false;
+
   @override
-  Future<ChildDetail> updateChild(
+  Future<ChildUpdateResult> updateChild(
     String id,
     UpdateChildRequest request, {
     bool forceOutbox = false,
@@ -162,18 +166,26 @@ class FakeChildrenRepository implements ChildrenRepository {
     }
 
     final current = childDetail ?? defaultChildDetail;
-    return ChildDetail(
+    final cleared = request.clearedFields;
+    final updated = ChildDetail(
       id: current.id,
       name: request.name ?? current.name,
-      nik: request.nik ?? current.nik,
-      placeOfBirth: request.placeOfBirth ?? current.placeOfBirth,
+      nik: cleared.contains('nik') ? null : (request.nik ?? current.nik),
+      placeOfBirth: cleared.contains('placeOfBirth')
+          ? null
+          : (request.placeOfBirth ?? current.placeOfBirth),
       dateOfBirth: request.dateOfBirth ?? current.dateOfBirth,
       sex: request.sex ?? current.sex,
-      bloodType: request.bloodType ?? current.bloodType,
+      bloodType: cleared.contains('bloodType')
+          ? null
+          : (request.bloodType ?? current.bloodType),
       medicalRecordId: current.medicalRecordId,
-      disability: request.disability ?? current.disability,
-      contraindicationNotes:
-          request.contraindicationNotes ?? current.contraindicationNotes,
+      disability: cleared.contains('disability')
+          ? null
+          : (request.disability ?? current.disability),
+      contraindicationNotes: cleared.contains('contraindicationNotes')
+          ? null
+          : (request.contraindicationNotes ?? current.contraindicationNotes),
       active: current.active,
       wilayah: request.wilayahId != null
           ? ChildWilayahSummary(
@@ -185,6 +197,10 @@ class FakeChildrenRepository implements ChildrenRepository {
       guardians: current.guardians,
       createdAt: current.createdAt,
       updatedAt: DateTime.now(),
+    );
+    return ChildUpdateResult(
+      child: updated,
+      queuedOffline: forceOutbox || lastUpdateQueuedOffline,
     );
   }
 
@@ -214,6 +230,16 @@ class FakeChildrenRepository implements ChildrenRepository {
     }
 
     return qrCodeSvg;
+  }
+
+  @override
+  Future<TriageLookupOutcome> lookupTriageOutcome(
+    String medicalRecordId,
+  ) async {
+    final triage = await lookupTriage(medicalRecordId);
+    return triage != null
+        ? TriageOutcomeFound(triage)
+        : TriageOutcomeNotFound(isOfflineMiss: nextLookupIsOfflineMiss);
   }
 
   @override

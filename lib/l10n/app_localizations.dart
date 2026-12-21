@@ -2709,7 +2709,7 @@ abstract class AppLocalizations {
   /// No description provided for @editChildSaving.
   ///
   /// In en, this message translates to:
-  /// **'Saving...'**
+  /// **'Saving…'**
   String get editChildSaving;
 
   /// No description provided for @editChildSaveChanges.
@@ -2739,7 +2739,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanLookingUp.
   ///
   /// In en, this message translates to:
-  /// **'Looking up {mrid}...'**
+  /// **'Looking up {mrid}…'**
   String scanLookingUp(String mrid);
 
   /// No description provided for @scanReadyTitle.
@@ -2781,7 +2781,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanCodeCaptured.
   ///
   /// In en, this message translates to:
-  /// **'Code captured · Looking up...'**
+  /// **'Code captured · Looking up…'**
   String get scanCodeCaptured;
 
   /// No description provided for @scanManualInputLabel.
@@ -2805,7 +2805,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanSearchingFor.
   ///
   /// In en, this message translates to:
-  /// **'Searching for {mrid}...'**
+  /// **'Searching for {mrid}…'**
   String scanSearchingFor(String mrid);
 
   /// No description provided for @scanLookupCompleteFound.
@@ -4169,6 +4169,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Address'**
   String get guardiansAddressLabel;
+
+  /// No description provided for @editChildOpenExistingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Existing Record'**
+  String get editChildOpenExistingShort;
+
+  /// No description provided for @kmsQrLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load QR code.'**
+  String get kmsQrLoadError;
+
+  /// No description provided for @kmsBarcodeLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load barcode.'**
+  String get kmsBarcodeLoadError;
+
+  /// No description provided for @kmsCodeFallbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Medical Record ID above if the code cannot be scanned.'**
+  String get kmsCodeFallbackHint;
+
+  /// No description provided for @kmsCopyMridSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Medical Record ID {mrid}'**
+  String kmsCopyMridSemantics(String mrid);
+
+  /// No description provided for @kmsCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy Medical Record ID.'**
+  String get kmsCopyFailed;
+
+  /// No description provided for @scanOfflineNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Available Offline'**
+  String get scanOfflineNotFoundTitle;
+
+  /// No description provided for @scanOfflineNotFoundPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'No cached record was found on this device for '**
+  String get scanOfflineNotFoundPrefix;
+
+  /// No description provided for @scanOfflineNotFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect and retry to check the central registry, or record a walk-in visit.'**
+  String get scanOfflineNotFoundHint;
+
+  /// No description provided for @scanDosesRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dose recorded} other{{count} doses recorded}}'**
+  String scanDosesRecorded(int count);
+
+  /// No description provided for @scanSeriesProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total} series ({pct}%)'**
+  String scanSeriesProgress(int completed, int total, int pct);
+
+  /// No description provided for @scanDosesProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total} doses ({pct}%)'**
+  String scanDosesProgress(int completed, int total, int pct);
+
+  /// No description provided for @scanPhoneCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy phone number.'**
+  String get scanPhoneCopyFailed;
 }
 
 class _AppLocalizationsDelegate

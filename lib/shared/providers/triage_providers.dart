@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/auth/session_provider.dart';
 import '../models/clinical_triage.dart';
 import '../models/paginated_children.dart';
 import '../repositories/children_repository.dart';
@@ -31,10 +32,15 @@ final class TriageLookupFound extends TriageLookupState {
   final ClinicalTriage triage;
 }
 
-/// Scanned Medical Record ID does not exist in registry (404).
+/// Scanned Medical Record ID was not found (either confirmed 404 or missing from
+/// the local cache while offline).
 final class TriageLookupNotFound extends TriageLookupState {
-  const TriageLookupNotFound(this.medicalRecordId);
+  const TriageLookupNotFound(
+    this.medicalRecordId, {
+    this.isOfflineMiss = false,
+  });
   final String medicalRecordId;
+  final bool isOfflineMiss;
 }
 
 /// Network or server error occurred during triage lookup.
@@ -51,13 +57,25 @@ final class TriageLookupError extends TriageLookupState {
 }
 
 /// Notifier executing and managing triage lookups by Medical Record ID.
+///
+/// Scoped to the active [sessionProvider] so logout or account switches reset
+/// lookup state, and guarded by [_requestSeq] so late responses never overwrite
+/// a newer scan or a reset.
 class TriageLookupNotifier extends Notifier<TriageLookupState> {
+  int _requestSeq = 0;
+
   @override
-  TriageLookupState build() => const TriageLookupIdle();
+  TriageLookupState build() {
+    ref.watch(sessionProvider);
+    _requestSeq++;
+    return const TriageLookupIdle();
+  }
 
   /// Looks up clinical triage data for [medicalRecordId], normalizing input.
   Future<void> lookup(String medicalRecordId) async {
     final trimmed = medicalRecordId.trim().toUpperCase();
+    final seq = ++_requestSeq;
+
     if (trimmed.isEmpty) {
       state = const TriageLookupIdle();
       return;
@@ -67,14 +85,18 @@ class TriageLookupNotifier extends Notifier<TriageLookupState> {
 
     try {
       final repository = ref.read(childrenRepositoryProvider);
-      final triage = await repository.lookupTriage(trimmed);
+      final outcome = await repository.lookupTriageOutcome(trimmed);
+      if (!ref.mounted || seq != _requestSeq) return;
 
-      if (triage == null) {
-        state = TriageLookupNotFound(trimmed);
-      } else {
-        state = TriageLookupFound(triage);
-      }
+      state = switch (outcome) {
+        TriageOutcomeFound(:final triage) => TriageLookupFound(triage),
+        TriageOutcomeNotFound(:final isOfflineMiss) => TriageLookupNotFound(
+          trimmed,
+          isOfflineMiss: isOfflineMiss,
+        ),
+      };
     } catch (e) {
+      if (!ref.mounted || seq != _requestSeq) return;
       state = TriageLookupError(
         message: e.toString(),
         error: e,
@@ -83,8 +105,9 @@ class TriageLookupNotifier extends Notifier<TriageLookupState> {
     }
   }
 
-  /// Resets state back to [TriageLookupIdle].
+  /// Resets state back to [TriageLookupIdle] and invalidates in-flight lookups.
   void reset() {
+    _requestSeq++;
     state = const TriageLookupIdle();
   }
 }
@@ -99,9 +122,13 @@ final triageLookupProvider =
 // =============================================================================
 
 /// Fetches the recent children (page: 1, pageSize: 5) for quick triage lookup.
-/// Auto-retry disabled per Riverpod 3 standards.
+/// Scoped to [sessionProvider]; auto-retry disabled per Riverpod 3 standards.
 final recentChildrenProvider = FutureProvider<PaginatedChildren>((ref) async {
   ref.watch(clinicalEpochProvider);
+  final session = ref.watch(sessionProvider);
+  if (session is! SessionAuthenticated) {
+    throw StateError('Cannot fetch recent children when unauthenticated');
+  }
   final repository = ref.watch(childrenRepositoryProvider);
   return repository.getChildren(page: 1, pageSize: 5);
 }, retry: (retryCount, error) => null);

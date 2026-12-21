@@ -52,6 +52,16 @@ class RecentChildrenQuickPick extends ConsumerWidget {
             tone: AppAlertTone.danger,
             title: context.l10n.scanRecentChildrenLoadError,
             message: localizeError(error, context.l10n),
+            action: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: FButton(
+                key: const Key('recent_children_retry_button'),
+                variant: .outline,
+                onPress: () => ref.invalidate(recentChildrenProvider),
+                prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                child: Text(context.l10n.commonRetry),
+              ),
+            ),
           ),
         ],
       ),

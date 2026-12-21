@@ -1576,7 +1576,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get editChildSaving => 'Saving...';
+  String get editChildSaving => 'Saving…';
 
   @override
   String get editChildSaveChanges => 'Save Changes';
@@ -1592,7 +1592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scanLookingUp(String mrid) {
-    return 'Looking up $mrid...';
+    return 'Looking up $mrid…';
   }
 
   @override
@@ -1616,7 +1616,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Camera unavailable on this device. Use manual MRID entry or barcode wedge.';
 
   @override
-  String get scanCodeCaptured => 'Code captured · Looking up...';
+  String get scanCodeCaptured => 'Code captured · Looking up…';
 
   @override
   String get scanManualInputLabel => 'Medical Record ID or KMS URL';
@@ -1629,7 +1629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String scanSearchingFor(String mrid) {
-    return 'Searching for $mrid...';
+    return 'Searching for $mrid…';
   }
 
   @override
@@ -2408,4 +2408,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guardiansAddressLabel => 'Address';
+
+  @override
+  String get editChildOpenExistingShort => 'Open Existing Record';
+
+  @override
+  String get kmsQrLoadError => 'Could not load QR code.';
+
+  @override
+  String get kmsBarcodeLoadError => 'Could not load barcode.';
+
+  @override
+  String get kmsCodeFallbackHint =>
+      'Use the Medical Record ID above if the code cannot be scanned.';
+
+  @override
+  String kmsCopyMridSemantics(String mrid) {
+    return 'Copy Medical Record ID $mrid';
+  }
+
+  @override
+  String get kmsCopyFailed => 'Could not copy Medical Record ID.';
+
+  @override
+  String get scanOfflineNotFoundTitle => 'Not Available Offline';
+
+  @override
+  String get scanOfflineNotFoundPrefix =>
+      'No cached record was found on this device for ';
+
+  @override
+  String get scanOfflineNotFoundHint =>
+      'Reconnect and retry to check the central registry, or record a walk-in visit.';
+
+  @override
+  String scanDosesRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses recorded',
+      one: '1 dose recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanSeriesProgress(int completed, int total, int pct) {
+    return '$completed/$total series ($pct%)';
+  }
+
+  @override
+  String scanDosesProgress(int completed, int total, int pct) {
+    return '$completed/$total doses ($pct%)';
+  }
+
+  @override
+  String get scanPhoneCopyFailed => 'Could not copy phone number.';
 }

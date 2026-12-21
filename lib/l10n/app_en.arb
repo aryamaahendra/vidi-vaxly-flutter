@@ -812,13 +812,13 @@
   "@editChildUpdatedSuccess": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "editChildSaving": "Saving...",
+  "editChildSaving": "Saving…",
   "editChildSaveChanges": "Save Changes",
 
   "commonReset": "Reset",
   "scanTitle": "Clinical Triage & Scan",
   "scanNewScan": "New Scan",
-  "scanLookingUp": "Looking up {mrid}...",
+  "scanLookingUp": "Looking up {mrid}…",
   "@scanLookingUp": {
     "placeholders": { "mrid": { "type": "String" } }
   },
@@ -828,11 +828,11 @@
   "scanUseCamera": "Use Camera",
   "scanStopCamera": "Stop Camera",
   "scanCameraUnavailable": "Camera unavailable on this device. Use manual MRID entry or barcode wedge.",
-  "scanCodeCaptured": "Code captured · Looking up...",
+  "scanCodeCaptured": "Code captured · Looking up…",
   "scanManualInputLabel": "Medical Record ID or KMS URL",
   "scanSearchingMridSemantics": "Searching Medical Record ID",
   "scanLookupMridSemantics": "Lookup Medical Record ID",
-  "scanSearchingFor": "Searching for {mrid}...",
+  "scanSearchingFor": "Searching for {mrid}…",
   "@scanSearchingFor": {
     "placeholders": { "mrid": { "type": "String" } }
   },
@@ -1218,5 +1218,46 @@
   },
   "guardiansNikLabel": "NIK",
   "guardiansPhoneLabel": "Phone",
-  "guardiansAddressLabel": "Address"
+  "guardiansAddressLabel": "Address",
+  "editChildOpenExistingShort": "Open Existing Record",
+  "kmsQrLoadError": "Could not load QR code.",
+  "kmsBarcodeLoadError": "Could not load barcode.",
+  "kmsCodeFallbackHint": "Use the Medical Record ID above if the code cannot be scanned.",
+  "kmsCopyMridSemantics": "Copy Medical Record ID {mrid}",
+  "@kmsCopyMridSemantics": {
+    "placeholders": {
+      "mrid": {
+        "type": "String"
+      }
+    }
+  },
+  "kmsCopyFailed": "Could not copy Medical Record ID.",
+  "scanOfflineNotFoundTitle": "Not Available Offline",
+  "scanOfflineNotFoundPrefix": "No cached record was found on this device for ",
+  "scanOfflineNotFoundHint": "Reconnect and retry to check the central registry, or record a walk-in visit.",
+  "scanDosesRecorded": "{count, plural, =1{1 dose recorded} other{{count} doses recorded}}",
+  "@scanDosesRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanSeriesProgress": "{completed}/{total} series ({pct}%)",
+  "@scanSeriesProgress": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" },
+      "pct": { "type": "int" }
+    }
+  },
+  "scanDosesProgress": "{completed}/{total} doses ({pct}%)",
+  "@scanDosesProgress": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" },
+      "pct": { "type": "int" }
+    }
+  },
+  "scanPhoneCopyFailed": "Could not copy phone number."
 }

@@ -3,6 +3,7 @@ import '../../models/child_detail.dart';
 import '../../models/child_guardian.dart';
 import '../../models/child_list_item.dart';
 import '../../models/child_registration_result.dart';
+import '../../models/child_update_result.dart';
 import '../../models/clinical_triage.dart';
 import '../../models/create_child_request.dart';
 import '../../models/immunization_status.dart';
@@ -241,7 +242,7 @@ class MockChildrenRepository extends ChildrenRepository {
   }
 
   @override
-  Future<ChildDetail> updateChild(
+  Future<ChildUpdateResult> updateChild(
     String id,
     UpdateChildRequest request, {
     bool forceOutbox = false,
@@ -272,18 +273,26 @@ class MockChildrenRepository extends ChildrenRepository {
     }
 
     final current = _children[index];
+    final cleared = request.clearedFields;
     final updated = ChildDetail(
       id: current.id,
       name: request.name ?? current.name,
-      nik: request.nik ?? current.nik,
-      placeOfBirth: request.placeOfBirth ?? current.placeOfBirth,
+      nik: cleared.contains('nik') ? null : (request.nik ?? current.nik),
+      placeOfBirth: cleared.contains('placeOfBirth')
+          ? null
+          : (request.placeOfBirth ?? current.placeOfBirth),
       dateOfBirth: request.dateOfBirth ?? current.dateOfBirth,
       sex: request.sex ?? current.sex,
-      bloodType: request.bloodType ?? current.bloodType,
+      bloodType: cleared.contains('bloodType')
+          ? null
+          : (request.bloodType ?? current.bloodType),
       medicalRecordId: current.medicalRecordId,
-      disability: request.disability ?? current.disability,
-      contraindicationNotes:
-          request.contraindicationNotes ?? current.contraindicationNotes,
+      disability: cleared.contains('disability')
+          ? null
+          : (request.disability ?? current.disability),
+      contraindicationNotes: cleared.contains('contraindicationNotes')
+          ? null
+          : (request.contraindicationNotes ?? current.contraindicationNotes),
       active: current.active,
       wilayah: request.wilayahId != null
           ? ChildWilayahSummary(
@@ -298,7 +307,7 @@ class MockChildrenRepository extends ChildrenRepository {
     );
 
     _children[index] = updated;
-    return updated;
+    return ChildUpdateResult(child: updated, queuedOffline: forceOutbox);
   }
 
   @override
@@ -317,6 +326,16 @@ class MockChildrenRepository extends ChildrenRepository {
         '<rect width="200" height="200" fill="#ffffff"/>'
         '<text x="20" y="100" font-family="monospace" font-size="14">${child.medicalRecordId}</text>'
         '</svg>';
+  }
+
+  @override
+  Future<TriageLookupOutcome> lookupTriageOutcome(
+    String medicalRecordId,
+  ) async {
+    final triage = await lookupTriage(medicalRecordId);
+    return triage != null
+        ? TriageOutcomeFound(triage)
+        : const TriageOutcomeNotFound(isOfflineMiss: false);
   }
 
   @override

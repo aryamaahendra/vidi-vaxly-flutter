@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:aldol/app/theme.dart';
 import 'package:aldol/core/auth/session_provider.dart';
+import 'package:aldol/core/errors/app_exception.dart';
 import 'package:aldol/core/storage/token_storage.dart';
 import 'package:aldol/features/children/data/models/child_detail.dart';
 import 'package:aldol/features/children/data/models/child_guardian.dart';
@@ -137,13 +138,166 @@ void main() {
 
       // Tap copy MRID button
       await tester.tap(find.byKey(const Key('fullscreen_copy_mrid')));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(clipboardData, equals('IMN-2024-00042'));
       expect(
         find.text('Copied Medical Record ID to clipboard'),
         findsOneWidget,
       );
+      // Wait out the 2-second toast auto-dismiss timer cleanly.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
     },
   );
+
+  testWidgets(
+    'FullscreenKmsScreen shows per-code error and retry when SVG fails',
+    (tester) async {
+      final fakeRepo = _PerCodeFakeChildrenRepository(
+        childDetail: testChild,
+        failQr: true,
+        failBarcode: true,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sessionProvider.overrideWith(
+              () => TestSessionNotifier(const SessionAuthenticated(testUser)),
+            ),
+            tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+            authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            childrenRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+          child: MaterialApp(
+            home: FTheme(
+              data: AppTheme.buildForui(ColorThemeId.obsidian),
+              child: const FToaster(
+                child: FullscreenKmsScreen(childId: 'ch_test_1'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Could not load QR code.'), findsOneWidget);
+      expect(find.text('Could not load barcode.'), findsOneWidget);
+      expect(
+        find.byKey(const Key('fullscreen_qr_retry_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('fullscreen_barcode_retry_button')),
+        findsOneWidget,
+      );
+
+      // Recover QR only, verify barcode stays in error state.
+      fakeRepo.failQr = false;
+      await tester.tap(find.byKey(const Key('fullscreen_qr_retry_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('fullscreen_qr_svg')), findsOneWidget);
+      expect(find.text('Could not load barcode.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'FullscreenKmsScreen wraps long MRID without overflow at 320px / 200% text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final longMridChild = ChildDetail(
+        id: testChild.id,
+        name: testChild.name,
+        dateOfBirth: testChild.dateOfBirth,
+        sex: testChild.sex,
+        medicalRecordId: 'IMN-2026-VERY-LONG-RECORD-ID-99887766',
+        active: testChild.active,
+        wilayah: testChild.wilayah,
+        guardians: testChild.guardians,
+        createdAt: testChild.createdAt,
+        updatedAt: testChild.updatedAt,
+      );
+      final fakeRepo = FakeChildrenRepository(
+        childDetail: longMridChild,
+        barcodeSvg: '<svg width="200" height="60"><rect width="200" height="60"/></svg>',
+        qrCodeSvg: '<svg width="200" height="200"><rect width="200" height="200"/></svg>',
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sessionProvider.overrideWith(
+              () => TestSessionNotifier(const SessionAuthenticated(testUser)),
+            ),
+            tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
+            authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            childrenRepositoryProvider.overrideWithValue(fakeRepo),
+          ],
+          child: MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(320, 700),
+                textScaler: TextScaler.linear(2.0),
+              ),
+              child: FTheme(
+                data: AppTheme.buildForui(ColorThemeId.sage),
+                child: const FToaster(
+                  child: FullscreenKmsScreen(childId: 'ch_test_1'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text('IMN-2026-VERY-LONG-RECORD-ID-99887766'),
+        findsOneWidget,
+      );
+    },
+  );
+}
+
+class _PerCodeFakeChildrenRepository extends FakeChildrenRepository {
+  _PerCodeFakeChildrenRepository({
+    required super.childDetail,
+    this.failQr = false,
+    this.failBarcode = false,
+  }) : super(
+         barcodeSvg: '<svg width="200" height="60"><rect width="200" height="60"/></svg>',
+         qrCodeSvg: '<svg width="200" height="200"><rect width="200" height="200"/></svg>',
+       );
+
+  bool failQr;
+  bool failBarcode;
+
+  @override
+  Future<String> getCardQrCodeSvg(String id) async {
+    if (failQr) {
+      throw const AppException(
+        'QR unavailable',
+        code: AppErrorCode.networkError,
+      );
+    }
+    return super.getCardQrCodeSvg(id);
+  }
+
+  @override
+  Future<String> getCardBarcodeSvg(String id) async {
+    if (failBarcode) {
+      throw const AppException(
+        'Barcode unavailable',
+        code: AppErrorCode.networkError,
+      );
+    }
+    return super.getCardBarcodeSvg(id);
+  }
 }
