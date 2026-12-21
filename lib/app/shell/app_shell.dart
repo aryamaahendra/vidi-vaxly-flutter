@@ -299,7 +299,7 @@ class _DestinationIcon extends StatelessWidget {
 
     final colors = context.theme.colors;
     final typography = context.theme.typography;
-    final badgeLabel = badgeCount > 99 ? '99+' : '$badgeCount';
+    final badgeLabel = badgeCount > 99 ? '99' : '$badgeCount';
 
     return Stack(
       clipBehavior: Clip.none,
