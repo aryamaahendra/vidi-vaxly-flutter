@@ -16,6 +16,7 @@ import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
 import '../providers/children_providers.dart';
+import '../widgets/child_contraindication_card.dart';
 import '../widgets/child_demographics_card.dart';
 import '../widgets/growth_measurement_card.dart';
 import '../widgets/guardian_card.dart';
@@ -317,6 +318,10 @@ class _ChildDetailContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final demographicsCard = ChildDemographicsCard(child: child);
     final kmsCard = KmsCard(child: child);
+    final contraindicationCard = ChildContraindicationCard(
+      key: const Key('contraindication_alert_banner'),
+      notes: child.contraindicationNotes,
+    );
     final guardianCard = GuardianCard(child: child);
     final immunizationCard = ImmunizationStatusCard(childId: child.id);
     final growthCard = GrowthMeasurementCard(child: child);
@@ -325,7 +330,7 @@ class _ChildDetailContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildAlertBanners(context),
+        _buildDisabilityBanner(context),
         ResponsiveBuilder(
           compact: Column(
             key: const Key('child_detail_stacked_layout'),
@@ -334,6 +339,8 @@ class _ChildDetailContent extends StatelessWidget {
               demographicsCard,
               const SizedBox(height: 20),
               kmsCard,
+              const SizedBox(height: 20),
+              contraindicationCard,
               const SizedBox(height: 20),
               guardianCard,
               const SizedBox(height: 20),
@@ -356,6 +363,8 @@ class _ChildDetailContent extends StatelessWidget {
                     demographicsCard,
                     const SizedBox(height: 20),
                     kmsCard,
+                    const SizedBox(height: 20),
+                    contraindicationCard,
                     const SizedBox(height: 20),
                     guardianCard,
                   ],
@@ -382,40 +391,23 @@ class _ChildDetailContent extends StatelessWidget {
     );
   }
 
-  Widget _buildAlertBanners(BuildContext context) {
+  Widget _buildDisabilityBanner(BuildContext context) {
     final l10n = context.l10n;
-    final hasContraindications =
-        child.contraindicationNotes != null &&
-        child.contraindicationNotes!.trim().isNotEmpty;
     final hasDisability =
         child.disability != null && child.disability!.trim().isNotEmpty;
 
-    if (!hasContraindications && !hasDisability) {
+    if (!hasDisability) {
       return const SizedBox.shrink();
     }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        children: [
-          if (hasContraindications)
-            AppAlertBanner(
-              key: const Key('contraindication_alert_banner'),
-              tone: AppAlertTone.danger,
-              icon: FLucideIcons.alertTriangle,
-              title: l10n.childDetailContraindications,
-              message: child.contraindicationNotes!,
-            ),
-          if (hasContraindications && hasDisability) const SizedBox(height: 12),
-          if (hasDisability)
-            AppAlertBanner(
-              key: const Key('disability_alert_banner'),
-              tone: AppAlertTone.warning,
-              icon: FLucideIcons.alertCircle,
-              title: l10n.childDetailSpecialCare,
-              message: child.disability!,
-            ),
-        ],
+      child: AppAlertBanner(
+        key: const Key('disability_alert_banner'),
+        tone: AppAlertTone.warning,
+        icon: FLucideIcons.alertCircle,
+        title: l10n.childDetailSpecialCare,
+        message: child.disability!,
       ),
     );
   }

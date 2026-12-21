@@ -2216,4 +2216,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wilayahNotFoundError => 'Region not found';
+
+  @override
+  String get childContraindicationEmpty =>
+      'No contraindication notes recorded.';
+
+  @override
+  String immunizationDosesCompleted(int administered, int total) {
+    return '$administered / $total doses completed';
+  }
+
+  @override
+  String get immunizationRecommendedAgeLabel => 'Recommended age:';
+
+  @override
+  String immunizationMonthsCount(int count) {
+    return '$count months';
+  }
+
+  @override
+  String get immunizationExpectedScheduleLabel => 'Expected schedule:';
+
+  @override
+  String get immunizationAdministeredDateLabel => 'Administered date:';
+
+  @override
+  String get immunizationDayStatusLabel => 'Day status:';
+
+  @override
+  String immunizationDaysLate(int days) {
+    return '$days days late';
+  }
+
+  @override
+  String immunizationDaysLeft(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get immunizationAlreadyDue => 'Already due';
+
+  @override
+  String immunizationGivenOn(String date) {
+    return 'Given on $date';
+  }
+
+  @override
+  String visitCommittedBy(String name) {
+    return 'Committed by $name';
+  }
+
+  @override
+  String visitLotBadge(String lotBatch) {
+    return 'Lot: $lotBatch';
+  }
+
+  @override
+  String get visitNoLot => 'No lot';
+
+  @override
+  String visitKipiFromImmunization(String vaccine, int dose) {
+    return 'From $vaccine (Dose $dose)';
+  }
+
+  @override
+  String get guardiansNikLabel => 'NIK';
+
+  @override
+  String get guardiansPhoneLabel => 'Phone';
+
+  @override
+  String get guardiansAddressLabel => 'Address';
 }

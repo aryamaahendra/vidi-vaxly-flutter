@@ -3869,6 +3869,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Region not found'**
   String get wilayahNotFoundError;
+
+  /// No description provided for @childContraindicationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No contraindication notes recorded.'**
+  String get childContraindicationEmpty;
+
+  /// No description provided for @immunizationDosesCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{administered} / {total} doses completed'**
+  String immunizationDosesCompleted(int administered, int total);
+
+  /// No description provided for @immunizationRecommendedAgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended age:'**
+  String get immunizationRecommendedAgeLabel;
+
+  /// No description provided for @immunizationMonthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months'**
+  String immunizationMonthsCount(int count);
+
+  /// No description provided for @immunizationExpectedScheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected schedule:'**
+  String get immunizationExpectedScheduleLabel;
+
+  /// No description provided for @immunizationAdministeredDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Administered date:'**
+  String get immunizationAdministeredDateLabel;
+
+  /// No description provided for @immunizationDayStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day status:'**
+  String get immunizationDayStatusLabel;
+
+  /// No description provided for @immunizationDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days late'**
+  String immunizationDaysLate(int days);
+
+  /// No description provided for @immunizationDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left'**
+  String immunizationDaysLeft(int days);
+
+  /// No description provided for @immunizationAlreadyDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Already due'**
+  String get immunizationAlreadyDue;
+
+  /// No description provided for @immunizationGivenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Given on {date}'**
+  String immunizationGivenOn(String date);
+
+  /// No description provided for @visitCommittedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed by {name}'**
+  String visitCommittedBy(String name);
+
+  /// No description provided for @visitLotBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot: {lotBatch}'**
+  String visitLotBadge(String lotBatch);
+
+  /// No description provided for @visitNoLot.
+  ///
+  /// In en, this message translates to:
+  /// **'No lot'**
+  String get visitNoLot;
+
+  /// No description provided for @visitKipiFromImmunization.
+  ///
+  /// In en, this message translates to:
+  /// **'From {vaccine} (Dose {dose})'**
+  String visitKipiFromImmunization(String vaccine, int dose);
+
+  /// No description provided for @guardiansNikLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'NIK'**
+  String get guardiansNikLabel;
+
+  /// No description provided for @guardiansPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get guardiansPhoneLabel;
+
+  /// No description provided for @guardiansAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get guardiansAddressLabel;
 }
 
 class _AppLocalizationsDelegate

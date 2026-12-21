@@ -93,6 +93,10 @@ class _GuardianRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
+    final l10n = context.l10n;
+    final nikValue = guardian.nik?.trim();
+    final phoneValue = guardian.phone?.trim();
+    final addressValue = guardian.address?.trim();
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -116,61 +120,128 @@ class _GuardianRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                relationshipLabel,
+                '($relationshipLabel)',
                 style: typography.body.xs.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontStyle: FontStyle.italic,
                   color: tokens.inkMuted,
                 ),
               ),
             ],
           ),
-          if (guardian.nik != null && guardian.nik!.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              'NIK: ${guardian.nik}',
-              style: AppTheme.monoTextStyle(
-                context,
-                fontSize: 11,
-                color: tokens.inkMuted,
-              ),
-            ),
-          ],
-          if (guardian.phone != null &&
-              guardian.phone!.isNotEmpty &&
-              onCopyPhone != null) ...[
-            const SizedBox(height: 2),
-            FTappable(
-              onPress: onCopyPhone,
-              builder: (_, _, child) => child!,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 32),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      guardian.phone!,
-                      style: AppTheme.monoTextStyle(
-                        context,
-                        fontSize: 12,
-                        color: tokens.ink,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(FLucideIcons.copy, size: 14, color: tokens.ink),
-                  ],
+          const SizedBox(height: 8),
+          _GuardianFieldRow(
+            label: l10n.guardiansNikLabel,
+            value: (nikValue != null && nikValue.isNotEmpty) ? nikValue : '—',
+            isMono: true,
+          ),
+          const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 64,
+                child: Text(
+                  l10n.guardiansPhoneLabel,
+                  style: typography.body.xs.copyWith(color: tokens.inkMuted),
                 ),
               ),
-            ),
-          ],
-          if (guardian.address != null && guardian.address!.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              guardian.address!,
-              style: typography.body.xs.copyWith(color: tokens.inkMuted),
-            ),
-          ],
+              const SizedBox(width: 8),
+              if (phoneValue != null &&
+                  phoneValue.isNotEmpty &&
+                  onCopyPhone != null)
+                Flexible(
+                  child: FTappable(
+                    onPress: onCopyPhone,
+                    builder: (_, _, child) => child!,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 32),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              phoneValue,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTheme.monoTextStyle(
+                                context,
+                                fontSize: 12,
+                                color: tokens.ink,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(FLucideIcons.copy, size: 14, color: tokens.ink),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Expanded(
+                  child: Text(
+                    '—',
+                    style: AppTheme.monoTextStyle(
+                      context,
+                      fontSize: 12,
+                      color: tokens.ink,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          _GuardianFieldRow(
+            label: l10n.guardiansAddressLabel,
+            value: (addressValue != null && addressValue.isNotEmpty)
+                ? addressValue
+                : '—',
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _GuardianFieldRow extends StatelessWidget {
+  const _GuardianFieldRow({
+    required this.label,
+    required this.value,
+    this.isMono = false,
+  });
+
+  final String label;
+  final String value;
+  final bool isMono;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.visualTokens;
+    final typography = context.theme.typography;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 64,
+          child: Text(
+            label,
+            style: typography.body.xs.copyWith(color: tokens.inkMuted),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            style: isMono
+                ? AppTheme.monoTextStyle(
+                    context,
+                    fontSize: 12,
+                    color: tokens.ink,
+                  )
+                : typography.body.xs.copyWith(color: tokens.ink),
+          ),
+        ),
+      ],
     );
   }
 }

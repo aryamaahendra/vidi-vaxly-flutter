@@ -333,6 +333,16 @@ class _VisitCard extends StatelessWidget {
                 l10n.visitRecordedBy(visit.recordedBy.name),
                 style: typography.body.xs.copyWith(color: tokens.inkMuted),
               ),
+              if (visit.committedBy != null) ...[
+                Text(
+                  '·',
+                  style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                ),
+                Text(
+                  l10n.visitCommittedBy(visit.committedBy!.name),
+                  style: typography.body.xs.copyWith(color: tokens.inkMuted),
+                ),
+              ],
               if (visit.temperature != null) ...[
                 Text(
                   '·',
@@ -351,20 +361,83 @@ class _VisitCard extends StatelessWidget {
           ),
 
           if (visit.immunizations.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.visitVaccinesPrefix(
-                visit.immunizations
-                    .map(
-                      (i) =>
-                          '${i.vaccineNameSnapshot} #${i.doseNumber}${i.lotBatch != null && i.lotBatch!.isNotEmpty ? ' (${i.lotBatch})' : ''}',
-                    )
-                    .join(', '),
-              ),
-              style: typography.body.xs.copyWith(
-                fontWeight: FontWeight.w600,
-                color: tokens.tealDeep,
-              ),
+            const SizedBox(height: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (int i = 0; i < visit.immunizations.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 6),
+                  Builder(
+                    builder: (context) {
+                      final record = visit.immunizations[i];
+                      final hasLot =
+                          record.lotBatch != null &&
+                          record.lotBatch!.trim().isNotEmpty;
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tokens.surface,
+                          borderRadius: BorderRadius.circular(
+                            tokens.innerRadius,
+                          ),
+                          border: Border.all(color: tokens.divider),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text.rich(
+                                TextSpan(
+                                  style: typography.body.xs,
+                                  children: [
+                                    TextSpan(
+                                      text: record.vaccineNameSnapshot,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: tokens.ink,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text:
+                                          ' ${l10n.immunizationDoseLabel(record.doseNumber)}',
+                                      style: TextStyle(color: tokens.inkMuted),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: tokens.paperAlt,
+                                borderRadius: BorderRadius.circular(
+                                  tokens.badgeRadius,
+                                ),
+                              ),
+                              child: Text(
+                                hasLot
+                                    ? l10n.visitLotBadge(record.lotBatch!)
+                                    : l10n.visitNoLot,
+                                style: AppTheme.monoTextStyle(
+                                  context,
+                                  fontSize: 10,
+                                  color: tokens.inkMuted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ],
             ),
           ],
 
@@ -411,16 +484,49 @@ class _VisitCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   for (final k in visit.kipiReports)
-                    Text.rich(
-                      TextSpan(
-                        style: typography.body.xs.copyWith(color: tokens.ink),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          TextSpan(
-                            text: k.reactionTypeNameSnapshot,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          Text(
+                            k.reactionTypeNameSnapshot,
+                            style: typography.body.xs.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: tokens.crimson,
+                            ),
                           ),
-                          if (k.notes != null && k.notes!.isNotEmpty)
-                            TextSpan(text: ' — ${k.notes}'),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.visitKipiFromImmunization(
+                              k.immunizationRecord.vaccineNameSnapshot,
+                              k.immunizationRecord.doseNumber,
+                            ),
+                            style: typography.body.xs2.copyWith(
+                              color: tokens.crimson.withValues(alpha: 0.85),
+                            ),
+                          ),
+                          if (k.notes != null && k.notes!.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: tokens.dangerIconBg.withValues(
+                                  alpha: 0.6,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  tokens.badgeRadius,
+                                ),
+                              ),
+                              child: Text(
+                                k.notes!,
+                                style: typography.body.xs.copyWith(
+                                  color: tokens.crimson,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

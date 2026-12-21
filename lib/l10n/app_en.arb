@@ -1088,5 +1088,85 @@
   "visitLotBatchAltHint": "e.g. LOT-2026-A1",
   "authShowPassword": "Show password",
   "authHidePassword": "Hide password",
-  "wilayahNotFoundError": "Region not found"
+  "wilayahNotFoundError": "Region not found",
+  "childContraindicationEmpty": "No contraindication notes recorded.",
+  "immunizationDosesCompleted": "{administered} / {total} doses completed",
+  "@immunizationDosesCompleted": {
+    "placeholders": {
+      "administered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "immunizationRecommendedAgeLabel": "Recommended age:",
+  "immunizationMonthsCount": "{count} months",
+  "@immunizationMonthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "immunizationExpectedScheduleLabel": "Expected schedule:",
+  "immunizationAdministeredDateLabel": "Administered date:",
+  "immunizationDayStatusLabel": "Day status:",
+  "immunizationDaysLate": "{days} days late",
+  "@immunizationDaysLate": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "immunizationDaysLeft": "{days} days left",
+  "@immunizationDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "immunizationAlreadyDue": "Already due",
+  "immunizationGivenOn": "Given on {date}",
+  "@immunizationGivenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitCommittedBy": "Committed by {name}",
+  "@visitCommittedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visitLotBadge": "Lot: {lotBatch}",
+  "@visitLotBadge": {
+    "placeholders": {
+      "lotBatch": {
+        "type": "String"
+      }
+    }
+  },
+  "visitNoLot": "No lot",
+  "visitKipiFromImmunization": "From {vaccine} (Dose {dose})",
+  "@visitKipiFromImmunization": {
+    "placeholders": {
+      "vaccine": {
+        "type": "String"
+      },
+      "dose": {
+        "type": "int"
+      }
+    }
+  },
+  "guardiansNikLabel": "NIK",
+  "guardiansPhoneLabel": "Phone",
+  "guardiansAddressLabel": "Address"
 }
