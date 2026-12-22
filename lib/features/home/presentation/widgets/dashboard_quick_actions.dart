@@ -3,7 +3,6 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
-import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 
 /// Prominent quick-action controls for Field Officers:
@@ -18,101 +17,46 @@ class DashboardQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = context.visualTokens;
 
-    final scanButton = FButton.raw(
+    final scanButton = FButton(
       key: const Key('quick_action_scan'),
+      variant: .primary,
       size: .lg,
-      style: .delta(
-        decoration: .delta([
-          .all(
-            .value(
-              BoxDecoration(
-                color: context.theme.colors.primary,
-                borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                border: Border.all(
-                  color: tokens.borderColor,
-                  width: tokens.borderWidth,
-                ),
-              ),
-            ),
-          ),
-        ]),
+      prefix: const ExcludeSemantics(
+        child: Icon(RemixIcons.qr_code_line, size: 18),
       ),
       onPress: () => context.go('/scan'),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const ExcludeSemantics(
-                child: Icon(RemixIcons.qr_code_line, size: 20),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  l10n.homeQuickActionScan,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
-          ),
-        ),
+      child: Flexible(
+        child: Text(l10n.homeQuickActionScan, textAlign: TextAlign.center),
       ),
     );
 
-    final registerButton = FButton.raw(
+    final registerButton = FButton(
       key: const Key('quick_action_register'),
       variant: .outline,
       size: .lg,
+      prefix: const ExcludeSemantics(
+        child: Icon(RemixIcons.user_add_line, size: 18),
+      ),
       onPress: () => context.push('/children/new'),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const ExcludeSemantics(
-                child: Icon(RemixIcons.user_add_line, size: 18),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  l10n.homeQuickActionRegisterChild,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
-          ),
+      child: Flexible(
+        child: Text(
+          l10n.homeQuickActionRegisterChild,
+          textAlign: TextAlign.center,
         ),
       ),
     );
 
-    final schedulesButton = FButton.raw(
+    final schedulesButton = FButton(
       key: const Key('quick_action_schedules'),
       variant: .outline,
       size: .lg,
+      prefix: const ExcludeSemantics(
+        child: Icon(RemixIcons.calendar_line, size: 18),
+      ),
       onPress: () => context.push('/schedules'),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const ExcludeSemantics(
-                child: Icon(RemixIcons.calendar_line, size: 18),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(l10n.schedulesTitle, textAlign: TextAlign.center),
-              ),
-            ],
-          ),
-        ),
+      child: Flexible(
+        child: Text(l10n.schedulesTitle, textAlign: TextAlign.center),
       ),
     );
 

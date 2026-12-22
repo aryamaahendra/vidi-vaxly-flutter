@@ -51,7 +51,10 @@ class DashboardKpiCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: effectiveIconColor.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(tokens.innerRadius),
-                border: Border.all(color: tokens.borderColor, width: 1.25),
+                border: Border.all(
+                  color: tokens.borderColor,
+                  width: tokens.borderWidth,
+                ),
               ),
               child: Icon(icon, color: effectiveIconColor, size: 22),
             ),

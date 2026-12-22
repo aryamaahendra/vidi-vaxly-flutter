@@ -43,22 +43,13 @@ class RecentChildrenPreviewCard extends StatelessWidget {
             FButton(
               key: const Key('view_all_children_button'),
               variant: .ghost,
+              mainAxisSize: .min,
+              suffix: const Icon(RemixIcons.arrow_right_line, size: 16),
               onPress: () => context.go('/children'),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.commonViewAll,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTheme.displayTextStyle(
-                      context,
-                      fontSize: 16,
-                    ).copyWith(fontWeight: FontWeight.normal),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(RemixIcons.arrow_right_line, size: 16),
-                ],
+              child: Text(
+                l10n.commonViewAll,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -85,28 +76,34 @@ class RecentChildrenPreviewCard extends StatelessWidget {
     final l10n = context.l10n;
     final tokens = context.visualTokens;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-      decoration: BoxDecoration(
-        color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(tokens.innerRadius),
+    return FCard(
+      style: .delta(
+        decoration: .value(
+          BoxDecoration(
+            color: tokens.paperAlt,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+          ),
+        ),
       ),
-      child: Column(
-        children: [
-          Icon(RemixIcons.group_line, size: 40, color: tokens.inkMuted),
-          const SizedBox(height: 10),
-          Text(
-            l10n.homeRecentChildrenEmptyTitle,
-            style: AppTheme.displayTextStyle(context, fontSize: 15),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.homeRecentChildrenEmptyMessage,
-            style: typography.body.xs.copyWith(color: tokens.inkMuted),
-            textAlign: TextAlign.center,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+        child: Column(
+          children: [
+            Icon(RemixIcons.group_line, size: 40, color: tokens.inkMuted),
+            const SizedBox(height: 10),
+            Text(
+              l10n.homeRecentChildrenEmptyTitle,
+              style: AppTheme.displayTextStyle(context, fontSize: 15),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.homeRecentChildrenEmptyMessage,
+              style: typography.body.xs.copyWith(color: tokens.inkMuted),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }

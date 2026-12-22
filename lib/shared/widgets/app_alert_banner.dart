@@ -45,61 +45,70 @@ class AppAlertBanner extends StatelessWidget {
 
     final isLive = liveRegion ?? !isWarning;
 
-    return Semantics(
-      liveRegion: isLive,
+    final hasTitle = title != null && title!.isNotEmpty;
+    final iconBadge = ExcludeSemantics(
       child: Container(
-        padding: const EdgeInsets.all(14),
+        width: 34,
+        height: 34,
         decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(tokens.cardRadius),
-          border: Border.all(color: border, width: tokens.borderWidth),
+          color: iconBg,
+          borderRadius: BorderRadius.circular(tokens.innerRadius),
+          border: Border.all(
+            color: tokens.borderColor,
+            width: tokens.borderWidth,
+          ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ExcludeSemantics(
-              child: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(tokens.innerRadius),
-                  border: Border.all(color: tokens.borderColor, width: 1.25),
-                ),
-                child: Icon(effectiveIcon, size: 18, color: fg),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (title != null && title!.isNotEmpty) ...[
-                    Text(
-                      title!,
-                      style: typography.body.xs.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                  ],
-                  Text(
-                    message,
-                    style: typography.body.xs2.copyWith(
-                      color: fg,
-                      fontWeight: FontWeight.w500,
-                      height: 1.45,
-                    ),
-                  ),
-                  if (action != null) ...[const SizedBox(height: 8), action!],
-                ],
-              ),
-            ),
-          ],
+        child: Icon(effectiveIcon, size: 18, color: fg),
+      ),
+    );
+
+    final messageWidget = Text(
+      message,
+      style: typography.body.xs2.copyWith(
+        color: fg,
+        fontWeight: hasTitle ? FontWeight.w500 : FontWeight.w600,
+        height: 1.45,
+      ),
+    );
+
+    final subtitleWidget = hasTitle
+        ? (action != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [messageWidget, const SizedBox(height: 8), action!],
+                )
+              : messageWidget)
+        : action;
+
+    return FAlert(
+      variant: isWarning ? .primary : .destructive,
+      liveRegion: isLive,
+      clipBehavior: Clip.antiAlias,
+      style: .delta(
+        padding: .value(const EdgeInsets.all(14)),
+        iconStyle: .value(IconThemeData(color: fg, size: 34)),
+        titleTextStyle: .value(
+          typography.body.xs.copyWith(color: fg, fontWeight: FontWeight.w700),
+        ),
+        subtitleTextStyle: .value(
+          typography.body.xs2.copyWith(
+            color: fg,
+            fontWeight: FontWeight.w500,
+            height: 1.45,
+          ),
+        ),
+        decoration: .value(
+          BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+            border: Border.all(color: border, width: tokens.borderWidth),
+          ),
         ),
       ),
+      icon: iconBadge,
+      title: hasTitle ? Text(title!) : messageWidget,
+      subtitle: subtitleWidget,
     );
   }
 }

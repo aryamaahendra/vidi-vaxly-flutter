@@ -41,15 +41,27 @@ class DashboardErrorView extends StatelessWidget {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.coralSoft,
-                        borderRadius: BorderRadius.circular(tokens.badgeRadius),
-                        border: Border.all(color: tokens.dangerBorder),
+                    child: FBadge(
+                      variant: .destructive,
+                      style: .delta(
+                        padding: .value(
+                          const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                        ),
+                        decoration: .value(
+                          BoxDecoration(
+                            color: tokens.coralSoft,
+                            borderRadius: BorderRadius.circular(
+                              tokens.badgeRadius,
+                            ),
+                            border: Border.all(
+                              color: tokens.borderColor,
+                              width: tokens.borderWidth,
+                            ),
+                          ),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -85,7 +97,13 @@ class DashboardErrorView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Container(height: 1, color: tokens.divider),
+                  FDivider(
+                    style: .delta(
+                      color: tokens.divider,
+                      width: 1,
+                      padding: .value(EdgeInsets.zero),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     localizeError(error, l10n),

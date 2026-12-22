@@ -124,13 +124,15 @@ class ChildCard extends StatelessWidget {
             const SizedBox(height: 12),
 
             // 3-column metric strip between hairline dividers (reflows when narrow/scaled)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                border: Border.symmetric(
-                  horizontal: BorderSide(color: tokens.divider, width: 1),
-                ),
+            FDivider(
+              style: .delta(
+                color: tokens.divider,
+                width: 1,
+                padding: .value(EdgeInsets.zero),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final textScale =
@@ -174,6 +176,13 @@ class ChildCard extends StatelessWidget {
                     ),
                   );
                 },
+              ),
+            ),
+            FDivider(
+              style: .delta(
+                color: tokens.divider,
+                width: 1,
+                padding: .value(EdgeInsets.zero),
               ),
             ),
             const SizedBox(height: 8),
@@ -239,10 +248,13 @@ class _MetricDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      margin: const EdgeInsets.symmetric(horizontal: 10),
-      color: color,
+    return FDivider(
+      axis: .vertical,
+      style: .delta(
+        color: color,
+        width: 1,
+        padding: .value(const EdgeInsets.symmetric(horizontal: 10)),
+      ),
     );
   }
 }

@@ -572,6 +572,8 @@ void main() {
         );
         expect(itemFinder, findsOneWidget);
 
+        await tester.ensureVisible(itemFinder);
+        await tester.pumpAndSettle();
         await tester.tap(itemFinder);
         await tester.pumpAndSettle();
 

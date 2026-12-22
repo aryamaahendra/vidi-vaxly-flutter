@@ -169,7 +169,13 @@ class HomeConnectivityCard extends ConsumerWidget {
             children: [
               _StatusHeader(data: data),
               const SizedBox(height: 12),
-              Container(height: 1, color: tokens.divider),
+              FDivider(
+                style: .delta(
+                  color: tokens.divider,
+                  width: 1,
+                  padding: .value(EdgeInsets.zero),
+                ),
+              ),
               const SizedBox(height: 12),
               _ActionControls(
                 data: data,
@@ -306,7 +312,10 @@ class _StatusHeader extends StatelessWidget {
             decoration: BoxDecoration(
               color: data.iconBackground,
               borderRadius: BorderRadius.circular(tokens.innerRadius),
-              border: Border.all(color: tokens.borderColor, width: 1.25),
+              border: Border.all(
+                color: tokens.borderColor,
+                width: tokens.borderWidth,
+              ),
             ),
             child: Icon(data.icon, size: 19, color: data.iconForeground),
           ),
@@ -384,22 +393,29 @@ class _PendingBadge extends StatelessWidget {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: tokens.ochreSoft,
-        borderRadius: BorderRadius.circular(tokens.badgeRadius),
-        border: Border.all(color: tokens.borderColor, width: 1.25),
-      ),
-      child: Text(
-        context.l10n.connectivityPendingCount(count),
-        style: AppTheme.monoTextStyle(
-          context,
-          fontSize: typography.body.xs2.fontSize,
-          fontWeight: FontWeight.w600,
-          color: tokens.warnText,
+    return FBadge(
+      style: .delta(
+        padding: .value(const EdgeInsets.symmetric(horizontal: 7, vertical: 2)),
+        decoration: .value(
+          BoxDecoration(
+            color: tokens.ochreSoft,
+            borderRadius: BorderRadius.circular(tokens.badgeRadius),
+            border: Border.all(
+              color: tokens.borderColor,
+              width: tokens.borderWidth,
+            ),
+          ),
+        ),
+        labelTextStyle: .value(
+          AppTheme.monoTextStyle(
+            context,
+            fontSize: typography.body.xs2.fontSize,
+            fontWeight: FontWeight.w600,
+            color: tokens.warnText,
+          ),
         ),
       ),
+      child: Text(context.l10n.connectivityPendingCount(count)),
     );
   }
 }
@@ -512,17 +528,21 @@ class _ActionControls extends StatelessWidget {
       onPress: onToggleOffline,
     );
 
-    final syncButton = _CardActionButton(
+    final syncButton = FButton(
       key: const Key('sync_now_button'),
-      icon: RemixIcons.refresh_line,
-      label: data.isSyncing
-          ? l10n.connectivitySyncing
-          : l10n.connectivitySyncNow,
-      backgroundColor: data.isOnline && !data.isSyncing
-          ? tokens.primarySoft
-          : tokens.surface,
-      foregroundColor: data.isSyncing ? tokens.inkMuted : tokens.tealDeep,
+      variant: .primary,
+      size: .lg,
+      prefix: const ExcludeSemantics(
+        child: Icon(RemixIcons.refresh_line, size: 18),
+      ),
       onPress: data.isSyncing ? null : onSyncNow,
+      child: Flexible(
+        child: Text(
+          data.isSyncing ? l10n.connectivitySyncing : l10n.connectivitySyncNow,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+        ),
+      ),
     );
 
     final conflictCount = data.conflictCount;
@@ -532,40 +552,26 @@ class _ActionControls extends StatelessWidget {
 
     final queueButton = FTooltip(
       tipBuilder: (context, _) => Text(tooltipText),
-      child: Semantics(
-        button: true,
-        label: conflictCount > 0
-            ? l10n.connectivityOpenSyncQueueWithConflicts(conflictCount)
-            : l10n.connectivityOpenSyncQueue,
-        child: FTappable(
-          key: const Key('sync_queue_button'),
-          onPress: onOpenSyncQueue,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                decoration: BoxDecoration(
-                  color: tokens.surface,
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  border: Border.all(color: tokens.borderColor, width: 1.25),
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  RemixIcons.list_check_3,
-                  size: 20,
-                  color: tokens.ink,
-                ),
-              ),
-              if (conflictCount > 0)
-                PositionedDirectional(
-                  top: -5,
-                  end: -5,
-                  child: _ConflictBadge(count: conflictCount),
-                ),
-            ],
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          FButton.icon(
+            key: const Key('sync_queue_button'),
+            variant: .outline,
+            size: .lg,
+            semanticsLabel: conflictCount > 0
+                ? l10n.connectivityOpenSyncQueueWithConflicts(conflictCount)
+                : l10n.connectivityOpenSyncQueue,
+            onPress: onOpenSyncQueue,
+            child: Icon(RemixIcons.list_check_3, size: 20, color: tokens.ink),
           ),
-        ),
+          if (conflictCount > 0)
+            PositionedDirectional(
+              top: -5,
+              end: -5,
+              child: _ConflictBadge(count: conflictCount),
+            ),
+        ],
       ),
     );
 
@@ -614,25 +620,31 @@ class _ConflictBadge extends StatelessWidget {
     final typography = context.theme.typography;
     final label = count > 99 ? '99+' : '$count';
 
-    return Container(
+    return FBadge(
       key: const Key('sync_conflict_badge'),
-      constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-      decoration: BoxDecoration(
-        color: tokens.coral,
-        borderRadius: BorderRadius.circular(tokens.badgeRadius),
-        border: Border.all(color: tokens.borderColor, width: 1.25),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        label,
-        style: AppTheme.monoTextStyle(
-          context,
-          fontSize: typography.body.xs2.fontSize,
-          fontWeight: FontWeight.w700,
-          color: tokens.onCoral,
+      variant: .destructive,
+      style: .delta(
+        padding: .value(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
+        decoration: .value(
+          BoxDecoration(
+            color: tokens.coral,
+            borderRadius: BorderRadius.circular(tokens.badgeRadius),
+            border: Border.all(
+              color: tokens.borderColor,
+              width: tokens.borderWidth,
+            ),
+          ),
+        ),
+        labelTextStyle: .value(
+          AppTheme.monoTextStyle(
+            context,
+            fontSize: typography.body.xs2.fontSize,
+            fontWeight: FontWeight.w700,
+            color: tokens.onCoral,
+          ),
         ),
       ),
+      child: Text(label),
     );
   }
 }
@@ -658,37 +670,44 @@ class _CardActionButton extends StatelessWidget {
     final tokens = context.visualTokens;
     final typography = context.theme.typography;
 
-    return FTappable(
-      onPress: onPress,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(tokens.inputRadius),
-          border: Border.all(color: tokens.borderColor, width: 1.25),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ExcludeSemantics(
-              child: Icon(icon, size: 18, color: foregroundColor),
+    return FButton(
+      variant: .outline,
+      size: .lg,
+      style: .delta(
+        decoration: .delta([
+          .all(
+            .value(
+              BoxDecoration(
+                color: backgroundColor,
+                borderRadius: BorderRadius.circular(tokens.buttonRadius),
+                border: Border.all(
+                  color: tokens.borderColor,
+                  width: tokens.borderWidth,
+                ),
+              ),
             ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                style: typography.body.sm.copyWith(
+          ),
+        ]),
+        contentStyle: .delta(
+          textStyle: .delta([
+            .all(
+              .value(
+                typography.body.sm.copyWith(
                   color: foregroundColor,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-          ],
+          ]),
+          iconStyle: .delta([
+            .all(.value(IconThemeData(size: 18, color: foregroundColor))),
+          ]),
         ),
+      ),
+      prefix: ExcludeSemantics(child: Icon(icon, size: 18)),
+      onPress: onPress,
+      child: Flexible(
+        child: Text(label, maxLines: 2, textAlign: TextAlign.center),
       ),
     );
   }

@@ -676,43 +676,20 @@ class TriageSummaryCard extends ConsumerWidget {
     bool canRecordVisit,
   ) {
     final textScale = MediaQuery.textScalerOf(context).scale(14);
-    final recordVisitButton = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: FButton(
-        key: const Key('triage_record_visit_button'),
-        style: .delta(
-          decoration: .delta([
-            .all(
-              .value(
-                BoxDecoration(
-                  color: theme.colors.primary,
-                  borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                  border: Border.all(
-                    color: tokens.borderColor,
-                    width: tokens.borderWidth,
-                  ),
-                ),
-              ),
-            ),
-          ]),
-        ),
-        onPress: canRecordVisit
-            ? () => context.push('/children/${triage.id}/visits/new')
-            : null,
-        prefix: Icon(
-          RemixIcons.stethoscope_line,
-          size: 16,
-          color: tokens.onPrimary,
-        ),
-        child: Flexible(
-          child: Text(
-            context.l10n.overdueCardRecordVisit,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.xs.copyWith(
-              fontWeight: FontWeight.w700,
-              color: tokens.onPrimary,
-            ),
-          ),
+    final recordVisitButton = FButton(
+      key: const Key('triage_record_visit_button'),
+      variant: .primary,
+      size: .lg,
+      onPress: canRecordVisit
+          ? () => context.push('/children/${triage.id}/visits/new')
+          : null,
+      prefix: const ExcludeSemantics(
+        child: Icon(RemixIcons.stethoscope_line, size: 18),
+      ),
+      child: Flexible(
+        child: Text(
+          context.l10n.overdueCardRecordVisit,
+          textAlign: TextAlign.center,
         ),
       ),
     );

@@ -48,10 +48,7 @@ class AppSurfaceCard extends StatelessWidget {
         ),
         padding: .value(EdgeInsets.zero),
       ),
-      child: ClipRRect(
-        borderRadius: effectiveRadius,
-        child: Padding(padding: padding, child: child),
-      ),
+      child: Padding(padding: padding, child: child),
     );
 
     return onTap == null

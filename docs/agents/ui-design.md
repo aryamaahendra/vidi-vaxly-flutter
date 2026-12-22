@@ -92,10 +92,20 @@ Conventions the code does not enforce:
 - **Child list card** ("dossier"): MRN in mono plus status label on top, child name in display type with a chevron, a three-column metric strip (age and sex, doses, weight) between hairline dividers, then a metadata row (wilayah, guardian, last visit).
 - **Home user row** ("hairline"): unboxed, avatar, clinician name over mono email, hairline divider below.
 - **Pagination** ("minimal"): hairline above, per-page select, compact page jump.
-- **Hairline** = `tokens.divider`, 1px. Use it to separate content inside a card; use the `1.5px` border only on the card edge.
+- **Hairline** = `FDivider` with `color: tokens.divider` and `width: 1` (`padding: EdgeInsets.zero`). Do not draw dividers with raw `Container`s; use `tokens.borderWidth` (`1.5px`) on card, button, badge, alert, and bordered icon-box edges.
+- **Border width**: never hardcode `1.0` or `1.25` for component borders — always use `tokens.borderWidth` (or `1` strictly on `FDivider` hairlines).
+- **Forui first**: always use Forui primitives instead of hand-rolling `Container` / `FTappable` equivalents:
+  - Buttons: `FButton` / `FButton.icon` (use `prefix` / `suffix` slots and `size: .lg` for 48px touch targets; avoid `FButton.raw` with `.all(...)` decoration overrides that strip pressed/hover/disabled states).
+  - **Primary buttons**: every primary CTA (e.g. `Sinkronkan Sekarang`, `Pindai Kartu KMS`, `Catat Kunjungan`) must use `FButton(variant: .primary, size: .lg)` directly with `18px` icons and **no** per-screen fill, border, radius, or font-size overrides. `AppTheme.buildForui` (`buttonStyles`) owns the Classic + Plush geometry globally: `colors.primary` / `colors.primaryForeground`, `tokens.borderWidth` (`1.5px`) border using `colors.border`, `tokens.buttonRadius` corner radius (shared with `.outline`/`.secondary`/`.destructive`/`.ghost`), and `48px` min height (`.lg`). Never fake a primary button with `variant: .outline` + a tinted `primarySoft` background.
+  - Badges & counts: `FBadge` or `StatusBadge` (with `tokens.badgeRadius` and `tokens.borderWidth`).
+  - Dividers: `FDivider` (horizontal or vertical).
+  - Alerts & banners: `FAlert` or `AppAlertBanner`.
+  - Cards & empty states: `FCard` or `AppSurfaceCard` (avoid redundant inner `ClipRRect` when `clipBehavior: Clip.antiAlias` is set).
+  - Progress bars: `FDeterminateProgress` directly (no extra `ClipRRect` pill wrapper).
+  - Action buttons inside cards: `FButton` with `tokens.buttonRadius`, not `tokens.inputRadius`.
 - **Scan** is the primary action. A raised center scan button in the bottom bar is the target design; keep the destination list in `app_shell.dart` the single source for nav.
 - **Floating action**: right-aligned, clear of the bottom bar. Snackbars float above the bottom bar, with `cardRadius` and the border.
-- **Scrolling content** uses the standard page padding: 16 horizontal, 16 top, 32 bottom, 20 between sections.
+- **Scrolling content** uses the standard page padding: 16 horizontal (via `ContentConstraint`), 16 top, 32 bottom (or `context.floatingDockBottomPadding`), and 20 between sections. Card padding defaults to 16 (`14` for compact alert/status cards, `20` for centered error cards).
 
 ## Accessibility
 
@@ -108,6 +118,9 @@ Conventions the code does not enforce:
 
 ## Done when
 
-- Every color and radius in the diff comes from a token, with its pairing intact.
+- Every color, border width, and radius in the diff comes from a token, with its pairing intact.
+- Buttons, badges, dividers, alerts, cards, and progress bars use Forui primitives (or shared wrappers) with no hand-rolled `Container` / `FTappable` replacements.
+- Primary CTAs use plain `FButton(variant: .primary, size: .lg)` with `18px` icons and no per-screen fill/border/radius/typography overrides.
+- Page padding and section gaps follow the 16 top / 20 between sections standard.
 - The screen was viewed in both themes.
 - Record data (IDs, dates, weights, doses) is mono.

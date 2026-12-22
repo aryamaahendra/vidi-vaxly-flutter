@@ -53,27 +53,20 @@ class TopOverduePreviewCard extends StatelessWidget {
             FButton(
               key: const Key('view_all_overdue_button'),
               variant: .ghost,
+              mainAxisSize: .min,
+              suffix: Icon(
+                RemixIcons.arrow_right_line,
+                size: 16,
+                color: totalOverdueCount > 0 ? tokens.crimson : null,
+              ),
               onPress: () => context.go('/overdue'),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.commonViewAll,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTheme.displayTextStyle(
-                      context,
-                      fontSize: 16,
-                      color: totalOverdueCount > 0 ? tokens.crimson : null,
-                    ).copyWith(fontWeight: FontWeight.normal),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    RemixIcons.arrow_right_line,
-                    size: 16,
-                    color: totalOverdueCount > 0 ? tokens.crimson : null,
-                  ),
-                ],
+              child: Text(
+                l10n.commonViewAll,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: totalOverdueCount > 0
+                    ? TextStyle(color: tokens.crimson)
+                    : null,
               ),
             ),
           ],
@@ -107,36 +100,42 @@ class TopOverduePreviewCard extends StatelessWidget {
     final l10n = context.l10n;
     final tokens = context.visualTokens;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-      decoration: BoxDecoration(
-        color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(tokens.innerRadius),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            RemixIcons.sparkling_line,
-            size: 40,
-            color: context.clinicalColors.upToDate,
+    return FCard(
+      style: .delta(
+        decoration: .value(
+          BoxDecoration(
+            color: tokens.paperAlt,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
           ),
-          const SizedBox(height: 10),
-          Text(
-            l10n.homeTopOverdueEmptyTitle,
-            style: AppTheme.displayTextStyle(
-              context,
-              fontSize: 15,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+        child: Column(
+          children: [
+            Icon(
+              RemixIcons.sparkling_line,
+              size: 40,
               color: context.clinicalColors.upToDate,
             ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.homeTopOverdueEmptyMessage,
-            style: typography.body.xs.copyWith(color: tokens.inkMuted),
-            textAlign: TextAlign.center,
-          ),
-        ],
+            const SizedBox(height: 10),
+            Text(
+              l10n.homeTopOverdueEmptyTitle,
+              style: AppTheme.displayTextStyle(
+                context,
+                fontSize: 15,
+                color: context.clinicalColors.upToDate,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.homeTopOverdueEmptyMessage,
+              style: typography.body.xs.copyWith(color: tokens.inkMuted),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -313,13 +313,91 @@ class AppTheme {
       shadow: const [],
     );
 
+    final buttonStyles = _buildButtonStyles(
+      colors: colors,
+      typography: typography,
+      style: style,
+      tokens: tokens,
+    );
+
     return FThemeData(
       touch: true,
       debugLabel: 'AlDol ${colorTheme.name} Touch',
       colors: colors,
       typography: typography,
       style: style,
+      buttonStyles: buttonStyles,
       extensions: [tokens, statusColors],
+    );
+  }
+
+  /// Classic + Plush button styles: every button uses `buttonRadius` (`xl`)
+  /// for standard sizes (sm/md/lg), and `primary` carries the same 1.5px border
+  /// as `outline` so primary CTAs share one consistent shape, color, and size.
+  static FButtonStyles _buildButtonStyles({
+    required FColors colors,
+    required FTypography typography,
+    required FStyle style,
+    required AppVisualTokens tokens,
+  }) {
+    final buttonStyle = style.copyWith(
+      borderRadius: FBorderRadius(
+        sm: style.borderRadius.sm,
+        md: style.borderRadius.xl,
+        lg: style.borderRadius.lg,
+        xl: style.borderRadius.xl,
+        xl2: style.borderRadius.xl2,
+        xl3: style.borderRadius.xl3,
+      ),
+      focusedOutlineStyle: FFocusedOutlineStyle(
+        color: tokens.tealDeep,
+        borderRadius: BorderRadius.circular(tokens.buttonRadius),
+      ),
+    );
+    final base = FButtonStyles.inherit(
+      colors: colors,
+      typography: typography,
+      style: buttonStyle,
+      touch: true,
+    );
+    final borderedPrimary = FButtonSizeStyles.inherit(
+      typography: typography,
+      style: buttonStyle,
+      touch: true,
+      decoration: (radius) => .from(
+        ShapeDecoration(
+          shape: RoundedSuperellipseBorder(
+            side: BorderSide(color: colors.border, width: style.borderWidth),
+            borderRadius: radius,
+          ),
+          color: colors.primary,
+        ),
+        variants: {
+          [.hovered, .pressed]: .shapeDelta(
+            color: colors.hover(colors.primary),
+          ),
+          [.disabled]: .shapeDelta(color: colors.disable(colors.primary)),
+          [.selected]: .shapeDelta(color: colors.hover(colors.primary)),
+          [.selected.and(.disabled)]: .shapeDelta(
+            color: colors.disable(colors.hover(colors.primary)),
+          ),
+        },
+      ),
+      foregroundColor: colors.primaryForeground,
+      disabledForegroundColor: colors.disable(colors.primaryForeground),
+    );
+
+    return FButtonStyles(
+      FVariants(
+        borderedPrimary,
+        variants: {
+          [.primary]: borderedPrimary,
+          [.secondary]: base.secondary,
+          [.destructive]: base.destructive,
+          [.outline]: base.outline,
+          [.ghost]: base.ghost,
+        },
+      ),
     );
   }
 

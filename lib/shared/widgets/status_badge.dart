@@ -232,7 +232,7 @@ class StatusBadge extends StatelessWidget {
     final tokens = context.visualTokens;
     final clinicalColors = context.clinicalColors;
 
-    final (background, foreground, border) = switch (type) {
+    final (background, foreground) = switch (type) {
       StatusBadgeType.upToDate ||
       StatusBadgeType.completeForAge ||
       StatusBadgeType.administered ||
@@ -240,13 +240,11 @@ class StatusBadge extends StatelessWidget {
       StatusBadgeType.scheduleCompleted => (
         clinicalColors.upToDateContainer,
         clinicalColors.onUpToDateContainer,
-        clinicalColors.upToDate.withValues(alpha: 0.3),
       ),
 
       StatusBadgeType.overdue || StatusBadgeType.suspended => (
         clinicalColors.overdueContainer,
         clinicalColors.onOverdueContainer,
-        clinicalColors.overdue.withValues(alpha: 0.3),
       ),
 
       StatusBadgeType.dueSoon ||
@@ -254,7 +252,6 @@ class StatusBadge extends StatelessWidget {
       StatusBadgeType.scheduleToday => (
         clinicalColors.dueSoonContainer,
         clinicalColors.onDueSoonContainer,
-        clinicalColors.dueSoon.withValues(alpha: 0.3),
       ),
 
       StatusBadgeType.uncommitted ||
@@ -264,7 +261,6 @@ class StatusBadge extends StatelessWidget {
       StatusBadgeType.scheduleUpcoming => (
         clinicalColors.draftContainer,
         clinicalColors.onDraftContainer,
-        clinicalColors.draft.withValues(alpha: 0.3),
       ),
 
       StatusBadgeType.committed ||
@@ -274,7 +270,6 @@ class StatusBadge extends StatelessWidget {
       StatusBadgeType.info => (
         clinicalColors.committedContainer,
         clinicalColors.onCommittedContainer,
-        clinicalColors.committed.withValues(alpha: 0.3),
       ),
     };
 

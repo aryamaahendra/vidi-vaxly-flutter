@@ -157,8 +157,11 @@ class OverdueCard extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: tokens.coralSoft,
-                  borderRadius: BorderRadius.circular(tokens.inputRadius),
-                  border: Border.all(color: tokens.borderColor, width: 1),
+                  borderRadius: BorderRadius.circular(tokens.innerRadius),
+                  border: Border.all(
+                    color: tokens.borderColor,
+                    width: tokens.borderWidth,
+                  ),
                 ),
                 child: Text.rich(
                   TextSpan(
@@ -351,50 +354,15 @@ class _CardActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    final tokens = context.visualTokens;
-    final bg = isPrimary ? tokens.primary : tokens.surface;
-    final fg = isPrimary ? tokens.onPrimary : tokens.ink;
-    final border = isPrimary ? tokens.borderStrong : tokens.borderColor;
-
-    return Semantics(
-      button: true,
-      label: label,
-      child: FTappable(
-        onPress: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(tokens.buttonRadius),
-            border: Border.all(color: border, width: tokens.borderWidth),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (leadingIcon != null) ...[
-                Icon(leadingIcon, size: 16, color: fg),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.xs.copyWith(
-                    fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w600,
-                    color: fg,
-                  ),
-                ),
-              ),
-              if (trailingIcon != null) ...[
-                const SizedBox(width: 4),
-                Icon(trailingIcon, size: 16, color: fg),
-              ],
-            ],
-          ),
-        ),
+    return FButton(
+      variant: isPrimary ? .primary : .outline,
+      size: .lg,
+      semanticsLabel: label,
+      onPress: onTap,
+      prefix: leadingIcon != null ? Icon(leadingIcon, size: 18) : null,
+      suffix: trailingIcon != null ? Icon(trailingIcon, size: 18) : null,
+      child: Flexible(
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }

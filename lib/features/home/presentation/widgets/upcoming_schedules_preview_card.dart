@@ -53,22 +53,13 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
             FButton(
               key: const Key('view_all_schedules_button'),
               variant: .ghost,
+              mainAxisSize: .min,
+              suffix: const Icon(RemixIcons.arrow_right_line, size: 16),
               onPress: onViewAll ?? () => context.push('/schedules'),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.commonViewAll,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTheme.displayTextStyle(
-                      context,
-                      fontSize: 16,
-                    ).copyWith(fontWeight: FontWeight.normal),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(RemixIcons.arrow_right_line, size: 16),
-                ],
+              child: Text(
+                l10n.commonViewAll,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -112,31 +103,37 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-      decoration: BoxDecoration(
-        color: tokens.paperAlt,
-        borderRadius: BorderRadius.circular(tokens.innerRadius),
+    return FCard(
+      style: .delta(
+        decoration: .value(
+          BoxDecoration(
+            color: tokens.paperAlt,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+          ),
+        ),
       ),
-      child: Column(
-        children: [
-          Icon(
-            RemixIcons.calendar_check_line,
-            size: 40,
-            color: tokens.inkMuted,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            l10n.homeUpcomingSchedulesEmptyTitle,
-            style: AppTheme.displayTextStyle(context, fontSize: 15),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.homeUpcomingSchedulesEmptyMessage,
-            style: typography.body.xs.copyWith(color: tokens.inkMuted),
-            textAlign: TextAlign.center,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+        child: Column(
+          children: [
+            Icon(
+              RemixIcons.calendar_check_line,
+              size: 40,
+              color: tokens.inkMuted,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.homeUpcomingSchedulesEmptyTitle,
+              style: AppTheme.displayTextStyle(context, fontSize: 15),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.homeUpcomingSchedulesEmptyMessage,
+              style: typography.body.xs.copyWith(color: tokens.inkMuted),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -330,10 +327,7 @@ class _UpcomingScheduleCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: FDeterminateProgress(value: progress),
-            ),
+            FDeterminateProgress(value: progress),
           ],
         ),
       ),
