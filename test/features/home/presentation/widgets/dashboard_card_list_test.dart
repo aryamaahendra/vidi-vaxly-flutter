@@ -95,7 +95,7 @@ void main() {
       ),
     );
     expect(find.byType(FDeterminateProgress), findsNothing);
-    expect(find.text('—'), findsNWidgets(4));
+    expect(find.text('—'), findsOneWidget);
     expect(find.text('Unknown'), findsOneWidget);
     expect(find.textContaining('Switch layout'), findsNothing);
   });
@@ -141,7 +141,7 @@ void main() {
         findsNothing,
       );
       expect(find.textContaining(' (15/01/2023)'), findsOneWidget);
-      expect(find.text('01/02/2025'), findsOneWidget);
+      expect(find.text('01/02/2025'), findsNothing);
       expect(find.text('04/02/2025'), findsOneWidget);
       expect(find.text('IMN-2024-00001'), findsOneWidget);
       expect(
@@ -159,10 +159,20 @@ void main() {
         expect(bar.dx, inExclusiveRange(title.dx, count.dx));
         expect(bar.dy, closeTo(title.dy, 1));
         expect(bar.dy, closeTo(count.dy, 1));
+        expect(tester.getSize(find.byType(FDeterminateProgress)).width, 64);
       }
+      final dividers = find.descendant(
+        of: child,
+        matching: find.byType(FDivider),
+      );
+      expect(dividers, findsNWidgets(6));
+      final cardRect = tester.getRect(child);
+      final firstDividerRect = tester.getRect(dividers.first);
+      expect(firstDividerRect.left, closeTo(cardRect.left + 1, 1));
+      expect(firstDividerRect.right, closeTo(cardRect.right - 1, 1));
       expect(find.byType(InitialsAvatar), findsNWidgets(2));
-      expect(find.textContaining('89.0 cm'), findsOneWidget);
-      expect(find.textContaining('12.5 kg'), findsOneWidget);
+      expect(find.textContaining('89.0 cm'), findsNothing);
+      expect(find.textContaining('12.5 kg'), findsNothing);
       expect(find.byIcon(RemixIcons.arrow_right_s_line), findsNothing);
       final copy = find.byKey(const Key('copy_phone_ch_ov_1'));
       final visit = find.byKey(const Key('record_visit_ch_ov_1'));

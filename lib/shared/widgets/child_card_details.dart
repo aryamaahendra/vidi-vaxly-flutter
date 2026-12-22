@@ -23,7 +23,6 @@ class ChildCardDetails extends StatelessWidget {
     final age = formatChildAge(child.dateOfBirth, l10n: l10n);
     final date = DateFormat('dd/MM/yyyy', l10n.localeName);
     final series = child.immunizationStatus?.seriesCompletion;
-    final growth = child.latestGrowthMeasurement;
     final divider = FDivider(
       style: .delta(
         color: context.visualTokens.divider,
@@ -31,89 +30,66 @@ class ChildCardDetails extends StatelessWidget {
         padding: .value(EdgeInsets.zero),
       ),
     );
+    final rows = [
+      _Detail(
+        RemixIcons.shield_check_line,
+        l10n.childrenColStatus,
+        l10n.commonUnknown,
+        badge: badge,
+      ),
+      _Detail(
+        RemixIcons.cake_2_line,
+        l10n.growthTableColAge,
+        '$age (${date.format(child.dateOfBirth)})',
+      ),
+      _Detail(
+        RemixIcons.user_line,
+        l10n.childrenColSex,
+        child.sex.localizedLabel(l10n),
+        numeric: false,
+      ),
+      _Detail(
+        RemixIcons.syringe_line,
+        l10n.homeChildSeries,
+        series == null
+            ? '—'
+            : '${series.completedSeries}/${series.totalSeries}',
+        progress: series != null && series.totalSeries > 0
+            ? (series.completedSeries / series.totalSeries).clamp(0.0, 1.0)
+            : null,
+      ),
+      _Detail(
+        RemixIcons.calendar_check_line,
+        l10n.homeChildLastVisit,
+        child.lastVisitDate == null
+            ? l10n.childCardNoVisits
+            : date.format(child.lastVisitDate!),
+      ),
+      _Detail(
+        RemixIcons.parent_line,
+        l10n.roleGuardian,
+        child.guardians.firstOrNull?.name ?? l10n.childCardNoGuardian,
+        numeric: false,
+      ),
+      _Detail(
+        RemixIcons.map_pin_line,
+        l10n.childrenColWilayah,
+        child.wilayah.name,
+        numeric: false,
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              // Keep ticket perforations evenly spaced across card widths.
-              return Row(
-                spacing: 4,
-                children: [
-                  for (var i = 0; i < box.maxWidth ~/ 10; i++)
-                    Expanded(child: divider),
-                ],
-              );
-            },
+        for (final (index, row) in rows.indexed) ...[
+          if (index > 0) divider,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: row,
           ),
-        ),
-        _Detail(
-          RemixIcons.shield_check_line,
-          l10n.childrenColStatus,
-          l10n.commonUnknown,
-          badge: badge,
-        ),
-        _Detail(
-          RemixIcons.cake_2_line,
-          l10n.growthTableColAge,
-          '$age (${date.format(child.dateOfBirth)})',
-        ),
-        _Detail(
-          RemixIcons.user_line,
-          l10n.childrenColSex,
-          child.sex.localizedLabel(l10n),
-          numeric: false,
-        ),
-        divider,
-        _Detail(
-          RemixIcons.syringe_line,
-          l10n.homeChildSeries,
-          series == null
-              ? '—'
-              : '${series.completedSeries}/${series.totalSeries}',
-          progress: series != null && series.totalSeries > 0
-              ? (series.completedSeries / series.totalSeries).clamp(0.0, 1.0)
-              : null,
-        ),
-        _Detail(
-          RemixIcons.scales_3_line,
-          l10n.childCardWeight,
-          growth == null ? '—' : formatWeightKg(growth.weightKg),
-        ),
-        _Detail(
-          RemixIcons.ruler_line,
-          l10n.growthTableColHeight,
-          growth == null ? '—' : formatLengthCm(growth.heightCm),
-        ),
-        _Detail(
-          RemixIcons.calendar_line,
-          l10n.homeChildMeasuredOn,
-          growth?.measuredAt == null ? '—' : date.format(growth!.measuredAt!),
-        ),
-        _Detail(
-          RemixIcons.calendar_check_line,
-          l10n.homeChildLastVisit,
-          child.lastVisitDate == null
-              ? l10n.childCardNoVisits
-              : date.format(child.lastVisitDate!),
-        ),
-        divider,
-        _Detail(
-          RemixIcons.parent_line,
-          l10n.roleGuardian,
-          child.guardians.firstOrNull?.name ?? l10n.childCardNoGuardian,
-          numeric: false,
-        ),
-        _Detail(
-          RemixIcons.map_pin_line,
-          l10n.childrenColWilayah,
-          child.wilayah.name,
-          numeric: false,
-        ),
+        ],
+        const SizedBox(height: 6),
       ],
     );
   }
@@ -186,10 +162,10 @@ class _Detail extends StatelessWidget {
           );
         }
         return Row(
-          spacing: 12,
+          spacing: 10,
           children: [
-            title,
-            Expanded(child: bar),
+            Expanded(child: title),
+            SizedBox(width: 64, child: bar),
             data,
           ],
         );

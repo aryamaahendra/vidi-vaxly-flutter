@@ -83,11 +83,17 @@ class ChildCard extends StatelessWidget {
       child: AppSurfaceCard(
         key: Key('child_card_${child.id}'),
         onTap: onTap,
-        padding: const EdgeInsets.all(16),
+        padding: _home ? EdgeInsets.zero : const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            header,
+            if (_home)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                child: header,
+              )
+            else
+              header,
             if (_home)
               ChildCardDetails(child: child, badge: badge)
             else ...[
