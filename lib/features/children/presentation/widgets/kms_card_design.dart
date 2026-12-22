@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -265,7 +266,11 @@ class _QrPanel extends ConsumerWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Icon(FLucideIcons.copy, size: 14, color: tokens.inkMuted),
+                      Icon(
+                        RemixIcons.file_copy_line,
+                        size: 14,
+                        color: tokens.inkMuted,
+                      ),
                     ],
                   ),
                 ),

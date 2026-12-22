@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -68,7 +69,7 @@ class TopOverduePreviewCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Icon(
-                    FLucideIcons.arrowRight,
+                    RemixIcons.arrow_right_line,
                     size: 16,
                     color: totalOverdueCount > 0 ? tokens.crimson : null,
                   ),
@@ -115,7 +116,7 @@ class TopOverduePreviewCard extends StatelessWidget {
       child: Column(
         children: [
           Icon(
-            FLucideIcons.partyPopper,
+            RemixIcons.sparkling_line,
             size: 40,
             color: context.clinicalColors.upToDate,
           ),

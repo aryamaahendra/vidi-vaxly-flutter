@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -111,7 +112,7 @@ class FacilityCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Icon(
-                    FLucideIcons.mapPin,
+                    RemixIcons.map_pin_line,
                     size: 16,
                     color: tokens.inkMuted,
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -305,7 +306,11 @@ class OverdueEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(FLucideIcons.checkCircle2, size: 28, color: tokens.tealDeep),
+          Icon(
+            RemixIcons.checkbox_circle_line,
+            size: 28,
+            color: tokens.tealDeep,
+          ),
           const SizedBox(height: 8),
           Text(
             l10n.overdueEmptyInScopeTitle,
@@ -348,7 +353,11 @@ class OverdueErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(FLucideIcons.alertCircle, size: 48, color: tokens.crimson),
+            Icon(
+              RemixIcons.error_warning_line,
+              size: 48,
+              color: tokens.crimson,
+            ),
             const SizedBox(height: 12),
             Text(
               l10n.overdueErrorTitle,
@@ -363,7 +372,7 @@ class OverdueErrorState extends StatelessWidget {
             const SizedBox(height: 16),
             FButton(
               key: const Key('overdue_roster_retry_button'),
-              prefix: const Icon(FLucideIcons.refreshCw),
+              prefix: const Icon(RemixIcons.refresh_line),
               onPress: onRetry,
               child: Text(l10n.commonRetry),
             ),

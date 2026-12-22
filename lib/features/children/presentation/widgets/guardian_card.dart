@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -170,7 +171,11 @@ class _GuardianRow extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Icon(FLucideIcons.copy, size: 14, color: tokens.ink),
+                          Icon(
+                            RemixIcons.file_copy_line,
+                            size: 14,
+                            color: tokens.ink,
+                          ),
                         ],
                       ),
                     ),

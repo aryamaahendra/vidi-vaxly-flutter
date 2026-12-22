@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
@@ -283,7 +284,7 @@ class _VersionConflictDialogBodyState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    FLucideIcons.gitCompare,
+                    RemixIcons.git_pull_request_line,
                     size: 20,
                     color: tokens.crimson,
                   ),

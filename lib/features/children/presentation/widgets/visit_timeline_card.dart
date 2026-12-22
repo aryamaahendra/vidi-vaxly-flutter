@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
@@ -233,7 +234,7 @@ class _VisitTimelineCardState extends ConsumerState<VisitTimelineCard> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                Icon(FLucideIcons.alertCircle, color: tokens.crimson),
+                Icon(RemixIcons.error_warning_line, color: tokens.crimson),
                 const SizedBox(height: 8),
                 Text(
                   l10n.visitTimelineLoadError,
@@ -293,7 +294,11 @@ class _VisitCard extends StatelessWidget {
                 runSpacing: 2,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Icon(FLucideIcons.calendar, size: 14, color: tokens.inkMuted),
+                  Icon(
+                    RemixIcons.calendar_line,
+                    size: 14,
+                    color: tokens.inkMuted,
+                  ),
                   Text(
                     formatUtcDate(visit.visitDate, l10n: l10n),
                     style: AppTheme.monoTextStyle(

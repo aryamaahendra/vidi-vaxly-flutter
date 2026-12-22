@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
@@ -128,7 +129,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(FLucideIcons.refreshCw, size: 16, color: tokens.ink),
+                  Icon(RemixIcons.refresh_line, size: 16, color: tokens.ink),
                   const SizedBox(width: 4),
                   Text(
                     context.l10n.scanNewScan,

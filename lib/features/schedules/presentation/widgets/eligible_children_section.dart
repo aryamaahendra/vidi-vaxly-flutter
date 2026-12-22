@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../shared/widgets/app_filter_chip.dart';
 
@@ -77,7 +78,7 @@ class EligibleChildrenSection extends StatelessWidget {
                 hint: l10n.scheduleEligibleSearchHint,
                 prefixBuilder: (context, style, states) => const Padding(
                   padding: EdgeInsetsDirectional.only(start: 12),
-                  child: Icon(FLucideIcons.search, size: 20),
+                  child: Icon(RemixIcons.search_line, size: 20),
                 ),
                 suffixBuilder: (context, style, states) =>
                     searchController.text.isNotEmpty
@@ -87,7 +88,7 @@ class EligibleChildrenSection extends StatelessWidget {
                         child: FButton.icon(
                           variant: FButtonVariant.ghost,
                           onPress: () => searchController.clear(),
-                          child: const Icon(FLucideIcons.x, size: 18),
+                          child: const Icon(RemixIcons.close_line, size: 18),
                         ),
                       )
                     : const SizedBox.shrink(),

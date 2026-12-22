@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -92,7 +93,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
               button: true,
               child: FHeaderAction(
                 key: const Key('schedules_refresh_button'),
-                icon: const Icon(FLucideIcons.refreshCw),
+                icon: const Icon(RemixIcons.refresh_line),
                 onPress: () => ref.invalidate(schedulesListProvider),
               ),
             ),
@@ -116,7 +117,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                     hint: l10n.schedulesSearchHint,
                     prefixBuilder: (context, style, states) => const Padding(
                       padding: EdgeInsetsDirectional.only(start: 12),
-                      child: Icon(FLucideIcons.search, size: 18),
+                      child: Icon(RemixIcons.search_line, size: 18),
                     ),
                     suffixBuilder: (context, style, states) =>
                         _searchController.text.isNotEmpty
@@ -130,7 +131,10 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                 _searchController.clear();
                                 filterNotifier.setSearch(null);
                               },
-                              child: const Icon(FLucideIcons.x, size: 16),
+                              child: const Icon(
+                                RemixIcons.close_line,
+                                size: 16,
+                              ),
                             ),
                           )
                         : const SizedBox.shrink(),
@@ -208,7 +212,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                           key: const Key('schedules_filter_clear_all'),
                           variant: FButtonVariant.outline,
                           size: FButtonSizeVariant.sm,
-                          prefix: const Icon(FLucideIcons.x, size: 16),
+                          prefix: const Icon(RemixIcons.close_line, size: 16),
                           onPress: () {
                             _searchController.clear();
                             filterNotifier.reset();
@@ -238,7 +242,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          FLucideIcons.circleAlert,
+                          RemixIcons.error_warning_line,
                           size: 48,
                           color: tokens.crimson,
                         ),
@@ -255,7 +259,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                         FButton(
                           key: const Key('schedules_retry_button'),
                           onPress: () => ref.invalidate(schedulesListProvider),
-                          prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+                          prefix: const Icon(RemixIcons.refresh_line, size: 18),
                           child: Text(l10n.commonRetry),
                         ),
                       ],
@@ -273,7 +277,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  FLucideIcons.calendar,
+                                  RemixIcons.calendar_line,
                                   size: 48,
                                   color: tokens.inkMuted,
                                 ),
@@ -303,7 +307,7 @@ class _SchedulesScreenState extends ConsumerState<SchedulesScreen> {
                                     ),
                                     variant: FButtonVariant.outline,
                                     prefix: const Icon(
-                                      FLucideIcons.chevronLeft,
+                                      RemixIcons.arrow_left_s_line,
                                       size: 16,
                                     ),
                                     onPress: () => filterNotifier.setPage(

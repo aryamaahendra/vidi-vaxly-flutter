@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../app/theme.dart';
 import '../../core/l10n/l10n_extensions.dart';
@@ -28,7 +29,7 @@ class OverdueCard extends StatelessWidget {
     showFToast(
       context: context,
       title: LocalizedText((l10n) => l10n.overdueCardCopiedPhone(phone)),
-      icon: const Icon(FLucideIcons.check),
+      icon: const Icon(RemixIcons.check_line),
       duration: const Duration(seconds: 2),
     );
   }
@@ -212,14 +213,14 @@ class OverdueCard extends StatelessWidget {
                 final primaryButton = _CardActionButton(
                   key: Key('record_visit_${child.id}'),
                   label: l10n.overdueCardRecordVisit,
-                  leadingIcon: FLucideIcons.stethoscope,
+                  leadingIcon: RemixIcons.stethoscope_line,
                   isPrimary: true,
                   onTap: onRecordVisit,
                 );
                 final detailButton = _CardActionButton(
                   key: Key('child_detail_${child.id}'),
                   label: l10n.overdueCardChildDetail,
-                  trailingIcon: FLucideIcons.chevronRight,
+                  trailingIcon: RemixIcons.arrow_right_s_line,
                   isPrimary: false,
                   onTap: onTap,
                 );
@@ -315,7 +316,7 @@ class _GuardianRow extends StatelessWidget {
                       const SizedBox(width: 6),
                       ExcludeSemantics(
                         child: Icon(
-                          FLucideIcons.copy,
+                          RemixIcons.file_copy_line,
                           size: 16,
                           color: tokens.ink,
                         ),

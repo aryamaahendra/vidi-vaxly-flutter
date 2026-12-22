@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
@@ -518,7 +519,7 @@ class TriageSummaryCard extends ConsumerWidget {
                   showFToast(
                     context: context,
                     title: LocalizedText((l10n) => l10n.scanPhoneCopyFailed),
-                    icon: const Icon(FLucideIcons.alertCircle, size: 16),
+                    icon: const Icon(RemixIcons.error_warning_line, size: 16),
                     duration: const Duration(seconds: 3),
                   );
                 }
@@ -542,7 +543,7 @@ class TriageSummaryCard extends ConsumerWidget {
                       const SizedBox(width: 6),
                       ExcludeSemantics(
                         child: Icon(
-                          FLucideIcons.copy,
+                          RemixIcons.file_copy_line,
                           size: 16,
                           color: tokens.ink,
                         ),
@@ -648,7 +649,7 @@ class TriageSummaryCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Icon(
-                FLucideIcons.alertTriangle,
+                RemixIcons.alert_line,
                 size: 16,
                 color: tokens.warnText,
               ),
@@ -699,7 +700,7 @@ class TriageSummaryCard extends ConsumerWidget {
             ? () => context.push('/children/${triage.id}/visits/new')
             : null,
         prefix: Icon(
-          FLucideIcons.stethoscope,
+          RemixIcons.stethoscope_line,
           size: 16,
           color: tokens.onPrimary,
         ),
@@ -722,7 +723,11 @@ class TriageSummaryCard extends ConsumerWidget {
         key: const Key('triage_open_record_button'),
         variant: .outline,
         onPress: () => context.push('/children/${triage.id}'),
-        suffix: Icon(FLucideIcons.chevronRight, size: 16, color: tokens.ink),
+        suffix: Icon(
+          RemixIcons.arrow_right_s_line,
+          size: 16,
+          color: tokens.ink,
+        ),
         child: Flexible(
           child: Text(
             context.l10n.scanOpenFullRecord,

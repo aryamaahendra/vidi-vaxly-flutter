@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -31,7 +32,7 @@ class ChildContraindicationCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                hasNotes ? FLucideIcons.alertTriangle : FLucideIcons.info,
+                hasNotes ? RemixIcons.alert_line : RemixIcons.information_line,
                 size: 16,
                 color: hasNotes ? tokens.warnText : tokens.inkMuted,
               ),

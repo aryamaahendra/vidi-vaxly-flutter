@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../core/l10n/error_localizer.dart';
 import '../../core/l10n/l10n_extensions.dart';
@@ -248,7 +249,7 @@ class _WilayahLevelSelect extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            FLucideIcons.refreshCw,
+                            RemixIcons.refresh_line,
                             size: 12,
                             color: colors.primary,
                           ),

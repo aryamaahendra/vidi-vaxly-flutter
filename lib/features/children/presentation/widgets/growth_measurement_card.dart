@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -96,7 +97,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                Icon(FLucideIcons.alertCircle, color: tokens.crimson),
+                Icon(RemixIcons.error_warning_line, color: tokens.crimson),
                 const SizedBox(height: 8),
                 Text(
                   l10n.growthLoadError,
@@ -107,7 +108,7 @@ class GrowthMeasurementCard extends ConsumerWidget {
                 FButton(
                   key: const Key('growth_retry_button'),
                   variant: .outline,
-                  prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                  prefix: const Icon(RemixIcons.refresh_line, size: 16),
                   onPress: () =>
                       ref.invalidate(childGrowthHistoryProvider(child.id)),
                   child: Text(l10n.commonRetry),

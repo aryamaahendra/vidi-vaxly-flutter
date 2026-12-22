@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -30,7 +31,7 @@ Future<void> showGuardianConflictDialog(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      FLucideIcons.alertTriangle,
+                      RemixIcons.alert_line,
                       size: 20,
                       color: tokens.crimson,
                     ),
@@ -121,7 +122,7 @@ Future<void> showDuplicateChildNikDialog(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      FLucideIcons.alertTriangle,
+                      RemixIcons.alert_line,
                       size: 20,
                       color: tokens.crimson,
                     ),

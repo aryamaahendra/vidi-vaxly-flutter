@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../app/theme.dart';
 import '../../core/l10n/l10n_extensions.dart';
@@ -114,7 +115,7 @@ class ChildCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Icon(
-                  FLucideIcons.chevronRight,
+                  RemixIcons.arrow_right_s_line,
                   size: 16,
                   color: tokens.inkMuted,
                 ),

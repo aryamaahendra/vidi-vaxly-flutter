@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -72,7 +73,7 @@ class ScheduleCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      FLucideIcons.calendar,
+                      RemixIcons.calendar_line,
                       size: 16,
                       color: tokens.tealDeep,
                     ),
@@ -95,7 +96,7 @@ class ScheduleCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        FLucideIcons.clock,
+                        RemixIcons.time_line,
                         size: 16,
                         color: tokens.inkMuted,
                       ),
@@ -118,7 +119,7 @@ class ScheduleCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(FLucideIcons.users, size: 16, color: tokens.inkMuted),
+                Icon(RemixIcons.group_line, size: 16, color: tokens.inkMuted),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(

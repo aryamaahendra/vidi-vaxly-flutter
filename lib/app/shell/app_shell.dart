@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../core/l10n/l10n_extensions.dart';
 import '../../core/l10n/localized_text.dart';
@@ -18,11 +19,13 @@ class AppDestination {
   const AppDestination({
     required this.label,
     required this.icon,
+    required this.activeIcon,
     required this.route,
   });
 
   final String label;
   final IconData icon;
+  final IconData activeIcon;
   final String route;
 
   /// Returns the localized navigation label for this destination.
@@ -40,19 +43,36 @@ class AppDestination {
 
 /// The single source of truth for the 5 clinical app destinations.
 const List<AppDestination> appDestinations = [
-  AppDestination(label: 'Dashboard', icon: FLucideIcons.home, route: '/home'),
-  AppDestination(label: 'Scanner', icon: FLucideIcons.qrCode, route: '/scan'),
+  AppDestination(
+    label: 'Dashboard',
+    icon: RemixIcons.home_4_line,
+    activeIcon: RemixIcons.home_4_fill,
+    route: '/home',
+  ),
+  AppDestination(
+    label: 'Scanner',
+    icon: RemixIcons.qr_code_line,
+    activeIcon: RemixIcons.qr_code_fill,
+    route: '/scan',
+  ),
   AppDestination(
     label: 'Children',
-    icon: FLucideIcons.users,
+    icon: RemixIcons.group_line,
+    activeIcon: RemixIcons.group_fill,
     route: '/children',
   ),
   AppDestination(
     label: 'Overdue',
-    icon: FLucideIcons.triangleAlert,
+    icon: RemixIcons.alert_line,
+    activeIcon: RemixIcons.alert_fill,
     route: '/overdue',
   ),
-  AppDestination(label: 'Profile', icon: FLucideIcons.user, route: '/profile'),
+  AppDestination(
+    label: 'Profile',
+    icon: RemixIcons.user_3_line,
+    activeIcon: RemixIcons.user_3_fill,
+    route: '/profile',
+  ),
 ];
 
 /// 2-state adaptive application shell switching between a floating icon dock
@@ -148,7 +168,9 @@ class AppShell extends ConsumerWidget {
               for (var i = 0; i < appDestinations.length; i++)
                 FSidebarItem(
                   icon: _DestinationIcon(
-                    icon: appDestinations[i].icon,
+                    icon: currentIndex == i
+                        ? appDestinations[i].activeIcon
+                        : appDestinations[i].icon,
                     badgeCount: appDestinations[i].route == '/overdue'
                         ? overdueCount
                         : 0,
@@ -268,7 +290,7 @@ class _FloatingDockItem extends StatelessWidget {
                 borderRadius: BorderRadius.circular(17),
               ),
               child: _DestinationIcon(
-                icon: destination.icon,
+                icon: selected ? destination.activeIcon : destination.icon,
                 color: selected ? colors.background : colors.mutedForeground,
                 badgeCount: badgeCount,
               ),
@@ -368,7 +390,7 @@ class _SyncConflictBanner extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(FLucideIcons.alertTriangle, size: 16, color: tokens.crimson),
+              Icon(RemixIcons.alert_line, size: 16, color: tokens.crimson),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -390,7 +412,11 @@ class _SyncConflictBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(FLucideIcons.chevronRight, size: 16, color: tokens.crimson),
+              Icon(
+                RemixIcons.arrow_right_s_line,
+                size: 16,
+                color: tokens.crimson,
+              ),
             ],
           ),
         ),

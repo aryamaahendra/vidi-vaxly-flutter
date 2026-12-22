@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -53,7 +54,7 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
       showFToast(
         context: context,
         title: LocalizedText((l10n) => l10n.cannotRecordVisitNoFacilities),
-        icon: const Icon(FLucideIcons.alertCircle),
+        icon: const Icon(RemixIcons.error_warning_line),
         variant: FToastVariant.destructive,
       );
       return;

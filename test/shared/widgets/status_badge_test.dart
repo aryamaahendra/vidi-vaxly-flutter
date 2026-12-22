@@ -8,7 +8,7 @@ import '../../helpers/forui_test_wrapper.dart';
 
 void main() {
   group('StatusBadge', () {
-    testWidgets('renders up_to_date with FBadge and Lucide icon', (
+    testWidgets('renders up_to_date with FBadge and Remix icon', (
       tester,
     ) async {
       await tester.pumpWidget(

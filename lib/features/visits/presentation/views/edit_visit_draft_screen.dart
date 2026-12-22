@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../core/utils/breakpoints.dart';
 
@@ -473,7 +474,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                 title: LocalizedText(
                   (l10n) => l10n.visitGenericSavedToOutboxToast,
                 ),
-                icon: const Icon(FLucideIcons.circleCheck),
+                icon: const Icon(RemixIcons.checkbox_circle_line),
                 duration: const Duration(seconds: 4),
               );
               if (Navigator.of(context).canPop()) {
@@ -502,7 +503,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
               ? l10n.visitSavedToOutboxToast
               : l10n.visitDraftUpdatedToast,
         ),
-        icon: const Icon(FLucideIcons.circleCheck),
+        icon: const Icon(RemixIcons.checkbox_circle_line),
         duration: const Duration(seconds: 4),
       );
       if (Navigator.of(context).canPop()) {
@@ -529,7 +530,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
               ? l10n.visitCommitQueuedToast
               : l10n.visitCommittedSuccessToast,
         ),
-        icon: const Icon(FLucideIcons.circleCheck),
+        icon: const Icon(RemixIcons.checkbox_circle_line),
         duration: const Duration(seconds: 4),
       );
       if (Navigator.of(context).canPop()) {
@@ -548,7 +549,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
           showFToast(
             context: context,
             title: LocalizedText((l10n) => l10n.visitGenericSavedToOutboxToast),
-            icon: const Icon(FLucideIcons.circleCheck),
+            icon: const Icon(RemixIcons.checkbox_circle_line),
             duration: const Duration(seconds: 4),
           );
           if (Navigator.of(context).canPop()) {
@@ -587,7 +588,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    FLucideIcons.circleAlert,
+                    RemixIcons.error_warning_line,
                     size: 48,
                     color: tokens.crimson,
                   ),
@@ -627,7 +628,11 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(FLucideIcons.lock, size: 56, color: tokens.crimson),
+                      Icon(
+                        RemixIcons.lock_line,
+                        size: 56,
+                        color: tokens.crimson,
+                      ),
                       const SizedBox(height: 16),
                       Text(
                         context.l10n.visitCommittedLockedTitle,
@@ -773,7 +778,10 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                         padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
-                            Icon(FLucideIcons.hospital, color: tokens.primary),
+                            Icon(
+                              RemixIcons.hospital_line,
+                              color: tokens.primary,
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -925,7 +933,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                                   ? null
                                   : () =>
                                         _submitChanges(commitAfterSave: false),
-                              prefix: const Icon(FLucideIcons.save),
+                              prefix: const Icon(RemixIcons.save_line),
                               child: Text(context.l10n.editChildSaveChanges),
                             ),
                             const SizedBox(height: 12),
@@ -956,7 +964,9 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                               onPress: submissionState.isLoading
                                   ? null
                                   : () => _submitChanges(commitAfterSave: true),
-                              prefix: const Icon(FLucideIcons.circleCheck),
+                              prefix: const Icon(
+                                RemixIcons.checkbox_circle_line,
+                              ),
                               child: Text(
                                 context.l10n.visitSaveAndCommitButton,
                               ),
@@ -996,7 +1006,7 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                                     : () => _submitChanges(
                                         commitAfterSave: false,
                                       ),
-                                prefix: const Icon(FLucideIcons.save),
+                                prefix: const Icon(RemixIcons.save_line),
                                 child: Flexible(
                                   child: Text(
                                     context.l10n.editChildSaveChanges,
@@ -1037,7 +1047,9 @@ class _EditVisitDraftScreenState extends ConsumerState<EditVisitDraftScreen> {
                                     ? null
                                     : () =>
                                           _submitChanges(commitAfterSave: true),
-                                prefix: const Icon(FLucideIcons.circleCheck),
+                                prefix: const Icon(
+                                  RemixIcons.checkbox_circle_line,
+                                ),
                                 child: Flexible(
                                   child: Text(
                                     context.l10n.visitSaveAndCommitButton,

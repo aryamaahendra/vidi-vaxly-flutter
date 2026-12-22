@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../core/l10n/l10n_extensions.dart';
 
@@ -81,7 +82,7 @@ class _AppTextFieldState extends State<AppTextField> {
                 builder: (_, _, child) => child!,
                 child: Center(
                   child: Icon(
-                    _obscured ? FLucideIcons.eyeOff : FLucideIcons.eye,
+                    _obscured ? RemixIcons.eye_off_line : RemixIcons.eye_line,
                     semanticLabel: _obscured
                         ? context.l10n.authShowPassword
                         : context.l10n.authHidePassword,

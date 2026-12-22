@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../core/auth/session_provider.dart';
 import '../core/database/outbox_guard_service.dart';
@@ -144,7 +145,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                               ),
                             ),
                             child: Icon(
-                              FLucideIcons.cloudOff,
+                              RemixIcons.cloud_off_line,
                               size: 22,
                               color: tokens.crimson,
                             ),
@@ -192,7 +193,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         onPress: (_isRetrying || _isSigningOut)
                             ? null
                             : _handleRetry,
-                        prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+                        prefix: const Icon(RemixIcons.refresh_line, size: 18),
                         child: Text(l10n.commonRetry),
                       ),
                       const SizedBox(height: 10),
@@ -204,7 +205,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                             : _handleBootErrorSignOut,
                         prefix: _isSigningOut
                             ? const FCircularProgress(size: .sm)
-                            : const Icon(FLucideIcons.logOut, size: 18),
+                            : const Icon(
+                                RemixIcons.logout_box_r_line,
+                                size: 18,
+                              ),
                         child: Text(l10n.commonSignOut),
                       ),
                     ],

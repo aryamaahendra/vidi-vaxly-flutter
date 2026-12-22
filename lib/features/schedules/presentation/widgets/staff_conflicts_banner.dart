@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -49,7 +50,7 @@ class StaffConflictsBanner extends StatelessWidget {
                     border: Border.all(color: tokens.borderColor, width: 1.25),
                   ),
                   child: Icon(
-                    FLucideIcons.triangleAlert,
+                    RemixIcons.alert_line,
                     color: tokens.crimson,
                     size: 18,
                   ),
@@ -93,7 +94,7 @@ class StaffConflictsBanner extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Icon(
-                          FLucideIcons.chevronRight,
+                          RemixIcons.arrow_right_s_line,
                           size: 14,
                           color: tokens.crimson,
                         ),

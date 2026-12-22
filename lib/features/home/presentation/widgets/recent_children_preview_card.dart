@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -56,7 +57,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
                     ).copyWith(fontWeight: FontWeight.normal),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(FLucideIcons.arrowRight, size: 16),
+                  const Icon(RemixIcons.arrow_right_line, size: 16),
                 ],
               ),
             ),
@@ -92,7 +93,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(FLucideIcons.users, size: 40, color: tokens.inkMuted),
+          Icon(RemixIcons.group_line, size: 40, color: tokens.inkMuted),
           const SizedBox(height: 10),
           Text(
             l10n.homeRecentChildrenEmptyTitle,

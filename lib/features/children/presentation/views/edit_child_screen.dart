@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -248,7 +249,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
               ? l10n.editChildSavedOutbox(result.child.name)
               : l10n.editChildUpdatedSuccess(result.child.name),
         ),
-        icon: const Icon(FLucideIcons.check),
+        icon: const Icon(RemixIcons.check_line),
       );
 
       _onBack();
@@ -302,7 +303,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         title: LocalizedText(
           (l10n) => l10n.editChildSavedOutbox(result.child.name),
         ),
-        icon: const Icon(FLucideIcons.check),
+        icon: const Icon(RemixIcons.check_line),
       );
       _onBack();
     } catch (e) {
@@ -388,7 +389,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                       child: Column(
                         children: [
                           Icon(
-                            FLucideIcons.alertCircle,
+                            RemixIcons.error_warning_line,
                             size: 22,
                             color: tokens.crimson,
                           ),
@@ -422,7 +423,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                                 childDetailProvider(widget.childId),
                               ),
                               prefix: const Icon(
-                                FLucideIcons.refreshCw,
+                                RemixIcons.refresh_line,
                                 size: 16,
                               ),
                               child: Text(l10n.commonRetry),
@@ -530,7 +531,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                           onPress: _isSubmitting ? null : _submit,
                           prefix: _isSubmitting
                               ? const FCircularProgress()
-                              : const Icon(FLucideIcons.check, size: 16),
+                              : const Icon(RemixIcons.check_line, size: 16),
                           child: Text(
                             _isSubmitting
                                 ? l10n.editChildSaving

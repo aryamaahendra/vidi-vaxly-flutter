@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import 'package:aldol/app/shell/app_shell.dart';
 import 'package:aldol/shared/providers/overdue_badge_provider.dart';
@@ -65,8 +66,8 @@ void main() {
         expect(find.byType(FSidebar), findsNothing);
         expect(find.byKey(const Key('connectivity_status_bar')), findsNothing);
         expect(find.byKey(const Key('connectivity_status_card')), findsNothing);
-        expect(find.byIcon(FLucideIcons.triangleAlert), findsOneWidget);
-        expect(find.byIcon(FLucideIcons.alertCircle), findsNothing);
+        expect(find.byIcon(RemixIcons.alert_line), findsOneWidget);
+        expect(find.byIcon(RemixIcons.error_warning_line), findsNothing);
         expect(find.text('7'), findsOneWidget);
         expect(find.text('Page: Dashboard'), findsOneWidget);
         expect(find.text('Children'), findsNothing);
@@ -81,7 +82,7 @@ void main() {
         expect(decoration.shape, BoxShape.circle);
         expect(decoration.color?.a, 1.0);
 
-        await tester.tap(find.byIcon(FLucideIcons.users));
+        await tester.tap(find.byIcon(RemixIcons.group_line));
         await tester.pumpAndSettle();
         expect(find.text('Page: Children'), findsOneWidget);
       },

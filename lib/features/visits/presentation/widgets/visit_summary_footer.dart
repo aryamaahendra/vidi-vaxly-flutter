@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -42,7 +43,7 @@ class VisitSummaryFooter extends StatelessWidget {
         ]),
       ),
       onPress: disabled ? null : onCommit,
-      prefix: const Icon(FLucideIcons.circleCheck),
+      prefix: const Icon(RemixIcons.checkbox_circle_line),
       child: Flexible(
         child: Text(
           context.l10n.visitSaveAndCommitButton,
@@ -57,7 +58,7 @@ class VisitSummaryFooter extends StatelessWidget {
       variant: .outline,
       size: .lg,
       onPress: disabled ? null : onSaveDraft,
-      prefix: const Icon(FLucideIcons.fileText),
+      prefix: const Icon(RemixIcons.file_text_line),
       child: Flexible(
         child: Text(
           context.l10n.visitSaveAsDraftButton,

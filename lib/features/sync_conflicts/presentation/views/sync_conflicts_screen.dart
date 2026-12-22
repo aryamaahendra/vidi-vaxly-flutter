@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
@@ -72,7 +73,7 @@ class SyncConflictsScreen extends ConsumerWidget {
                                 ),
                                 alignment: Alignment.center,
                                 child: Icon(
-                                  FLucideIcons.arrowLeft,
+                                  RemixIcons.arrow_left_line,
                                   size: 20,
                                   color: tokens.ink,
                                 ),
@@ -101,7 +102,7 @@ class SyncConflictsScreen extends ConsumerWidget {
                                 .retryOutbox()
                           : null,
                       prefix: Icon(
-                        FLucideIcons.refreshCw,
+                        RemixIcons.refresh_line,
                         size: 16,
                         color: canRetry ? tokens.ink : tokens.inkMuted,
                       ),
@@ -155,7 +156,7 @@ class SyncConflictsScreen extends ConsumerWidget {
                         child: FButton(
                           key: const Key('sync_conflicts_reload_button'),
                           variant: FButtonVariant.outline,
-                          prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                          prefix: const Icon(RemixIcons.refresh_line, size: 16),
                           onPress: () =>
                               ref.invalidate(syncOutboxItemsProvider),
                           child: Text(l10n.commonRetry),
@@ -170,7 +171,7 @@ class SyncConflictsScreen extends ConsumerWidget {
                         child: Column(
                           children: [
                             Icon(
-                              FLucideIcons.checkCircle2,
+                              RemixIcons.checkbox_circle_line,
                               size: 32,
                               color: tokens.tealDeep,
                             ),

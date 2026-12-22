@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
@@ -154,7 +155,11 @@ class _DuplicateChildNikDialogBodyState
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(FLucideIcons.userCheck, size: 20, color: tokens.crimson),
+                  Icon(
+                    RemixIcons.user_follow_line,
+                    size: 20,
+                    color: tokens.crimson,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

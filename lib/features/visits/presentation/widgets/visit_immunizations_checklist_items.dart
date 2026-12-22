@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -67,7 +68,7 @@ class ChecklistDoseTile extends StatelessWidget {
                       ),
                       child: isSelected
                           ? Icon(
-                              FLucideIcons.check,
+                              RemixIcons.check_line,
                               size: 15,
                               color: tokens.onPrimary,
                             )
@@ -191,7 +192,7 @@ class ExtraDoseTile extends StatelessWidget {
                   ),
                   child: Center(
                     child: Icon(
-                      FLucideIcons.trash2,
+                      RemixIcons.delete_bin_line,
                       size: 16,
                       color: context.theme.colors.destructive,
                     ),
@@ -350,7 +351,7 @@ class InlineCustomDoseComposer extends StatelessWidget {
                       ),
                     ]),
                   ),
-                  prefix: const Icon(FLucideIcons.plus, size: 16),
+                  prefix: const Icon(RemixIcons.add_line, size: 16),
                   onPress: onConfirm,
                   child: Flexible(
                     child: Text(

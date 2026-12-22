@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../core/utils/breakpoints.dart';
 
@@ -148,8 +149,8 @@ class ChildDetailScreen extends ConsumerWidget {
                         children: [
                           Icon(
                             isNotFound
-                                ? FLucideIcons.userX
-                                : FLucideIcons.alertCircle,
+                                ? RemixIcons.user_unfollow_line
+                                : RemixIcons.error_warning_line,
                             size: 36,
                             color: tokens.crimson,
                           ),
@@ -225,7 +226,7 @@ class _BackIconButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(tokens.inputRadius),
           ),
-          child: Icon(FLucideIcons.arrowLeft, size: 20, color: tokens.ink),
+          child: Icon(RemixIcons.arrow_left_line, size: 20, color: tokens.ink),
         ),
       ),
     );
@@ -275,7 +276,7 @@ class _DetailHeaderRow extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(FLucideIcons.edit3, size: 16, color: tokens.ink),
+              Icon(RemixIcons.edit_line, size: 16, color: tokens.ink),
               const SizedBox(width: 6),
               Text(
                 l10n.childDetailEdit,
@@ -320,7 +321,7 @@ class _DetailHeaderRow extends StatelessWidget {
                 )
               else
                 Icon(
-                  FLucideIcons.stethoscope,
+                  RemixIcons.stethoscope_line,
                   size: 16,
                   color: tokens.onPrimary,
                 ),
@@ -489,7 +490,7 @@ class _ChildDetailContent extends StatelessWidget {
       child: AppAlertBanner(
         key: const Key('disability_alert_banner'),
         tone: AppAlertTone.warning,
-        icon: FLucideIcons.alertCircle,
+        icon: RemixIcons.error_warning_line,
         title: l10n.childDetailSpecialCare,
         message: child.disability!,
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -91,7 +92,7 @@ class HomeUserHeader extends StatelessWidget {
               key: const Key('dashboard_refresh_button'),
               variant: .outline,
               onPress: onRefresh,
-              child: const Icon(FLucideIcons.refreshCw, size: 18),
+              child: const Icon(RemixIcons.refresh_line, size: 18),
             ),
           ),
         ),

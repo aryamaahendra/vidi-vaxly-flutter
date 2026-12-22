@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
@@ -104,7 +105,7 @@ class OutboxItemCard extends ConsumerWidget {
       showFToast(
         context: context,
         title: LocalizedText((l10n) => l10n.syncOutboxDiscardSuccessToast),
-        icon: const Icon(FLucideIcons.check),
+        icon: const Icon(RemixIcons.check_line),
       );
     } catch (e) {
       if (!context.mounted) return;
@@ -237,7 +238,7 @@ class OutboxItemCard extends ConsumerWidget {
                     variant: FButtonVariant.outline,
                     onPress: () => _confirmAndDiscard(context, ref),
                     prefix: Icon(
-                      FLucideIcons.trash2,
+                      RemixIcons.delete_bin_line,
                       size: 16,
                       color: tokens.crimson,
                     ),
@@ -253,7 +254,7 @@ class OutboxItemCard extends ConsumerWidget {
                     key: Key('resolve_conflict_${item.operationId}'),
                     onPress: () => _openResolutionDialog(context, item),
                     prefix: Icon(
-                      FLucideIcons.wrench,
+                      RemixIcons.wrench_line,
                       size: 16,
                       color: tokens.onPrimary,
                     ),

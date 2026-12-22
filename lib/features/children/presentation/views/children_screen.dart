@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -373,7 +374,7 @@ class _ChildrenErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(FLucideIcons.circleAlert, size: 40, color: tokens.crimson),
+          Icon(RemixIcons.error_warning_line, size: 40, color: tokens.crimson),
           const SizedBox(height: 12),
           Text(
             l10n.childrenErrorTitle,
@@ -389,7 +390,7 @@ class _ChildrenErrorState extends StatelessWidget {
           const SizedBox(height: 16),
           FButton(
             key: const Key('children_roster_retry_button'),
-            prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+            prefix: const Icon(RemixIcons.refresh_line, size: 16),
             onPress: onRetry,
             child: Text(l10n.commonRetry),
           ),

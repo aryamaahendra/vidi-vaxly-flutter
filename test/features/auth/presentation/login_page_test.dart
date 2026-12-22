@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:aldol/app/app.dart';
 import 'package:aldol/core/database/database_executor.dart';
@@ -207,7 +208,7 @@ void main() {
         expect(find.text('1'), findsWidgets);
 
         // Check Profile
-        await tester.tap(find.byIcon(FLucideIcons.user));
+        await tester.tap(find.byIcon(RemixIcons.user_3_line));
         await tester.pumpAndSettle();
 
         expect(find.text('Posyandu Melati'), findsOneWidget);
@@ -240,7 +241,7 @@ void main() {
         );
 
         // Navigate to Profile to Sign Out
-        await tester.tap(find.byIcon(FLucideIcons.user));
+        await tester.tap(find.byIcon(RemixIcons.user_3_line));
         await tester.pumpAndSettle();
         // Tap Sign Out on profile page
         await tester.tap(find.text('Sign Out'));
@@ -267,14 +268,14 @@ void main() {
         );
         expect(editableTexts.elementAt(1).obscureText, isTrue);
 
-        await tester.tap(find.byIcon(FLucideIcons.eyeOff));
+        await tester.tap(find.byIcon(RemixIcons.eye_off_line));
         await tester.pumpAndSettle();
 
         final updatedEditableTexts = tester.widgetList<EditableText>(
           find.byType(EditableText),
         );
         expect(updatedEditableTexts.elementAt(1).obscureText, isFalse);
-        expect(find.byIcon(FLucideIcons.eye), findsOneWidget);
+        expect(find.byIcon(RemixIcons.eye_line), findsOneWidget);
       },
     );
 

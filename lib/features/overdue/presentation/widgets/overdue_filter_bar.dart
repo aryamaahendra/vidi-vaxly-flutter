@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show OutlineInputBorder;
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -214,7 +215,7 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(FLucideIcons.x, size: 14, color: tokens.ink),
+                    Icon(RemixIcons.close_line, size: 14, color: tokens.ink),
                     const SizedBox(width: 6),
                     Text(
                       context.l10n.commonClearFilters,
@@ -274,7 +275,11 @@ class _OverdueSearchField extends StatelessWidget {
           ),
           prefixBuilder: (context, style, variants) => Padding(
             padding: const EdgeInsets.only(left: 12, right: 6),
-            child: Icon(FLucideIcons.search, color: tokens.inkMuted, size: 16),
+            child: Icon(
+              RemixIcons.search_line,
+              color: tokens.inkMuted,
+              size: 16,
+            ),
           ),
           suffixBuilder: hasText
               ? (context, style, variants) => FTooltip(
@@ -285,7 +290,7 @@ class _OverdueSearchField extends StatelessWidget {
                     variant: .ghost,
                     onPress: onCleared,
                     child: Icon(
-                      FLucideIcons.x,
+                      RemixIcons.close_line,
                       color: tokens.inkMuted,
                       size: 16,
                     ),
@@ -341,7 +346,7 @@ class _FilterToggleButton extends StatelessWidget {
                 width: tokens.borderWidth,
               ),
             ),
-            child: Icon(FLucideIcons.filter, size: 18, color: fg),
+            child: Icon(RemixIcons.filter_3_line, size: 18, color: fg),
           ),
         ),
       ),

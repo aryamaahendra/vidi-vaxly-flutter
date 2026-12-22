@@ -11,6 +11,7 @@ import 'package:aldol/features/schedules/presentation/views/schedule_detail_scre
 import 'package:aldol/shared/models/user.dart';
 import 'package:aldol/shared/repositories/posyandu_schedules_repository.dart';
 import 'package:aldol/shared/models/posyandu_schedule.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../helpers/fake_posyandu_schedules_repository.dart';
 
@@ -272,7 +273,7 @@ void main() {
         expect(find.text('Bayu Pratama'), findsNothing);
 
         // Clear search
-        await tester.tap(find.byIcon(FLucideIcons.x));
+        await tester.tap(find.byIcon(RemixIcons.close_line));
         await tester.pumpAndSettle();
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
         expect(find.text('Nur Aini'), findsOneWidget);

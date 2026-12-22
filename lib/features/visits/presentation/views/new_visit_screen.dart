@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
@@ -377,7 +378,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
               ? l10n.visitCommittedSuccessToast
               : l10n.visitDraftSavedToast,
         ),
-        icon: const Icon(FLucideIcons.circleCheck),
+        icon: const Icon(RemixIcons.checkbox_circle_line),
         duration: const Duration(seconds: 4),
       );
       if (Navigator.of(context).canPop()) {
@@ -396,7 +397,7 @@ class _NewVisitScreenState extends ConsumerState<NewVisitScreen> {
           showFToast(
             context: context,
             title: LocalizedText((l10n) => l10n.visitGenericSavedToOutboxToast),
-            icon: const Icon(FLucideIcons.circleCheck),
+            icon: const Icon(RemixIcons.checkbox_circle_line),
             duration: const Duration(seconds: 4),
           );
           if (Navigator.of(context).canPop()) {

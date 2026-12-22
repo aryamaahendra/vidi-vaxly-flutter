@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../core/utils/date_utils.dart';
 import '../../../../app/theme.dart';
@@ -51,7 +52,7 @@ class KipiReportingSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(FLucideIcons.triangleAlert, size: 20, color: tokens.crimson),
+              Icon(RemixIcons.alert_line, size: 20, color: tokens.crimson),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -95,7 +96,7 @@ class KipiReportingSection extends StatelessWidget {
                     child: Row(
                       children: [
                         Icon(
-                          FLucideIcons.info,
+                          RemixIcons.information_line,
                           size: 20,
                           color: tokens.primary,
                         ),
@@ -133,7 +134,7 @@ class KipiReportingSection extends StatelessWidget {
                             key: const Key('add_kipi_row_button'),
                             variant: .ghost,
                             size: .sm,
-                            prefix: const Icon(FLucideIcons.plus, size: 16),
+                            prefix: const Icon(RemixIcons.add_line, size: 16),
                             onPress: onAddKipiRow,
                             child: Text(l10n.visitKipiAddEvent),
                           ),
@@ -210,7 +211,7 @@ class KipiReportingSection extends StatelessWidget {
                                         variant: .ghost,
                                         onPress: () => onRemoveKipiRow(index),
                                         child: Icon(
-                                          FLucideIcons.trash2,
+                                          RemixIcons.delete_bin_line,
                                           size: 18,
                                           color: tokens.crimson,
                                         ),

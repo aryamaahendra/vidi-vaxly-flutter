@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:aldol/app/app.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:aldol/core/database/database_executor.dart';
 import 'package:aldol/core/storage/token_storage.dart';
 import 'package:aldol/features/children/data/models/child_detail.dart';
@@ -292,7 +293,7 @@ void main() {
               await tester.tap(
                 find.descendant(
                   of: find.byKey(const Key('compact_floating_dock')),
-                  matching: find.byIcon(FLucideIcons.qrCode),
+                  matching: find.byIcon(RemixIcons.qr_code_line),
                 ),
               );
             } else {

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -98,7 +99,7 @@ class TriageNotFoundCard extends StatelessWidget {
                     child: FButton(
                       key: const Key('triage_offline_retry_button'),
                       onPress: onRetry,
-                      prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                      prefix: const Icon(RemixIcons.refresh_line, size: 16),
                       child: Text(l10n.commonRetry),
                     ),
                   ),

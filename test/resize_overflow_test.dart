@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:aldol/app/app.dart';
 import 'package:aldol/core/storage/token_storage.dart';
@@ -72,7 +72,7 @@ void main() {
         );
 
         // Navigate to Profile using icon safely
-        await tester.tap(find.byIcon(FLucideIcons.user));
+        await tester.tap(find.byIcon(RemixIcons.user_3_line));
         await tester.pumpAndSettle();
         expect(
           tester.takeException(),
@@ -81,7 +81,7 @@ void main() {
         );
 
         // Navigate back to Home
-        await tester.tap(find.byIcon(FLucideIcons.home));
+        await tester.tap(find.byIcon(RemixIcons.home_4_line));
         await tester.pumpAndSettle();
         expect(
           tester.takeException(),

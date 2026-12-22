@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -133,7 +134,7 @@ class _KmsCardState extends ConsumerState<KmsCard> {
                       ]),
                     ),
                     onPress: ready && !_saving ? _download : null,
-                    prefix: const Icon(FLucideIcons.download, size: 16),
+                    prefix: const Icon(RemixIcons.download_2_line, size: 16),
                     child: Flexible(
                       child: Text(
                         _saving ? l10n.kmsSaving : l10n.kmsDownloadButton,
@@ -149,7 +150,7 @@ class _KmsCardState extends ConsumerState<KmsCard> {
                     variant: .outline,
                     onPress: () =>
                         context.push('/children/${widget.child.id}/kms'),
-                    prefix: const Icon(FLucideIcons.maximize2, size: 16),
+                    prefix: const Icon(RemixIcons.fullscreen_line, size: 16),
                     child: Flexible(
                       child: Text(
                         l10n.kmsFullscreenButton,

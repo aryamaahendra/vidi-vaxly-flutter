@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../core/l10n/l10n_extensions.dart';
@@ -190,7 +191,7 @@ class _MinimalPillStepperState extends State<_MinimalPillStepper> {
             children: [
               _PillStepperIconButton(
                 key: Key('${widget.keyPrefix}_pagination_prev_button'),
-                icon: FLucideIcons.chevronLeft,
+                icon: RemixIcons.arrow_left_s_line,
                 tooltip: l10n.paginationPreviousPage,
                 onPressed: widget.onPrevious,
               ),
@@ -270,7 +271,7 @@ class _MinimalPillStepperState extends State<_MinimalPillStepper> {
               Container(width: 1, color: tokens.divider),
               _PillStepperIconButton(
                 key: Key('${widget.keyPrefix}_pagination_next_button'),
-                icon: FLucideIcons.chevronRight,
+                icon: RemixIcons.arrow_right_s_line,
                 tooltip: l10n.paginationNextPage,
                 onPressed: widget.onNext,
               ),
@@ -394,7 +395,11 @@ class _PageSizeDropdownButton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Icon(FLucideIcons.chevronDown, size: 14, color: tokens.inkMuted),
+              Icon(
+                RemixIcons.arrow_down_s_line,
+                size: 14,
+                color: tokens.inkMuted,
+              ),
             ],
           ),
         ),

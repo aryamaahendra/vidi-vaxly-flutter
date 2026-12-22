@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/breakpoints.dart';
@@ -387,7 +388,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                       child.medicalRecordId,
                     ),
             ),
-            icon: const Icon(FLucideIcons.check),
+            icon: const Icon(RemixIcons.check_line),
           );
           context.pushReplacement('/children/${child.id}');
 
@@ -523,7 +524,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                                 ),
                                 alignment: Alignment.center,
                                 child: Icon(
-                                  FLucideIcons.arrowLeft,
+                                  RemixIcons.arrow_left_line,
                                   size: 20,
                                   color: tokens.ink,
                                 ),
@@ -974,7 +975,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
                         onPress: _isSubmitting ? null : () => _submit(),
                         prefix: _isSubmitting
                             ? const FCircularProgress()
-                            : const Icon(FLucideIcons.check, size: 16),
+                            : const Icon(RemixIcons.check_line, size: 16),
                         child: Text(
                           _isSubmitting
                               ? l10n.childFormRegistering

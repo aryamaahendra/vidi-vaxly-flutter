@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/auth/session_provider.dart';
@@ -156,7 +157,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ]),
               ),
             ),
-            prefix: const Icon(FLucideIcons.logOut, size: 16),
+            prefix: const Icon(RemixIcons.logout_box_r_line, size: 16),
             onPress: _isSigningOut ? null : _handleSignOut,
             child: Text(l10n.commonSignOut),
           ),
@@ -300,7 +301,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           showFToast(
             context: context,
             title: LocalizedText((l10n) => l10n.profileSignOutSyncSuccess),
-            icon: const Icon(FLucideIcons.check),
+            icon: const Icon(RemixIcons.check_line),
           );
         } else {
           showFToast(

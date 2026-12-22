@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -281,7 +282,7 @@ class _GrowthTrendChartState extends State<GrowthTrendChart> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              FLucideIcons.lineChart,
+              RemixIcons.line_chart_line,
               size: 40,
               color: colors.mutedForeground.withValues(alpha: 0.6),
             ),

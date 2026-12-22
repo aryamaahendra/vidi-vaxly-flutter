@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:aldol/app/app.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:aldol/app/theme.dart';
 import 'package:aldol/core/database/database_executor.dart';
 import 'package:aldol/core/errors/app_exception.dart';
@@ -305,7 +306,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Navigate to Profile tab
-        await tester.tap(find.byIcon(FLucideIcons.user));
+        await tester.tap(find.byIcon(RemixIcons.user_3_line));
         await tester.pumpAndSettle();
 
         // Verify user information and 3-column summary strip
@@ -383,7 +384,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byIcon(FLucideIcons.user));
+        await tester.tap(find.byIcon(RemixIcons.user_3_line));
         await tester.pumpAndSettle();
 
         expect(find.byType(FScaffold), findsWidgets);
@@ -434,7 +435,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byIcon(FLucideIcons.user));
+        await tester.tap(find.byIcon(RemixIcons.user_3_line));
         await tester.pumpAndSettle();
         expect(find.text('0/0'), findsOneWidget);
         expect(find.text('0 units'), findsOneWidget);
@@ -494,7 +495,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(FLucideIcons.user));
+      await tester.tap(find.byIcon(RemixIcons.user_3_line));
       await tester.pumpAndSettle();
 
       expect(find.text('0/1'), findsOneWidget);
@@ -529,7 +530,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(FLucideIcons.user));
+      await tester.tap(find.byIcon(RemixIcons.user_3_line));
       await tester.pumpAndSettle();
 
       final switchFinder = find.byKey(const Key('profile_theme_switch'));
@@ -619,7 +620,7 @@ void main() {
         expect(
           find.descendant(
             of: dockFinder,
-            matching: find.byIcon(FLucideIcons.qrCode),
+            matching: find.byIcon(RemixIcons.qr_code_line),
           ),
           findsOneWidget,
         );

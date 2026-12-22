@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -42,7 +43,7 @@ class AdministeredDosesSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(FLucideIcons.syringe, size: 20, color: tokens.primary),
+              Icon(RemixIcons.syringe_line, size: 20, color: tokens.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -56,7 +57,7 @@ class AdministeredDosesSection extends StatelessWidget {
                   key: const Key('add_dose_row_button'),
                   variant: .ghost,
                   size: .sm,
-                  prefix: const Icon(FLucideIcons.plus, size: 16),
+                  prefix: const Icon(RemixIcons.add_line, size: 16),
                   onPress: onAddDose,
                   child: Text(l10n.visitAddDoseButton),
                 ),
@@ -165,7 +166,7 @@ class AdministeredDosesSection extends StatelessWidget {
                               variant: .ghost,
                               onPress: () => onRemoveDose(index),
                               child: Icon(
-                                FLucideIcons.trash2,
+                                RemixIcons.delete_bin_line,
                                 size: 18,
                                 color: tokens.crimson,
                               ),

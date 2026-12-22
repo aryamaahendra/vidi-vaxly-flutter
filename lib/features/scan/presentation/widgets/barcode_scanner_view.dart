@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -413,7 +414,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                                 child: FCircularProgress(size: .sm),
                               )
                             : Icon(
-                                FLucideIcons.search,
+                                RemixIcons.search_line,
                                 size: 16,
                                 color: tokens.onPrimary,
                               ),
@@ -477,7 +478,7 @@ class _ScannerStatusFeedback extends StatelessWidget {
         tokens.primarySoft,
         tokens.primarySoftText,
         Icon(
-          FLucideIcons.checkCircle2,
+          RemixIcons.checkbox_circle_line,
           size: 16,
           color: tokens.primarySoftText,
         ),
@@ -489,13 +490,13 @@ class _ScannerStatusFeedback extends StatelessWidget {
       TriageLookupNotFound(:final medicalRecordId) => (
         tokens.ochreSoft,
         tokens.warnText,
-        Icon(FLucideIcons.alertTriangle, size: 16, color: tokens.warnText),
+        Icon(RemixIcons.alert_line, size: 16, color: tokens.warnText),
         context.l10n.scanLookupCompleteNotFound(medicalRecordId),
       ),
       TriageLookupError(:final error, :final message) => (
         tokens.coralSoft,
         tokens.crimson,
-        Icon(FLucideIcons.alertCircle, size: 16, color: tokens.crimson),
+        Icon(RemixIcons.error_warning_line, size: 16, color: tokens.crimson),
         context.l10n.scanLookupFailed(
           localizeError(error ?? Exception(message), context.l10n),
         ),
@@ -575,7 +576,9 @@ class _ScannerCameraButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              cameraActive ? FLucideIcons.cameraOff : FLucideIcons.camera,
+              cameraActive
+                  ? RemixIcons.camera_off_line
+                  : RemixIcons.camera_line,
               size: 16,
               color: tokens.onPrimary,
             ),

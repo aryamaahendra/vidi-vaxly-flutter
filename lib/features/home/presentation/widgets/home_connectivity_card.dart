@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
@@ -67,7 +68,7 @@ class HomeConnectivityCard extends ConsumerWidget {
         showFToast(
           context: context,
           title: LocalizedText((l10n) => l10n.connectivitySyncPaused),
-          icon: const Icon(FLucideIcons.alertTriangle),
+          icon: const Icon(RemixIcons.alert_line),
           variant: FToastVariant.destructive,
         );
         return;
@@ -79,7 +80,7 @@ class HomeConnectivityCard extends ConsumerWidget {
           title: LocalizedText(
             (l10n) => l10n.connectivitySyncUnavailableOffline,
           ),
-          icon: const Icon(FLucideIcons.wifiOff),
+          icon: const Icon(RemixIcons.wifi_off_line),
         );
         return;
       }
@@ -92,14 +93,14 @@ class HomeConnectivityCard extends ConsumerWidget {
         showFToast(
           context: context,
           title: LocalizedText((l10n) => l10n.connectivitySyncPaused),
-          icon: const Icon(FLucideIcons.alertTriangle),
+          icon: const Icon(RemixIcons.alert_line),
           variant: FToastVariant.destructive,
         );
       } else if (after.status == SyncStatus.error) {
         showFToast(
           context: context,
           title: LocalizedText((l10n) => l10n.connectivitySyncFailed),
-          icon: const Icon(FLucideIcons.alertCircle),
+          icon: const Icon(RemixIcons.error_warning_line),
           variant: FToastVariant.destructive,
         );
       } else if (after.status == SyncStatus.offline) {
@@ -108,7 +109,7 @@ class HomeConnectivityCard extends ConsumerWidget {
           title: LocalizedText(
             (l10n) => l10n.connectivitySyncUnavailableOffline,
           ),
-          icon: const Icon(FLucideIcons.wifiOff),
+          icon: const Icon(RemixIcons.wifi_off_line),
         );
       } else if (after.conflictCount > 0) {
         showFToast(
@@ -116,13 +117,13 @@ class HomeConnectivityCard extends ConsumerWidget {
           title: LocalizedText(
             (l10n) => l10n.connectivitySyncConflictsFound(after.conflictCount),
           ),
-          icon: const Icon(FLucideIcons.alertTriangle),
+          icon: const Icon(RemixIcons.alert_line),
         );
       } else {
         showFToast(
           context: context,
           title: LocalizedText((l10n) => l10n.connectivitySyncComplete),
-          icon: const Icon(FLucideIcons.check),
+          icon: const Icon(RemixIcons.check_line),
         );
       }
     }
@@ -239,21 +240,21 @@ class _ConnectivityCardData {
     final (label, icon, iconBg, iconFg, cardBg) = switch (connectivity.mode) {
       ConnectivityMode.online => (
         l10n.connectivityOnline,
-        FLucideIcons.wifi,
+        RemixIcons.wifi_line,
         tokens.primarySoft,
         tokens.tealDeep,
         tokens.surface,
       ),
       ConnectivityMode.offlineAuto => (
         l10n.connectivityOfflineAuto,
-        FLucideIcons.wifiOff,
+        RemixIcons.wifi_off_line,
         tokens.warnIconBg,
         tokens.warnText,
         tokens.ochreSoft,
       ),
       ConnectivityMode.offlineManual => (
         l10n.connectivityOfflineManual,
-        FLucideIcons.cloudOff,
+        RemixIcons.cloud_off_line,
         tokens.dangerIconBg,
         tokens.crimson,
         tokens.coralSoft,
@@ -500,7 +501,9 @@ class _ActionControls extends StatelessWidget {
 
     final toggleButton = _CardActionButton(
       key: const Key('work_offline_toggle'),
-      icon: data.isManualOffline ? FLucideIcons.wifi : FLucideIcons.cloudOff,
+      icon: data.isManualOffline
+          ? RemixIcons.wifi_line
+          : RemixIcons.cloud_off_line,
       label: data.isManualOffline
           ? l10n.connectivityGoOnline
           : l10n.connectivityWorkOffline,
@@ -511,7 +514,7 @@ class _ActionControls extends StatelessWidget {
 
     final syncButton = _CardActionButton(
       key: const Key('sync_now_button'),
-      icon: FLucideIcons.refreshCw,
+      icon: RemixIcons.refresh_line,
       label: data.isSyncing
           ? l10n.connectivitySyncing
           : l10n.connectivitySyncNow,
@@ -549,7 +552,7 @@ class _ActionControls extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Icon(
-                  FLucideIcons.listChecks,
+                  RemixIcons.list_check_3,
                   size: 20,
                   color: tokens.ink,
                 ),

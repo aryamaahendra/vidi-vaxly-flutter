@@ -1,12 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../core/theme/app_visual_tokens.dart';
 
 /// Semantic severity tone for [AppAlertBanner].
 enum AppAlertTone { warning, danger }
 
-/// Inline clinical alert banner styled with Forui theme tokens and Lucide icons.
+/// Inline clinical alert banner styled with Forui theme tokens and Remix icons.
 class AppAlertBanner extends StatelessWidget {
   const AppAlertBanner({
     super.key,
@@ -40,7 +41,7 @@ class AppAlertBanner extends StatelessWidget {
     final fg = isWarning ? tokens.warnText : tokens.crimson;
     final effectiveIcon =
         icon ??
-        (isWarning ? FLucideIcons.alertTriangle : FLucideIcons.alertCircle);
+        (isWarning ? RemixIcons.alert_line : RemixIcons.error_warning_line);
 
     final isLive = liveRegion ?? !isWarning;
 

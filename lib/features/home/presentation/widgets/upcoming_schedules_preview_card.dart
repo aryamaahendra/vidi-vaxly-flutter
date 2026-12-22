@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -66,7 +67,7 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
                     ).copyWith(fontWeight: FontWeight.normal),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(FLucideIcons.arrowRight, size: 16),
+                  const Icon(RemixIcons.arrow_right_line, size: 16),
                 ],
               ),
             ),
@@ -119,7 +120,11 @@ class _UpcomingSchedulesEmptyView extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(FLucideIcons.calendarCheck, size: 40, color: tokens.inkMuted),
+          Icon(
+            RemixIcons.calendar_check_line,
+            size: 40,
+            color: tokens.inkMuted,
+          ),
           const SizedBox(height: 10),
           Text(
             l10n.homeUpcomingSchedulesEmptyTitle,
@@ -158,7 +163,7 @@ class _UpcomingSchedulesErrorView extends StatelessWidget {
         key: const Key('upcoming_schedules_retry_button'),
         variant: .ghost,
         onPress: onRetry,
-        prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+        prefix: const Icon(RemixIcons.refresh_line, size: 18),
         child: Text(l10n.commonRetry),
       ),
     );
@@ -228,7 +233,7 @@ class _UpcomingScheduleCard extends StatelessWidget {
                           children: [
                             ExcludeSemantics(
                               child: Icon(
-                                FLucideIcons.calendar,
+                                RemixIcons.calendar_line,
                                 size: 16,
                                 color: tokens.inkMuted,
                               ),
@@ -254,7 +259,7 @@ class _UpcomingScheduleCard extends StatelessWidget {
                           children: [
                             ExcludeSemantics(
                               child: Icon(
-                                FLucideIcons.clock,
+                                RemixIcons.time_line,
                                 size: 16,
                                 color: tokens.inkMuted,
                               ),

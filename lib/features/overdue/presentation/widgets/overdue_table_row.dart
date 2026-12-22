@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -29,7 +30,7 @@ class OverdueTableRow extends StatelessWidget {
     showFToast(
       context: context,
       title: LocalizedText((l10n) => l10n.overdueCardCopiedPhone(phone)),
-      icon: const Icon(FLucideIcons.check),
+      icon: const Icon(RemixIcons.check_line),
       duration: const Duration(seconds: 2),
     );
   }
@@ -208,7 +209,7 @@ class OverdueTableRow extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  FLucideIcons.phone,
+                                  RemixIcons.phone_line,
                                   size: 12,
                                   color: tokens.primarySoftText,
                                 ),
@@ -230,7 +231,7 @@ class OverdueTableRow extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Icon(
-                                  FLucideIcons.copy,
+                                  RemixIcons.file_copy_line,
                                   size: 11,
                                   color: tokens.primarySoftText,
                                 ),
@@ -283,7 +284,7 @@ class OverdueTableRow extends StatelessWidget {
                 key: Key('record_visit_${child.id}'),
                 variant: FButtonVariant.secondary,
                 size: FButtonSizeVariant.sm,
-                prefix: const Icon(FLucideIcons.filePlus2, size: 16),
+                prefix: const Icon(RemixIcons.file_add_line, size: 16),
                 onPress: onRecordVisit,
                 child: Flexible(
                   child: Text(

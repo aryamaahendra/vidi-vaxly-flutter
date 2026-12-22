@@ -104,7 +104,7 @@ Conventions the code does not enforce:
 - **Alerts** announce as live regions; snackbars announce politely.
 - **Focus**: keyboard focus shows a visible ring (`tokens.ringColor` or the Forui default).
 - **Reduced motion**: when `MediaQuery.disableAnimationsOf(context)` is true, skip hover/press transitions.
-- **Icons**: `FLucideIcons` only, 16 to 22 px, stroke weight consistent per screen.
+- **Icons**: `RemixIcons` only, 16 to 22 px, consistent line/fill weight per state (use `_fill` for active navigation items, `_line` otherwise).
 
 ## Done when
 

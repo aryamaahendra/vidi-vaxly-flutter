@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:aldol/app/app.dart';
 import 'package:aldol/core/connectivity/connectivity_source.dart';
@@ -231,7 +232,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Navigate to Profile tab.
-      await tester.tap(find.byIcon(FLucideIcons.user));
+      await tester.tap(find.byIcon(RemixIcons.user_3_line));
       await tester.pumpAndSettle();
       expect(find.byType(ProfilePage), findsOneWidget);
 
@@ -284,7 +285,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(FLucideIcons.user));
+      await tester.tap(find.byIcon(RemixIcons.user_3_line));
       await tester.pumpAndSettle();
       expect(find.byType(ProfilePage), findsOneWidget);
 

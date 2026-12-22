@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
@@ -155,7 +156,7 @@ class _DashboardContent extends StatelessWidget {
         key: const Key('kpi_total_children'),
         title: l10n.homeKpiTotalChildren,
         value: summary.totalChildren.toString(),
-        icon: FLucideIcons.users,
+        icon: RemixIcons.group_line,
         iconColor: tokens.primary,
         onTap: () => context.go('/children'),
       ),
@@ -163,7 +164,7 @@ class _DashboardContent extends StatelessWidget {
         key: const Key('kpi_overdue_children'),
         title: l10n.homeKpiOverdueChildren,
         value: summary.overdueCount.toString(),
-        icon: FLucideIcons.triangleAlert,
+        icon: RemixIcons.alert_line,
         iconColor: overdueTone ? clinicalColors.overdue : tokens.primary,
         valueColor: overdueTone ? clinicalColors.overdue : null,
         backgroundColor: overdueTone ? tokens.coralSoft : null,
@@ -174,7 +175,7 @@ class _DashboardContent extends StatelessWidget {
         key: const Key('kpi_assigned_facilities'),
         title: l10n.homeKpiAssignedFacilities,
         value: summary.assignedFacilityCount.toString(),
-        icon: FLucideIcons.hospital,
+        icon: RemixIcons.hospital_line,
         iconColor: summary.assignedFacilityCount == 0
             ? tokens.crimson
             : tokens.skyText,
@@ -224,7 +225,7 @@ class _DashboardContent extends StatelessWidget {
       showFToast(
         context: context,
         title: LocalizedText((l10n) => l10n.cannotRecordVisitNoFacilities),
-        icon: const Icon(FLucideIcons.alertCircle),
+        icon: const Icon(RemixIcons.error_warning_line),
         variant: FToastVariant.destructive,
       );
       return;

@@ -9,7 +9,7 @@
 ## Hard constraints
 
 - **No new packages without asking.** Explain need first. Includes test and mock packages.
-- Stack: `forui` (touch theme + Lucide `FLucideIcons`), `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `google_fonts`, `flutter_svg`, `drift` + `sqlcipher_flutter_libs`, `connectivity_plus`, `flutter_localizations`, `intl`. Material router is used strictly as an invisible platform root shell.
+- Stack: `forui` (touch theme), `remixicon` (`RemixIcons`), `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `google_fonts`, `flutter_svg`, `drift` + `sqlcipher_flutter_libs`, `connectivity_plus`, `flutter_localizations`, `intl`. Material router is used strictly as an invisible platform root shell.
 - **No code generation** (`freezed`, `json_serializable`, `riverpod_generator`) — write plain Dart classes with `fromJson` / `toJson`. **Scoped exceptions:** `drift_dev` + `build_runner` is allowed strictly for the Drift local SQLite database layer (`docs/adr/0006-online-first-offline-sync-architecture.md`), and `flutter gen-l10n` is allowed strictly for UI localization (`docs/adr/0007-ui-localization-gen-l10n.md`).
 - **No Clean Architecture layers** (no `domain/`, no use cases).
 - **Versions:** read `pubspec.yaml`, `pubspec.lock`. Code for those versions, not old memory. Unsure API exists? Check package docs or pub cache source.
@@ -92,7 +92,7 @@ Details in `docs/agents/networking.md`. **Read before touching `core/network/`, 
 Look and feel (tokens, color meaning, typography roles, components): `docs/agents/ui-design.md`. **Read before creating or restyling any screen or shared widget.**
 
 - Use Forui theme values (`context.theme` / `FTheme.of(context)`, `context.theme.colors`, `context.theme.typography`) and `ClinicalStatusColors` / `AppVisualTokens` extensions. Always use Forui's touch theme variant (`touch: true`). No hardcoded colors or font sizes, and no Material UI widgets inside screens or shared components.
-- Use Lucide icons from `FLucideIcons` (`forui`).
+- Use Remix icons from `RemixIcons` (`remixicon`).
 - No fixed width/height breaking small screens. No fixed-height text boxes (allow big system fonts). Use `Expanded`, `Flexible`, `Wrap`, constraints.
 - Pages must scroll (`ListView` / `SingleChildScrollView`) avoiding RenderFlex overflow. Respect `SafeArea` and keyboard insets.
 - Tap targets min 48x48 on compact.

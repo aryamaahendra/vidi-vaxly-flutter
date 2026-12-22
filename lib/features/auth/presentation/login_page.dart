@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/config/app_config.dart';
@@ -271,19 +272,19 @@ class _EditorialPanel extends StatelessWidget {
           Container(height: 1, color: tokens.divider),
           const SizedBox(height: 16),
           _FeatureRow(
-            icon: FLucideIcons.users,
+            icon: RemixIcons.group_line,
             title: l10n.loginFeatureCaseloadsTitle,
             subtitle: l10n.loginFeatureCaseloadsSubtitle,
           ),
           const SizedBox(height: 12),
           _FeatureRow(
-            icon: FLucideIcons.activity,
+            icon: RemixIcons.heart_pulse_line,
             title: l10n.loginFeatureKmsTitle,
             subtitle: l10n.loginFeatureKmsSubtitle,
           ),
           const SizedBox(height: 12),
           _FeatureRow(
-            icon: FLucideIcons.qrCode,
+            icon: RemixIcons.qr_code_line,
             title: l10n.loginFeatureQrTitle,
             subtitle: l10n.loginFeatureQrSubtitle,
           ),
@@ -380,7 +381,7 @@ class _LoginFormSection extends StatelessWidget {
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) => passwordFocusNode.requestFocus(),
-            prefixIcon: const Icon(FLucideIcons.mail, size: 20),
+            prefixIcon: const Icon(RemixIcons.mail_line, size: 20),
             autofillHints: const [AutofillHints.email],
             validator: (value) => Validators.validateEmail(value, l10n: l10n),
           ),
@@ -393,7 +394,7 @@ class _LoginFormSection extends StatelessWidget {
             obscureText: true,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => onSubmit(),
-            prefixIcon: const Icon(FLucideIcons.lock, size: 20),
+            prefixIcon: const Icon(RemixIcons.lock_line, size: 20),
             autofillHints: const [AutofillHints.password],
             validator: (value) =>
                 Validators.validatePassword(value, l10n: l10n),
@@ -408,7 +409,7 @@ class _LoginFormSection extends StatelessWidget {
             const SizedBox(height: 16),
             AppAlertBanner(
               tone: AppAlertTone.warning,
-              icon: FLucideIcons.keyRound,
+              icon: RemixIcons.key_2_line,
               title: l10n.loginDemoModeTitle,
               message: l10n.loginDemoModeMessage,
             ),

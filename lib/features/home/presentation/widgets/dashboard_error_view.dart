@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -55,7 +56,7 @@ class DashboardErrorView extends StatelessWidget {
                         children: [
                           ExcludeSemantics(
                             child: Icon(
-                              FLucideIcons.alertTriangle,
+                              RemixIcons.alert_line,
                               size: 16,
                               color: tokens.crimson,
                             ),
@@ -109,7 +110,7 @@ class DashboardErrorView extends StatelessWidget {
                       ),
                       FButton(
                         key: const Key('dashboard_retry_button'),
-                        prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+                        prefix: const Icon(RemixIcons.refresh_line, size: 18),
                         onPress: onRetry,
                         child: Text(l10n.commonRetry),
                       ),

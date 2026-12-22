@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -35,7 +36,11 @@ class EditChildFormHeader extends StatelessWidget {
             child: Container(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               alignment: Alignment.center,
-              child: Icon(FLucideIcons.arrowLeft, size: 20, color: tokens.ink),
+              child: Icon(
+                RemixIcons.arrow_left_line,
+                size: 20,
+                color: tokens.ink,
+              ),
             ),
           ),
         ),

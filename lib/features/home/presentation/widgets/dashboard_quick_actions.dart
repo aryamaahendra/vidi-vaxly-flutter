@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -47,7 +48,7 @@ class DashboardQuickActions extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const ExcludeSemantics(
-                child: Icon(FLucideIcons.qrCode, size: 20),
+                child: Icon(RemixIcons.qr_code_line, size: 20),
               ),
               const SizedBox(width: 8),
               Flexible(
@@ -75,7 +76,7 @@ class DashboardQuickActions extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const ExcludeSemantics(
-                child: Icon(FLucideIcons.userPlus, size: 18),
+                child: Icon(RemixIcons.user_add_line, size: 18),
               ),
               const SizedBox(width: 8),
               Flexible(
@@ -103,7 +104,7 @@ class DashboardQuickActions extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const ExcludeSemantics(
-                child: Icon(FLucideIcons.calendar, size: 18),
+                child: Icon(RemixIcons.calendar_line, size: 18),
               ),
               const SizedBox(width: 8),
               Flexible(

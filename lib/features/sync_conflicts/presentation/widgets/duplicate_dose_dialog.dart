@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/database/app_database.dart';
@@ -257,7 +258,11 @@ class _DuplicateDoseDialogBodyState
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(FLucideIcons.syringe, size: 20, color: tokens.crimson),
+                  Icon(
+                    RemixIcons.syringe_line,
+                    size: 20,
+                    color: tokens.crimson,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -350,8 +355,8 @@ class _DuplicateDoseDialogBodyState
                                 children: [
                                   Icon(
                                     selected
-                                        ? FLucideIcons.squareCheck
-                                        : FLucideIcons.square,
+                                        ? RemixIcons.checkbox_line
+                                        : RemixIcons.checkbox_blank_line,
                                     size: 18,
                                     color: selected
                                         ? tokens.crimson

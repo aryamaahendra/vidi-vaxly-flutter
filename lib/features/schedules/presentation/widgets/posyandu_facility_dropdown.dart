@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/facility.dart';
@@ -72,7 +73,7 @@ class PosyanduFacilityDropdown extends StatelessWidget {
         variant: FButtonVariant.outline,
         size: FButtonSizeVariant.sm,
         onPress: onRetry,
-        prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+        prefix: const Icon(RemixIcons.refresh_line, size: 16),
         child: Text(l10n.schedulesRetryFacilities),
       ),
     );

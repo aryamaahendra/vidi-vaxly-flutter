@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -55,7 +56,7 @@ class SchedulesPaginationControls extends StatelessWidget {
                   key: const Key('schedules_pagination_prev_button'),
                   variant: FButtonVariant.outline,
                   onPress: onPrevious,
-                  child: const Icon(FLucideIcons.chevronLeft),
+                  child: const Icon(RemixIcons.arrow_left_s_line),
                 ),
               ),
               Text(
@@ -76,7 +77,7 @@ class SchedulesPaginationControls extends StatelessWidget {
                   key: const Key('schedules_pagination_next_button'),
                   variant: FButtonVariant.outline,
                   onPress: onNext,
-                  child: const Icon(FLucideIcons.chevronRight),
+                  child: const Icon(RemixIcons.arrow_right_s_line),
                 ),
               ),
             ],

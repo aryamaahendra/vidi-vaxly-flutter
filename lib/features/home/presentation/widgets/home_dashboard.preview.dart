@@ -6,6 +6,7 @@ import 'upcoming_schedules_preview_card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/forui_wrapper.dart';
 import '../../../../app/theme.dart';
@@ -134,7 +135,7 @@ Widget kpiCardNormalPreview() => _dashboardPreviewWrapper(
   const DashboardKpiCard(
     title: 'Total Children',
     value: '142',
-    icon: FLucideIcons.users,
+    icon: RemixIcons.group_line,
   ),
 );
 
@@ -146,7 +147,7 @@ Widget kpiCardOverduePreview() => _dashboardPreviewWrapper(
       return DashboardKpiCard(
         title: 'Overdue Children',
         value: '12',
-        icon: FLucideIcons.triangleAlert,
+        icon: RemixIcons.alert_line,
         iconColor: tokens.crimson,
         valueColor: tokens.crimson,
         backgroundColor: tokens.coralSoft,

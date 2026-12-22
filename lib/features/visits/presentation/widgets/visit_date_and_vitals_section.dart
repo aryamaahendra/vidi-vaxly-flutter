@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -64,7 +65,7 @@ class VisitDateAndVitalsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(FLucideIcons.calendar, size: 20, color: tokens.primary),
+              Icon(RemixIcons.calendar_line, size: 20, color: tokens.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

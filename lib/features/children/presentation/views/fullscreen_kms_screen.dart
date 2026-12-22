@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -36,7 +37,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
       showFToast(
         context: context,
         title: LocalizedText((l10n) => l10n.kmsCopyFailed),
-        icon: const Icon(FLucideIcons.alertCircle, size: 16),
+        icon: const Icon(RemixIcons.error_warning_line, size: 16),
         duration: const Duration(seconds: 3),
       );
     }
@@ -145,7 +146,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
                                   const SizedBox(width: 8),
                                   ExcludeSemantics(
                                     child: Icon(
-                                      FLucideIcons.copy,
+                                      RemixIcons.file_copy_line,
                                       size: 16,
                                       color: tokens.inkMuted,
                                     ),
@@ -217,7 +218,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        FLucideIcons.alertCircle,
+                        RemixIcons.error_warning_line,
                         size: 22,
                         color: tokens.crimson,
                       ),
@@ -249,7 +250,7 @@ class FullscreenKmsScreen extends ConsumerWidget {
                             ref.invalidate(childBarcodeSvgProvider(childId));
                             ref.invalidate(childQrCodeSvgProvider(childId));
                           },
-                          prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                          prefix: const Icon(RemixIcons.refresh_line, size: 16),
                           child: Text(l10n.commonRetry),
                         ),
                       ),
@@ -343,7 +344,7 @@ class _KmsCodeCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      FLucideIcons.alertCircle,
+                      RemixIcons.error_warning_line,
                       size: 20,
                       color: tokens.crimson,
                     ),
@@ -381,7 +382,7 @@ class _KmsCodeCard extends StatelessWidget {
                         key: retryKey,
                         variant: .outline,
                         onPress: onRetry,
-                        prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                        prefix: const Icon(RemixIcons.refresh_line, size: 16),
                         child: Text(l10n.commonRetry),
                       ),
                     ),

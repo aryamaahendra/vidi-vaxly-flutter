@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -100,7 +101,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        FLucideIcons.circleAlert,
+                        RemixIcons.error_warning_line,
                         size: 48,
                         color: context.visualTokens.crimson,
                       ),
@@ -115,7 +116,7 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                       ),
                       const SizedBox(height: 16),
                       FButton(
-                        prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+                        prefix: const Icon(RemixIcons.refresh_line, size: 18),
                         onPress: () => ref.invalidate(
                           scheduleDetailProvider(widget.scheduleId),
                         ),

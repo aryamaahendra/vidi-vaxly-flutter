@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
@@ -58,7 +59,7 @@ class RecentChildrenQuickPick extends ConsumerWidget {
                 key: const Key('recent_children_retry_button'),
                 variant: .outline,
                 onPress: () => ref.invalidate(recentChildrenProvider),
-                prefix: const Icon(FLucideIcons.refreshCw, size: 16),
+                prefix: const Icon(RemixIcons.refresh_line, size: 16),
                 child: Text(context.l10n.commonRetry),
               ),
             ),
@@ -153,7 +154,11 @@ class _RecentChildRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Icon(FLucideIcons.chevronRight, size: 16, color: tokens.inkMuted),
+              Icon(
+                RemixIcons.arrow_right_s_line,
+                size: 16,
+                color: tokens.inkMuted,
+              ),
             ],
           ),
         ),

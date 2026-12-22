@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -81,7 +82,11 @@ class ScheduleHeaderCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(FLucideIcons.calendar, size: 18, color: tokens.tealDeep),
+                  Icon(
+                    RemixIcons.calendar_line,
+                    size: 18,
+                    color: tokens.tealDeep,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     detail.scheduledDate != null
@@ -99,7 +104,7 @@ class ScheduleHeaderCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(FLucideIcons.clock, size: 18, color: tokens.tealDeep),
+                  Icon(RemixIcons.time_line, size: 18, color: tokens.tealDeep),
                   const SizedBox(width: 8),
                   Text(
                     detail.formattedTime,
@@ -120,7 +125,7 @@ class ScheduleHeaderCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(FLucideIcons.users, size: 18, color: tokens.tealDeep),
+              Icon(RemixIcons.group_line, size: 18, color: tokens.tealDeep),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -168,12 +173,12 @@ class ScheduleHeaderCard extends StatelessWidget {
                 label: l10n.scheduleDetailChildrenServed,
                 value:
                     '${detail.servedChildrenCount} / ${detail.eligibleChildrenCount}',
-                icon: FLucideIcons.userCheck,
+                icon: RemixIcons.user_follow_line,
               ),
               _ProgressMetric(
                 label: l10n.scheduleDetailTotalDoses,
                 value: '${detail.totalSuggestedDoses}',
-                icon: FLucideIcons.syringe,
+                icon: RemixIcons.syringe_line,
               ),
             ],
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
@@ -199,8 +200,8 @@ class ImmunizationStatusCard extends ConsumerWidget {
                 children: [
                   Icon(
                     isOfflineUnavailable
-                        ? FLucideIcons.wifiOff
-                        : FLucideIcons.alertCircle,
+                        ? RemixIcons.wifi_off_line
+                        : RemixIcons.error_warning_line,
                     color: isOfflineUnavailable
                         ? tokens.inkMuted
                         : tokens.crimson,
@@ -317,8 +318,8 @@ class _VaccineAccordionRowState extends State<_VaccineAccordionRow> {
                   const SizedBox(width: 10),
                   Icon(
                     _expanded
-                        ? FLucideIcons.chevronUp
-                        : FLucideIcons.chevronDown,
+                        ? RemixIcons.arrow_up_s_line
+                        : RemixIcons.arrow_down_s_line,
                     size: 18,
                     color: tokens.inkMuted,
                   ),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
@@ -146,7 +147,7 @@ class _VisitImmunizationsChecklistCardState
         children: [
           Row(
             children: [
-              Icon(FLucideIcons.syringe, size: 20, color: tokens.tealDeep),
+              Icon(RemixIcons.syringe_line, size: 20, color: tokens.tealDeep),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -223,7 +224,7 @@ class _VisitImmunizationsChecklistCardState
                   child: Row(
                     children: [
                       Icon(
-                        FLucideIcons.circleCheck,
+                        RemixIcons.checkbox_circle_line,
                         size: 20,
                         color: tokens.primary,
                       ),
@@ -308,7 +309,7 @@ class _VisitImmunizationsChecklistCardState
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(FLucideIcons.plus, size: 16, color: tokens.ink),
+                    Icon(RemixIcons.add_line, size: 16, color: tokens.ink),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
