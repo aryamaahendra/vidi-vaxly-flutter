@@ -515,17 +515,28 @@ class _ActionControls extends StatelessWidget {
     final l10n = context.l10n;
     final tokens = context.visualTokens;
 
-    final toggleButton = _CardActionButton(
+    final toggleButton = FButton(
       key: const Key('work_offline_toggle'),
-      icon: data.isManualOffline
-          ? RemixIcons.wifi_line
-          : RemixIcons.cloud_off_line,
-      label: data.isManualOffline
-          ? l10n.connectivityGoOnline
-          : l10n.connectivityWorkOffline,
-      backgroundColor: data.isManualOffline ? tokens.surface : tokens.coralSoft,
-      foregroundColor: data.isManualOffline ? tokens.tealDeep : tokens.crimson,
+      variant: data.isManualOffline ? .outline : .destructive,
+      size: .lg,
+      prefix: ExcludeSemantics(
+        child: Icon(
+          data.isManualOffline
+              ? RemixIcons.wifi_line
+              : RemixIcons.cloud_off_line,
+          size: 18,
+        ),
+      ),
       onPress: onToggleOffline,
+      child: Flexible(
+        child: Text(
+          data.isManualOffline
+              ? l10n.connectivityGoOnline
+              : l10n.connectivityWorkOffline,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+        ),
+      ),
     );
 
     final syncButton = FButton(
@@ -645,70 +656,6 @@ class _ConflictBadge extends StatelessWidget {
         ),
       ),
       child: Text(label),
-    );
-  }
-}
-
-class _CardActionButton extends StatelessWidget {
-  const _CardActionButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.backgroundColor,
-    required this.foregroundColor,
-    required this.onPress,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final VoidCallback? onPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.visualTokens;
-    final typography = context.theme.typography;
-
-    return FButton(
-      variant: .outline,
-      size: .lg,
-      style: .delta(
-        decoration: .delta([
-          .all(
-            .value(
-              BoxDecoration(
-                color: backgroundColor,
-                borderRadius: BorderRadius.circular(tokens.buttonRadius),
-                border: Border.all(
-                  color: tokens.borderColor,
-                  width: tokens.borderWidth,
-                ),
-              ),
-            ),
-          ),
-        ]),
-        contentStyle: .delta(
-          textStyle: .delta([
-            .all(
-              .value(
-                typography.body.sm.copyWith(
-                  color: foregroundColor,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ]),
-          iconStyle: .delta([
-            .all(.value(IconThemeData(size: 18, color: foregroundColor))),
-          ]),
-        ),
-      ),
-      prefix: ExcludeSemantics(child: Icon(icon, size: 18)),
-      onPress: onPress,
-      child: Flexible(
-        child: Text(label, maxLines: 2, textAlign: TextAlign.center),
-      ),
     );
   }
 }

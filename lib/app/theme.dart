@@ -360,7 +360,10 @@ class AppTheme {
       style: buttonStyle,
       touch: true,
     );
-    final borderedPrimary = FButtonSizeStyles.inherit(
+    FButtonSizeStyles borderedSolid(
+      Color background,
+      Color foreground,
+    ) => FButtonSizeStyles.inherit(
       typography: typography,
       style: buttonStyle,
       touch: true,
@@ -370,22 +373,26 @@ class AppTheme {
             side: BorderSide(color: colors.border, width: style.borderWidth),
             borderRadius: radius,
           ),
-          color: colors.primary,
+          color: background,
         ),
         variants: {
-          [.hovered, .pressed]: .shapeDelta(
-            color: colors.hover(colors.primary),
-          ),
-          [.disabled]: .shapeDelta(color: colors.disable(colors.primary)),
-          [.selected]: .shapeDelta(color: colors.hover(colors.primary)),
+          [.hovered, .pressed]: .shapeDelta(color: colors.hover(background)),
+          [.disabled]: .shapeDelta(color: colors.disable(background)),
+          [.selected]: .shapeDelta(color: colors.hover(background)),
           [.selected.and(.disabled)]: .shapeDelta(
-            color: colors.disable(colors.hover(colors.primary)),
+            color: colors.disable(colors.hover(background)),
           ),
         },
       ),
-      foregroundColor: colors.primaryForeground,
-      disabledForegroundColor: colors.disable(colors.primaryForeground),
+      foregroundColor: foreground,
+      disabledForegroundColor: colors.disable(foreground),
     );
+
+    final borderedPrimary = borderedSolid(
+      colors.primary,
+      colors.primaryForeground,
+    );
+    final borderedDestructive = borderedSolid(tokens.coralSoft, tokens.crimson);
 
     return FButtonStyles(
       FVariants(
@@ -393,7 +400,7 @@ class AppTheme {
         variants: {
           [.primary]: borderedPrimary,
           [.secondary]: base.secondary,
-          [.destructive]: base.destructive,
+          [.destructive]: borderedDestructive,
           [.outline]: base.outline,
           [.ghost]: base.ghost,
         },

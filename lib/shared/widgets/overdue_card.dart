@@ -18,11 +18,15 @@ class OverdueCard extends StatelessWidget {
     required this.child,
     required this.onTap,
     required this.onRecordVisit,
+    this.recordVisitLabel,
+    this.recordVisitIcon,
   });
 
   final OverdueChild child;
   final VoidCallback onTap;
   final VoidCallback onRecordVisit;
+  final String? recordVisitLabel;
+  final IconData? recordVisitIcon;
 
   void _copyPhoneNumber(BuildContext context, String phone) {
     Clipboard.setData(ClipboardData(text: phone));
@@ -215,8 +219,8 @@ class OverdueCard extends StatelessWidget {
                 final textScale = MediaQuery.textScalerOf(context).scale(1.0);
                 final primaryButton = _CardActionButton(
                   key: Key('record_visit_${child.id}'),
-                  label: l10n.overdueCardRecordVisit,
-                  leadingIcon: RemixIcons.stethoscope_line,
+                  label: recordVisitLabel ?? l10n.overdueCardRecordVisit,
+                  leadingIcon: recordVisitIcon ?? RemixIcons.stethoscope_line,
                   isPrimary: true,
                   onTap: onRecordVisit,
                 );

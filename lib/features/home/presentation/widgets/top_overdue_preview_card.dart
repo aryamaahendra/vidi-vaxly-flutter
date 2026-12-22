@@ -81,6 +81,8 @@ class TopOverduePreviewCard extends StatelessWidget {
               for (final child in overdueChildren)
                 OverdueCard(
                   child: child,
+                  recordVisitLabel: l10n.childDetailVisit,
+                  recordVisitIcon: RemixIcons.add_line,
                   onTap: () => context.push('/children/${child.id}'),
                   onRecordVisit: () {
                     if (onRecordVisit != null) {
