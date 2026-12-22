@@ -179,7 +179,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonViewAll.
   ///
   /// In en, this message translates to:
-  /// **'View All'**
+  /// **'See All'**
   String get commonViewAll;
 
   /// No description provided for @commonClearFilters.
@@ -1277,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTopOverdueTitle.
   ///
   /// In en, this message translates to:
-  /// **'Top Overdue Children'**
+  /// **'Overdue Vaccines'**
   String get homeTopOverdueTitle;
 
   /// No description provided for @homeTopOverdueEmptyTitle.
@@ -1295,7 +1295,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeUpcomingSchedulesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Upcoming Posyandu Schedules'**
+  /// **'Posyandu Schedules'**
   String get homeUpcomingSchedulesTitle;
 
   /// No description provided for @homeUpcomingSchedulesEmptyTitle.

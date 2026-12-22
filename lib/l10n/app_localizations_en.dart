@@ -57,7 +57,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonLanguage => 'Language';
 
   @override
-  String get commonViewAll => 'View All';
+  String get commonViewAll => 'See All';
 
   @override
   String get commonClearFilters => 'Clear Filters';
@@ -719,7 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeClose => 'Close';
 
   @override
-  String get homeTopOverdueTitle => 'Top Overdue Children';
+  String get homeTopOverdueTitle => 'Overdue Vaccines';
 
   @override
   String get homeTopOverdueEmptyTitle => 'All Immunizations Up to Date!';
@@ -729,7 +729,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No children in your catchment area are currently overdue for vaccinations.';
 
   @override
-  String get homeUpcomingSchedulesTitle => 'Upcoming Posyandu Schedules';
+  String get homeUpcomingSchedulesTitle => 'Posyandu Schedules';
 
   @override
   String get homeUpcomingSchedulesEmptyTitle => 'No Upcoming Schedules';

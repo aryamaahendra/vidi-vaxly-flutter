@@ -44,7 +44,7 @@ void main() {
       );
 
       expect(find.byType(FCircularProgress), findsOneWidget);
-      expect(find.text('Upcoming Posyandu Schedules'), findsOneWidget);
+      expect(find.text('Posyandu Schedules'), findsOneWidget);
     });
 
     testWidgets('renders empty state when list is empty', (tester) async {
@@ -52,7 +52,7 @@ void main() {
         buildTestWidget(schedulesAsync: const AsyncValue.data([])),
       );
 
-      expect(find.text('Upcoming Posyandu Schedules'), findsOneWidget);
+      expect(find.text('Posyandu Schedules'), findsOneWidget);
       expect(find.text('No Upcoming Schedules'), findsOneWidget);
       expect(
         find.text('No active or planned Posyandu sessions scheduled.'),
@@ -121,7 +121,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Upcoming Posyandu Schedules'), findsOneWidget);
+      expect(find.text('Posyandu Schedules'), findsOneWidget);
       expect(find.text('Failed to load schedules'), findsOneWidget);
       expect(
         find.text(

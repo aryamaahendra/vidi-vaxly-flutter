@@ -21,53 +21,56 @@ class DashboardSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = context.theme.typography.body.lg.fontSize!;
+    final typography = context.theme.typography;
+    final size = typography.body.md.fontSize!;
+    final actionTextColor = actionColor ?? context.visualTokens.ink;
     final heading = Text(
       title,
-      style: AppTheme.displayTextStyle(context, fontSize: size, height: 1.25),
+      style: AppTheme.displayTextStyle(
+        context,
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        height: 1.25,
+      ),
     );
     final action = FButton(
       key: buttonKey,
-      size: .lg,
       variant: .ghost,
       mainAxisSize: .min,
+      style: .delta(
+        decoration: FVariants(const BoxDecoration(), variants: const {}),
+        tappableStyle: .delta(motion: FTappableMotion.none),
+        contentStyle: .delta(
+          padding: .value(EdgeInsets.zero),
+          constraints: const BoxConstraints(),
+          spacing: 4,
+        ),
+      ),
       suffix: Icon(
         Directionality.of(context) == TextDirection.rtl
             ? RemixIcons.arrow_left_line
             : RemixIcons.arrow_right_line,
         size: 16,
-        color: actionColor,
+        color: actionTextColor,
       ),
       onPress: onViewAll,
-      child: Flexible(
-        child: Text(
-          context.l10n.commonViewAll,
-          style: TextStyle(color: actionColor),
+      child: Text(
+        context.l10n.commonViewAll,
+        style: typography.display.xs.copyWith(
+          color: actionTextColor,
+          fontWeight: FontWeight.w700,
+          decoration: TextDecoration.underline,
+          decorationColor: actionTextColor,
         ),
       ),
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Leave room for the full translated title at large text sizes.
-        if (constraints.maxWidth <
-            MediaQuery.textScalerOf(context).scale(size) * 16) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              heading,
-              Align(alignment: AlignmentDirectional.centerEnd, child: action),
-            ],
-          );
-        }
-        return Row(
-          children: [
-            Expanded(child: heading),
-            const SizedBox(width: 8),
-            action,
-          ],
-        );
-      },
+    return Row(
+      children: [
+        Expanded(child: heading),
+        const SizedBox(width: 12),
+        action,
+      ],
     );
   }
 }

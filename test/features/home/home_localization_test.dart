@@ -173,9 +173,8 @@ void main() {
       expect(find.text('Assigned Facilities'), findsOneWidget);
       expect(find.text('Scan KMS Card'), findsOneWidget);
       expect(find.text('Register Child'), findsOneWidget);
-      expect(find.text('Posyandu Schedules'), findsOneWidget);
-      expect(find.text('Upcoming Posyandu Schedules'), findsOneWidget);
-      expect(find.text('Top Overdue Children'), findsOneWidget);
+      expect(find.text('Posyandu Schedules'), findsNWidgets(2));
+      expect(find.text('Overdue Vaccines'), findsOneWidget);
       expect(find.text('Recent Children'), findsOneWidget);
       expect(find.text('15 May 2026'), findsOneWidget);
       expect(find.text('10 eligible children • 8 doses'), findsOneWidget);
@@ -205,9 +204,8 @@ void main() {
         expect(find.text('Fasilitas Ditugaskan'), findsOneWidget);
         expect(find.text('Pindai Kartu KMS'), findsOneWidget);
         expect(find.text('Daftar Anak'), findsOneWidget);
-        expect(find.text('Jadwal Posyandu'), findsOneWidget);
-        expect(find.text('Jadwal Posyandu Akan Datang'), findsOneWidget);
-        expect(find.text('Anak Terlambat Teratas'), findsOneWidget);
+        expect(find.text('Jadwal Posyandu'), findsNWidgets(2));
+        expect(find.text('Imunisasi Tertunda'), findsOneWidget);
         expect(find.text('Anak Terbaru'), findsOneWidget);
         expect(find.text('15 Mei 2026'), findsOneWidget);
         expect(find.text('10 anak sasaran • 8 dosis'), findsOneWidget);

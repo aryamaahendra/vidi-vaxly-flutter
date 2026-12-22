@@ -70,11 +70,11 @@ class HomePage extends ConsumerWidget {
                   onRefresh: onRefresh,
                   onProfileTap: () => context.go('/profile'),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 // Keep connectivity controls visible even when roster reads fail
                 // so users can leave manual offline mode without a deadlock.
                 const HomeConnectivityCard(),
-                const SizedBox(height: 20),
+                const SizedBox(height: 28),
                 dashboardAsync.when(
                   loading: () => const Padding(
                     padding: EdgeInsets.symmetric(vertical: 48),
@@ -116,20 +116,20 @@ class _DashboardContent extends StatelessWidget {
         // 0-facility warning callout
         if (isStaffWithoutFacilities) ...[
           const NoFacilitiesWarningBanner(),
-          const SizedBox(height: 20),
+          const SizedBox(height: 28),
         ],
 
         // KPI Summary Cards
         _buildKpiGrid(context, tokens, clinicalColors),
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
 
         // Prominent Quick-Action Controls
         const DashboardQuickActions(includeScanAction: true),
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
 
         // Fault-isolated Upcoming Posyandu Schedules Preview
         const _UpcomingSchedulesSection(),
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
 
         // Responsive Previews: Side-by-side on expanded+ (>=840px), stacked on compact/medium
         ResponsiveBuilder(
@@ -229,7 +229,7 @@ class _DashboardContent extends StatelessWidget {
           totalOverdueCount: summary.overdueCount,
           onRecordVisit: (childId) => _onRecordVisit(context, childId),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
         RecentChildrenPreviewCard(children: summary.recentChildren),
       ],
     );

@@ -57,7 +57,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonLanguage => 'Bahasa';
 
   @override
-  String get commonViewAll => 'Lihat Semua';
+  String get commonViewAll => 'Lainnya';
 
   @override
   String get commonClearFilters => 'Hapus Filter';
@@ -677,7 +677,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeClose => 'Tutup';
 
   @override
-  String get homeTopOverdueTitle => 'Anak Terlambat Teratas';
+  String get homeTopOverdueTitle => 'Imunisasi Tertunda';
 
   @override
   String get homeTopOverdueEmptyTitle => 'Semua Imunisasi Sesuai Jadwal!';
@@ -687,7 +687,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak ada anak di wilayah kerja Anda yang terlambat imunisasi saat ini.';
 
   @override
-  String get homeUpcomingSchedulesTitle => 'Jadwal Posyandu Akan Datang';
+  String get homeUpcomingSchedulesTitle => 'Jadwal Posyandu';
 
   @override
   String get homeUpcomingSchedulesEmptyTitle => 'Tidak Ada Jadwal Akan Datang';
