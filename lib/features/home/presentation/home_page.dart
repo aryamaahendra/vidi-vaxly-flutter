@@ -155,7 +155,7 @@ class _DashboardContent extends StatelessWidget {
         title: l10n.homeKpiTotalChildren,
         value: summary.totalChildren.toString(),
         icon: RemixIcons.group_line,
-        iconColor: tokens.primary,
+        iconColor: tokens.tealDeep,
         onTap: () => context.go('/children'),
       ),
       DashboardKpiCard(
@@ -163,7 +163,7 @@ class _DashboardContent extends StatelessWidget {
         title: l10n.homeKpiOverdueChildren,
         value: summary.overdueCount.toString(),
         icon: RemixIcons.alert_line,
-        iconColor: overdueTone ? clinicalColors.overdue : tokens.primary,
+        iconColor: overdueTone ? clinicalColors.overdue : tokens.tealDeep,
         valueColor: overdueTone ? clinicalColors.overdue : null,
         backgroundColor: overdueTone ? tokens.coralSoft : null,
         borderColor: overdueTone ? tokens.borderColor : null,
@@ -181,38 +181,26 @@ class _DashboardContent extends StatelessWidget {
       ),
     ];
 
-    // Base KPI layout on the actual available content width (after the 256px
-    // sidebar on medium+ windows) and text scale so cards never squeeze to 0px.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-        final width = constraints.maxWidth;
-
-        // Stack full-width across the entire compact (mobile) range and on
-        // narrow sidebar content areas so longer labels never wrap unevenly
-        // in side-by-side cards.
-        if (!context.isCompact && width >= 560 * textScale) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: cards[0]),
-              const SizedBox(width: 14),
-              Expanded(child: cards[1]),
-              const SizedBox(width: 14),
-              Expanded(child: cards[2]),
-            ],
+        // Keep all three counts visible together when labels have room.
+        final labelSize = context.theme.typography.body.sm.fontSize!;
+        final scale =
+            MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
+        if (context.isCompact || constraints.maxWidth < 560 * scale) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: cards,
           );
         }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            cards[0],
-            const SizedBox(height: 12),
-            cards[1],
-            const SizedBox(height: 12),
-            cards[2],
-          ],
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [for (final card in cards) Expanded(child: card)],
+          ),
         );
       },
     );

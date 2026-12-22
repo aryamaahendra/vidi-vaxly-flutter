@@ -7,6 +7,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/child_list_item.dart';
 import '../../../../shared/widgets/child_card.dart';
+import 'dashboard_section_header.dart';
 
 /// Recent Children preview panel on the field dashboard.
 ///
@@ -27,32 +28,10 @@ class RecentChildrenPreviewCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Section Header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                l10n.homeRecentChildrenTitle,
-                style: AppTheme.displayTextStyle(context, fontSize: 16),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 8),
-            FButton(
-              key: const Key('view_all_children_button'),
-              variant: .ghost,
-              mainAxisSize: .min,
-              suffix: const Icon(RemixIcons.arrow_right_line, size: 16),
-              onPress: () => context.go('/children'),
-              child: Text(
-                l10n.commonViewAll,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        DashboardSectionHeader(
+          title: l10n.homeRecentChildrenTitle,
+          buttonKey: const Key('view_all_children_button'),
+          onViewAll: () => context.go('/children'),
         ),
         const SizedBox(height: 12),
         if (children.isEmpty)

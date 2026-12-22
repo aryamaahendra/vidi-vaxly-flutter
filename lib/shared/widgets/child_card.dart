@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:remixicon/remixicon.dart';
 
 import '../../app/theme.dart';
 import '../../core/l10n/l10n_extensions.dart';
@@ -9,6 +8,8 @@ import '../l10n/enum_localizer.dart';
 import '../models/child_list_item.dart';
 import '../models/immunization_status.dart';
 import 'app_surface_card.dart';
+import 'child_card_header.dart';
+import 'status_badge.dart';
 
 /// Clinical Dossier card view for a single child in compact and medium widths.
 class ChildCard extends StatelessWidget {
@@ -36,18 +37,8 @@ class ChildCard extends StatelessWidget {
     final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
-    final clinicalColors = context.theme.extension<ClinicalStatusColors>();
     final primaryGuardian = child.guardians.firstOrNull;
     final status = _parsedStatus();
-
-    final statusLabel = status?.localizedShortLabel(l10n);
-
-    final statusColor = switch (status) {
-      ChildOverallStatus.overdue => clinicalColors.overdue,
-      ChildOverallStatus.completeForAge => tokens.tealDeep,
-      ChildOverallStatus.upToDate => tokens.inkMuted,
-      null => tokens.inkMuted,
-    };
 
     final series = child.immunizationStatus?.seriesCompletion;
     final dosesText = series != null
@@ -69,57 +60,24 @@ class ChildCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Top row: MRN in mono + status label
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    child.isProvisional
-                        ? l10n.childCardProvisionalSync
-                        : child.medicalRecordId,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTheme.monoTextStyle(
-                      context,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: tokens.inkMuted,
+            ChildCardHeader(
+              id: child.id,
+              name: child.name,
+              recordLabel: child.isProvisional
+                  ? l10n.childCardProvisionalSync
+                  : child.medicalRecordId,
+              status: status == null
+                  ? null
+                  : StatusBadge(
+                      label: status.localizedShortLabel(l10n),
+                      compact: true,
+                      type: switch (status) {
+                        ChildOverallStatus.overdue => StatusBadgeType.overdue,
+                        ChildOverallStatus.upToDate => StatusBadgeType.upToDate,
+                        ChildOverallStatus.completeForAge =>
+                          StatusBadgeType.completeForAge,
+                      },
                     ),
-                  ),
-                ),
-                if (statusLabel != null) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    statusLabel,
-                    style: typography.body.xs3.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 4),
-
-            // Child name in display type + chevron
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    child.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTheme.displayTextStyle(context, fontSize: 16),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  RemixIcons.arrow_right_s_line,
-                  size: 16,
-                  color: tokens.inkMuted,
-                ),
-              ],
             ),
             const SizedBox(height: 12),
 
@@ -167,11 +125,11 @@ class ChildCard extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(child: ageCell),
+                        Expanded(flex: 3, child: ageCell),
                         _MetricDivider(color: tokens.divider),
-                        Expanded(child: seriesCell),
+                        Expanded(flex: 2, child: seriesCell),
                         _MetricDivider(color: tokens.divider),
-                        Expanded(child: weightCell),
+                        Expanded(flex: 2, child: weightCell),
                       ],
                     ),
                   );
@@ -198,10 +156,7 @@ class ChildCard extends StatelessWidget {
                   '${child.wilayah.name} · ${primaryGuardian?.name ?? l10n.childCardNoGuardian}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: typography.body.xs3.copyWith(
-                    fontSize: 11,
-                    color: tokens.inkMuted,
-                  ),
+                  style: typography.body.xs.copyWith(color: tokens.inkMuted),
                 );
                 final visitText = Text(
                   child.lastVisitDate != null
@@ -209,7 +164,7 @@ class ChildCard extends StatelessWidget {
                       : l10n.childCardNoVisits,
                   style: AppTheme.monoTextStyle(
                     context,
-                    fontSize: 11,
+                    fontSize: typography.body.xs.fontSize,
                     color: tokens.inkMuted,
                   ),
                 );
@@ -283,8 +238,7 @@ class _MetricCell extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: typography.body.xs3.copyWith(
-            fontSize: 10,
+          style: typography.body.xs.copyWith(
             fontWeight: FontWeight.w600,
             color: tokens.inkMuted,
           ),
@@ -297,12 +251,11 @@ class _MetricCell extends StatelessWidget {
           style: mono
               ? AppTheme.monoTextStyle(
                   context,
-                  fontSize: 12,
+                  fontSize: typography.body.sm.fontSize,
                   fontWeight: FontWeight.w600,
                   color: tokens.ink,
                 )
-              : typography.body.xs2.copyWith(
-                  fontSize: 12,
+              : typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: tokens.ink,
                 ),

@@ -8,6 +8,7 @@ import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/widgets/overdue_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
+import 'dashboard_section_header.dart';
 
 /// Top-5 Overdue Children preview panel on the field dashboard.
 ///
@@ -37,39 +38,11 @@ class TopOverduePreviewCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Section Header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                l10n.homeTopOverdueTitle,
-                style: AppTheme.displayTextStyle(context, fontSize: 16),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 8),
-            FButton(
-              key: const Key('view_all_overdue_button'),
-              variant: .ghost,
-              mainAxisSize: .min,
-              suffix: Icon(
-                RemixIcons.arrow_right_line,
-                size: 16,
-                color: totalOverdueCount > 0 ? tokens.crimson : null,
-              ),
-              onPress: () => context.go('/overdue'),
-              child: Text(
-                l10n.commonViewAll,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: totalOverdueCount > 0
-                    ? TextStyle(color: tokens.crimson)
-                    : null,
-              ),
-            ),
-          ],
+        DashboardSectionHeader(
+          title: l10n.homeTopOverdueTitle,
+          buttonKey: const Key('view_all_overdue_button'),
+          onViewAll: () => context.go('/overdue'),
+          actionColor: totalOverdueCount > 0 ? tokens.crimson : null,
         ),
         const SizedBox(height: 12),
         if (overdueChildren.isEmpty)

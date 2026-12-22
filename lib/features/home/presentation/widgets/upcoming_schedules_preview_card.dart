@@ -11,6 +11,7 @@ import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 import '../../../../shared/widgets/status_badge.dart';
+import 'dashboard_section_header.dart';
 
 /// Upcoming Posyandu Schedules preview card on the Home Dashboard.
 ///
@@ -37,32 +38,10 @@ class UpcomingSchedulesPreviewCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Section Header (matches RecentChildrenPreviewCard)
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                l10n.homeUpcomingSchedulesTitle,
-                style: AppTheme.displayTextStyle(context, fontSize: 16),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 8),
-            FButton(
-              key: const Key('view_all_schedules_button'),
-              variant: .ghost,
-              mainAxisSize: .min,
-              suffix: const Icon(RemixIcons.arrow_right_line, size: 16),
-              onPress: onViewAll ?? () => context.push('/schedules'),
-              child: Text(
-                l10n.commonViewAll,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        DashboardSectionHeader(
+          title: l10n.homeUpcomingSchedulesTitle,
+          buttonKey: const Key('view_all_schedules_button'),
+          onViewAll: onViewAll ?? () => context.push('/schedules'),
         ),
         const SizedBox(height: 12),
         // Content driven by AsyncValue

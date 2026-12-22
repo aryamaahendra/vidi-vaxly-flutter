@@ -28,6 +28,9 @@ import 'package:aldol/shared/models/overdue.dart';
 import 'package:aldol/shared/models/paginated_children.dart';
 import 'package:aldol/shared/models/user.dart';
 import 'package:aldol/shared/widgets/child_card.dart';
+import 'package:aldol/shared/widgets/child_card_header.dart';
+import 'package:aldol/shared/widgets/initials_avatar.dart';
+import 'package:aldol/shared/widgets/status_badge.dart';
 import 'package:aldol/shared/widgets/overdue_card.dart';
 import 'package:aldol/shared/repositories/auth_repository.dart';
 import 'package:aldol/shared/repositories/children_repository.dart';
@@ -108,6 +111,57 @@ void main() {
         dueDate: DateTime(2023, 8, 15),
       ),
     ],
+  );
+
+  testWidgets(
+    'both previews show initials and status on a narrow dark screen',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          colorTheme: ColorThemeId.obsidian,
+          locale: const Locale('id'),
+          child: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  TopOverduePreviewCard(
+                    overdueChildren: [sampleOverdueChild1],
+                    totalOverdueCount: 1,
+                  ),
+                  RecentChildrenPreviewCard(children: [sampleChild1]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final headers = find.byType(ChildCardHeader);
+      expect(
+        find.descendant(of: headers, matching: find.byType(InitialsAvatar)),
+        findsNWidgets(2),
+      );
+      expect(find.text('BS'), findsOneWidget);
+      expect(find.text('AD'), findsOneWidget);
+      expect(find.text('25h terlambat'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<StatusBadge>(
+              find.descendant(of: headers, matching: find.byType(StatusBadge)),
+            )
+            .map((badge) => badge.type),
+        [StatusBadgeType.overdue, StatusBadgeType.upToDate],
+      );
+      expect(tester.takeException(), isNull);
+    },
   );
 
   Widget createTestWidget({

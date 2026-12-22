@@ -10,6 +10,8 @@ import '../utils/clinical_formatters.dart';
 import '../l10n/enum_localizer.dart';
 import '../models/overdue.dart';
 import 'app_surface_card.dart';
+import 'child_card_header.dart';
+import 'status_badge.dart';
 
 /// Outreach card for an overdue child, matching `OverduePage.tsx`.
 class OverdueCard extends StatelessWidget {
@@ -67,88 +69,58 @@ class OverdueCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header: Child name + metadata on left, days overdue on right
             FTappable(
               onPress: onTap,
-              child: Row(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          child.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTheme.displayTextStyle(
-                            context,
-                            fontSize: theme.typography.body.md.fontSize,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 2,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              child.medicalRecordId,
-                              style: AppTheme.monoTextStyle(
-                                context,
-                                fontSize: 12,
-                                color: tokens.inkMuted,
-                              ),
-                            ),
-                            Text(
-                              '·',
-                              style: theme.typography.body.xs.copyWith(
-                                color: tokens.inkMuted,
-                              ),
-                            ),
-                            Text(
-                              formatChildAge(child.dateOfBirth, l10n: l10n),
-                              style: theme.typography.body.xs.copyWith(
-                                color: tokens.inkMuted,
-                              ),
-                            ),
-                            Text(
-                              '·',
-                              style: theme.typography.body.xs.copyWith(
-                                color: tokens.inkMuted,
-                              ),
-                            ),
-                            Text(
-                              child.sex.localizedLabel(l10n),
-                              style: theme.typography.body.xs.copyWith(
-                                color: tokens.inkMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          locationLine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.typography.body.xs3.copyWith(
-                            fontSize: 11,
-                            color: tokens.inkMuted,
-                          ),
-                        ),
-                      ],
+                  ChildCardHeader(
+                    id: child.id,
+                    name: child.name,
+                    recordLabel: child.medicalRecordId,
+                    status: StatusBadge(
+                      key: Key('overdue_badge_${child.id}'),
+                      type: StatusBadgeType.overdue,
+                      label: formatOverdueDuration(
+                        child.daysOverdue,
+                        l10n: l10n,
+                      ),
+                      icon: RemixIcons.time_line,
+                      compact: true,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Text(
-                    formatOverdueDuration(child.daysOverdue, l10n: l10n),
-                    key: Key('overdue_badge_${child.id}'),
-                    style: AppTheme.monoTextStyle(
-                      context,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.crimson,
+                  const SizedBox(height: 12),
+                  FDivider(
+                    style: .delta(
+                      color: tokens.divider,
+                      width: 1,
+                      padding: .value(EdgeInsets.zero),
                     ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        formatChildAge(child.dateOfBirth, l10n: l10n),
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        child.sex.localizedLabel(l10n),
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        locationLine,
+                        style: theme.typography.body.xs.copyWith(
+                          color: tokens.inkMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -284,18 +256,16 @@ class _GuardianRow extends StatelessWidget {
     final phone = guardian.phone?.trim();
     final hasPhone = phone != null && phone.isNotEmpty;
 
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
       children: [
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
-          ),
+        Text(
+          label,
+          style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
         ),
-        if (hasPhone) ...[
-          const SizedBox(width: 8),
+        if (hasPhone)
           Semantics(
             button: true,
             label: l10n.overdueCardCopyPhoneSemantics(phone),
@@ -312,12 +282,14 @@ class _GuardianRow extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        phone,
-                        style: AppTheme.monoTextStyle(
-                          context,
-                          fontSize: theme.typography.body.xs.fontSize,
-                          color: tokens.ink,
+                      Flexible(
+                        child: Text(
+                          phone,
+                          style: AppTheme.monoTextStyle(
+                            context,
+                            fontSize: theme.typography.body.xs.fontSize,
+                            color: tokens.ink,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -334,7 +306,6 @@ class _GuardianRow extends StatelessWidget {
               ),
             ),
           ),
-        ],
       ],
     );
   }
