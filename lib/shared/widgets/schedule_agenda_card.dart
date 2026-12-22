@@ -4,21 +4,31 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
-import '../../../../app/theme.dart';
-import '../../../../core/l10n/l10n_extensions.dart';
-import '../../../../shared/models/posyandu_schedule.dart';
-import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/status_badge.dart';
+import '../../app/theme.dart';
+import '../../core/l10n/l10n_extensions.dart';
+import '../models/posyandu_schedule.dart';
+import 'app_surface_card.dart';
+import 'status_badge.dart';
 
-/// Active-day agenda card for a single Posyandu schedule on the Home dashboard.
+/// Active-day agenda card for a single Posyandu schedule.
 ///
+/// Shared by the Home dashboard preview and the Jadwal Posyandu screen.
 /// Omits the date line because the surrounding calendar strip already anchors
 /// the active day, keeping the card focused on session time, status, facility,
 /// location, planned vaccine doses, and attendance progress.
-class HomeScheduleItemCard extends StatelessWidget {
-  const HomeScheduleItemCard({super.key, required this.schedule, this.onTap});
+class ScheduleAgendaCard extends StatelessWidget {
+  const ScheduleAgendaCard({
+    super.key,
+    required this.schedule,
+    this.cardKey,
+    this.onTap,
+  });
 
   final PosyanduScheduleListItem schedule;
+
+  /// Optional key placed on the inner tappable [AppSurfaceCard].
+  final Key? cardKey;
+
   final VoidCallback? onTap;
 
   @override
@@ -38,7 +48,7 @@ class HomeScheduleItemCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: AppSurfaceCard(
-        key: Key('upcoming_schedule_item_${schedule.id}'),
+        key: cardKey ?? Key('schedule_agenda_item_${schedule.id}'),
         onTap: onTap ?? () => context.push('/schedules/${schedule.id}'),
         padding: const EdgeInsets.all(16),
         child: Column(

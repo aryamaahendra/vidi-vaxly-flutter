@@ -5,14 +5,10 @@ import 'package:aldol/core/auth/session_provider.dart';
 import 'package:aldol/core/errors/app_exception.dart';
 import 'package:aldol/features/schedules/presentation/views/schedule_detail_screen.dart';
 import 'package:aldol/features/schedules/presentation/views/schedules_screen.dart';
-import 'package:aldol/shared/models/catalogs.dart';
-import 'package:aldol/shared/models/facility.dart';
 import 'package:aldol/shared/models/posyandu_schedule.dart';
 import 'package:aldol/shared/models/user.dart';
-import 'package:aldol/shared/repositories/facility_repository.dart';
 import 'package:aldol/shared/repositories/posyandu_schedules_repository.dart';
 
-import '../../helpers/fake_facility_repository.dart';
 import '../../helpers/fake_posyandu_schedules_repository.dart';
 import '../../helpers/forui_test_wrapper.dart';
 
@@ -140,22 +136,6 @@ void main() {
         rawCode: 'NETWORK_ERROR',
       ),
     );
-    final facRepo = FakeFacilityRepository(
-      facilitiesList: const PaginatedList(
-        items: [
-          Facility(
-            id: 'fac-1',
-            name: 'Posyandu Melati',
-            type: FacilityType.posyandu,
-            active: true,
-          ),
-        ],
-        total: 1,
-        page: 1,
-        pageSize: 1000,
-        totalPages: 1,
-      ),
-    );
 
     return MediaQuery(
       data: const MediaQueryData(size: Size(1200, 900)),
@@ -166,9 +146,8 @@ void main() {
             () => _LocalizedSchedulesSessionNotifier(staffUser),
           ),
           posyanduSchedulesRepositoryProvider.overrideWithValue(repo),
-          facilityRepositoryProvider.overrideWithValue(facRepo),
         ],
-        child: const SchedulesScreen(),
+        child: SchedulesScreen(today: DateTime.utc(2026, 5, 15)),
       ),
     );
   }
@@ -210,25 +189,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Posyandu Schedules'), findsOneWidget);
-      expect(find.text('My Schedules'), findsOneWidget);
-      expect(find.text('All'), findsOneWidget);
-      expect(find.text('Today'), findsOneWidget);
-      expect(find.text('Upcoming'), findsWidgets);
-      expect(find.text('Completed'), findsOneWidget);
-      expect(find.text('All Facilities'), findsOneWidget);
-      expect(find.text('Date & Time'), findsOneWidget);
-      expect(find.text('Facility / Region'), findsOneWidget);
-      expect(find.text('Assigned Staff'), findsOneWidget);
-      expect(find.text('Attendance'), findsOneWidget);
-      expect(find.text('Doses'), findsOneWidget);
-      expect(find.text('15 May 2026'), findsOneWidget);
-      expect(find.text('Total: 1 schedule'), findsOneWidget);
-      expect(find.text('Page 1 of 1'), findsOneWidget);
+      expect(find.text('May 2026'), findsOneWidget);
+      expect(find.text('Upcoming'), findsOneWidget);
+      expect(find.text('10 eligible children • 8 doses'), findsOneWidget);
+      expect(find.text('4/10 (40%)'), findsOneWidget);
 
       // Untouched data
       expect(find.text('Posyandu Melati'), findsOneWidget);
       expect(find.text('Desa Sukamaju'), findsOneWidget);
-      expect(find.text('Bidan Siti'), findsOneWidget);
     });
 
     testWidgets(
@@ -242,25 +210,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Jadwal Posyandu'), findsOneWidget);
-        expect(find.text('Jadwal Saya'), findsOneWidget);
-        expect(find.text('Semua'), findsOneWidget);
-        expect(find.text('Hari Ini'), findsOneWidget);
-        expect(find.text('Akan Datang'), findsWidgets);
-        expect(find.text('Selesai'), findsOneWidget);
-        expect(find.text('Semua Fasilitas'), findsOneWidget);
-        expect(find.text('Tanggal & Waktu'), findsOneWidget);
-        expect(find.text('Fasilitas / Wilayah'), findsOneWidget);
-        expect(find.text('Staf Ditugaskan'), findsOneWidget);
-        expect(find.text('Kehadiran'), findsOneWidget);
-        expect(find.text('Dosis'), findsOneWidget);
-        expect(find.text('15 Mei 2026'), findsOneWidget);
-        expect(find.text('Total: 1 jadwal'), findsOneWidget);
-        expect(find.text('Halaman 1 dari 1'), findsOneWidget);
+        expect(find.text('Mei 2026'), findsOneWidget);
+        expect(find.text('Akan Datang'), findsOneWidget);
+        expect(find.text('10 anak sasaran • 8 dosis'), findsOneWidget);
+        expect(find.text('4/10 (40%)'), findsOneWidget);
 
         // Untouched data
         expect(find.text('Posyandu Melati'), findsOneWidget);
         expect(find.text('Desa Sukamaju'), findsOneWidget);
-        expect(find.text('Bidan Siti'), findsOneWidget);
       },
     );
 

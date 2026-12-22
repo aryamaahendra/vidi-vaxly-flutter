@@ -4,197 +4,59 @@ import '../../../../core/auth/session_provider.dart';
 import '../../../../shared/models/posyandu_schedule.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/providers/clinical_events_provider.dart';
-import '../../../../shared/models/facility.dart';
-import '../../../../shared/repositories/facility_repository.dart';
 import '../../../../shared/repositories/posyandu_schedules_repository.dart';
 
-/// Immutable query filter state for the Posyandu Schedules roster.
-class SchedulesFilterState {
-  const SchedulesFilterState({
-    this.page = 1,
-    this.pageSize = 15,
-    this.status = PosyanduScheduleQueryStatus.all,
-    this.mySchedules,
-    this.facilityId,
-    this.search,
-    this.defaultMySchedules,
-  });
-
-  final bool? defaultMySchedules;
-
-  final int page;
-  final int pageSize;
-  final PosyanduScheduleQueryStatus status;
-  final bool? mySchedules;
-  final String? facilityId;
-  final String? search;
-  bool get hasActiveFilters =>
-      (search != null && search!.trim().isNotEmpty) ||
-      status != PosyanduScheduleQueryStatus.all ||
-      facilityId != null ||
-      (defaultMySchedules != null && mySchedules != defaultMySchedules);
-
-  SchedulesFilterState copyWith({
-    int? page,
-    int? pageSize,
-    PosyanduScheduleQueryStatus? status,
-    bool? mySchedules,
-    bool clearMySchedules = false,
-    String? facilityId,
-    bool clearFacilityId = false,
-    String? search,
-    bool clearSearch = false,
-    bool? defaultMySchedules,
-  }) {
-    return SchedulesFilterState(
-      defaultMySchedules: defaultMySchedules ?? this.defaultMySchedules,
-      page: page ?? this.page,
-      pageSize: pageSize ?? this.pageSize,
-      status: status ?? this.status,
-      mySchedules: clearMySchedules ? null : (mySchedules ?? this.mySchedules),
-      facilityId: clearFacilityId ? null : (facilityId ?? this.facilityId),
-      search: clearSearch ? null : (search ?? this.search),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SchedulesFilterState &&
-          runtimeType == other.runtimeType &&
-          page == other.page &&
-          pageSize == other.pageSize &&
-          status == other.status &&
-          mySchedules == other.mySchedules &&
-          facilityId == other.facilityId &&
-          search == other.search &&
-          defaultMySchedules == other.defaultMySchedules;
-
-  @override
-  int get hashCode => Object.hash(
-    page,
-    pageSize,
-    status,
-    mySchedules,
-    facilityId,
-    search,
-    defaultMySchedules,
-  );
-}
-
-/// Manages filter and pagination state for Posyandu Schedules.
+/// FutureProvider that fetches Posyandu Schedules for the calendar view.
 ///
-/// Role defaults:
-/// `STAFF` -> `mySchedules = true`
-/// `ADMIN` -> `mySchedules = false`
-/// Every filter mutation resets `page` to 1.
-class SchedulesFilterNotifier extends Notifier<SchedulesFilterState> {
-  bool _resolveDefaultMySchedules({required bool isBuild}) {
-    final session = isBuild
-        ? ref.watch(sessionProvider)
-        : ref.read(sessionProvider);
-    return switch (session) {
-      SessionAuthenticated(:final user) => user.role == UserRole.staff,
-      _ => true,
-    };
-  }
-
-  @override
-  SchedulesFilterState build() {
-    final defaultMySchedules = _resolveDefaultMySchedules(isBuild: true);
-    return SchedulesFilterState(
-      status: PosyanduScheduleQueryStatus.all,
-      mySchedules: defaultMySchedules,
-      defaultMySchedules: defaultMySchedules,
-    );
-  }
-
-  void setPage(int page) {
-    if (page == state.page) return;
-    state = state.copyWith(page: page);
-  }
-
-  void setStatus(PosyanduScheduleQueryStatus status) {
-    state = state.copyWith(page: 1, status: status);
-  }
-
-  void setMySchedules(bool? mySchedules) {
-    state = state.copyWith(
-      page: 1,
-      mySchedules: mySchedules,
-      clearMySchedules: mySchedules == null,
-    );
-  }
-
-  void setFacilityId(String? facilityId) {
-    state = state.copyWith(
-      page: 1,
-      facilityId: facilityId,
-      clearFacilityId: facilityId == null || facilityId.trim().isEmpty,
-    );
-  }
-
-  void setSearch(String? search) {
-    state = state.copyWith(
-      page: 1,
-      search: search,
-      clearSearch: search == null || search.trim().isEmpty,
-    );
-  }
-
-  void reset() {
-    final defaultMySchedules = _resolveDefaultMySchedules(isBuild: false);
-    state = SchedulesFilterState(
-      status: PosyanduScheduleQueryStatus.all,
-      mySchedules: defaultMySchedules,
-      defaultMySchedules: defaultMySchedules,
-    );
-  }
-}
-
-/// Provider managing active filter criteria and pagination for Posyandu Schedules.
-final schedulesFilterProvider =
-    NotifierProvider<SchedulesFilterNotifier, SchedulesFilterState>(
-      SchedulesFilterNotifier.new,
-    );
-
-/// FutureProvider that fetches paginated Posyandu Schedules from [PosyanduSchedulesRepository].
-///
-/// Watches [schedulesFilterProvider] and [clinicalEpochProvider] so clinical mutations
-/// (visit create, update, commit) refresh the schedules list automatically.
+/// Concurrently fetches `status=TODAY`, `status=UPCOMING`, and `status=COMPLETED`
+/// (`page=1, pageSize=50`) and deduplicates by ID—matching the Home dashboard's
+/// proven query strategy while also populating past completed sessions in the
+/// `-14..+14` day calendar window.
+/// Scopes `mySchedules=true` for `STAFF` and `mySchedules=false` for `ADMIN`.
+/// Watches [clinicalEpochProvider] so clinical mutations refresh progress.
 /// Auto-retry is disabled (`retry: (retryCount, error) => null`).
-final schedulesListProvider = FutureProvider<PaginatedPosyanduSchedules>((
+final schedulesListProvider = FutureProvider<List<PosyanduScheduleListItem>>((
   ref,
 ) async {
   ref.watch(clinicalEpochProvider);
-  final filter = ref.watch(schedulesFilterProvider);
+  final session = ref.watch(sessionProvider);
+  final mySchedules = switch (session) {
+    SessionAuthenticated(:final user) => user.role == UserRole.staff,
+    _ => true,
+  };
   final repository = ref.watch(posyanduSchedulesRepositoryProvider);
 
-  return repository.getSchedules(
-    page: filter.page,
-    pageSize: filter.pageSize,
-    status: filter.status,
-    mySchedules: filter.mySchedules,
-    facilityId: filter.facilityId,
-    search: filter.search,
-  );
-}, retry: (retryCount, error) => null);
+  final results = await Future.wait([
+    repository.getSchedules(
+      page: 1,
+      pageSize: 50,
+      status: PosyanduScheduleQueryStatus.today,
+      mySchedules: mySchedules,
+    ),
+    repository.getSchedules(
+      page: 1,
+      pageSize: 50,
+      status: PosyanduScheduleQueryStatus.upcoming,
+      mySchedules: mySchedules,
+    ),
+    repository.getSchedules(
+      page: 1,
+      pageSize: 50,
+      status: PosyanduScheduleQueryStatus.completed,
+      mySchedules: mySchedules,
+    ),
+  ]);
 
-/// Fetches all active Posyandu facilities sorted alphabetically by name.
-///
-/// Queries `GET /api/v1/facilities?type=POSYANDU&pageSize=1000`.
-/// Auto-retry is disabled (`retry: (retryCount, error) => null`).
-final posyanduFacilitiesProvider = FutureProvider.autoDispose<List<Facility>>((
-  ref,
-) async {
-  final repository = ref.watch(facilityRepositoryProvider);
-  final response = await repository.getFacilities(
-    type: FacilityType.posyandu,
-    pageSize: 1000,
-  );
-  final sorted = response.items.where((f) => f.active).toList();
-  sorted.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-  return sorted;
+  final seenIds = <String>{};
+  final combined = <PosyanduScheduleListItem>[];
+  for (final response in results) {
+    for (final item in response.items) {
+      if (seenIds.add(item.id)) {
+        combined.add(item);
+      }
+    }
+  }
+  return combined;
 }, retry: (retryCount, error) => null);
 
 /// Filter options for the client-side Eligible Children roster on schedule detail.

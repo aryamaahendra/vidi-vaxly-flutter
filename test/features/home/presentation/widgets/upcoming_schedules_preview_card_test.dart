@@ -5,7 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:aldol/core/errors/app_exception.dart';
-import 'package:aldol/features/home/presentation/widgets/home_schedule_item_card.dart';
+import 'package:aldol/shared/widgets/schedule_agenda_card.dart';
 import 'package:aldol/features/home/presentation/widgets/upcoming_schedules_preview_card.dart';
 import 'package:aldol/shared/models/posyandu_schedule.dart';
 
@@ -198,7 +198,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Only today's 2 schedules are visible; upcoming day's schedule is hidden.
-        expect(find.byType(HomeScheduleItemCard), findsNWidgets(2));
+        expect(find.byType(ScheduleAgendaCard), findsNWidgets(2));
         expect(find.text('Posyandu Melati'), findsOneWidget);
         expect(find.text('Desa Kabobona'), findsOneWidget);
         expect(find.text('Posyandu Anggrek'), findsOneWidget);
