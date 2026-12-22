@@ -690,6 +690,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap \"Register Child\" to enroll children into the vaccination program.';
 
   @override
+  String get homeChildSeries => 'Vaccine series';
+
+  @override
+  String get homeChildMeasuredOn => 'Measured on';
+
+  @override
+  String get homeChildLastVisit => 'Last visit';
+
+  @override
+  String get homeSwitchLayout => 'Switch layout';
+
+  @override
   String get homeTopOverdueTitle => 'Top Overdue Children';
 
   @override

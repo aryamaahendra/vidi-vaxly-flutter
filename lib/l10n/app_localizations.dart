@@ -1220,6 +1220,30 @@ abstract class AppLocalizations {
   /// **'Tap \"Register Child\" to enroll children into the vaccination program.'**
   String get homeRecentChildrenEmptyMessage;
 
+  /// No description provided for @homeChildSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine series'**
+  String get homeChildSeries;
+
+  /// No description provided for @homeChildMeasuredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on'**
+  String get homeChildMeasuredOn;
+
+  /// No description provided for @homeChildLastVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visit'**
+  String get homeChildLastVisit;
+
+  /// No description provided for @homeSwitchLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch layout'**
+  String get homeSwitchLayout;
+
   /// No description provided for @homeTopOverdueTitle.
   ///
   /// In en, this message translates to:

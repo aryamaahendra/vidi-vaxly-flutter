@@ -41,7 +41,7 @@ class RecentChildrenPreviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final child in children)
-                ChildCard(
+                ChildCard.home(
                   child: child,
                   onTap: () => context.push('/children/${child.id}'),
                 ),

@@ -11,6 +11,8 @@ import '../l10n/enum_localizer.dart';
 import '../models/overdue.dart';
 import 'app_surface_card.dart';
 import 'child_card_header.dart';
+import 'child_preview_facts.dart';
+import 'child_card_facts.dart';
 import 'status_badge.dart';
 
 /// Outreach card for an overdue child, matching `OverduePage.tsx`.
@@ -20,11 +22,13 @@ class OverdueCard extends StatelessWidget {
     required this.child,
     required this.onTap,
     required this.onRecordVisit,
+    this.layout,
     this.recordVisitLabel,
     this.recordVisitIcon,
   });
 
   final OverdueChild child;
+  final ChildCardLayout? layout;
   final VoidCallback onTap;
   final VoidCallback onRecordVisit;
   final String? recordVisitLabel;
@@ -52,15 +56,33 @@ class OverdueCard extends StatelessWidget {
         ? '${child.facilityName} · ${child.wilayahName}'
         : child.wilayahName;
 
-    final dosesText = child.overdueDoses
-        .map((d) {
-          final daysSuffix = d.daysOverdue != null
-              ? ' (${formatOverdueDaysShort(d.daysOverdue!, l10n: l10n)})'
-              : '';
-          return '${d.vaccineName} ${d.doseNumber}$daysSuffix';
-        })
-        .join(', ');
+    final dosesText = layout != null
+        ? null
+        : child.overdueDoses
+              .map((d) {
+                final daysSuffix = d.daysOverdue != null
+                    ? ' (${formatOverdueDaysShort(d.daysOverdue!, l10n: l10n)})'
+                    : '';
+                return '${d.vaccineName} ${d.doseNumber}$daysSuffix';
+              })
+              .join(', ');
 
+    final header = ChildCardHeader(
+      layout: layout,
+      demographics: layout == null
+          ? null
+          : '${formatChildAge(child.dateOfBirth, l10n: l10n)} · ${child.sex.localizedLabel(l10n)}',
+      id: child.id,
+      name: child.name,
+      recordLabel: child.medicalRecordId,
+      status: StatusBadge(
+        key: Key('overdue_badge_${child.id}'),
+        type: StatusBadgeType.overdue,
+        label: formatOverdueDuration(child.daysOverdue, l10n: l10n),
+        icon: RemixIcons.time_line,
+        compact: true,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: AppSurfaceCard(
@@ -74,60 +96,55 @@ class OverdueCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ChildCardHeader(
-                    id: child.id,
-                    name: child.name,
-                    recordLabel: child.medicalRecordId,
-                    status: StatusBadge(
-                      key: Key('overdue_badge_${child.id}'),
-                      type: StatusBadgeType.overdue,
-                      label: formatOverdueDuration(
-                        child.daysOverdue,
-                        l10n: l10n,
-                      ),
-                      icon: RemixIcons.time_line,
-                      compact: true,
+                  header,
+                  if (layout != null) ...[
+                    const SizedBox(height: 12),
+                    ChildCardFacts(
+                      layout: layout!,
+                      location: locationLine,
+                      facts: overduePreviewFacts(child, layout!, l10n),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  FDivider(
-                    style: .delta(
-                      color: tokens.divider,
-                      width: 1,
-                      padding: .value(EdgeInsets.zero),
+                  ] else ...[
+                    const SizedBox(height: 12),
+                    FDivider(
+                      style: .delta(
+                        color: tokens.divider,
+                        width: 1,
+                        padding: .value(EdgeInsets.zero),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 4,
-                    children: [
-                      Text(
-                        formatChildAge(child.dateOfBirth, l10n: l10n),
-                        style: theme.typography.body.xs.copyWith(
-                          fontWeight: FontWeight.w600,
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          formatChildAge(child.dateOfBirth, l10n: l10n),
+                          style: theme.typography.body.xs.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      Text(
-                        child.sex.localizedLabel(l10n),
-                        style: theme.typography.body.xs.copyWith(
-                          fontWeight: FontWeight.w600,
+                        Text(
+                          child.sex.localizedLabel(l10n),
+                          style: theme.typography.body.xs.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      Text(
-                        locationLine,
-                        style: theme.typography.body.xs.copyWith(
-                          color: tokens.inkMuted,
+                        Text(
+                          locationLine,
+                          style: theme.typography.body.xs.copyWith(
+                            color: tokens.inkMuted,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
 
             // Overdue doses highlight box
-            if (child.overdueDoses.isNotEmpty) ...[
+            if (dosesText != null && child.overdueDoses.isNotEmpty) ...[
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(10),

@@ -154,9 +154,7 @@ void main() {
       expect(find.text('25h terlambat'), findsOneWidget);
       expect(
         tester
-            .widgetList<StatusBadge>(
-              find.descendant(of: headers, matching: find.byType(StatusBadge)),
-            )
+            .widgetList<StatusBadge>(find.byType(StatusBadge))
             .map((badge) => badge.type),
         [StatusBadgeType.overdue, StatusBadgeType.upToDate],
       );
@@ -345,7 +343,8 @@ void main() {
         expect(find.byType(RecentChildrenPreviewCard), findsOneWidget);
         expect(find.byType(ChildCard), findsOneWidget);
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
-        expect(find.text('Desa Kabobona · No guardian'), findsOneWidget);
+        expect(find.text('Desa Kabobona'), findsOneWidget);
+        expect(find.text('No guardian'), findsOneWidget);
         expect(find.text('Up to Date'), findsOneWidget);
         expect(
           find.byKey(const Key('view_all_children_button')),

@@ -648,6 +648,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Ketuk \"Daftar Anak\" untuk mendaftarkan anak ke program imunisasi.';
 
   @override
+  String get homeChildSeries => 'Seri vaksin';
+
+  @override
+  String get homeChildMeasuredOn => 'Tanggal pengukuran';
+
+  @override
+  String get homeChildLastVisit => 'Kunjungan terakhir';
+
+  @override
+  String get homeSwitchLayout => 'Ubah tata letak';
+
+  @override
   String get homeTopOverdueTitle => 'Anak Terlambat Teratas';
 
   @override
