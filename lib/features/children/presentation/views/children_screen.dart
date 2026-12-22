@@ -132,7 +132,7 @@ class _ChildrenScreenState extends ConsumerState<ChildrenScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 for (final child in data.items)
-                                  ChildCard(
+                                  ChildCard.home(
                                     child: child,
                                     onTap: () =>
                                         context.push('/children/${child.id}'),

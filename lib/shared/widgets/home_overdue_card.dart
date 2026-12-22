@@ -3,16 +3,16 @@ import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:remixicon/remixicon.dart';
 
-import '../../../../app/theme.dart';
-import '../../../../core/l10n/l10n_extensions.dart';
-import '../../../../shared/l10n/enum_localizer.dart';
-import '../../../../shared/models/overdue.dart';
-import '../../../../shared/utils/clinical_formatters.dart';
-import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/child_card_header.dart';
-import '../../../../shared/widgets/content_constraint.dart';
-import '../../../../shared/widgets/overdue_guardian_row.dart';
-import '../../../../shared/widgets/status_badge.dart';
+import '../../app/theme.dart';
+import '../../core/l10n/l10n_extensions.dart';
+import '../l10n/enum_localizer.dart';
+import '../models/overdue.dart';
+import '../utils/clinical_formatters.dart';
+import 'app_surface_card.dart';
+import 'child_card_header.dart';
+import 'content_constraint.dart';
+import 'overdue_guardian_row.dart';
+import 'status_badge.dart';
 import 'overdue_dose_timeline.dart';
 
 enum _Action { detail, visit }

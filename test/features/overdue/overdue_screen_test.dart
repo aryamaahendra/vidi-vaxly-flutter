@@ -224,15 +224,17 @@ void main() {
         expect(find.byKey(const Key('overdue_card_child_1')), findsOneWidget);
         expect(find.byKey(const Key('overdue_card_child_2')), findsOneWidget);
 
-        // 3. Child details
+        // 3. Child details on compact preview card
         expect(find.text('Muhammad Rizky'), findsOneWidget);
         expect(find.text('IMN-2024-00042'), findsOneWidget);
         expect(find.text('25d overdue'), findsOneWidget);
-        expect(find.textContaining('Polio (bOPV) 2 (25d)'), findsOneWidget);
-        expect(find.text('Siti Rahma (Mother)'), findsOneWidget);
-        expect(find.text('+6281234567890'), findsOneWidget);
+        expect(find.text('Polio (bOPV) · Dose 2'), findsOneWidget);
+        expect(find.text('Siti Rahma'), findsOneWidget);
 
-        // 4. Record Visit & Child Detail buttons visible
+        // 4. Opening the card sheet reveals guardian contact and actions
+        await tester.tap(find.byKey(const Key('overdue_card_child_1')));
+        await tester.pumpAndSettle();
+        expect(find.text('+6281234567890'), findsOneWidget);
         expect(find.byKey(const Key('record_visit_child_1')), findsOneWidget);
         expect(find.byKey(const Key('child_detail_child_1')), findsOneWidget);
       },
@@ -293,7 +295,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tap copy phone key
+      // Open card detail sheet, then tap copy phone key
+      await tester.tap(find.byKey(const Key('overdue_card_child_1')));
+      await tester.pumpAndSettle();
       final copyButton = find.byKey(const Key('copy_phone_child_1'));
       expect(copyButton, findsOneWidget);
       await tester.tap(copyButton);
@@ -342,6 +346,9 @@ void main() {
       await tester.tap(find.text('Muhammad Rizky'));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('child_detail_child_1')));
+      await tester.pumpAndSettle();
+
       expect(navigatedChildId, 'child_1');
       expect(find.text('Child Detail Target'), findsOneWidget);
     });
@@ -382,6 +389,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('overdue_card_child_1')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('record_visit_child_1')));
         await tester.pumpAndSettle();
 
@@ -419,7 +428,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('overdue_card_child_1')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('record_visit_child_1')));
+        await tester.pumpAndSettle();
         await tester.pump(const Duration(milliseconds: 150));
 
         expect(

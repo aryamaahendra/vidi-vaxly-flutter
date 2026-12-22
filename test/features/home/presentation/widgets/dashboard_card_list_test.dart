@@ -5,7 +5,7 @@ import 'package:aldol/shared/models/child_guardian.dart';
 import 'package:aldol/shared/models/child_list_item.dart';
 import 'package:aldol/shared/models/immunization_status.dart';
 import 'package:aldol/shared/models/overdue.dart';
-import 'package:aldol/features/home/presentation/widgets/home_overdue_card.dart';
+import 'package:aldol/shared/widgets/home_overdue_card.dart';
 import 'package:aldol/shared/widgets/initials_avatar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';

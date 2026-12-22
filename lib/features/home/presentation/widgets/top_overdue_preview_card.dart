@@ -8,7 +8,7 @@ import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/models/child_list_item.dart';
 import '../../../../shared/widgets/status_badge.dart';
-import 'home_overdue_card.dart';
+import '../../../../shared/widgets/home_overdue_card.dart';
 import 'dashboard_section_header.dart';
 
 /// Top-5 Overdue Children preview panel on the field dashboard.

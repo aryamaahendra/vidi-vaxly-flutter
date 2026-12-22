@@ -5,7 +5,7 @@ import 'package:forui/forui.dart';
 import '../../../../app/forui_wrapper.dart';
 import '../../../../shared/models/child_guardian.dart';
 import '../../../../shared/models/overdue.dart';
-import '../../../../shared/widgets/overdue_card.dart';
+import '../../../../shared/widgets/home_overdue_card.dart';
 import 'overdue_pagination_controls.dart';
 import 'overdue_table_row.dart';
 
@@ -65,7 +65,12 @@ final _previewOverdueChild = OverdueChild(
 
 @Preview(name: 'Overdue Card Mobile', group: 'Overdue Outreach')
 Widget overdueCardPreview() => _overduePreviewWrapper(
-  OverdueCard(child: _previewOverdueChild, onTap: () {}, onRecordVisit: () {}),
+  HomeOverdueCard(
+    child: _previewOverdueChild,
+    lastVisit: _previewOverdueChild.lastVisitDate,
+    onDetail: () {},
+    onRecordVisit: () {},
+  ),
   maxWidth: 450,
 );
 

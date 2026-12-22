@@ -12,7 +12,7 @@ import '../../../../shared/providers/reference_providers.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/overdue_providers.dart';
-import '../../../../shared/widgets/overdue_card.dart';
+import '../../../../shared/widgets/home_overdue_card.dart';
 import '../widgets/overdue_filter_bar.dart';
 import '../widgets/overdue_pagination_controls.dart';
 import '../widgets/overdue_roster_sections.dart';
@@ -155,9 +155,10 @@ class _OverdueScreenState extends ConsumerState<OverdueScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   for (final child in data.items)
-                                    OverdueCard(
+                                    HomeOverdueCard(
                                       child: child,
-                                      onTap: () =>
+                                      lastVisit: child.lastVisitDate,
+                                      onDetail: () =>
                                           context.push('/children/${child.id}'),
                                       onRecordVisit: () =>
                                           _onRecordVisit(context, child.id),

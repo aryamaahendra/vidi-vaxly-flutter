@@ -3,10 +3,10 @@ import 'package:forui/forui.dart';
 import 'package:intl/intl.dart';
 import 'package:remixicon/remixicon.dart';
 
-import '../../../../app/theme.dart';
-import '../../../../core/l10n/l10n_extensions.dart';
-import '../../../../shared/models/overdue.dart';
-import '../../../../shared/utils/clinical_formatters.dart';
+import '../../app/theme.dart';
+import '../../core/l10n/l10n_extensions.dart';
+import '../models/overdue.dart';
+import '../utils/clinical_formatters.dart';
 
 class OverdueDoseTimeline extends StatelessWidget {
   const OverdueDoseTimeline({

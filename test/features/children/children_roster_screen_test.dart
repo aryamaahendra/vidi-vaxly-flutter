@@ -402,13 +402,20 @@ void main() {
     await tester.tap(find.byKey(const Key('children_filter_toggle_button')));
     await tester.pumpAndSettle();
 
+    final panel = find.byKey(const Key('children_advanced_filters_panel'));
+    expect(panel, findsOneWidget);
     expect(
-      find.byKey(const Key('children_advanced_filters_panel')),
+      find.descendant(of: panel, matching: find.text('Sex')),
       findsOneWidget,
     );
-    expect(find.text('Sex'), findsOneWidget);
-    expect(find.text('Facility'), findsOneWidget);
-    expect(find.text('Region'), findsOneWidget);
+    expect(
+      find.descendant(of: panel, matching: find.text('Facility')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: panel, matching: find.text('Region')),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
