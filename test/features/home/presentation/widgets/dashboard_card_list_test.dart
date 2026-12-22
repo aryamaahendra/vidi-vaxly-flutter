@@ -5,7 +5,7 @@ import 'package:aldol/shared/models/child_guardian.dart';
 import 'package:aldol/shared/models/child_list_item.dart';
 import 'package:aldol/shared/models/immunization_status.dart';
 import 'package:aldol/shared/models/overdue.dart';
-import 'package:aldol/shared/widgets/child_card_header.dart';
+import 'package:aldol/features/home/presentation/widgets/home_overdue_card.dart';
 import 'package:aldol/shared/widgets/initials_avatar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
@@ -101,13 +101,13 @@ void main() {
   });
 
   for (final width in [320, 400, 700, 1000, 1400]) {
-    testWidgets('Only overdue layouts cycle at $width', (tester) async {
+    testWidgets('Overdue actions open in a sheet at $width', (tester) async {
       tester.view.physicalSize = Size(width.toDouble(), 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final narrow = width == 320;
-      final label = narrow ? 'Ubah tata letak' : 'Switch layout';
+
       String? visited;
       await tester.pumpWidget(
         ForuiTestWrapper(
@@ -160,36 +160,116 @@ void main() {
         expect(bar.dy, closeTo(title.dy, 1));
         expect(bar.dy, closeTo(count.dy, 1));
       }
-      for (final layout in ChildCardLayout.values) {
-        final headers = tester
-            .widgetList<ChildCardHeader>(find.byType(ChildCardHeader))
-            .toList();
-        expect(headers.first.layout, layout);
-        expect(headers.last.layout, isNull);
-        expect(headers.last.status, isNull);
-        expect(find.byType(InitialsAvatar), findsNWidgets(2));
-        expect(find.textContaining('89.0 cm'), findsOneWidget);
-        expect(find.textContaining('12.5 kg'), findsOneWidget);
-        expect(
-          find.textContaining(narrow ? 'Jatuh Tempo:' : 'Due:'),
-          findsNWidgets(2),
-        );
-        expect(find.textContaining(narrow ? '8h' : '8d'), findsOneWidget);
-        expect(find.byKey(const Key('copy_phone_ch_ov_1')), findsOneWidget);
-        expect(find.text('4/5'), findsOneWidget);
-        expect(
-          find.textContaining('Polio 2', findRichText: true),
-          findsOneWidget,
-        );
+      expect(find.byType(InitialsAvatar), findsNWidgets(2));
+      expect(find.textContaining('89.0 cm'), findsOneWidget);
+      expect(find.textContaining('12.5 kg'), findsOneWidget);
+      expect(find.byIcon(RemixIcons.arrow_right_s_line), findsNothing);
+      final copy = find.byKey(const Key('copy_phone_ch_ov_1'));
+      final visit = find.byKey(const Key('record_visit_ch_ov_1'));
+      expect(copy, findsNothing);
+      expect(visit, findsNothing);
+      expect(find.text('Ayu'), findsOneWidget);
+      await tester.tap(find.text('Budi Santoso'));
+      await tester.pumpAndSettle();
+      expect(copy, findsOneWidget);
+      expect(find.text('Posyandu Mawar'), findsOneWidget);
+      await tester.tap(visit);
+      await tester.pumpAndSettle();
+      expect(visited, 'ch_ov_1');
+      expect(visit, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
-        visited = null;
-        await tester.tap(find.byKey(const Key('record_visit_ch_ov_1')));
-        expect(visited, 'ch_ov_1');
-        await tester.tap(find.textContaining(label));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+  testWidgets('Only a matching recent child supplies a missing visit date', (
+    tester,
+  ) async {
+    final matched = OverdueChild.fromJson({
+      ...sampleOverdueChild1.toJson(),
+      'id': sampleChild1.id,
+    });
+    await tester.pumpWidget(
+      ForuiTestWrapper(
+        locale: const Locale('en'),
+        child: SingleChildScrollView(
+          child: TopOverduePreviewCard(
+            overdueChildren: [sampleOverdueChild1, matched],
+            recentChildren: [sampleChild1],
+            totalOverdueCount: 2,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Feb 4, 2025'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    await tester.tap(find.text('Budi Santoso').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(RemixIcons.close_line));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('record_visit_ch_ov_1')), findsNothing);
+  });
+
+  for (final count in [1, 2, 3, 4, 7]) {
+    testWidgets('Preview and full timeline for $count doses', (tester) async {
+      final doses = [
+        for (var i = 1; i <= count; i++)
+          OverdueChildDose(
+            vaccineName: 'Test $i',
+            doseNumber: i,
+            dueDate: DateTime(2025, 1, i),
+          ),
+      ];
+      final child = OverdueChild(
+        id: 'c',
+        name: 'Budi',
+        medicalRecordId: 'MR',
+        dateOfBirth: DateTime(2024),
+        sex: ChildSex.male,
+        daysOverdue: 30,
+        overdueDoses: doses,
+      );
+      var opened = false;
+      await tester.pumpWidget(
+        ForuiTestWrapper(
+          locale: const Locale('en'),
+          child: SingleChildScrollView(
+            child: HomeOverdueCard(
+              child: child,
+              lastVisit: DateTime(2025, 2, 4),
+              onDetail: () => opened = true,
+              onRecordVisit: () {},
+            ),
+          ),
+        ),
+      );
+      Finder dose(int i) => find.textContaining('Test $i ');
+      expect(find.text('Feb 4, 2025'), findsOneWidget);
+      expect(dose(count), findsOneWidget);
+      expect(dose(1), findsOneWidget);
+      if (count > 1) {
+        expect(
+          tester.getTopLeft(dose(count)).dy,
+          lessThan(tester.getTopLeft(dose(1)).dy),
+        );
       }
-      expect(find.text('$label 1/4'), findsOneWidget);
+      if (count == 3) expect(dose(2), findsOneWidget);
+      if (count > 3) {
+        expect(dose(2), findsNothing);
+        expect(find.text('+${count - 2} more doses'), findsOneWidget);
+      }
+      await tester.tap(dose(count));
+      await tester.pumpAndSettle();
+      final timeline = find.descendant(
+        of: find.byType(Scrollable).last,
+        matching: find.textContaining('Test '),
+      );
+      expect(tester.widgetList<Text>(timeline).map((t) => t.data), [
+        for (var i = count; i >= 1; i--) 'Test $i · Dose $i',
+      ]);
+      expect(doses.first.doseNumber, 1);
+      await tester.tap(find.byKey(const Key('child_detail_c')));
+      await tester.pumpAndSettle();
+      expect(opened, isTrue);
     });
   }
 }

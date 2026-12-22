@@ -225,6 +225,7 @@ class _DashboardContent extends StatelessWidget {
       children: [
         TopOverduePreviewCard(
           overdueChildren: summary.topOverdueChildren,
+          recentChildren: summary.recentChildren,
           totalOverdueCount: summary.overdueCount,
           onRecordVisit: (childId) => _onRecordVisit(context, childId),
         ),
@@ -241,6 +242,7 @@ class _DashboardContent extends StatelessWidget {
         Expanded(
           child: TopOverduePreviewCard(
             overdueChildren: summary.topOverdueChildren,
+            recentChildren: summary.recentChildren,
             totalOverdueCount: summary.overdueCount,
             onRecordVisit: (childId) => _onRecordVisit(context, childId),
           ),

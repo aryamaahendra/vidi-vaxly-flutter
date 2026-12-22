@@ -295,6 +295,9 @@ class StatusBadge extends StatelessWidget {
       ],
     );
 
+    final padding = context.theme.badgeStyles.primary.padding.resolve(
+      Directionality.of(context),
+    );
     return Semantics(
       label: l10n.statusBadgeSemantics(resolvedLabel),
       child: FBadge(
@@ -309,11 +312,9 @@ class StatusBadge extends StatelessWidget {
               ),
             ),
           ),
+          // Keep Forui's vertical padding even for compact labels.
           padding: .value(
-            EdgeInsets.symmetric(
-              horizontal: compact ? 6 : 10,
-              vertical: compact ? 2 : 4,
-            ),
+            padding.copyWith(left: compact ? 6 : 10, right: compact ? 6 : 10),
           ),
         ),
         child: content,

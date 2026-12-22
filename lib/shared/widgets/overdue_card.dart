@@ -1,18 +1,15 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../app/theme.dart';
 import '../../core/l10n/l10n_extensions.dart';
-import '../../core/l10n/localized_text.dart';
 import '../utils/clinical_formatters.dart';
 import '../l10n/enum_localizer.dart';
 import '../models/overdue.dart';
 import 'app_surface_card.dart';
 import 'child_card_header.dart';
-import 'child_preview_facts.dart';
-import 'child_card_facts.dart';
+import 'overdue_guardian_row.dart';
 import 'status_badge.dart';
 
 /// Outreach card for an overdue child, matching `OverduePage.tsx`.
@@ -22,27 +19,11 @@ class OverdueCard extends StatelessWidget {
     required this.child,
     required this.onTap,
     required this.onRecordVisit,
-    this.layout,
-    this.recordVisitLabel,
-    this.recordVisitIcon,
   });
 
   final OverdueChild child;
-  final ChildCardLayout? layout;
   final VoidCallback onTap;
   final VoidCallback onRecordVisit;
-  final String? recordVisitLabel;
-  final IconData? recordVisitIcon;
-
-  void _copyPhoneNumber(BuildContext context, String phone) {
-    Clipboard.setData(ClipboardData(text: phone));
-    showFToast(
-      context: context,
-      title: LocalizedText((l10n) => l10n.overdueCardCopiedPhone(phone)),
-      icon: const Icon(RemixIcons.check_line),
-      duration: const Duration(seconds: 2),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,22 +37,16 @@ class OverdueCard extends StatelessWidget {
         ? '${child.facilityName} · ${child.wilayahName}'
         : child.wilayahName;
 
-    final dosesText = layout != null
-        ? null
-        : child.overdueDoses
-              .map((d) {
-                final daysSuffix = d.daysOverdue != null
-                    ? ' (${formatOverdueDaysShort(d.daysOverdue!, l10n: l10n)})'
-                    : '';
-                return '${d.vaccineName} ${d.doseNumber}$daysSuffix';
-              })
-              .join(', ');
+    final dosesText = child.overdueDoses
+        .map((d) {
+          final daysSuffix = d.daysOverdue != null
+              ? ' (${formatOverdueDaysShort(d.daysOverdue!, l10n: l10n)})'
+              : '';
+          return '${d.vaccineName} ${d.doseNumber}$daysSuffix';
+        })
+        .join(', ');
 
     final header = ChildCardHeader(
-      layout: layout,
-      demographics: layout == null
-          ? null
-          : '${formatChildAge(child.dateOfBirth, l10n: l10n)} · ${child.sex.localizedLabel(l10n)}',
       id: child.id,
       name: child.name,
       recordLabel: child.medicalRecordId,
@@ -97,54 +72,45 @@ class OverdueCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   header,
-                  if (layout != null) ...[
-                    const SizedBox(height: 12),
-                    ChildCardFacts(
-                      layout: layout!,
-                      location: locationLine,
-                      facts: overduePreviewFacts(child, layout!, l10n),
+                  const SizedBox(height: 12),
+                  FDivider(
+                    style: .delta(
+                      color: tokens.divider,
+                      width: 1,
+                      padding: .value(EdgeInsets.zero),
                     ),
-                  ] else ...[
-                    const SizedBox(height: 12),
-                    FDivider(
-                      style: .delta(
-                        color: tokens.divider,
-                        width: 1,
-                        padding: .value(EdgeInsets.zero),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        formatChildAge(child.dateOfBirth, l10n: l10n),
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          formatChildAge(child.dateOfBirth, l10n: l10n),
-                          style: theme.typography.body.xs.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      Text(
+                        child.sex.localizedLabel(l10n),
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
-                        Text(
-                          child.sex.localizedLabel(l10n),
-                          style: theme.typography.body.xs.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      ),
+                      Text(
+                        locationLine,
+                        style: theme.typography.body.xs.copyWith(
+                          color: tokens.inkMuted,
                         ),
-                        Text(
-                          locationLine,
-                          style: theme.typography.body.xs.copyWith(
-                            color: tokens.inkMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
 
             // Overdue doses highlight box
-            if (dosesText != null && child.overdueDoses.isNotEmpty) ...[
+            if (child.overdueDoses.isNotEmpty) ...[
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(10),
@@ -187,14 +153,13 @@ class OverdueCard extends StatelessWidget {
                 children: [
                   for (var i = 0; i < child.guardians.length; i++) ...[
                     if (i > 0) const SizedBox(height: 4),
-                    _GuardianRow(
+                    OverdueGuardianRow(
                       guardian: child.guardians[i],
                       copyButtonKey: i == 0
                           ? Key('copy_phone_${child.id}')
                           : Key(
                               'copy_phone_${child.id}_${child.guardians[i].id}',
                             ),
-                      onCopyPhone: (phone) => _copyPhoneNumber(context, phone),
                     ),
                   ],
                 ],
@@ -208,8 +173,8 @@ class OverdueCard extends StatelessWidget {
                 final textScale = MediaQuery.textScalerOf(context).scale(1.0);
                 final primaryButton = _CardActionButton(
                   key: Key('record_visit_${child.id}'),
-                  label: recordVisitLabel ?? l10n.overdueCardRecordVisit,
-                  leadingIcon: recordVisitIcon ?? RemixIcons.stethoscope_line,
+                  label: l10n.overdueCardRecordVisit,
+                  leadingIcon: RemixIcons.stethoscope_line,
                   isPrimary: true,
                   onTap: onRecordVisit,
                 );
@@ -244,86 +209,6 @@ class OverdueCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _GuardianRow extends StatelessWidget {
-  const _GuardianRow({
-    required this.guardian,
-    required this.copyButtonKey,
-    required this.onCopyPhone,
-  });
-
-  final OverdueGuardian guardian;
-  final Key copyButtonKey;
-  final ValueChanged<String> onCopyPhone;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = context.theme;
-    final tokens = context.visualTokens;
-    final hasRelationship =
-        guardian.relationship != null &&
-        guardian.relationship!.trim().isNotEmpty;
-    final label = hasRelationship
-        ? '${guardian.name} (${localizeGuardianRelationship(guardian.relationship!, l10n)})'
-        : guardian.name;
-    final phone = guardian.phone?.trim();
-    final hasPhone = phone != null && phone.isNotEmpty;
-
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
-      children: [
-        Text(
-          label,
-          style: theme.typography.body.xs.copyWith(color: tokens.inkMuted),
-        ),
-        if (hasPhone)
-          Semantics(
-            button: true,
-            label: l10n.overdueCardCopyPhoneSemantics(phone),
-            child: FTappable(
-              key: copyButtonKey,
-              onPress: () => onCopyPhone(phone),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          phone,
-                          style: AppTheme.monoTextStyle(
-                            context,
-                            fontSize: theme.typography.body.xs.fontSize,
-                            color: tokens.ink,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      ExcludeSemantics(
-                        child: Icon(
-                          RemixIcons.file_copy_line,
-                          size: 16,
-                          color: tokens.ink,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

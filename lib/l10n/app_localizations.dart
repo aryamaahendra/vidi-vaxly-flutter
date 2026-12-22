@@ -1238,11 +1238,41 @@ abstract class AppLocalizations {
   /// **'Last visit'**
   String get homeChildLastVisit;
 
-  /// No description provided for @homeSwitchLayout.
+  /// No description provided for @homeOverdueDetails.
   ///
   /// In en, this message translates to:
-  /// **'Switch layout'**
-  String get homeSwitchLayout;
+  /// **'Overdue details'**
+  String get homeOverdueDetails;
+
+  /// No description provided for @homeGuardianParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian/Parent'**
+  String get homeGuardianParent;
+
+  /// No description provided for @homeMissedDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed doses'**
+  String get homeMissedDoses;
+
+  /// No description provided for @homeMoreDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more doses'**
+  String homeMoreDoses(int count);
+
+  /// No description provided for @homeChildInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Child information'**
+  String get homeChildInfo;
+
+  /// No description provided for @homeClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get homeClose;
 
   /// No description provided for @homeTopOverdueTitle.
   ///

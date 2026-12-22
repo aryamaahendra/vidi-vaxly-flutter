@@ -699,7 +699,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeChildLastVisit => 'Last visit';
 
   @override
-  String get homeSwitchLayout => 'Switch layout';
+  String get homeOverdueDetails => 'Overdue details';
+
+  @override
+  String get homeGuardianParent => 'Guardian/Parent';
+
+  @override
+  String get homeMissedDoses => 'Missed doses';
+
+  @override
+  String homeMoreDoses(int count) {
+    return '+$count more doses';
+  }
+
+  @override
+  String get homeChildInfo => 'Child information';
+
+  @override
+  String get homeClose => 'Close';
 
   @override
   String get homeTopOverdueTitle => 'Top Overdue Children';

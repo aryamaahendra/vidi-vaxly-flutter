@@ -158,6 +158,7 @@ class OverdueChild {
     this.facilityName,
     this.wilayahId = '',
     this.wilayahName = '',
+    this.lastVisitDate,
     required this.dateOfBirth,
     required this.sex,
     required this.daysOverdue,
@@ -180,6 +181,9 @@ class OverdueChild {
           facilityName: json['facilityName'] as String?,
           wilayahId: json['wilayahId'] as String? ?? '',
           wilayahName: json['wilayahName'] as String? ?? '',
+          lastVisitDate: DateTime.tryParse(
+            json['lastVisitDate'] as String? ?? '',
+          ),
           dateOfBirth: json['dateOfBirth'] != null
               ? DateTime.parse(json['dateOfBirth'] as String)
               : DateTime.now(),
@@ -213,6 +217,7 @@ class OverdueChild {
   final String? facilityName;
   final String wilayahId;
   final String wilayahName;
+  final DateTime? lastVisitDate;
   final DateTime dateOfBirth;
   final ChildSex sex;
   final int daysOverdue;
@@ -227,6 +232,8 @@ class OverdueChild {
     'facilityName': facilityName,
     'wilayahId': wilayahId,
     'wilayahName': wilayahName,
+    if (lastVisitDate != null)
+      'lastVisitDate': lastVisitDate!.toIso8601String(),
     'dateOfBirth': dateOfBirth.toIso8601String(),
     'sex': sex.toWire(),
     'daysOverdue': daysOverdue,
@@ -246,6 +253,7 @@ class OverdueChild {
           facilityName == other.facilityName &&
           wilayahId == other.wilayahId &&
           wilayahName == other.wilayahName &&
+          lastVisitDate == other.lastVisitDate &&
           dateOfBirth == other.dateOfBirth &&
           sex == other.sex &&
           daysOverdue == other.daysOverdue &&
@@ -261,6 +269,7 @@ class OverdueChild {
     facilityName,
     wilayahId,
     wilayahName,
+    lastVisitDate,
     dateOfBirth,
     sex,
     daysOverdue,

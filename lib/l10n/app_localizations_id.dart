@@ -657,7 +657,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeChildLastVisit => 'Kunjungan terakhir';
 
   @override
-  String get homeSwitchLayout => 'Ubah tata letak';
+  String get homeOverdueDetails => 'Detail Keterlambatan';
+
+  @override
+  String get homeGuardianParent => 'Wali/Ortu';
+
+  @override
+  String get homeMissedDoses => 'Dosis Terlewat';
+
+  @override
+  String homeMoreDoses(int count) {
+    return '+$count dosis lainnya';
+  }
+
+  @override
+  String get homeChildInfo => 'Informasi Anak';
+
+  @override
+  String get homeClose => 'Tutup';
 
   @override
   String get homeTopOverdueTitle => 'Anak Terlambat Teratas';

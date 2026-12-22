@@ -31,7 +31,6 @@ import 'package:aldol/shared/widgets/child_card.dart';
 import 'package:aldol/shared/widgets/child_card_header.dart';
 import 'package:aldol/shared/widgets/initials_avatar.dart';
 import 'package:aldol/shared/widgets/status_badge.dart';
-import 'package:aldol/shared/widgets/overdue_card.dart';
 import 'package:aldol/shared/repositories/auth_repository.dart';
 import 'package:aldol/shared/repositories/children_repository.dart';
 import 'package:aldol/shared/repositories/overdue_repository.dart';
@@ -327,9 +326,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Top Overdue preview card reuses OverdueCard
         expect(find.byType(TopOverduePreviewCard), findsOneWidget);
-        expect(find.byType(OverdueCard), findsOneWidget);
+        expect(find.byKey(const Key("overdue_card_ch_ov_1")), findsOneWidget);
         expect(find.text('Budi Santoso'), findsOneWidget);
         expect(find.text('IMN-2024-00042'), findsOneWidget);
         expect(find.text('25d overdue'), findsOneWidget);
@@ -343,7 +341,7 @@ void main() {
         expect(find.byType(RecentChildrenPreviewCard), findsOneWidget);
         expect(find.byType(ChildCard), findsOneWidget);
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
-        expect(find.text('Desa Kabobona'), findsOneWidget);
+        expect(find.text('Desa Kabobona'), findsNWidgets(2));
         expect(find.text('No guardian'), findsOneWidget);
         expect(find.text('Up to Date'), findsOneWidget);
         expect(

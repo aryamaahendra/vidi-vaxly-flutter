@@ -6,27 +6,25 @@ import 'package:remixicon/remixicon.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/overdue.dart';
-import '../../../../shared/widgets/overdue_card.dart';
+import '../../../../shared/models/child_list_item.dart';
 import '../../../../shared/widgets/status_badge.dart';
-import 'dashboard_card_list.dart';
+import 'home_overdue_card.dart';
 import 'dashboard_section_header.dart';
 
 /// Top-5 Overdue Children preview panel on the field dashboard.
 ///
-/// Lists overdue children reusing [OverdueCard]:
-/// - Taps through to `/children/:id` via `context.push('/children/$id')`
-/// - "Record Visit" action via [onRecordVisit] (or `/children/:id/visits/new`)
-/// - "View All Overdue" link navigating to `/overdue` via `context.go('/overdue')`
-/// - Celebratory zero-overdue state when list is empty.
+/// Tap a card for the full dose history and visit actions.
 class TopOverduePreviewCard extends StatelessWidget {
   const TopOverduePreviewCard({
     super.key,
     required this.overdueChildren,
     required this.totalOverdueCount,
     this.onRecordVisit,
+    this.recentChildren = const [],
   });
 
   final List<OverdueChild> overdueChildren;
+  final List<ChildListItem> recentChildren;
   final int totalOverdueCount;
   final ValueChanged<String>? onRecordVisit;
 
@@ -36,33 +34,37 @@ class TopOverduePreviewCard extends StatelessWidget {
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
 
-    return DashboardCardList(
-      header: DashboardSectionHeader(
-        title: l10n.homeTopOverdueTitle,
-        buttonKey: const Key('view_all_overdue_button'),
-        onViewAll: () => context.go('/overdue'),
-        actionColor: totalOverdueCount > 0 ? tokens.crimson : null,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DashboardSectionHeader(
+          title: l10n.homeTopOverdueTitle,
+          buttonKey: const Key('view_all_overdue_button'),
+          onViewAll: () => context.go('/overdue'),
+          actionColor: totalOverdueCount > 0 ? tokens.crimson : null,
+        ),
 
-      itemCount: overdueChildren.length,
-      empty: _buildEmptyState(context, typography),
-      itemBuilder: (index, layout) {
-        final child = overdueChildren[index];
-        return OverdueCard(
-          child: child,
-          layout: layout,
-          recordVisitLabel: l10n.childDetailVisit,
-          recordVisitIcon: RemixIcons.add_line,
-          onTap: () => context.push('/children/${child.id}'),
-          onRecordVisit: () {
-            if (onRecordVisit != null) {
-              onRecordVisit!(child.id);
-            } else {
-              context.push('/children/${child.id}/visits/new');
-            }
-          },
-        );
-      },
+        const SizedBox(height: 12),
+        if (overdueChildren.isEmpty) _buildEmptyState(context, typography),
+        for (final child in overdueChildren)
+          HomeOverdueCard(
+            child: child,
+            lastVisit:
+                child.lastVisitDate ??
+                recentChildren
+                    .where((item) => item.id == child.id)
+                    .firstOrNull
+                    ?.lastVisitDate,
+            onDetail: () => context.push('/children/${child.id}'),
+            onRecordVisit: () {
+              if (onRecordVisit != null) {
+                onRecordVisit!(child.id);
+              } else {
+                context.push('/children/${child.id}/visits/new');
+              }
+            },
+          ),
+      ],
     );
   }
 

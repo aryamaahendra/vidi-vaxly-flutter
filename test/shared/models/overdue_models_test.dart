@@ -111,6 +111,7 @@ void main() {
         'facilityName': 'Posyandu Mawar',
         'wilayahId': 'wil_1',
         'wilayahName': 'Desa Kabobona',
+        'lastVisitDate': '2023-07-01T00:00:00.000Z',
         'dateOfBirth': '2023-06-15T00:00:00.000Z',
         'sex': 'MALE',
         'daysOverdue': 25,
@@ -134,6 +135,8 @@ void main() {
       };
 
       final child = OverdueChild.fromJson(json);
+      expect(child.lastVisitDate, DateTime.utc(2023, 7, 1));
+      expect(child.toJson()['lastVisitDate'], json['lastVisitDate']);
       expect(child.id, 'child_1');
       expect(child.name, 'Muhammad Rizky');
       expect(child.medicalRecordId, 'IMN-2024-00042');
