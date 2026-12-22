@@ -812,9 +812,27 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final cameraBtnSize = tester.getSize(
-        find.byKey(const Key('scanner_camera_toggle_button')),
+      final inputFinder = find.byKey(const Key('scanner_manual_input_field'));
+      final submitFinder = find.byKey(
+        const Key('scanner_manual_submit_button'),
       );
+      final cameraBtnFinder = find.byKey(
+        const Key('scanner_camera_toggle_button'),
+      );
+
+      final inputRect = tester.getRect(inputFinder);
+      final submitRect = tester.getRect(submitFinder);
+      final cameraBtnRect = tester.getRect(cameraBtnFinder);
+
+      // Input and search button share equal height.
+      expect(submitRect.height, closeTo(inputRect.height, 0.5));
+
+      // Camera button sits below the input/search row and spans its full width.
+      expect(cameraBtnRect.top, greaterThanOrEqualTo(inputRect.bottom));
+      expect(cameraBtnRect.left, closeTo(inputRect.left, 0.5));
+      expect(cameraBtnRect.right, closeTo(submitRect.right, 0.5));
+
+      final cameraBtnSize = cameraBtnRect.size;
       expect(cameraBtnSize.width, greaterThanOrEqualTo(48));
       expect(cameraBtnSize.height, greaterThanOrEqualTo(48));
 

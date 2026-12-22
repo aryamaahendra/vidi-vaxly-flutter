@@ -39,10 +39,11 @@ abstract class ScannerInputBoundary {
 /// Injectable barcode scanner view with manual Medical Record ID fallback.
 ///
 /// Matches the `Barcode / QR Lookup` card in `ScannerPage.tsx`:
-/// - Header row with `Barcode / QR Lookup` and `Use Camera` / `Stop Camera` button.
+/// - Header row with `Barcode / QR Lookup`.
 /// - Collapsible camera viewfinder with dashed accent frame.
 /// - Graceful camera-unavailable / permission-denied inline message.
 /// - Manual `Medical Record ID or KMS URL` input (`IMN-2026-0401`) and search button.
+/// - Full-width primary `Use Camera` / `Stop Camera` button below the input row.
 class BarcodeScannerView extends StatefulWidget {
   const BarcodeScannerView({
     super.key,
@@ -229,26 +230,13 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header: Title & Use Camera / Stop Camera toggle
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Text(
-                context.l10n.scanBarcodeLookupTitle,
-                style: AppTheme.displayTextStyle(
-                  context,
-                  fontSize: theme.typography.body.md.fontSize,
-                ),
-              ),
-              _ScannerCameraButton(
-                key: const Key('scanner_camera_toggle_button'),
-                cameraActive: _cameraActive,
-                onPress: _toggleCamera,
-              ),
-            ],
+          // Header: Title
+          Text(
+            context.l10n.scanBarcodeLookupTitle,
+            style: AppTheme.displayTextStyle(
+              context,
+              fontSize: theme.typography.body.md.fontSize,
+            ),
           ),
           const SizedBox(height: 12),
 
@@ -384,49 +372,63 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: FTextField(
-                  key: const Key('scanner_manual_input_field'),
-                  control: FTextFieldControl.managed(
-                    controller: _textController,
-                    onChange: (_) => setState(() {}),
-                  ),
-                  focusNode: _focusNode,
-                  autofocus: widget.autofocusInput,
-                  textInputAction: TextInputAction.search,
-                  textCapitalization: TextCapitalization.characters,
-                  hint: 'IMN-2026-0401',
-                  onSubmit: (_) => _submitManual(),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 48,
-                height: 48,
-                child: FButton.icon(
-                  key: const Key('scanner_manual_submit_button'),
-                  onPress: _isLoading ? null : _submitManual,
-                  child: Semantics(
-                    label: _isLoading
-                        ? context.l10n.scanSearchingMridSemantics
-                        : context.l10n.scanLookupMridSemantics,
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: FCircularProgress(size: .sm),
-                          )
-                        : Icon(
-                            FLucideIcons.search,
-                            size: 16,
-                            color: tokens.onPrimary,
-                          ),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: FTextField(
+                    key: const Key('scanner_manual_input_field'),
+                    control: FTextFieldControl.managed(
+                      controller: _textController,
+                      onChange: (_) => setState(() {}),
+                    ),
+                    focusNode: _focusNode,
+                    autofocus: widget.autofocusInput,
+                    textInputAction: TextInputAction.search,
+                    textCapitalization: TextCapitalization.characters,
+                    hint: 'IMN-2026-0401',
+                    onSubmit: (_) => _submitManual(),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: FButton.icon(
+                      key: const Key('scanner_manual_submit_button'),
+                      onPress: _isLoading ? null : _submitManual,
+                      child: Semantics(
+                        label: _isLoading
+                            ? context.l10n.scanSearchingMridSemantics
+                            : context.l10n.scanLookupMridSemantics,
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: FCircularProgress(size: .sm),
+                              )
+                            : Icon(
+                                FLucideIcons.search,
+                                size: 16,
+                                color: tokens.onPrimary,
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _ScannerCameraButton(
+            key: const Key('scanner_camera_toggle_button'),
+            cameraActive: _cameraActive,
+            onPress: _toggleCamera,
           ),
           if (widget.lookupState is! TriageLookupIdle) ...[
             const SizedBox(height: 12),
@@ -557,10 +559,11 @@ class _ScannerCameraButton extends StatelessWidget {
       onPress: onPress,
       builder: (_, _, child) => child!,
       child: Container(
+        width: double.infinity,
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: tokens.paper,
+          color: tokens.primary,
           borderRadius: BorderRadius.circular(tokens.buttonRadius),
           border: Border.all(
             color: tokens.borderColor,
@@ -568,12 +571,13 @@ class _ScannerCameraButton extends StatelessWidget {
           ),
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               cameraActive ? FLucideIcons.cameraOff : FLucideIcons.camera,
               size: 16,
-              color: tokens.ink,
+              color: tokens.onPrimary,
             ),
             const SizedBox(width: 6),
             Text(
@@ -582,7 +586,7 @@ class _ScannerCameraButton extends StatelessWidget {
                   : context.l10n.scanUseCamera,
               style: typography.body.xs.copyWith(
                 fontWeight: FontWeight.w600,
-                color: tokens.ink,
+                color: tokens.onPrimary,
               ),
             ),
           ],
