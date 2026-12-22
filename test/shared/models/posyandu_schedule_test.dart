@@ -158,6 +158,26 @@ void main() {
         expect(item.notes, isNull);
         expect(item.active, true);
         expect(item.staff, isEmpty);
+      },
+    );
+
+    test(
+      'PosyanduScheduleListItem parses nested facility and wilayah fallbacks',
+      () {
+        final json = {
+          'id': 'sch_nested',
+          'facilityId': 'fac_nested',
+          'facility': {'id': 'fac_nested', 'name': 'Posyandu Dahlia'},
+          'wilayah': {'id': 'wil_nested', 'name': 'Desa Harapan'},
+          'scheduledDate': '2026-11-10T00:00:00.000Z',
+          'startTime': '09:00',
+          'status': 'UPCOMING',
+        };
+
+        final item = PosyanduScheduleListItem.fromJson(json);
+        expect(item.facilityName, 'Posyandu Dahlia');
+        expect(item.wilayahId, 'wil_nested');
+        expect(item.wilayahName, 'Desa Harapan');
         expect(item.eligibleChildrenCount, 0);
         expect(item.servedChildrenCount, 0);
         expect(item.totalSuggestedDoses, 0);

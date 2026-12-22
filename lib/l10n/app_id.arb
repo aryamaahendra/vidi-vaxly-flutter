@@ -233,6 +233,8 @@
   "homeUpcomingSchedulesEmptyTitle": "Tidak Ada Jadwal Akan Datang",
   "homeUpcomingSchedulesEmptyMessage": "Tidak ada sesi Posyandu aktif atau terencana yang dijadwalkan.",
   "homeUpcomingSchedulesErrorTitle": "Gagal memuat jadwal",
+  "homeSchedulesEmptyDayMessage": "Tidak ada jadwal Posyandu pada {date}",
+  "homeSchedulesJumpToNext": "Jadwal berikutnya ({date})",
   "homeScheduleEligibleAndDoses": "{eligibleCount} anak sasaran • {dosesCount} dosis",
 
   "connectivitySwitchOfflineTitle": "Beralih ke Mode Luring?",

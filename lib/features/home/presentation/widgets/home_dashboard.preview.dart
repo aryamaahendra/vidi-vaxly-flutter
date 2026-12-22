@@ -190,22 +190,43 @@ Widget recentChildrenLoadedPreview() => _dashboardPreviewWrapper(
 Widget recentChildrenEmptyPreview() =>
     _dashboardPreviewWrapper(const RecentChildrenPreviewCard(children: []));
 
+final _previewToday = DateTime.utc(2026, 11, 6);
+
 final _sampleUpcomingSchedules = [
   PosyanduScheduleListItem(
     id: 'sch_prev_1',
     facilityId: 'fac_1',
     facilityName: 'Posyandu Melati',
-    scheduledDate: DateTime.utc(2026, 11, 6),
+    wilayahName: 'Desa Sukamaju',
+    scheduledDate: _previewToday,
     startTime: '08:00',
     endTime: '11:00',
     status: PosyanduScheduleStatus.today,
     eligibleChildrenCount: 12,
+    servedChildrenCount: 8,
     totalSuggestedDoses: 18,
+    vaccineSummary: const [
+      ScheduleVaccineSummary(
+        vaccineId: 'vac_bcg',
+        vaccineName: 'BCG',
+        totalSuggestedDoses: 4,
+        pendingDoses: 1,
+        administeredDoses: 3,
+      ),
+      ScheduleVaccineSummary(
+        vaccineId: 'vac_polio1',
+        vaccineName: 'Polio 1',
+        totalSuggestedDoses: 6,
+        pendingDoses: 2,
+        administeredDoses: 4,
+      ),
+    ],
   ),
   PosyanduScheduleListItem(
     id: 'sch_prev_2',
     facilityId: 'fac_2',
     facilityName: 'Posyandu Mawar',
+    wilayahName: 'Desa Mekarjaya',
     scheduledDate: DateTime.utc(2026, 11, 10),
     startTime: '09:00',
     status: PosyanduScheduleStatus.upcoming,
@@ -218,20 +239,25 @@ final _sampleUpcomingSchedules = [
 Widget upcomingSchedulesLoadedPreview() => _dashboardPreviewWrapper(
   UpcomingSchedulesPreviewCard(
     schedulesAsync: AsyncValue.data(_sampleUpcomingSchedules),
+    today: _previewToday,
   ),
 );
 
 @Preview(name: 'Upcoming Schedules Empty', group: 'Dashboard Previews')
 Widget upcomingSchedulesEmptyPreview() => _dashboardPreviewWrapper(
-  const UpcomingSchedulesPreviewCard(schedulesAsync: AsyncValue.data([])),
+  UpcomingSchedulesPreviewCard(
+    schedulesAsync: const AsyncValue.data([]),
+    today: _previewToday,
+  ),
 );
 
 @Preview(name: 'Upcoming Schedules Error', group: 'Dashboard Previews')
 Widget upcomingSchedulesErrorPreview() => _dashboardPreviewWrapper(
-  const UpcomingSchedulesPreviewCard(
-    schedulesAsync: AsyncValue.error(
+  UpcomingSchedulesPreviewCard(
+    schedulesAsync: const AsyncValue.error(
       'Network connection failed',
       StackTrace.empty,
     ),
+    today: _previewToday,
   ),
 );

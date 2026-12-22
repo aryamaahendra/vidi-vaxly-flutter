@@ -163,19 +163,19 @@ class StatusBadge extends StatelessWidget {
       'today' => StatusBadge._localized(
         labelBuilder: (l10n) => l10n.scheduleStatusToday,
         type: StatusBadgeType.scheduleToday,
-        icon: RemixIcons.calendar_check_line,
+        icon: RemixIcons.calendar_check_fill,
         compact: compact,
       ),
       'upcoming' => StatusBadge._localized(
         labelBuilder: (l10n) => l10n.scheduleStatusUpcoming,
         type: StatusBadgeType.scheduleUpcoming,
-        icon: RemixIcons.calendar_line,
+        icon: RemixIcons.calendar_fill,
         compact: compact,
       ),
       'completed' => StatusBadge._localized(
         labelBuilder: (l10n) => l10n.scheduleStatusCompleted,
         type: StatusBadgeType.scheduleCompleted,
-        icon: RemixIcons.checkbox_circle_line,
+        icon: RemixIcons.checkbox_circle_fill,
         compact: compact,
       ),
       'unknown' => StatusBadge._localized(

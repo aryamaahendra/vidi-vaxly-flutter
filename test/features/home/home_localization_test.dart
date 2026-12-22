@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:aldol/core/auth/session_provider.dart';
 import 'package:aldol/core/errors/app_exception.dart';
+import 'package:aldol/core/utils/date_utils.dart';
 import 'package:aldol/features/home/data/models/dashboard_summary.dart';
 import 'package:aldol/features/home/presentation/home_page.dart';
 import 'package:aldol/features/home/presentation/providers/dashboard_providers.dart';
@@ -119,7 +120,7 @@ void main() {
           facilityId: 'fac-1',
           facilityName: 'Posyandu Melati',
           wilayahName: 'Desa Sukamaju',
-          scheduledDate: DateTime.utc(2026, 5, 15),
+          scheduledDate: toUtcMidnight(DateTime.now()),
           startTime: '08:00',
           endTime: '11:00',
           status: PosyanduScheduleStatus.upcoming,
@@ -176,7 +177,7 @@ void main() {
       expect(find.text('Posyandu Schedules'), findsNWidgets(2));
       expect(find.text('Overdue Vaccines'), findsOneWidget);
       expect(find.text('Recent Children'), findsOneWidget);
-      expect(find.text('15 May 2026'), findsOneWidget);
+      expect(find.text('08:00 – 11:00'), findsOneWidget);
       expect(find.text('10 eligible children • 8 doses'), findsOneWidget);
 
       // Clinical/admin data untouched
@@ -207,7 +208,7 @@ void main() {
         expect(find.text('Jadwal Posyandu'), findsNWidgets(2));
         expect(find.text('Imunisasi Tertunda'), findsOneWidget);
         expect(find.text('Anak Terbaru'), findsOneWidget);
-        expect(find.text('15 Mei 2026'), findsOneWidget);
+        expect(find.text('08:00 – 11:00'), findsOneWidget);
         expect(find.text('10 anak sasaran • 8 dosis'), findsOneWidget);
 
         // Clinical/admin data untouched

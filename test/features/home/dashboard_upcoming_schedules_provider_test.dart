@@ -96,7 +96,7 @@ void main() {
                 q['status'] == PosyanduScheduleQueryStatus.today &&
                 q['mySchedules'] == true &&
                 q['page'] == 1 &&
-                q['pageSize'] == 5,
+                q['pageSize'] == 50,
           ),
           isTrue,
         );
@@ -106,7 +106,7 @@ void main() {
                 q['status'] == PosyanduScheduleQueryStatus.upcoming &&
                 q['mySchedules'] == true &&
                 q['page'] == 1 &&
-                q['pageSize'] == 5,
+                q['pageSize'] == 50,
           ),
           isTrue,
         );
@@ -174,7 +174,7 @@ void main() {
       expect(schedules.last.id, 'sch_up_1');
     });
 
-    test('deduplicates sessions by id and caps result at 5 items', () async {
+    test('deduplicates sessions by id without capping at 5 items', () async {
       final sharedItem = PosyanduScheduleListItem(
         id: 'sch_shared_1',
         facilityId: 'fac_1',
@@ -248,14 +248,15 @@ void main() {
       final schedules = await container.read(
         dashboardUpcomingSchedulesProvider.future,
       );
-      // 3 today + 3 unique upcoming = 6 unique, capped at 5
-      expect(schedules.length, 5);
+      // 3 today + 3 unique upcoming = 6 unique items returned for calendar filtering
+      expect(schedules.length, 6);
       expect(schedules.map((s) => s.id).toList(), [
         'sch_shared_1',
         'sch_today_2',
         'sch_today_3',
         'sch_up_2',
         'sch_up_3',
+        'sch_up_4',
       ]);
     });
 

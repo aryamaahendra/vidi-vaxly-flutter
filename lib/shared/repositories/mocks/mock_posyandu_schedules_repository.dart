@@ -1,16 +1,19 @@
 import '../../../core/errors/app_exception.dart';
+import '../../../core/utils/date_utils.dart';
 import '../../models/posyandu_schedule.dart';
 import '../posyandu_schedules_repository.dart';
 
 class MockPosyanduSchedulesRepository extends PosyanduSchedulesRepository {
   MockPosyanduSchedulesRepository() : super();
 
-  final List<PosyanduScheduleListItem> _schedules = [
+  late final DateTime _today = toUtcMidnight(DateTime.now());
+
+  late final List<PosyanduScheduleListItem> _schedules = [
     PosyanduScheduleListItem(
       id: 'sch_mock_today_1',
       facilityId: 'fac_posyandu_melati',
       facilityName: 'Posyandu Melati',
-      scheduledDate: DateTime.utc(2026, 11, 6),
+      scheduledDate: _today,
       startTime: '08:30',
       endTime: '11:30',
       status: PosyanduScheduleStatus.today,
@@ -49,7 +52,7 @@ class MockPosyanduSchedulesRepository extends PosyanduSchedulesRepository {
       id: 'sch_mock_upcoming_1',
       facilityId: 'fac_posyandu_mawar',
       facilityName: 'Posyandu Mawar',
-      scheduledDate: DateTime.utc(2026, 11, 10),
+      scheduledDate: _today.add(const Duration(days: 2)),
       startTime: '09:00',
       endTime: '12:00',
       status: PosyanduScheduleStatus.upcoming,
@@ -82,7 +85,7 @@ class MockPosyanduSchedulesRepository extends PosyanduSchedulesRepository {
       id: 'sch_mock_completed_1',
       facilityId: 'fac_posyandu_melati',
       facilityName: 'Posyandu Melati',
-      scheduledDate: DateTime.utc(2026, 10, 24),
+      scheduledDate: _today.subtract(const Duration(days: 7)),
       startTime: '08:00',
       endTime: '11:00',
       status: PosyanduScheduleStatus.completed,

@@ -50,18 +50,40 @@ class PosyanduScheduleListItem {
         .map(ScheduleVaccineSummary.fromJson)
         .toList();
 
+    final rawFacility = json['facility'];
+    final rawWilayah = json['wilayah'];
+    final facilityName =
+        (json['facilityName'] as String?) ??
+        (rawFacility is Map<String, dynamic>
+            ? rawFacility['name'] as String?
+            : null) ??
+        (json['facility_name'] as String?) ??
+        '';
+    final wilayahId =
+        (json['wilayahId'] as String?) ??
+        (rawWilayah is Map<String, dynamic>
+            ? rawWilayah['id'] as String?
+            : null) ??
+        (json['wilayah_id'] as String?);
+    final wilayahName =
+        (json['wilayahName'] as String?) ??
+        (rawWilayah is Map<String, dynamic>
+            ? rawWilayah['name'] as String?
+            : null) ??
+        (json['wilayah_name'] as String?);
+
     return PosyanduScheduleListItem(
       id: json['id'] as String? ?? '',
       facilityId: json['facilityId'] as String? ?? '',
-      facilityName: json['facilityName'] as String? ?? '',
+      facilityName: facilityName,
       scheduledDate: scheduledDate,
       startTime: json['startTime'] as String? ?? '',
       endTime: json['endTime'] as String?,
       status: PosyanduScheduleStatus.fromString(rawStatus),
       notes: json['notes'] as String?,
       active: json['active'] as bool? ?? true,
-      wilayahId: json['wilayahId'] as String?,
-      wilayahName: json['wilayahName'] as String?,
+      wilayahId: wilayahId,
+      wilayahName: wilayahName,
       staff: staff,
       eligibleChildrenCount: json['eligibleChildrenCount'] as int? ?? 0,
       servedChildrenCount: json['servedChildrenCount'] as int? ?? 0,

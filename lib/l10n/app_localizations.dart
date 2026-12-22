@@ -1316,6 +1316,18 @@ abstract class AppLocalizations {
   /// **'Failed to load schedules'**
   String get homeUpcomingSchedulesErrorTitle;
 
+  /// No description provided for @homeSchedulesEmptyDayMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No Posyandu schedules on {date}'**
+  String homeSchedulesEmptyDayMessage(String date);
+
+  /// No description provided for @homeSchedulesJumpToNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next schedule ({date})'**
+  String homeSchedulesJumpToNext(String date);
+
   /// No description provided for @homeScheduleEligibleAndDoses.
   ///
   /// In en, this message translates to:

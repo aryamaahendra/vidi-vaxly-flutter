@@ -377,6 +377,18 @@
   "homeUpcomingSchedulesEmptyTitle": "No Upcoming Schedules",
   "homeUpcomingSchedulesEmptyMessage": "No active or planned Posyandu sessions scheduled.",
   "homeUpcomingSchedulesErrorTitle": "Failed to load schedules",
+  "homeSchedulesEmptyDayMessage": "No Posyandu schedules on {date}",
+  "@homeSchedulesEmptyDayMessage": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "homeSchedulesJumpToNext": "Next schedule ({date})",
+  "@homeSchedulesJumpToNext": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
   "homeScheduleEligibleAndDoses": "{eligibleCount} eligible children • {dosesCount} doses",
   "@homeScheduleEligibleAndDoses": {
     "placeholders": {

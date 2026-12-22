@@ -742,6 +742,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeUpcomingSchedulesErrorTitle => 'Failed to load schedules';
 
   @override
+  String homeSchedulesEmptyDayMessage(String date) {
+    return 'No Posyandu schedules on $date';
+  }
+
+  @override
+  String homeSchedulesJumpToNext(String date) {
+    return 'Next schedule ($date)';
+  }
+
+  @override
   String homeScheduleEligibleAndDoses(int eligibleCount, int dosesCount) {
     return '$eligibleCount eligible children • $dosesCount doses';
   }

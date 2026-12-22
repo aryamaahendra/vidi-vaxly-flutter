@@ -89,12 +89,13 @@ final dashboardProvider =
       retry: (retryCount, error) => null,
     );
 
-/// AsyncNotifier providing up to 5 active and upcoming Posyandu schedules for the dashboard preview.
+/// AsyncNotifier providing active and upcoming Posyandu schedules for the dashboard calendar.
 ///
-/// Concurrently fetches `status=TODAY` and `status=UPCOMING` (page=1, pageSize=5),
+/// Concurrently fetches `status=TODAY` and `status=UPCOMING` (page=1, pageSize=50),
 /// scopes `mySchedules=true` for STAFF and `mySchedules=false` for ADMIN,
 /// deduplicates by schedule ID, orders TODAY sessions ahead of UPCOMING sessions,
-/// caps output at 5 items, and invalidates on clinical mutations via [clinicalEpochProvider].
+/// and invalidates on clinical mutations via [clinicalEpochProvider].
+/// Per-day filtering happens client-side in the Home calendar preview widget.
 class DashboardUpcomingSchedulesNotifier
     extends AsyncNotifier<List<PosyanduScheduleListItem>> {
   @override
@@ -127,13 +128,13 @@ class DashboardUpcomingSchedulesNotifier
 
     final todayFuture = schedulesRepo.getSchedules(
       page: 1,
-      pageSize: 5,
+      pageSize: 50,
       status: PosyanduScheduleQueryStatus.today,
       mySchedules: mySchedules,
     );
     final upcomingFuture = schedulesRepo.getSchedules(
       page: 1,
-      pageSize: 5,
+      pageSize: 50,
       status: PosyanduScheduleQueryStatus.upcoming,
       mySchedules: mySchedules,
     );
@@ -150,7 +151,7 @@ class DashboardUpcomingSchedulesNotifier
         combined.add(item);
       }
     }
-    return combined.take(5).toList();
+    return combined;
   }
 
   /// Refreshes the upcoming schedules preview data.

@@ -224,15 +224,33 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Verify KPI counts
+        // Verify KPI counts (scoped to each KPI card to avoid calendar day numbers)
         expect(find.text('Total Children'), findsOneWidget);
-        expect(find.text('42'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('kpi_total_children')),
+            matching: find.text('42'),
+          ),
+          findsOneWidget,
+        );
 
         expect(find.text('Overdue Children'), findsOneWidget);
-        expect(find.text('7'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('kpi_overdue_children')),
+            matching: find.text('7'),
+          ),
+          findsOneWidget,
+        );
 
         expect(find.text('Assigned Facilities'), findsOneWidget);
-        expect(find.text('1'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('kpi_assigned_facilities')),
+            matching: find.text('1'),
+          ),
+          findsOneWidget,
+        );
 
         // Verify Overdue KPI Card uses ClinicalStatusColors.overdue
         final overdueKpiCard = tester.widget<DashboardKpiCard>(

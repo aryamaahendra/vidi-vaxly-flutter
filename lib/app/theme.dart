@@ -320,6 +320,13 @@ class AppTheme {
       tokens: tokens,
     );
 
+    final lineCalendarStyle = _buildLineCalendarStyle(
+      colors: colors,
+      typography: typography,
+      style: style,
+      tokens: tokens,
+    );
+
     return FThemeData(
       touch: true,
       debugLabel: 'AlDol ${colorTheme.name} Touch',
@@ -327,6 +334,7 @@ class AppTheme {
       typography: typography,
       style: style,
       buttonStyles: buttonStyles,
+      lineCalendarStyle: lineCalendarStyle,
       extensions: [tokens, statusColors],
     );
   }
@@ -405,6 +413,116 @@ class AppTheme {
           [.ghost]: base.ghost,
         },
       ),
+    );
+  }
+
+  /// Classic + Plush line calendar style: 1.5px borders, `inputRadius` tiles,
+  /// tabular mono day numbers, and high-contrast selected / today states.
+  static FLineCalendarStyle _buildLineCalendarStyle({
+    required FColors colors,
+    required FTypography typography,
+    required FStyle style,
+    required AppVisualTokens tokens,
+  }) {
+    final radius = BorderRadius.circular(tokens.inputRadius);
+    final baseBorder = RoundedSuperellipseBorder(
+      side: BorderSide(color: colors.border, width: style.borderWidth),
+      borderRadius: radius,
+    );
+    final focusedShape = RoundedSuperellipseBorder(
+      side: BorderSide(color: tokens.tealDeep, width: style.borderWidth),
+      borderRadius: radius,
+    );
+    final todayShape = RoundedSuperellipseBorder(
+      side: BorderSide(color: tokens.tealDeep, width: style.borderWidth),
+      borderRadius: radius,
+    );
+
+    return FLineCalendarStyle(
+      decoration: FVariants.from(
+        ShapeDecoration(shape: baseBorder, color: colors.card),
+        variants: {
+          [.focused]: .shapeDelta(shape: focusedShape),
+          [.hovered, .pressed]: .shapeDelta(color: colors.secondary),
+          [.hovered.and(.focused), .pressed.and(.focused)]: .shapeDelta(
+            color: colors.secondary,
+            shape: focusedShape,
+          ),
+          [.disabled]: .shapeDelta(color: colors.disable(colors.card)),
+          [.disabled.and(.focused)]: .shapeDelta(
+            color: colors.disable(colors.card),
+            shape: focusedShape,
+          ),
+          [.today]: .shapeDelta(color: tokens.paperAlt, shape: todayShape),
+          [.today.and(.hovered), .today.and(.pressed)]: .shapeDelta(
+            color: colors.hover(tokens.paperAlt),
+            shape: todayShape,
+          ),
+          [.today.and(.focused)]: .shapeDelta(
+            color: tokens.paperAlt,
+            shape: focusedShape,
+          ),
+          [.selected]: .shapeDelta(color: colors.primary, shape: baseBorder),
+          [.selected.and(.focused)]: .shapeDelta(
+            color: colors.primary,
+            shape: focusedShape,
+          ),
+          [.selected.and(.hovered), .selected.and(.pressed)]: .shapeDelta(
+            color: colors.hover(colors.primary),
+            shape: baseBorder,
+          ),
+          [.selected.and(.disabled)]: .shapeDelta(
+            color: colors.disable(colors.primary),
+          ),
+        },
+      ),
+      todayIndicatorColor: FVariants(
+        tokens.tealDeep,
+        variants: {
+          [.hovered, .pressed]: colors.hover(tokens.tealDeep),
+          [.disabled]: colors.disable(tokens.tealDeep),
+          [.selected]: colors.primaryForeground,
+          [.selected.and(.hovered), .selected.and(.pressed)]: colors.hover(
+            colors.primaryForeground,
+          ),
+          [.selected.and(.disabled)]: colors.disable(colors.primaryForeground),
+        },
+      ),
+      dateTextStyle: FVariants.from(
+        TextStyle(
+          fontFamily: 'IBMPlexMono',
+          fontSize: typography.body.sm.fontSize,
+          fontWeight: FontWeight.w600,
+          color: colors.foreground,
+          height: 1,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+        variants: {
+          [.disabled]: .delta(color: colors.disable(colors.foreground)),
+          [.selected]: .delta(color: colors.primaryForeground),
+          [.selected.and(.disabled)]: .delta(
+            color: colors.disable(colors.primaryForeground),
+          ),
+        },
+      ),
+      weekdayTextStyle: FVariants.from(
+        typography.body.xs3.copyWith(
+          color: colors.mutedForeground,
+          fontWeight: FontWeight.w500,
+          height: 1,
+        ),
+        variants: {
+          [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),
+          [.selected]: .delta(color: colors.primaryForeground),
+          [.selected.and(.disabled)]: .delta(
+            color: colors.disable(colors.primaryForeground),
+          ),
+        },
+      ),
+      tappableStyle: style.tappableStyle,
+      itemSpacing: 8,
+      contentEdgeSpacing: 12,
+      contentSpacing: 4,
     );
   }
 

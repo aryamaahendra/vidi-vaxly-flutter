@@ -700,6 +700,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeUpcomingSchedulesErrorTitle => 'Gagal memuat jadwal';
 
   @override
+  String homeSchedulesEmptyDayMessage(String date) {
+    return 'Tidak ada jadwal Posyandu pada $date';
+  }
+
+  @override
+  String homeSchedulesJumpToNext(String date) {
+    return 'Jadwal berikutnya ($date)';
+  }
+
+  @override
   String homeScheduleEligibleAndDoses(int eligibleCount, int dosesCount) {
     return '$eligibleCount anak sasaran • $dosesCount dosis';
   }

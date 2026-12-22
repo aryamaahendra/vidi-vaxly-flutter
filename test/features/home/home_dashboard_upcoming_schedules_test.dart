@@ -10,6 +10,7 @@ import 'package:aldol/app/forui_wrapper.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:aldol/core/errors/app_exception.dart';
 import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/utils/date_utils.dart';
 import 'package:aldol/features/home/presentation/home_page.dart';
 import 'package:aldol/features/home/presentation/widgets/recent_children_preview_card.dart';
 import 'package:aldol/features/home/presentation/widgets/top_overdue_preview_card.dart';
@@ -85,7 +86,7 @@ void main() {
     id: 'sch_today_1',
     facilityId: 'fac_1',
     facilityName: 'Posyandu Melati',
-    scheduledDate: DateTime.utc(2026, 11, 6),
+    scheduledDate: toUtcMidnight(DateTime.now()),
     startTime: '08:00',
     endTime: '11:00',
     status: PosyanduScheduleStatus.today,
@@ -251,9 +252,21 @@ void main() {
 
         // Other dashboard sections are completely intact
         expect(find.text('Total Children'), findsOneWidget);
-        expect(find.text('10'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('kpi_total_children')),
+            matching: find.text('10'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Overdue Children'), findsOneWidget);
-        expect(find.text('3'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('kpi_overdue_children')),
+            matching: find.text('3'),
+          ),
+          findsOneWidget,
+        );
         expect(find.byType(TopOverduePreviewCard), findsOneWidget);
         expect(find.byType(RecentChildrenPreviewCard), findsOneWidget);
 
