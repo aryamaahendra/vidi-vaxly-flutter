@@ -7,30 +7,21 @@ import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
-import '../../../../shared/l10n/enum_localizer.dart';
-import '../../../../shared/models/catalogs.dart';
-import '../../../../shared/models/child_guardian.dart';
-import '../../../../shared/models/facility.dart';
 import '../../../../shared/models/overdue.dart';
 import '../../../../shared/providers/reference_providers.dart';
-import '../../../../shared/widgets/app_date_picker_field.dart';
-import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/cascading_wilayah_picker.dart';
 import '../providers/overdue_providers.dart';
+import 'overdue_filter_sheet.dart';
 
 /// Scope identifier for the overdue Wilayah cascading picker state.
 const kOverdueWilayahScope = 'overdue_roster_wilayah';
 
-const double _kFilterControlHeight = 44;
-
-/// Search & filter bar for the Overdue Outreach roster, matching `OverduePage.tsx`.
+/// Search & filter bar for the Overdue Outreach roster.
 ///
 /// Displays:
-/// 1. Search input (`Search child name or MRID...`) + Filter expand toggle
+/// 1. Equal-height search input + Filter sheet button
 /// 2. 4-tab Overdue Range segmented bar (`All`, `< 1 Mo`, `1–3 Mo`, `> 3 Mo`)
-/// 3. Expandable Sex, Vaccine, Facility, Evaluation Date, and Wilayah card
-/// 4. Right-aligned `Clear Filters` action when any filter is active
-class OverdueFilterBar extends ConsumerStatefulWidget {
+/// 3. Right-aligned `Clear Filters` action when any filter is active
+class OverdueFilterBar extends ConsumerWidget {
   const OverdueFilterBar({
     super.key,
     required this.searchController,
@@ -41,73 +32,69 @@ class OverdueFilterBar extends ConsumerStatefulWidget {
   final String wilayahScope;
 
   @override
-  ConsumerState<OverdueFilterBar> createState() => _OverdueFilterBarState();
-}
-
-class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
-  bool _showFilters = false;
-
-  void _resetAllFilters() {
-    widget.searchController.clear();
-    ref.read(wilayahCascadeFamily(widget.wilayahScope).notifier).reset();
-    ref.read(overdueFilterProvider.notifier).reset();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
     final filter = ref.watch(overdueFilterProvider);
     final filterNotifier = ref.read(overdueFilterProvider.notifier);
-    final facilities = ref.watch(myFacilitiesProvider).value ?? const [];
-    final vaccines =
-        ref.watch(catalogsProvider).value?.vaccines ?? const <Vaccine>[];
 
     final hasSearch = filter.search != null && filter.search!.trim().isNotEmpty;
     final hasSecondaryFilters =
-        _showFilters ||
         filter.sex != null ||
         filter.vaccineName != null ||
         filter.facilityId != null ||
         filter.wilayahId != null ||
         filter.asOf != null;
-
     final hasActiveFilters =
-        hasSearch ||
-        filter.overdueRange != null ||
-        filter.sex != null ||
-        filter.vaccineName != null ||
-        filter.facilityId != null ||
-        filter.wilayahId != null ||
-        filter.asOf != null;
+        hasSearch || filter.overdueRange != null || hasSecondaryFilters;
+
+    void resetAllFilters() {
+      searchController.clear();
+      ref.read(wilayahCascadeFamily(wilayahScope).notifier).reset();
+      filterNotifier.reset();
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Search + Filter Expand Toggle
+        // 1. Search input + Filter sheet button (equal height)
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
             children: [
               Expanded(
                 child: _OverdueSearchField(
-                  controller: widget.searchController,
+                  controller: searchController,
                   onSubmitted: (val) {
                     final q = val.trim();
                     filterNotifier.setSearch(q.isEmpty ? null : q);
                   },
                   onCleared: () {
-                    widget.searchController.clear();
+                    searchController.clear();
                     filterNotifier.setSearch(null);
                   },
                 ),
               ),
-              const SizedBox(width: 8),
-              _FilterToggleButton(
-                key: const Key('overdue_filter_toggle_button'),
-                active: hasSecondaryFilters,
-                expanded: _showFilters,
-                onTap: () => setState(() => _showFilters = !_showFilters),
+              FTooltip(
+                tipBuilder: (context, _) =>
+                    Text(l10n.overdueToggleFiltersTooltip),
+                child: FButton.icon(
+                  key: const Key('overdue_filter_toggle_button'),
+                  variant: hasSecondaryFilters ? .secondary : .outline,
+                  size: .lg,
+                  semanticsLabel: l10n.overdueToggleFiltersTooltip,
+                  onPress: () => showOverdueFilterSheet(
+                    context: context,
+                    wilayahScope: wilayahScope,
+                  ),
+                  child: Icon(
+                    RemixIcons.filter_3_line,
+                    size: 18,
+                    color: hasSecondaryFilters ? tokens.warnText : tokens.ink,
+                  ),
+                ),
               ),
             ],
           ),
@@ -120,84 +107,14 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
           onChanged: filterNotifier.setOverdueRange,
         ),
 
-        // 3. Expandable Sex, Vaccine, Facility, Evaluation Date, Wilayah Filters
-        if (_showFilters) ...[
-          const SizedBox(height: 16),
-          AppSurfaceCard(
-            key: const Key('overdue_advanced_filters_panel'),
-            padding: const EdgeInsets.all(14),
-            color: tokens.surface,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _SexDropdown(
-                        selectedSex: filter.sex,
-                        onChanged: filterNotifier.setSex,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _VaccineDropdown(
-                        vaccines: vaccines,
-                        selectedVaccineName: filter.vaccineName,
-                        onChanged: filterNotifier.setVaccineName,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _FacilityDropdown(
-                        facilities: facilities,
-                        selectedFacilityId: filter.facilityId,
-                        onChanged: filterNotifier.setFacilityId,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _EvaluationDateField(
-                        value: filter.asOf,
-                        onChanged: filterNotifier.setAsOf,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  context.l10n.overdueFilterWilayah,
-                  style: typography.body.xs3.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.inkMuted,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                CascadingWilayahPicker(
-                  scope: widget.wilayahScope,
-                  keyPrefix: 'overdue_wilayah_picker_',
-                  onChanged: (wilayah) =>
-                      filterNotifier.setWilayahId(wilayah?.id),
-                ),
-              ],
-            ),
-          ),
-        ],
-
-        // 4. Clear Filters action
+        // 3. Clear Filters action
         if (hasActiveFilters) ...[
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerRight,
             child: FTappable(
               key: const Key('overdue_filter_clear_all'),
-              onPress: _resetAllFilters,
+              onPress: resetAllFilters,
               child: Container(
                 constraints: const BoxConstraints(minHeight: 36),
                 padding: const EdgeInsets.symmetric(
@@ -218,7 +135,7 @@ class _OverdueFilterBarState extends ConsumerState<OverdueFilterBar> {
                     Icon(RemixIcons.close_line, size: 14, color: tokens.ink),
                     const SizedBox(width: 6),
                     Text(
-                      context.l10n.commonClearFilters,
+                      l10n.commonClearFilters,
                       style: typography.body.xs2.copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -257,6 +174,7 @@ class _OverdueSearchField extends StatelessWidget {
         final hasText = value.text.isNotEmpty;
         return FTextField(
           key: const Key('overdue_search_input'),
+          size: .lg,
           control: FTextFieldControl.managed(controller: controller),
           hint: context.l10n.overdueSearchHint,
           textInputAction: TextInputAction.search,
@@ -300,56 +218,6 @@ class _OverdueSearchField extends StatelessWidget {
           onSubmit: onSubmitted,
         );
       },
-    );
-  }
-}
-
-class _FilterToggleButton extends StatelessWidget {
-  const _FilterToggleButton({
-    super.key,
-    required this.active,
-    required this.expanded,
-    required this.onTap,
-  });
-
-  final bool active;
-  final bool expanded;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final tokens = context.visualTokens;
-    final bg = active ? tokens.ochreSoft : tokens.surface;
-    final fg = active ? tokens.warnText : tokens.ink;
-
-    return FTooltip(
-      tipBuilder: (context, _) => Text(l10n.overdueToggleFiltersTooltip),
-      child: Semantics(
-        button: true,
-        toggled: expanded,
-        label: l10n.overdueToggleFiltersTooltip,
-        child: FTappable(
-          onPress: onTap,
-          child: Container(
-            constraints: const BoxConstraints(
-              minWidth: _kFilterControlHeight,
-              minHeight: _kFilterControlHeight,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(tokens.buttonRadius),
-              border: Border.all(
-                color: tokens.borderColor,
-                width: tokens.borderWidth,
-              ),
-            ),
-            child: Icon(RemixIcons.filter_3_line, size: 18, color: fg),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -468,204 +336,6 @@ class _RangeTabButton extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SexDropdown extends StatelessWidget {
-  const _SexDropdown({required this.selectedSex, required this.onChanged});
-
-  final ChildSex? selectedSex;
-  final ValueChanged<ChildSex?> onChanged;
-
-  static const _allValue = '__all__';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final typography = context.theme.typography;
-    final tokens = context.visualTokens;
-    final value = selectedSex?.toWire() ?? _allValue;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          l10n.overdueFilterSex,
-          style: typography.body.xs3.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: tokens.inkMuted,
-          ),
-        ),
-        const SizedBox(height: 4),
-        KeyedSubtree(
-          key: const Key('overdue_filter_sex_dropdown'),
-          child: FSelect<String>(
-            key: ValueKey('overdue_filter_sex_$value'),
-            hint: l10n.scheduleStatusAll,
-            control: FSelectControl.managed(
-              initial: value,
-              onChange: (val) {
-                if (val == null || val == _allValue) {
-                  onChanged(null);
-                } else {
-                  onChanged(ChildSex.fromString(val));
-                }
-              },
-            ),
-            items: {
-              l10n.scheduleStatusAll: _allValue,
-              ChildSex.male.localizedLabel(l10n): ChildSex.male.toWire(),
-              ChildSex.female.localizedLabel(l10n): ChildSex.female.toWire(),
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _VaccineDropdown extends StatelessWidget {
-  const _VaccineDropdown({
-    required this.vaccines,
-    required this.selectedVaccineName,
-    required this.onChanged,
-  });
-
-  final List<Vaccine> vaccines;
-  final String? selectedVaccineName;
-  final ValueChanged<String?> onChanged;
-
-  static const _allValue = '__all__';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final typography = context.theme.typography;
-    final tokens = context.visualTokens;
-    final value = selectedVaccineName ?? _allValue;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          l10n.overdueFilterVaccine,
-          style: typography.body.xs3.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: tokens.inkMuted,
-          ),
-        ),
-        const SizedBox(height: 4),
-        KeyedSubtree(
-          key: const Key('overdue_filter_vaccine_dropdown'),
-          child: FSelect<String>(
-            key: ValueKey('overdue_filter_vaccine_$value'),
-            hint: l10n.overdueFilterAllVaccines,
-            control: FSelectControl.managed(
-              initial: value,
-              onChange: (val) =>
-                  onChanged(val == null || val == _allValue ? null : val),
-            ),
-            items: {
-              l10n.overdueFilterAllVaccines: _allValue,
-              for (final v in vaccines) v.name: v.name,
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FacilityDropdown extends StatelessWidget {
-  const _FacilityDropdown({
-    required this.facilities,
-    required this.selectedFacilityId,
-    required this.onChanged,
-  });
-
-  final List<Facility> facilities;
-  final String? selectedFacilityId;
-  final ValueChanged<String?> onChanged;
-
-  static const _allValue = '__all__';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final typography = context.theme.typography;
-    final tokens = context.visualTokens;
-    final value = selectedFacilityId ?? _allValue;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          l10n.overdueFilterFacility,
-          style: typography.body.xs3.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: tokens.inkMuted,
-          ),
-        ),
-        const SizedBox(height: 4),
-        KeyedSubtree(
-          key: const Key('overdue_filter_facility_dropdown'),
-          child: FSelect<String>(
-            key: ValueKey('overdue_filter_facility_$value'),
-            hint: l10n.overdueFilterAllAssigned,
-            control: FSelectControl.managed(
-              initial: value,
-              onChange: (val) =>
-                  onChanged(val == null || val == _allValue ? null : val),
-            ),
-            items: {
-              l10n.overdueFilterAllAssigned: _allValue,
-              for (final f in facilities) f.name: f.id,
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _EvaluationDateField extends StatelessWidget {
-  const _EvaluationDateField({required this.value, required this.onChanged});
-
-  final DateTime? value;
-  final ValueChanged<DateTime?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final typography = context.theme.typography;
-    final tokens = context.visualTokens;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          context.l10n.overdueFilterEvaluationDate,
-          style: typography.body.xs3.copyWith(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: tokens.inkMuted,
-          ),
-        ),
-        const SizedBox(height: 4),
-        AppDatePickerField(
-          key: const Key('overdue_filter_as_of_field'),
-          value: value,
-          clearable: true,
-          onChanged: onChanged,
-        ),
-      ],
     );
   }
 }

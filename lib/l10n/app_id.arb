@@ -513,6 +513,7 @@
   "editChildSaveChanges": "Simpan Perubahan",
 
   "commonReset": "Reset",
+  "commonApply": "Terapkan",
   "scanTitle": "Triase Klinis & Pindai",
   "scanNewScan": "Pindai Baru",
   "scanLookingUp": "Mencari {mrid}…",

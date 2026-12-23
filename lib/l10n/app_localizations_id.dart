@@ -1617,6 +1617,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonReset => 'Reset';
 
   @override
+  String get commonApply => 'Terapkan';
+
+  @override
   String get scanTitle => 'Triase Klinis & Pindai';
 
   @override

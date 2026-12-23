@@ -380,6 +380,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                 Expanded(
                   child: FTextField(
                     key: const Key('scanner_manual_input_field'),
+                    size: .lg,
                     control: FTextFieldControl.managed(
                       controller: _textController,
                       onChange: (_) => setState(() {}),
@@ -393,32 +394,27 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
-                  ),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: FButton.icon(
-                      key: const Key('scanner_manual_submit_button'),
-                      onPress: _isLoading ? null : _submitManual,
-                      child: Semantics(
-                        label: _isLoading
-                            ? context.l10n.scanSearchingMridSemantics
-                            : context.l10n.scanLookupMridSemantics,
-                        child: _isLoading
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: FCircularProgress(size: .sm),
-                              )
-                            : Icon(
-                                RemixIcons.search_line,
-                                size: 16,
-                                color: tokens.onPrimary,
-                              ),
-                      ),
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: FButton.icon(
+                    key: const Key('scanner_manual_submit_button'),
+                    size: .lg,
+                    onPress: _isLoading ? null : _submitManual,
+                    child: Semantics(
+                      label: _isLoading
+                          ? context.l10n.scanSearchingMridSemantics
+                          : context.l10n.scanLookupMridSemantics,
+                      child: _isLoading
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: FCircularProgress(size: .sm),
+                            )
+                          : Icon(
+                              RemixIcons.search_line,
+                              size: 16,
+                              color: tokens.onPrimary,
+                            ),
                     ),
                   ),
                 ),

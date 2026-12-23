@@ -2874,6 +2874,12 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get commonReset;
 
+  /// No description provided for @commonApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get commonApply;
+
   /// No description provided for @scanTitle.
   ///
   /// In en, this message translates to:

@@ -706,7 +706,10 @@ void main() {
           'wil_desa_kabobona',
         );
 
-        // Clear Filters button resets Wilayah
+        // Close sheet then Clear Filters button resets Wilayah
+        await tester.tap(find.byKey(const Key('overdue_filter_sheet_apply')));
+        await tester.pumpAndSettle();
+
         await tester.tap(find.byKey(const Key('overdue_filter_clear_all')));
         await tester.pumpAndSettle();
 

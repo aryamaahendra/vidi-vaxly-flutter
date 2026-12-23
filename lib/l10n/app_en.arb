@@ -864,6 +864,7 @@
   "editChildSaveChanges": "Save Changes",
 
   "commonReset": "Reset",
+  "commonApply": "Apply",
   "scanTitle": "Clinical Triage & Scan",
   "scanNewScan": "New Scan",
   "scanLookingUp": "Looking up {mrid}…",

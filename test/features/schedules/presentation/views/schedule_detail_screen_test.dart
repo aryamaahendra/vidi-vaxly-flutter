@@ -499,7 +499,7 @@ void main() {
     });
 
     testWidgets(
-      'Wide viewport toggles inline filter panel with urgency filter and reset',
+      'Wide viewport opens filter sheet with urgency filter and reset',
       (tester) async {
         tester.view.physicalSize = const Size(1000, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -513,15 +513,19 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(
-          find.byKey(const Key('eligible_inline_filter_panel')),
-          findsNothing,
-        );
+        // Verify search input and filter button have equal height
+        final searchHeight = tester
+            .getSize(find.byKey(const Key('eligible_search_field')))
+            .height;
+        final filterHeight = tester
+            .getSize(find.byKey(const Key('eligible_filter_button')))
+            .height;
+        expect(filterHeight, equals(searchHeight));
 
         await tester.tap(find.byKey(const Key('eligible_filter_button')));
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const Key('eligible_inline_filter_panel')),
+          find.byKey(const Key('eligible_filter_sheet_container')),
           findsOneWidget,
         );
 
@@ -533,12 +537,18 @@ void main() {
           find.byKey(const Key('eligible_filter_urgency_overdue')),
         );
         await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('eligible_filter_sheet_apply')));
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('eligible_active_chip_urgency')),
           findsOneWidget,
         );
 
-        await tester.tap(find.byKey(const Key('eligible_inline_filter_reset')));
+        await tester.tap(find.byKey(const Key('eligible_filter_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('eligible_filter_sheet_reset')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('eligible_filter_sheet_apply')));
         await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('eligible_active_chip_urgency')),

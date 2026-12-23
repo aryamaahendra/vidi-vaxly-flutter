@@ -1670,6 +1670,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonReset => 'Reset';
 
   @override
+  String get commonApply => 'Apply';
+
+  @override
   String get scanTitle => 'Clinical Triage & Scan';
 
   @override
