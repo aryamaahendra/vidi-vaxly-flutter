@@ -79,20 +79,52 @@ class PosyanduScheduleDetail {
           (acc, c) => acc + c.suggestedDoses.length,
         );
 
+    final rawFacility = json['facility'];
+    final facilityMap = rawFacility is Map<String, dynamic>
+        ? rawFacility
+        : null;
+    final rawWilayah = json['wilayah'] ?? facilityMap?['wilayah'];
+    final wilayahMap = rawWilayah is Map<String, dynamic> ? rawWilayah : null;
+
+    final facilityName =
+        (json['facilityName'] as String?) ??
+        (facilityMap?['name'] as String?) ??
+        (json['facility_name'] as String?) ??
+        '';
+    final facilityCode =
+        (json['facilityCode'] as String?) ??
+        (facilityMap?['code'] as String?) ??
+        (json['facility_code'] as String?);
+    final facilityAddress =
+        (json['facilityAddress'] as String?) ??
+        (facilityMap?['address'] as String?) ??
+        (json['facility_address'] as String?);
+    final wilayahId =
+        (json['wilayahId'] as String?) ??
+        (wilayahMap?['id'] as String?) ??
+        (json['wilayah_id'] as String?);
+    final wilayahName =
+        (json['wilayahName'] as String?) ??
+        (wilayahMap?['name'] as String?) ??
+        (json['wilayah_name'] as String?);
+
     return PosyanduScheduleDetail(
       id: json['id'] as String? ?? '',
-      facilityId: json['facilityId'] as String? ?? '',
-      facilityName: json['facilityName'] as String? ?? '',
-      facilityCode: json['facilityCode'] as String?,
-      facilityAddress: json['facilityAddress'] as String?,
+      facilityId:
+          (json['facilityId'] as String?) ??
+          (facilityMap?['id'] as String?) ??
+          '',
+      facilityName: facilityName,
+      facilityCode: facilityCode,
+      facilityAddress: facilityAddress,
       scheduledDate: scheduledDate,
       startTime: json['startTime'] as String? ?? '',
       endTime: json['endTime'] as String?,
       status: PosyanduScheduleStatus.fromString(rawStatus),
       notes: json['notes'] as String?,
       active: json['active'] as bool? ?? true,
-      wilayahId: json['wilayahId'] as String?,
-      wilayahName: json['wilayahName'] as String?,
+      wilayahId: wilayahId,
+      wilayahName: wilayahName,
       staff: staff,
       staffConflicts: staffConflicts,
       vaccineSummary: vaccineSummary,

@@ -69,6 +69,16 @@ void main() {
             pushedRoutes?.add('/children/$id');
             return Scaffold(body: Text('Child Detail Screen: $id'));
           },
+          routes: [
+            GoRoute(
+              path: 'visits/new',
+              builder: (context, state) {
+                final id = state.pathParameters['id'] ?? '';
+                pushedRoutes?.add('/children/$id/visits/new');
+                return Scaffold(body: Text('New Visit Screen: $id'));
+              },
+            ),
+          ],
         ),
       ],
     );
@@ -290,7 +300,7 @@ void main() {
     );
 
     testWidgets(
-      'Tapping eligible child pushes /children/:id with canonical child id',
+      'Tapping eligible child opens detail sheet and navigates to detail or new visit',
       (tester) async {
         tester.view.physicalSize = const Size(400, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -305,7 +315,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Scroll until Ahmad Dahlan card is visible and tap
+        // Scroll until Ahmad Dahlan card is visible and tap to open sheet
         await tester.scrollUntilVisible(
           find.text('Ahmad Dahlan'),
           300,
@@ -315,8 +325,48 @@ void main() {
         await tester.tap(find.text('Ahmad Dahlan'));
         await tester.pumpAndSettle();
 
+        // Sheet displays Child Detail and Record Visit actions
+        expect(find.byKey(const Key('child_detail_child_1')), findsOneWidget);
+        expect(find.byKey(const Key('record_visit_child_1')), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('child_detail_child_1')));
+        await tester.pumpAndSettle();
+
         expect(pushedRoutes, contains('/children/child_1'));
         expect(find.text('Child Detail Screen: child_1'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Tapping Record Visit in eligible child sheet pushes /children/:id/visits/new',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final pushedRoutes = <String>[];
+        await tester.pumpWidget(
+          buildTestWidget(repository: fakeRepo, pushedRoutes: pushedRoutes),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Ahmad Dahlan'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ahmad Dahlan'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('record_visit_child_1')));
+        await tester.pumpAndSettle();
+
+        expect(pushedRoutes, contains('/children/child_1/visits/new'));
+        expect(find.text('New Visit Screen: child_1'), findsOneWidget);
       },
     );
 
@@ -428,7 +478,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Guardian: - (Father) • 0811223344'), findsOneWidget);
+        expect(find.text('- (Father) • 0811223344'), findsOneWidget);
       },
     );
   });

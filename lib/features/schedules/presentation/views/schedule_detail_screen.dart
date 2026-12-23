@@ -4,10 +4,10 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
-import '../../../../app/theme.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/utils/breakpoints.dart';
+import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../providers/schedules_providers.dart';
 import '../widgets/eligible_children_section.dart';
@@ -52,7 +52,6 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final typography = context.theme.typography;
     final detailAsync = ref.watch(scheduleDetailProvider(widget.scheduleId));
 
     return PopScope(
@@ -91,38 +90,21 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
               final message = localizeError(error, l10n);
               return SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
-                  24,
-                  24,
-                  24,
+                  16,
+                  16,
+                  16,
                   context.floatingDockBottomPadding,
                 ),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        RemixIcons.error_warning_line,
-                        size: 48,
-                        color: context.visualTokens.crimson,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        message,
-                        textAlign: TextAlign.center,
-                        style: typography.body.md.copyWith(
-                          color: context.visualTokens.crimson,
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FButton(
-                        prefix: const Icon(RemixIcons.refresh_line, size: 18),
-                        onPress: () => ref.invalidate(
-                          scheduleDetailProvider(widget.scheduleId),
-                        ),
-                        child: Text(l10n.commonRetry),
-                      ),
-                    ],
+                child: AppAlertBanner(
+                  tone: AppAlertTone.danger,
+                  message: message,
+                  action: FButton(
+                    variant: .outline,
+                    prefix: const Icon(RemixIcons.refresh_line, size: 18),
+                    onPress: () => ref.invalidate(
+                      scheduleDetailProvider(widget.scheduleId),
+                    ),
+                    child: Text(l10n.commonRetry),
                   ),
                 ),
               );
@@ -137,33 +119,23 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
               return SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
                   16,
-                  12,
+                  16,
                   16,
                   context.floatingDockBottomPadding,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 20,
                   children: [
-                    // Staff conflict warning banner (conditional)
-                    if (detail.hasStaffConflicts) ...[
+                    if (detail.hasStaffConflicts)
                       StaffConflictsBanner(
                         conflicts: detail.staffConflicts,
                         onConflictTap: (conflictScheduleId) {
                           context.push('/schedules/$conflictScheduleId');
                         },
                       ),
-                      const SizedBox(height: 16),
-                    ],
-
-                    // Session logistics header card
                     ScheduleHeaderCard(detail: detail),
-                    const SizedBox(height: 16),
-
-                    // Vaccine Preparation Summary
                     VaccineSummarySection(summary: detail.vaccineSummary),
-                    const SizedBox(height: 16),
-
-                    // Eligible Children Roster
                     EligibleChildrenSection(
                       totalChildrenInSchedule: detail.eligibleChildren.length,
                       filteredChildren: filteredChildren,
@@ -173,8 +145,13 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                       onFilterChanged: (filter) {
                         setState(() => _statusFilter = filter);
                       },
-                      onChildTap: (child) {
+                      onChildDetail: (child) {
                         context.push('/children/${child.canonicalChildId}');
+                      },
+                      onRecordVisit: (child) {
+                        context.push(
+                          '/children/${child.canonicalChildId}/visits/new',
+                        );
                       },
                     ),
                   ],
