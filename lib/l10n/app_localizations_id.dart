@@ -626,7 +626,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeQuickActionScan => 'Pindai Kartu KMS';
 
   @override
+  String get homeQuickActionScanSubtitle => 'QR / cari manual';
+
+  @override
   String get homeQuickActionRegisterChild => 'Daftar Anak';
+
+  @override
+  String get homeQuickActionRegisterChildSubtitle => 'Tambah data baru';
+
+  @override
+  String get homeQuickActionSchedulesSubtitle => 'Sesi mendatang';
+
+  @override
+  String get homeQuickActionOverdue => 'Tindak Lanjut';
+
+  @override
+  String get homeQuickActionOverdueSubtitle => 'Kunjungan prioritas';
 
   @override
   String get homeSyncErrorBadge => 'GALAT SINKRON';

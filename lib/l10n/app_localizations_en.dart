@@ -668,7 +668,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickActionScan => 'Scan KMS Card';
 
   @override
+  String get homeQuickActionScanSubtitle => 'QR / manual lookup';
+
+  @override
   String get homeQuickActionRegisterChild => 'Register Child';
+
+  @override
+  String get homeQuickActionRegisterChildSubtitle => 'Add new record';
+
+  @override
+  String get homeQuickActionSchedulesSubtitle => 'Upcoming sessions';
+
+  @override
+  String get homeQuickActionOverdue => 'Overdue Follow-up';
+
+  @override
+  String get homeQuickActionOverdueSubtitle => 'Priority visits';
 
   @override
   String get homeSyncErrorBadge => 'SYNC ERROR';

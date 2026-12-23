@@ -212,62 +212,70 @@ void main() {
         'kpi_assigned_facilities',
       ]) {
         final size = tester.getSize(find.byKey(Key(key)));
-        expect(size.width, greaterThan(200), reason: '$key was too narrow');
+        expect(
+          size.width,
+          greaterThanOrEqualTo(140),
+          reason: '$key was too narrow',
+        );
       }
     },
   );
 
-  testWidgets(
-    'HomePage KPI cards stack full width across compact mobile range',
-    (tester) async {
-      for (final width in [400.0, 599.0]) {
-        tester.view.physicalSize = Size(width, 900);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('HomePage bento tiles lay out in a 2x2 grid on compact mobile', (
+    tester,
+  ) async {
+    for (final width in [400.0, 599.0]) {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(
-          ProviderScope(
-            key: ValueKey('mobile_kpi_$width'),
-            overrides: [
-              sessionProvider.overrideWith(_FixedSessionNotifier.new),
-              connectivityProvider.overrideWith(
-                () => _FixedConnectivityNotifier(
-                  const ConnectivityState(
-                    isDeviceOnline: true,
-                    isManualOffline: false,
-                  ),
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey('mobile_kpi_$width'),
+          overrides: [
+            sessionProvider.overrideWith(_FixedSessionNotifier.new),
+            connectivityProvider.overrideWith(
+              () => _FixedConnectivityNotifier(
+                const ConnectivityState(
+                  isDeviceOnline: true,
+                  isManualOffline: false,
                 ),
               ),
-              syncEngineProvider.overrideWith(
-                () => _FixedSyncEngine(const SyncEngineState()),
-              ),
-              dashboardProvider.overrideWith(_FakeDashboardNotifier.new),
-              dashboardUpcomingSchedulesProvider.overrideWith(
-                _EmptySchedulesNotifier.new,
-              ),
-            ],
-            child: const ForuiTestWrapper(child: HomePage()),
-          ),
-        );
-        await tester.pumpAndSettle();
+            ),
+            syncEngineProvider.overrideWith(
+              () => _FixedSyncEngine(const SyncEngineState()),
+            ),
+            dashboardProvider.overrideWith(_FakeDashboardNotifier.new),
+            dashboardUpcomingSchedulesProvider.overrideWith(
+              _EmptySchedulesNotifier.new,
+            ),
+          ],
+          child: const ForuiTestWrapper(child: HomePage()),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        final totalRect = tester.getRect(
-          find.byKey(const Key('kpi_total_children')),
-        );
-        final overdueRect = tester.getRect(
-          find.byKey(const Key('kpi_overdue_children')),
-        );
-        final facilitiesRect = tester.getRect(
-          find.byKey(const Key('kpi_assigned_facilities')),
-        );
+      final scanRect = tester.getRect(
+        find.byKey(const Key('quick_action_scan')),
+      );
+      final totalRect = tester.getRect(
+        find.byKey(const Key('kpi_total_children')),
+      );
+      final overdueRect = tester.getRect(
+        find.byKey(const Key('kpi_overdue_children')),
+      );
+      final facilitiesRect = tester.getRect(
+        find.byKey(const Key('kpi_assigned_facilities')),
+      );
 
-        expect(totalRect.width, overdueRect.width);
-        expect(overdueRect.width, facilitiesRect.width);
-        expect(totalRect.left, overdueRect.left);
-        expect(overdueRect.top, greaterThanOrEqualTo(totalRect.bottom));
-        expect(facilitiesRect.top, greaterThanOrEqualTo(overdueRect.bottom));
-      }
-    },
-  );
+      expect(scanRect.width, totalRect.width);
+      expect(overdueRect.width, facilitiesRect.width);
+      expect(scanRect.top, totalRect.top);
+      expect(overdueRect.top, facilitiesRect.top);
+      expect(totalRect.left, greaterThan(scanRect.right));
+      expect(facilitiesRect.left, greaterThan(overdueRect.right));
+      expect(overdueRect.top, greaterThan(scanRect.bottom));
+    }
+  });
 }

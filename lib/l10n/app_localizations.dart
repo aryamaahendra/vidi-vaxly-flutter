@@ -1178,11 +1178,41 @@ abstract class AppLocalizations {
   /// **'Scan KMS Card'**
   String get homeQuickActionScan;
 
+  /// No description provided for @homeQuickActionScanSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'QR / manual lookup'**
+  String get homeQuickActionScanSubtitle;
+
   /// No description provided for @homeQuickActionRegisterChild.
   ///
   /// In en, this message translates to:
   /// **'Register Child'**
   String get homeQuickActionRegisterChild;
+
+  /// No description provided for @homeQuickActionRegisterChildSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new record'**
+  String get homeQuickActionRegisterChildSubtitle;
+
+  /// No description provided for @homeQuickActionSchedulesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming sessions'**
+  String get homeQuickActionSchedulesSubtitle;
+
+  /// No description provided for @homeQuickActionOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Follow-up'**
+  String get homeQuickActionOverdue;
+
+  /// No description provided for @homeQuickActionOverdueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority visits'**
+  String get homeQuickActionOverdueSubtitle;
 
   /// No description provided for @homeSyncErrorBadge.
   ///

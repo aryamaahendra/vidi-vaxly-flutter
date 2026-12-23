@@ -173,8 +173,8 @@ void main() {
       expect(find.text('Overdue Children'), findsOneWidget);
       expect(find.text('Assigned Facilities'), findsOneWidget);
       expect(find.text('Scan KMS Card'), findsOneWidget);
-      expect(find.text('Register Child'), findsOneWidget);
-      expect(find.text('Posyandu Schedules'), findsNWidgets(2));
+      expect(find.text('QR / manual lookup'), findsOneWidget);
+      expect(find.text('Posyandu Schedules'), findsOneWidget);
       expect(find.text('Overdue Vaccines'), findsOneWidget);
       expect(find.text('Recent Children'), findsOneWidget);
       expect(find.text('08:00 – 11:00'), findsOneWidget);
@@ -204,8 +204,8 @@ void main() {
         expect(find.text('Anak Terlambat'), findsOneWidget);
         expect(find.text('Fasilitas Ditugaskan'), findsOneWidget);
         expect(find.text('Pindai Kartu KMS'), findsOneWidget);
-        expect(find.text('Daftar Anak'), findsOneWidget);
-        expect(find.text('Jadwal Posyandu'), findsNWidgets(2));
+        expect(find.text('QR / cari manual'), findsOneWidget);
+        expect(find.text('Jadwal Posyandu'), findsOneWidget);
         expect(find.text('Imunisasi Tertunda'), findsOneWidget);
         expect(find.text('Anak Terbaru'), findsOneWidget);
         expect(find.text('08:00 – 11:00'), findsOneWidget);

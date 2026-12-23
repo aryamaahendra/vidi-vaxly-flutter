@@ -4,22 +4,17 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
-import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
-import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/user.dart';
 import '../../../../shared/widgets/content_constraint.dart';
 import '../../../../shared/widgets/responsive_builder.dart';
-import '../../../../shared/widgets/status_badge.dart';
 import '../data/models/dashboard_summary.dart';
 import 'providers/dashboard_providers.dart';
 import 'widgets/dashboard_error_view.dart';
-import 'widgets/dashboard_kpi_card.dart';
-import 'widgets/dashboard_quick_actions.dart';
+import 'widgets/home_bento_grid.dart';
 import 'widgets/home_connectivity_card.dart';
-import 'widgets/home_user_header.dart';
 import 'widgets/no_facilities_warning_banner.dart';
 import 'widgets/recent_children_preview_card.dart';
 import 'widgets/top_overdue_preview_card.dart';
@@ -65,16 +60,15 @@ class HomePage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                HomeUserHeader(
+                // Merged B2 header: user info + connectivity controls kept
+                // visible even when roster reads fail so users can leave manual
+                // offline mode without a deadlock.
+                HomeConnectivityCard(
                   user: user,
                   onRefresh: onRefresh,
                   onProfileTap: () => context.go('/profile'),
                 ),
-                const SizedBox(height: 24),
-                // Keep connectivity controls visible even when roster reads fail
-                // so users can leave manual offline mode without a deadlock.
-                const HomeConnectivityCard(),
-                const SizedBox(height: 28),
+                const SizedBox(height: 20),
                 dashboardAsync.when(
                   loading: () => const Padding(
                     padding: EdgeInsets.symmetric(vertical: 48),
@@ -103,9 +97,6 @@ class _DashboardContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.visualTokens;
-    final clinicalColors = context.clinicalColors;
-
     // Check if authenticated user is Staff with 0 facilities
     final isStaffWithoutFacilities =
         user?.role == UserRole.staff && summary.assignedFacilityCount == 0;
@@ -116,16 +107,12 @@ class _DashboardContent extends StatelessWidget {
         // 0-facility warning callout
         if (isStaffWithoutFacilities) ...[
           const NoFacilitiesWarningBanner(),
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
         ],
 
-        // KPI Summary Cards
-        _buildKpiGrid(context, tokens, clinicalColors),
-        const SizedBox(height: 28),
-
-        // Prominent Quick-Action Controls
-        const DashboardQuickActions(includeScanAction: true),
-        const SizedBox(height: 28),
+        // V1 Unified 2×2 Bento (Scan + clickable stats) with live T1–T4 switch
+        HomeBentoGrid(summary: summary),
+        const SizedBox(height: 24),
 
         // Fault-isolated Upcoming Posyandu Schedules Preview
         const _UpcomingSchedulesSection(),
@@ -138,71 +125,6 @@ class _DashboardContent extends StatelessWidget {
           expanded: _buildSideBySidePreviews(context),
         ),
       ],
-    );
-  }
-
-  Widget _buildKpiGrid(
-    BuildContext context,
-    AppVisualTokens tokens,
-    ClinicalStatusColors clinicalColors,
-  ) {
-    final l10n = context.l10n;
-    final overdueTone = summary.overdueCount > 0;
-
-    final cards = [
-      DashboardKpiCard(
-        key: const Key('kpi_total_children'),
-        title: l10n.homeKpiTotalChildren,
-        value: summary.totalChildren.toString(),
-        icon: RemixIcons.group_line,
-        iconColor: tokens.tealDeep,
-        onTap: () => context.go('/children'),
-      ),
-      DashboardKpiCard(
-        key: const Key('kpi_overdue_children'),
-        title: l10n.homeKpiOverdueChildren,
-        value: summary.overdueCount.toString(),
-        icon: RemixIcons.alert_line,
-        iconColor: overdueTone ? clinicalColors.overdue : tokens.tealDeep,
-        valueColor: overdueTone ? clinicalColors.overdue : null,
-        backgroundColor: overdueTone ? tokens.coralSoft : null,
-        borderColor: overdueTone ? tokens.borderColor : null,
-        onTap: () => context.go('/overdue'),
-      ),
-      DashboardKpiCard(
-        key: const Key('kpi_assigned_facilities'),
-        title: l10n.homeKpiAssignedFacilities,
-        value: summary.assignedFacilityCount.toString(),
-        icon: RemixIcons.hospital_line,
-        iconColor: summary.assignedFacilityCount == 0
-            ? tokens.crimson
-            : tokens.skyText,
-        onTap: () => context.go('/profile'),
-      ),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Keep all three counts visible together when labels have room.
-        final labelSize = context.theme.typography.body.sm.fontSize!;
-        final scale =
-            MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
-        if (context.isCompact || constraints.maxWidth < 560 * scale) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: cards,
-          );
-        }
-
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
-            children: [for (final card in cards) Expanded(child: card)],
-          ),
-        );
-      },
     );
   }
 

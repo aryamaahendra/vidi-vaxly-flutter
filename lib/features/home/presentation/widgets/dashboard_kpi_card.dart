@@ -4,7 +4,8 @@ import 'package:forui/forui.dart';
 import '../../../../app/theme.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
 
-/// A tappable count and its label, with optional clinical emphasis.
+/// A tall tappable stat tile (S1): icon at top-left, tabular mono count, and
+/// label underneath, with optional clinical emphasis.
 class DashboardKpiCard extends StatelessWidget {
   const DashboardKpiCard({
     super.key,
@@ -38,36 +39,41 @@ class DashboardKpiCard extends StatelessWidget {
       onTap: onTap,
       color: backgroundColor,
       borderColor: borderColor,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: effectiveIconColor, size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                Text(
-                  title,
-                  style: typography.body.sm.copyWith(
-                    color: tokens.ink,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
-                  ),
+          ExcludeSemantics(
+            child: Icon(icon, color: effectiveIconColor, size: 22),
+          ),
+          const SizedBox(height: 14),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: AppTheme.monoTextStyle(
+                  context,
+                  fontSize: typography.body.xl2.fontSize,
+                  fontWeight: FontWeight.w700,
+                  color: effectiveValueColor,
                 ),
-                Text(
-                  value,
-                  style: AppTheme.monoTextStyle(
-                    context,
-                    fontSize: typography.body.xl.fontSize,
-                    fontWeight: FontWeight.w700,
-                    color: effectiveValueColor,
-                  ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                title,
+                style: typography.body.xs.copyWith(
+                  color: tokens.inkMuted,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
                 ),
-              ],
-            ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
         ],
       ),

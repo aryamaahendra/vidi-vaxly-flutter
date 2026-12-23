@@ -60,6 +60,7 @@ void main() {
       expect(find.byKey(const Key('quick_action_scan')), findsOneWidget);
       expect(find.byKey(const Key('quick_action_register')), findsOneWidget);
       expect(find.byKey(const Key('quick_action_schedules')), findsOneWidget);
+      expect(find.byKey(const Key('quick_action_overdue')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('quick_action_schedules')));
       await tester.pumpAndSettle();
@@ -87,6 +88,7 @@ void main() {
       expect(find.byKey(const Key('quick_action_scan')), findsOneWidget);
       expect(find.byKey(const Key('quick_action_register')), findsOneWidget);
       expect(find.byKey(const Key('quick_action_schedules')), findsOneWidget);
+      expect(find.byKey(const Key('quick_action_overdue')), findsOneWidget);
 
       // 2. Wide viewport (900x600) -> Row layout
       tester.view.physicalSize = const Size(900, 600);
