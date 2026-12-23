@@ -1674,6 +1674,54 @@ abstract class AppLocalizations {
   /// **'Search child name or Medical Record ID...'**
   String get scheduleEligibleSearchHint;
 
+  /// No description provided for @scheduleEligibleFilterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get scheduleEligibleFilterButton;
+
+  /// No description provided for @scheduleEligibleFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Eligible List'**
+  String get scheduleEligibleFilterTitle;
+
+  /// No description provided for @scheduleEligibleFilterServiceStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Status'**
+  String get scheduleEligibleFilterServiceStatus;
+
+  /// No description provided for @scheduleEligibleFilterUrgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose Urgency'**
+  String get scheduleEligibleFilterUrgency;
+
+  /// No description provided for @scheduleEligibleUrgencyOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get scheduleEligibleUrgencyOverdue;
+
+  /// No description provided for @scheduleEligibleUrgencyOnSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'On Schedule'**
+  String get scheduleEligibleUrgencyOnSchedule;
+
+  /// No description provided for @scheduleEligibleFilterAllVaccines.
+  ///
+  /// In en, this message translates to:
+  /// **'All Vaccines'**
+  String get scheduleEligibleFilterAllVaccines;
+
+  /// No description provided for @scheduleEligibleFilterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply ({count})'**
+  String scheduleEligibleFilterApply(int count);
+
   /// No description provided for @scheduleEligibleEmpty.
   ///
   /// In en, this message translates to:

@@ -27,8 +27,7 @@ class ScheduleDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
-  EligibleChildrenRosterStatusFilter _statusFilter =
-      EligibleChildrenRosterStatusFilter.all;
+  EligibleChildrenRosterFilter _filter = const EligibleChildrenRosterFilter();
   late final TextEditingController _searchController;
 
   @override
@@ -112,7 +111,9 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
             data: (detail) {
               final filteredChildren = filterEligibleChildren(
                 children: detail.eligibleChildren,
-                statusFilter: _statusFilter,
+                statusFilter: _filter.status,
+                urgencyFilter: _filter.urgency,
+                vaccineName: _filter.vaccineName,
                 searchQuery: _searchController.text,
               );
 
@@ -137,13 +138,13 @@ class _ScheduleDetailScreenState extends ConsumerState<ScheduleDetailScreen> {
                     ScheduleHeaderCard(detail: detail),
                     VaccineSummarySection(summary: detail.vaccineSummary),
                     EligibleChildrenSection(
-                      totalChildrenInSchedule: detail.eligibleChildren.length,
+                      allChildren: detail.eligibleChildren,
                       filteredChildren: filteredChildren,
-                      currentFilter: _statusFilter,
+                      filter: _filter,
                       searchController: _searchController,
                       sessionDate: detail.scheduledDate,
                       onFilterChanged: (filter) {
-                        setState(() => _statusFilter = filter);
+                        setState(() => _filter = filter);
                       },
                       onChildDetail: (child) {
                         context.push('/children/${child.canonicalChildId}');

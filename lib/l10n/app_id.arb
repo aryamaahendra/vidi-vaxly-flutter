@@ -294,6 +294,21 @@
   "scheduleVaccineDoneLabel": "selesai",
   "scheduleEligibleChildrenTitle": "Daftar Sasaran",
   "scheduleEligibleSearchHint": "Cari nama anak atau No. Rekam Medis...",
+  "scheduleEligibleFilterButton": "Filter",
+  "scheduleEligibleFilterTitle": "Filter Daftar Sasaran",
+  "scheduleEligibleFilterServiceStatus": "Status Layanan",
+  "scheduleEligibleFilterUrgency": "Urgensi Dosis",
+  "scheduleEligibleUrgencyOverdue": "Tertunda",
+  "scheduleEligibleUrgencyOnSchedule": "Sesuai Jadwal",
+  "scheduleEligibleFilterAllVaccines": "Semua Vaksin",
+  "scheduleEligibleFilterApply": "Terapkan ({count})",
+  "@scheduleEligibleFilterApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "scheduleEligibleEmpty": "Tidak ada anak sasaran yang terdaftar untuk Jadwal Posyandu ini.",
   "scheduleEligibleEmptyFiltered": "Tidak ada anak yang cocok dengan pencarian atau filter status aktif.",
   "scheduleEligibleColChildNameId": "Nama Anak & ID",

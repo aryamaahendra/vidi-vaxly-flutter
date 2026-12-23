@@ -528,6 +528,21 @@
   "scheduleVaccineDoneLabel": "done",
   "scheduleEligibleChildrenTitle": "Eligible List",
   "scheduleEligibleSearchHint": "Search child name or Medical Record ID...",
+  "scheduleEligibleFilterButton": "Filter",
+  "scheduleEligibleFilterTitle": "Filter Eligible List",
+  "scheduleEligibleFilterServiceStatus": "Service Status",
+  "scheduleEligibleFilterUrgency": "Dose Urgency",
+  "scheduleEligibleUrgencyOverdue": "Overdue",
+  "scheduleEligibleUrgencyOnSchedule": "On Schedule",
+  "scheduleEligibleFilterAllVaccines": "All Vaccines",
+  "scheduleEligibleFilterApply": "Apply ({count})",
+  "@scheduleEligibleFilterApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "scheduleEligibleEmpty": "No eligible children rostered for this Posyandu Schedule.",
   "scheduleEligibleEmptyFiltered": "No children match the active search or status filter.",
   "scheduleEligibleColChildNameId": "Child Name & ID",

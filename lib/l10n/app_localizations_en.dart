@@ -992,6 +992,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Search child name or Medical Record ID...';
 
   @override
+  String get scheduleEligibleFilterButton => 'Filter';
+
+  @override
+  String get scheduleEligibleFilterTitle => 'Filter Eligible List';
+
+  @override
+  String get scheduleEligibleFilterServiceStatus => 'Service Status';
+
+  @override
+  String get scheduleEligibleFilterUrgency => 'Dose Urgency';
+
+  @override
+  String get scheduleEligibleUrgencyOverdue => 'Overdue';
+
+  @override
+  String get scheduleEligibleUrgencyOnSchedule => 'On Schedule';
+
+  @override
+  String get scheduleEligibleFilterAllVaccines => 'All Vaccines';
+
+  @override
+  String scheduleEligibleFilterApply(int count) {
+    return 'Apply ($count)';
+  }
+
+  @override
   String get scheduleEligibleEmpty =>
       'No eligible children rostered for this Posyandu Schedule.';
 

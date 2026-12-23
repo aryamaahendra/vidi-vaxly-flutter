@@ -1,6 +1,5 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:aldol/shared/widgets/app_filter_chip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -11,7 +10,6 @@ import 'package:aldol/features/schedules/presentation/views/schedule_detail_scre
 import 'package:aldol/shared/models/user.dart';
 import 'package:aldol/shared/repositories/posyandu_schedules_repository.dart';
 import 'package:aldol/shared/models/posyandu_schedule.dart';
-import 'package:remixicon/remixicon.dart';
 
 import '../../../../helpers/fake_posyandu_schedules_repository.dart';
 
@@ -249,28 +247,76 @@ void main() {
         expect(find.text('Nur Aini'), findsOneWidget);
         expect(find.text('Bayu Pratama'), findsOneWidget);
 
-        // Scroll until filter chip is visible and tap Pending
+        // Scroll until Filter button is visible and verify matched height with search field
         await tester.scrollUntilVisible(
-          find.widgetWithText(AppFilterChip, 'Pending'),
+          find.byKey(const Key('eligible_filter_button')),
           200,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(AppFilterChip, 'Pending'));
+        final searchHeight = tester
+            .getSize(
+              find.descendant(
+                of: find.byKey(const Key('eligible_search_field')),
+                matching: find.byType(InputDecorator),
+              ),
+            )
+            .height;
+        final filterBtnHeight = tester
+            .getSize(find.byKey(const Key('eligible_filter_button')))
+            .height;
+        expect(
+          searchHeight,
+          closeTo(filterBtnHeight, 1.0),
+          reason:
+              'Visible search InputDecorator ($searchHeight) should match Filter button ($filterBtnHeight)',
+        );
+
+        // Open bottom sheet (compact) and verify it hugs its content height
+        await tester.tap(find.byKey(const Key('eligible_filter_button')));
         await tester.pumpAndSettle();
+        final sheetHeight = tester
+            .getSize(find.byKey(const Key('eligible_filter_sheet_container')))
+            .height;
+        expect(
+          sheetHeight,
+          lessThan(900 * 0.7),
+          reason: 'Bottom sheet should hug content height instead of expanding',
+        );
+
+        // Select Pending and verify live Apply count
+        await tester.tap(
+          find.byKey(const Key('eligible_filter_status_pending')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Apply (1)'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('eligible_filter_sheet_apply')));
+        await tester.pumpAndSettle();
+
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
         expect(find.text('Nur Aini'), findsNothing);
         expect(find.text('Bayu Pratama'), findsNothing);
+        expect(
+          find.byKey(const Key('eligible_active_chip_status')),
+          findsOneWidget,
+        );
 
-        // Filter by Served
-        await tester.tap(find.widgetWithText(AppFilterChip, 'Served'));
+        // Open sheet again and switch to Served
+        await tester.tap(find.byKey(const Key('eligible_filter_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('eligible_filter_status_served')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Apply (1)'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('eligible_filter_sheet_apply')));
         await tester.pumpAndSettle();
         expect(find.text('Ahmad Dahlan'), findsNothing);
         expect(find.text('Nur Aini'), findsNothing);
         expect(find.text('Bayu Pratama'), findsOneWidget);
 
-        // Reset to All
-        await tester.tap(find.widgetWithText(AppFilterChip, 'All'));
+        // Dismiss active status chip to restore all children
+        await tester.tap(find.byKey(const Key('eligible_active_chip_status')));
         await tester.pumpAndSettle();
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
         expect(find.text('Nur Aini'), findsOneWidget);
@@ -284,7 +330,7 @@ void main() {
         expect(find.text('Bayu Pratama'), findsNothing);
 
         // Clear search
-        await tester.tap(find.byIcon(RemixIcons.close_line));
+        await tester.tap(find.byKey(const Key('eligible_search_clear_button')));
         await tester.pumpAndSettle();
         expect(find.text('Ahmad Dahlan'), findsOneWidget);
         expect(find.text('Nur Aini'), findsOneWidget);
@@ -451,6 +497,55 @@ void main() {
       final tooltipFinder = find.byType(FTooltip);
       expect(tooltipFinder, findsWidgets);
     });
+
+    testWidgets(
+      'Wide viewport toggles inline filter panel with urgency filter and reset',
+      (tester) async {
+        tester.view.physicalSize = const Size(1000, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          buildTestWidget(repository: fakeRepo, width: 1000),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('eligible_inline_filter_panel')),
+          findsNothing,
+        );
+
+        await tester.tap(find.byKey(const Key('eligible_filter_button')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('eligible_inline_filter_panel')),
+          findsOneWidget,
+        );
+
+        await tester.ensureVisible(
+          find.byKey(const Key('eligible_filter_urgency_overdue')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('eligible_filter_urgency_overdue')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('eligible_active_chip_urgency')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const Key('eligible_inline_filter_reset')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('eligible_active_chip_urgency')),
+          findsNothing,
+        );
+      },
+    );
 
     testWidgets(
       'Compact card renders guardian row with hyphen when guardianName is null but phone is present',

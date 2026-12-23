@@ -934,6 +934,32 @@ class AppLocalizationsId extends AppLocalizations {
       'Cari nama anak atau No. Rekam Medis...';
 
   @override
+  String get scheduleEligibleFilterButton => 'Filter';
+
+  @override
+  String get scheduleEligibleFilterTitle => 'Filter Daftar Sasaran';
+
+  @override
+  String get scheduleEligibleFilterServiceStatus => 'Status Layanan';
+
+  @override
+  String get scheduleEligibleFilterUrgency => 'Urgensi Dosis';
+
+  @override
+  String get scheduleEligibleUrgencyOverdue => 'Tertunda';
+
+  @override
+  String get scheduleEligibleUrgencyOnSchedule => 'Sesuai Jadwal';
+
+  @override
+  String get scheduleEligibleFilterAllVaccines => 'Semua Vaksin';
+
+  @override
+  String scheduleEligibleFilterApply(int count) {
+    return 'Terapkan ($count)';
+  }
+
+  @override
   String get scheduleEligibleEmpty =>
       'Tidak ada anak sasaran yang terdaftar untuk Jadwal Posyandu ini.';
 
