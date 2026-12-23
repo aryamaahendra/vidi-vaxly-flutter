@@ -581,6 +581,15 @@
       "date": { "type": "String" }
     }
   },
+  "scheduleSessionDate": "Session Date",
+  "scheduleLastMeasurement": "Last Measurement",
+  "scheduleDoseEarly": "Early",
+  "scheduleDoseDaysAhead": "in {days}d",
+  "@scheduleDoseDaysAhead": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
 
   "overdueTitle": "Overdue Outreach",
   "overdueTotalCount": "{count} Overdue",

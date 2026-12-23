@@ -16,6 +16,7 @@ Future<ChildDetailSheetAction?> showChildDetailSheet({
   required String title,
   required String childId,
   required Widget body,
+  bool padBody = true,
 }) {
   return showFSheet<ChildDetailSheetAction>(
     context: context,
@@ -34,6 +35,7 @@ Future<ChildDetailSheetAction?> showChildDetailSheet({
         title: title,
         childId: childId,
         body: body,
+        padBody: padBody,
       ),
     ),
   );
@@ -44,11 +46,13 @@ class _ChildDetailSheetContent extends StatelessWidget {
     required this.title,
     required this.childId,
     required this.body,
+    required this.padBody,
   });
 
   final String title;
   final String childId;
   final Widget body;
+  final bool padBody;
 
   @override
   Widget build(BuildContext context) {
@@ -74,53 +78,50 @@ class _ChildDetailSheetContent extends StatelessWidget {
       ),
     );
 
-    return SafeArea(
-      top: false,
-      child: ContentConstraint(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 8),
-            Center(
-              child: SizedBox(
-                width: 40,
-                child: FDivider(
-                  style: .delta(
-                    width: 4,
-                    color: context.visualTokens.divider,
-                    padding: .value(EdgeInsets.zero),
-                  ),
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        Center(
+          child: SizedBox(
+            width: 40,
+            child: FDivider(
+              style: .delta(
+                width: 4,
+                color: context.visualTokens.divider,
+                padding: .value(EdgeInsets.zero),
+              ),
+            ),
+          ),
+        ),
+        ContentConstraint(
+          padding: padBody ? EdgeInsets.zero : null,
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12, bottom: 4),
+              child: Text(
+                title,
+                style: AppTheme.displayTextStyle(
+                  context,
+                  fontSize: context.theme.typography.body.lg.fontSize,
                 ),
               ),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: AppTheme.displayTextStyle(
-                      context,
-                      fontSize: context.theme.typography.body.lg.fontSize,
-                    ),
-                  ),
-                ),
-                FButton.icon(
-                  variant: .ghost,
-                  size: .lg,
-                  semanticsLabel: l10n.homeClose,
-                  onPress: () => navigator.pop(),
-                  child: const Icon(RemixIcons.close_line, size: 20),
-                ),
-              ],
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: body,
-              ),
-            ),
-            Padding(
+          ),
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: body,
+          ),
+        ),
+        ContentConstraint(
+          padding: padBody ? EdgeInsets.zero : null,
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 12),
               child: LayoutBuilder(
                 builder: (context, box) {
@@ -142,9 +143,14 @@ class _ChildDetailSheetContent extends StatelessWidget {
                 },
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
+    );
+
+    return SafeArea(
+      top: false,
+      child: padBody ? ContentConstraint(child: content) : content,
     );
   }
 }

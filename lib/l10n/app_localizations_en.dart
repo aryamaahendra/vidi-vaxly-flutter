@@ -1063,6 +1063,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get scheduleSessionDate => 'Session Date';
+
+  @override
+  String get scheduleLastMeasurement => 'Last Measurement';
+
+  @override
+  String get scheduleDoseEarly => 'Early';
+
+  @override
+  String scheduleDoseDaysAhead(int days) {
+    return 'in ${days}d';
+  }
+
+  @override
   String get overdueTitle => 'Overdue Outreach';
 
   @override

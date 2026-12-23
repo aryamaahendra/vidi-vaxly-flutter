@@ -320,6 +320,10 @@
   "scheduleDoseDueToday": "Jatuh Tempo Hari Ini",
   "scheduleDoseDueTooltip": "Jatuh Tempo: {date}",
   "scheduleDoseAdministeredTooltip": "Diberikan: {date}",
+  "scheduleSessionDate": "Tanggal Sesi",
+  "scheduleLastMeasurement": "Pengukuran Terakhir",
+  "scheduleDoseEarly": "Lebih Awal",
+  "scheduleDoseDaysAhead": "{days} hari lagi",
 
   "overdueTitle": "Penjangkauan Terlambat",
   "overdueTotalCount": "{count} Terlambat",

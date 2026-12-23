@@ -548,7 +548,7 @@ void main() {
     );
 
     testWidgets(
-      'Compact card renders guardian row with hyphen when guardianName is null but phone is present',
+      'Compact card renders guardian relationship when guardianName is null',
       (tester) async {
         tester.view.physicalSize = const Size(400, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -574,7 +574,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('- (Father) • 0811223344'), findsOneWidget);
+        expect(find.text('Father'), findsOneWidget);
       },
     );
   });

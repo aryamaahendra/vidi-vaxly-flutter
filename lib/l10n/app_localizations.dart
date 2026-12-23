@@ -1788,6 +1788,30 @@ abstract class AppLocalizations {
   /// **'Administered: {date}'**
   String scheduleDoseAdministeredTooltip(String date);
 
+  /// No description provided for @scheduleSessionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Date'**
+  String get scheduleSessionDate;
+
+  /// No description provided for @scheduleLastMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Measurement'**
+  String get scheduleLastMeasurement;
+
+  /// No description provided for @scheduleDoseEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Early'**
+  String get scheduleDoseEarly;
+
+  /// No description provided for @scheduleDoseDaysAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'in {days}d'**
+  String scheduleDoseDaysAhead(int days);
+
   /// No description provided for @overdueTitle.
   ///
   /// In en, this message translates to:

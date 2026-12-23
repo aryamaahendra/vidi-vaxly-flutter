@@ -39,12 +39,17 @@ class ChildCardHeader extends StatelessWidget {
     );
     final identity = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           name,
-          style: AppTheme.displayTextStyle(context, fontSize: body.md.fontSize),
+          style: AppTheme.displayTextStyle(
+            context,
+            fontSize: body.md.fontSize,
+            height: 1.15,
+          ),
         ),
-        if (!compactIdentity) const SizedBox(height: 4),
+        if (!compactIdentity) const SizedBox(height: 2),
         Wrap(
           spacing: 10,
           runSpacing: 6,
@@ -56,7 +61,7 @@ class ChildCardHeader extends StatelessWidget {
                 context,
                 fontSize: body.xs.fontSize,
                 color: tokens.inkMuted,
-              ),
+              ).copyWith(height: 1.2),
             ),
             ?status,
           ],

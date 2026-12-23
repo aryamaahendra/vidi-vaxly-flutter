@@ -1005,6 +1005,20 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get scheduleSessionDate => 'Tanggal Sesi';
+
+  @override
+  String get scheduleLastMeasurement => 'Pengukuran Terakhir';
+
+  @override
+  String get scheduleDoseEarly => 'Lebih Awal';
+
+  @override
+  String scheduleDoseDaysAhead(int days) {
+    return '$days hari lagi';
+  }
+
+  @override
   String get overdueTitle => 'Penjangkauan Terlambat';
 
   @override
