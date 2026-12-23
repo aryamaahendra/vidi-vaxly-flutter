@@ -6,7 +6,6 @@ import 'package:remixicon/remixicon.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
-import '../../../../shared/widgets/status_badge.dart';
 import '../../data/models/dashboard_summary.dart';
 
 /// Unified 2×2 bento combining the single primary action (`Scan KMS Card`)
@@ -23,10 +22,7 @@ class HomeBentoGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.visualTokens;
-    final clinicalColors = context.clinicalColors;
     final colors = context.theme.colors;
-    final overdueTone = summary.overdueCount > 0;
-    final hasNoFacilities = summary.assignedFacilityCount == 0;
 
     final scanTile = _BentoScanTile(
       key: const Key('quick_action_scan'),
@@ -41,8 +37,8 @@ class HomeBentoGrid extends StatelessWidget {
       key: const Key('kpi_total_children'),
       label: l10n.homeKpiTotalChildren,
       value: summary.totalChildren.toString(),
-      icon: RemixIcons.group_line,
-      iconColor: tokens.tealDeep,
+      icon: RemixIcons.group_3_fill,
+      iconColor: Color.lerp(tokens.tealDeep, tokens.primarySoft, 0.45)!,
       valueColor: tokens.ink,
       onTap: () => context.go('/children'),
     );
@@ -51,9 +47,9 @@ class HomeBentoGrid extends StatelessWidget {
       key: const Key('kpi_overdue_children'),
       label: l10n.homeKpiOverdueChildren,
       value: summary.overdueCount.toString(),
-      icon: RemixIcons.alert_line,
-      iconColor: overdueTone ? clinicalColors.overdue : tokens.warnText,
-      valueColor: overdueTone ? clinicalColors.overdue : tokens.ink,
+      icon: RemixIcons.alert_fill,
+      iconColor: Color.lerp(tokens.coral, tokens.coralSoft, 0.25)!,
+      valueColor: tokens.ink,
       onTap: () => context.go('/overdue'),
     );
 
@@ -61,8 +57,8 @@ class HomeBentoGrid extends StatelessWidget {
       key: const Key('kpi_assigned_facilities'),
       label: l10n.homeKpiAssignedFacilities,
       value: summary.assignedFacilityCount.toString(),
-      icon: RemixIcons.hospital_line,
-      iconColor: hasNoFacilities ? tokens.crimson : tokens.skyText,
+      icon: RemixIcons.hospital_fill,
+      iconColor: Color.lerp(tokens.skyText, tokens.skySoft, 0.45)!,
       valueColor: tokens.ink,
       onTap: () => context.go('/profile'),
     );
@@ -148,8 +144,8 @@ class _BentoScanTile extends StatelessWidget {
             children: [
               ExcludeSemantics(
                 child: Icon(
-                  RemixIcons.qr_code_line,
-                  size: 30,
+                  RemixIcons.qr_code_fill,
+                  size: 26,
                   color: foregroundColor,
                 ),
               ),
@@ -225,7 +221,7 @@ class _BentoStatTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              ExcludeSemantics(child: Icon(icon, size: 30, color: iconColor)),
+              ExcludeSemantics(child: Icon(icon, size: 24, color: iconColor)),
               ExcludeSemantics(
                 child: Icon(
                   RemixIcons.arrow_right_up_line,
