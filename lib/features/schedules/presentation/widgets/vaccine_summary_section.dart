@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../shared/models/schedule_vaccine_summary.dart';
+import '../../../../shared/widgets/app_surface_card.dart';
 
 /// Cold-chain preparation summary rendered directly on the page background
 /// with a horizontal strip of compact vaccine cards.
@@ -79,58 +81,101 @@ class _VaccinePrepCard extends StatelessWidget {
     final l10n = context.l10n;
     final typography = context.theme.typography;
     final tokens = context.visualTokens;
+    final isComplete =
+        vaccine.pendingDoses == 0 && vaccine.totalSuggestedDoses > 0;
+    final progress = vaccine.totalSuggestedDoses > 0
+        ? (vaccine.administeredDoses / vaccine.totalSuggestedDoses).clamp(
+            0.0,
+            1.0,
+          )
+        : 0.0;
 
-    return Container(
-      constraints: const BoxConstraints(minWidth: 164),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: tokens.surface,
-        borderRadius: BorderRadius.circular(tokens.innerRadius),
-        border: Border.all(
-          color: tokens.borderColor,
-          width: tokens.borderWidth,
+    return SizedBox(
+      width: 196,
+      child: AppSurfaceCard(
+        padding: const EdgeInsets.all(12),
+        borderRadius: tokens.innerRadius,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    vaccine.vaccineName,
+                    style: typography.body.sm.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: tokens.ink,
+                    ),
+                  ),
+                ),
+                if (isComplete) ...[
+                  const SizedBox(width: 8),
+                  ExcludeSemantics(
+                    child: Icon(
+                      RemixIcons.checkbox_circle_line,
+                      size: 16,
+                      color: tokens.tealDeep,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${vaccine.pendingDoses}',
+                        style: AppTheme.monoTextStyle(
+                          context,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: isComplete ? tokens.inkMuted : tokens.ink,
+                        ),
+                      ),
+                      Text(
+                        l10n.scheduleVaccinePendingLabel,
+                        style: typography.body.xs.copyWith(
+                          color: tokens.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${vaccine.administeredDoses} / ${vaccine.totalSuggestedDoses}',
+                      style: AppTheme.monoTextStyle(
+                        context,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: tokens.inkMuted,
+                      ),
+                    ),
+                    Text(
+                      l10n.scheduleVaccineDoneLabel,
+                      style: typography.body.xs.copyWith(
+                        color: tokens.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            FDeterminateProgress(value: progress),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            vaccine.vaccineName,
-            style: typography.body.sm.copyWith(
-              fontWeight: FontWeight.w700,
-              color: tokens.ink,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.scheduleVaccinePending(vaccine.pendingDoses),
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: tokens.ink,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.scheduleVaccineSuggested(vaccine.totalSuggestedDoses),
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: 11,
-              color: tokens.inkMuted,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            l10n.scheduleVaccineDone(vaccine.administeredDoses),
-            style: AppTheme.monoTextStyle(
-              context,
-              fontSize: 11,
-              color: tokens.inkMuted,
-            ),
-          ),
-        ],
       ),
     );
   }

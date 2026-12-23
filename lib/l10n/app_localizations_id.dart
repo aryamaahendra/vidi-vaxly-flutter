@@ -899,7 +899,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get scheduleVaccineSummaryTitle => 'Persiapan Vaksin Rantai Dingin';
+  String get scheduleVaccineSummaryTitle => 'Persiapan Vaksin';
 
   @override
   String get scheduleVaccineSummaryEmpty =>
@@ -921,7 +921,13 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get scheduleEligibleChildrenTitle => 'Daftar Anak Sasaran';
+  String get scheduleVaccinePendingLabel => 'menunggu';
+
+  @override
+  String get scheduleVaccineDoneLabel => 'selesai';
+
+  @override
+  String get scheduleEligibleChildrenTitle => 'Daftar Sasaran';
 
   @override
   String get scheduleEligibleSearchHint =>

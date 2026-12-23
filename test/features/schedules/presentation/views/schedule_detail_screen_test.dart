@@ -162,11 +162,12 @@ void main() {
         await tester.pumpWidget(buildTestWidget(repository: fakeRepo));
         await tester.pumpAndSettle();
 
-        expect(find.text('Cold-Chain Vaccine Preparation'), findsOneWidget);
+        expect(find.text('Vaccine Preparation'), findsOneWidget);
         expect(find.text('Polio 1'), findsWidgets);
-        expect(find.text('Suggested: 5'), findsOneWidget);
-        expect(find.text('Pending: 3'), findsOneWidget);
-        expect(find.text('Done: 2'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
+        expect(find.text('pending'), findsOneWidget);
+        expect(find.text('2 / 5'), findsOneWidget);
+        expect(find.text('done'), findsOneWidget);
 
         // Verify empty vaccine summary
         fakeRepo.scheduleDetailResponse = FakePosyanduSchedulesRepository

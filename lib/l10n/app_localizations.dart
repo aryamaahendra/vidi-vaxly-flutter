@@ -1623,7 +1623,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduleVaccineSummaryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cold-Chain Vaccine Preparation'**
+  /// **'Vaccine Preparation'**
   String get scheduleVaccineSummaryTitle;
 
   /// No description provided for @scheduleVaccineSummaryEmpty.
@@ -1650,10 +1650,22 @@ abstract class AppLocalizations {
   /// **'Done: {count}'**
   String scheduleVaccineDone(int count);
 
+  /// No description provided for @scheduleVaccinePendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get scheduleVaccinePendingLabel;
+
+  /// No description provided for @scheduleVaccineDoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get scheduleVaccineDoneLabel;
+
   /// No description provided for @scheduleEligibleChildrenTitle.
   ///
   /// In en, this message translates to:
-  /// **'Eligible Children Roster'**
+  /// **'Eligible List'**
   String get scheduleEligibleChildrenTitle;
 
   /// No description provided for @scheduleEligibleSearchHint.

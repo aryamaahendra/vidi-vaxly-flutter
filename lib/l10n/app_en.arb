@@ -504,7 +504,7 @@
       "time": { "type": "String" }
     }
   },
-  "scheduleVaccineSummaryTitle": "Cold-Chain Vaccine Preparation",
+  "scheduleVaccineSummaryTitle": "Vaccine Preparation",
   "scheduleVaccineSummaryEmpty": "No vaccine dose preparation required for this session.",
   "scheduleVaccineSuggested": "Suggested: {count}",
   "@scheduleVaccineSuggested": {
@@ -524,7 +524,9 @@
       "count": { "type": "int" }
     }
   },
-  "scheduleEligibleChildrenTitle": "Eligible Children Roster",
+  "scheduleVaccinePendingLabel": "pending",
+  "scheduleVaccineDoneLabel": "done",
+  "scheduleEligibleChildrenTitle": "Eligible List",
   "scheduleEligibleSearchHint": "Search child name or Medical Record ID...",
   "scheduleEligibleEmpty": "No eligible children rostered for this Posyandu Schedule.",
   "scheduleEligibleEmptyFiltered": "No children match the active search or status filter.",
