@@ -13,6 +13,7 @@ import '../../core/errors/app_exception.dart';
 import '../../core/network/api_client.dart';
 import '../../core/sync/offline_read_helper.dart';
 import '../../core/sync/sync_engine.dart';
+import '../../core/utils/uuid_utils.dart';
 import '../models/child_detail.dart';
 import '../models/child_guardian.dart';
 import '../models/child_registration_result.dart';
@@ -155,12 +156,15 @@ class ChildrenRepository {
   Future<ChildRegistrationResult> createChild(
     CreateChildRequest request, {
     bool forceOutbox = false,
+    String? idempotencyKey,
   }) async {
+    final resolvedKey = idempotencyKey ?? UuidUtils.v4();
     if (!forceOutbox && _online) {
       try {
         final response = await _client.dio.post<Map<String, dynamic>>(
           AppConfig.childrenEndpoint,
           data: request.toJson(),
+          options: Options(headers: {'Idempotency-Key': resolvedKey}),
         );
 
         final data = response.data;
@@ -180,7 +184,7 @@ class ChildrenRepository {
           throw const AmbiguousWriteTimeoutException();
         }
         if (isPreSendConnectionError(e) && _local != null) {
-          return _createChildOffline(request);
+          return _createChildOffline(request, idempotencyKey: resolvedKey);
         }
         final exception = AppException.fromDio(e);
         if (exception.code == AppErrorCode.conflict ||
@@ -205,12 +209,17 @@ class ChildrenRepository {
       }
     }
 
-    return _createChildOffline(request, triggerSync: !forceOutbox);
+    return _createChildOffline(
+      request,
+      triggerSync: !forceOutbox,
+      idempotencyKey: resolvedKey,
+    );
   }
 
   Future<ChildRegistrationResult> _createChildOffline(
     CreateChildRequest request, {
     bool triggerSync = true,
+    String? idempotencyKey,
   }) async {
     final local = _local;
     if (local == null) {
@@ -220,7 +229,11 @@ class ChildrenRepository {
       );
     }
     final userId = requireAuthenticatedUserId(_currentUserId);
-    final result = await local.createChildOffline(request, userId: userId);
+    final result = await local.createChildOffline(
+      request,
+      userId: userId,
+      idempotencyKey: idempotencyKey,
+    );
     _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return result;
   }

@@ -210,7 +210,9 @@ class VisitsLocalStore {
     required String userId,
   }) async {
     final visitClientId = UuidUtils.v4();
-    final operationId = UuidUtils.v4();
+    // Reuse the direct-request idempotency key so sync/push deduplicates
+    // against a visit that may have committed before a mid-flight timeout.
+    final operationId = idempotencyKey;
     final now = DateTime.now().toUtc();
 
     final isWalkIn =

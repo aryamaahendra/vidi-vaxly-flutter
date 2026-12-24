@@ -189,6 +189,47 @@ void main() {
         (captured!.data as Map)['dateOfBirth'],
         '2024-01-15T00:00:00.000Z',
       );
+      expect(
+        captured!.headers['Idempotency-Key'],
+        allOf(isA<String>(), isNotEmpty),
+      );
+    });
+
+    test('createChild sends caller-provided Idempotency-Key header', () async {
+      RequestOptions? captured;
+      dio.httpClientAdapter = FakeHttpClientAdapter((options) async {
+        captured = options;
+        return jsonResponse({
+          'id': 'ch_created_2',
+          'name': 'Aisyah',
+          'dateOfBirth': '2024-02-10T00:00:00.000Z',
+          'sex': 'FEMALE',
+          'medicalRecordId': 'IMN-2024-00043',
+          'active': true,
+          'wilayah': {
+            'id': 'wil_kabobona',
+            'name': 'Kabobona',
+            'level': 'DESA_KELURAHAN',
+          },
+          'guardians': [],
+        }, 200);
+      });
+
+      const key = '11111111-2222-4333-8444-555555555555';
+      await repository.createChild(
+        CreateChildRequest(
+          name: 'Aisyah',
+          dateOfBirth: DateTime(2024, 2, 10),
+          sex: ChildSex.female,
+          wilayahId: 'wil_kabobona',
+          guardian: const ChildGuardianInput(
+            relationshipType: ChildRelationshipType.mother,
+          ),
+        ),
+        idempotencyKey: key,
+      );
+
+      expect(captured!.headers['Idempotency-Key'], key);
     });
 
     test(

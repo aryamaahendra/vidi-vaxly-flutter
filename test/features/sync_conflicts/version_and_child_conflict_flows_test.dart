@@ -89,7 +89,7 @@ void main() {
                 {
                   'operationId': op['operationId'],
                   'status': 'applied',
-                  'serverId': op['targetId'],
+                  'serverId': op['childId'],
                   'version': 4,
                 },
             ],
@@ -133,8 +133,8 @@ void main() {
       );
       expect(resolvedOp['operationId'], isNot('op-ver-1'));
       expect(resolvedOp['baseVersion'], 3);
-      expect(resolvedOp['payload']['name'], 'Budi Merged');
-      expect(resolvedOp['payload']['nik'], '3201010101010002');
+      expect(resolvedOp['name'], 'Budi Merged');
+      expect(resolvedOp['nik'], '3201010101010002');
       expect(pushedOps.any((o) => o['operationId'] == 'op-dep-visit'), isTrue);
 
       final remainingOutbox = await db.select(db.syncOutbox).get();
@@ -296,14 +296,14 @@ void main() {
       final rewiredUpdate = pushedOps.firstWhere(
         (o) => o['operationId'] == 'op-dep-update-child',
       );
-      expect(rewiredUpdate['targetId'], 'srv-child-existing');
+      expect(rewiredUpdate['childId'], 'srv-child-existing');
       expect(rewiredUpdate['clientId'], isNull);
 
       final rewiredVisit = pushedOps.firstWhere(
         (o) => o['operationId'] == 'op-dep-create-visit',
       );
-      expect(rewiredVisit['payload']['childId'], 'srv-child-existing');
-      expect(rewiredVisit['payload'].containsKey('childClientId'), isFalse);
+      expect(rewiredVisit['childId'], 'srv-child-existing');
+      expect(rewiredVisit.containsKey('childClientId'), isFalse);
 
       // Provisional child removed, existing server child cached.
       final children = await db.select(db.cachedChildren).get();
@@ -406,7 +406,7 @@ void main() {
 
       expect(pushedOps.length, 1);
       expect(pushedOps.first['operationId'], isNot('op-dup-child-edit'));
-      expect(pushedOps.first['payload']['nik'], '3201010101017777');
+      expect(pushedOps.first['nik'], '3201010101017777');
       expect(await db.select(db.syncOutbox).get(), isEmpty);
     },
   );

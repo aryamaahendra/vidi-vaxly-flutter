@@ -20,6 +20,7 @@ import 'package:aldol/core/sync/sync_pull_handler.dart';
 import 'package:aldol/core/sync/sync_push_handler.dart';
 import 'package:aldol/core/sync/sync_push_result_processor.dart';
 import 'package:aldol/core/sync/sync_state.dart';
+import 'package:aldol/core/utils/uuid_utils.dart';
 import 'package:aldol/shared/models/child_guardian.dart';
 import 'package:aldol/shared/models/child_guardian_input.dart';
 import 'package:aldol/shared/models/create_child_request.dart';
@@ -217,6 +218,105 @@ void main() {
     });
   });
 
+  test(
+    'push serializes mixed operations with one authoritative target',
+    () async {
+      final expected = <Map<String, dynamic>>[];
+      Future<void> queue(
+        String type,
+        Map<String, dynamic> fields, {
+        String? local,
+        String? server,
+        String? key,
+      }) async {
+        final id = UuidUtils.v4();
+        final version = type.startsWith('create_') ? null : 2;
+        await db
+            .into(db.syncOutbox)
+            .insert(
+              SyncOutboxCompanion.insert(
+                operationId: id,
+                userId: 'user-1',
+                type: type,
+                targetClientId: Value(local),
+                targetServerId: Value(server),
+                baseVersion: Value(version),
+                payloadJson: jsonEncode({
+                  ...fields,
+                  'operationId': 'stale',
+                  'type': 'stale',
+                  if (type == 'update_visit' && server != null)
+                    'visitClientId': local,
+                }),
+              ),
+            );
+        expected.add({
+          ...fields,
+          'type': type,
+          'operationId': id,
+          key ?? 'clientId': server ?? local,
+          'baseVersion': ?version,
+        });
+      }
+
+      await queue('create_child', {
+        'name': 'Bayi',
+        'dateOfBirth': '2025-01-01T00:00:00.000Z',
+        'sex': 'FEMALE',
+        'wilayahId': 'wil',
+        'guardian': {'name': 'Ibu', 'relationshipType': 'MOTHER'},
+      }, local: UuidUtils.v4());
+      for (final reference in [
+        {'childClientId': UuidUtils.v4()},
+        {'childId': 'child'},
+        {'childMedicalRecordId': 'MR-123'},
+      ]) {
+        await queue('create_visit', {
+          ...reference,
+          'facilityId': 'facility',
+          'visitDate': '2026-01-01T00:00:00.000Z',
+        }, local: UuidUtils.v4());
+      }
+      for (final type in ['update_child', 'update_visit', 'commit_visit']) {
+        final entity = type == 'update_child' ? 'child' : 'visit';
+        final fields = <String, dynamic>{
+          if (type == 'update_child') 'name': 'Baru',
+          if (type == 'update_visit') 'temperature': 37,
+        };
+        await queue(
+          type,
+          fields,
+          local: UuidUtils.v4(),
+          key: '${entity}ClientId',
+        );
+        await queue(
+          type,
+          fields,
+          local: UuidUtils.v4(),
+          server: 'srv-$type',
+          key: '${entity}Id',
+        );
+      }
+      final batches = <dynamic>[];
+      final adapter = _CallbackAdapter((options) async {
+        batches.add(options.data);
+        return _json({
+          'results': [
+            for (final op in options.data['operations'])
+              {
+                'operationId': op['operationId'],
+                'status': 'applied',
+                'serverId': op['operationId'],
+                'version': 3,
+              },
+          ],
+        });
+      });
+      await SyncPushHandler.runPush(db, _dio(adapter), 'user-1');
+      expect(batches.single['operations'], expected);
+    },
+  );
+
   group('H2: Strict FIFO same-target batching barrier', () {
     test('splits update_visit + commit_visit for same visit into separate batches while batching unrelated ops', () async {
       await db
@@ -267,7 +367,7 @@ void main() {
               {
                 'operationId': op['operationId'],
                 'status': 'applied',
-                'serverId': op['targetId'],
+                'serverId': op['visitId'] ?? op['childId'],
                 'version': 2,
               },
           ],
@@ -277,6 +377,11 @@ void main() {
       await SyncPushHandler.runPush(db, _dio(adapter), 'user-1');
 
       expect(batches.length, 2);
+      expect(batches.first.single['visitId'], 'srv-v1');
+      expect(batches.first.single['temperature'], 36.8);
+      expect(batches.last.first['visitId'], 'srv-v1');
+      expect(batches.last.last['childId'], 'srv-c2');
+      expect(batches.last.last['name'], 'Other Child');
       expect(batches[0].map((o) => o['operationId']), ['op-v1-update']);
       expect(batches[1].map((o) => o['operationId']), [
         'op-v1-commit',

@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import '../config/app_config.dart';
 import '../database/app_database.dart';
+import '../utils/date_utils.dart';
 import 'offline_read_helper.dart';
 import 'sync_constants.dart';
 import 'sync_push_result_processor.dart';
@@ -153,14 +154,7 @@ class SyncPushHandler {
           continue;
         }
         validBatch.add(row);
-        operations.add(<String, dynamic>{
-          'operationId': row.operationId,
-          'type': row.type,
-          if (row.targetClientId != null) 'clientId': row.targetClientId,
-          if (row.targetServerId != null) 'targetId': row.targetServerId,
-          if (row.baseVersion != null) 'baseVersion': row.baseVersion,
-          'payload': payload,
-        });
+        operations.add(_serializeOperation(row, payload));
       }
 
       if (validBatch.isEmpty) {
@@ -383,6 +377,45 @@ class SyncPushHandler {
       if (msg != null && msg.isNotEmpty) return msg;
     }
     return 'Server rejected operation (HTTP $statusCode)';
+  }
+
+  static Map<String, dynamic> _serializeOperation(
+    SyncOutboxData row,
+    Map<String, dynamic> payload,
+  ) {
+    final operation = {
+      ...payload,
+      'operationId': row.operationId,
+      'type': row.type,
+    };
+    final serverId = row.targetServerId;
+    final clientId = row.targetClientId;
+    switch (row.type) {
+      case OutboxOpType.createChild:
+      case OutboxOpType.createVisit:
+        operation['clientId'] = clientId;
+        if (row.type == OutboxOpType.createVisit) {
+          final date = operation['visitDate'];
+          if (date is String) {
+            final parsed = DateTime.tryParse(date);
+            if (parsed != null && !parsed.isUtc) {
+              operation['visitDate'] = toUtcMidnightIsoString(parsed);
+            }
+          }
+        }
+      case OutboxOpType.updateChild:
+      case OutboxOpType.updateVisit:
+      case OutboxOpType.commitVisit:
+        final child = row.type == OutboxOpType.updateChild;
+        final serverKey = child ? 'childId' : 'visitId';
+        final clientKey = child ? 'childClientId' : 'visitClientId';
+        operation['baseVersion'] = row.baseVersion;
+        // A local target can acquire a server ID while waiting in the outbox.
+        operation.remove(serverId == null ? serverKey : clientKey);
+        operation[serverId == null ? clientKey : serverKey] =
+            serverId ?? clientId;
+    }
+    return operation;
   }
 
   static Map<String, dynamic>? _tryDecodePayload(String raw) {

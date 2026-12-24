@@ -154,6 +154,7 @@ class MockChildrenRepository extends ChildrenRepository {
   Future<ChildRegistrationResult> createChild(
     CreateChildRequest request, {
     bool forceOutbox = false,
+    String? idempotencyKey,
   }) async {
     // Check duplicate child NIK
     if (request.nik != null && request.nik!.isNotEmpty) {

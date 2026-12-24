@@ -214,7 +214,7 @@ void main() {
                   {
                     'operationId': op['operationId'],
                     'status': 'applied',
-                    'serverId': op['targetId'],
+                    'serverId': op['visitId'],
                     'version': 3,
                   },
               ],
@@ -243,7 +243,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(pushedOps, hasLength(1));
-        final payload = pushedOps.single['payload'] as Map<String, dynamic>;
+        final payload = pushedOps.single;
         expect(payload.containsKey('temperature'), isTrue);
         expect(payload['temperature'], isNull);
         expect(payload.containsKey('nik'), isTrue);

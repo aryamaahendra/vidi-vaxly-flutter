@@ -251,6 +251,8 @@ void main() {
     );
     expect(queued.clientId, isNotNull);
     expect(await db.getPendingOutboxCount(), 1);
+    final outboxRows = await db.select(db.syncOutbox).get();
+    expect(outboxRows.single.operationId, 'idem-timeout');
   });
 
   test('end-to-end offline chain: create_child -> create_visit -> update_visit -> commit_visit with KIPI chaining & reconciliation', () async {
@@ -267,7 +269,9 @@ void main() {
         final results = ops.map((op) {
           final type = op['type'] as String;
           final opId = op['operationId'] as String;
+          expect(op.containsKey('payload'), isFalse);
           if (type == 'create_child') {
+            expect(op['name'], 'Bayi Offline');
             return {
               'operationId': opId,
               'status': 'applied',
@@ -277,13 +281,15 @@ void main() {
             };
           }
           if (type == 'create_visit') {
-            final payload = op['payload'] as Map<String, dynamic>;
-            final imms = (payload['immunizations'] as List)
+            expect(opId, 'idem-offline-visit');
+            expect(op['facilityId'], 'fac-1');
+            expect(op['childId'] ?? op['childClientId'], isNotNull);
+            final imms = (op['immunizations'] as List)
                 .cast<Map<String, dynamic>>();
             final immClientId = imms.first['clientId'] as String;
             return {
               'operationId': opId,
-              'status': 'applied',
+              'status': 'duplicate',
               'serverId': 'visit-srv-1',
               'version': 1,
               'immunizationIdMap': {immClientId: 'imm-srv-1'},

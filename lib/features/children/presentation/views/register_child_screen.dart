@@ -12,6 +12,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/auth/session_provider.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/utils/uuid_utils.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/l10n/localized_text.dart';
@@ -89,6 +90,8 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
   bool _hasUserEdited = false;
   // Snapshot of the last validated request, reused when resolving guardian conflicts or timeouts.
   CreateChildRequest? _pendingValidatedRequest;
+  // Preserved across ambiguous-timeout retries and Save to Outbox fallback.
+  String? _pendingIdempotencyKey;
   // Resolve the message on rebuild because tabs retain state across locale changes.
   String Function(AppLocalizations)? _errorMessage;
 
@@ -247,6 +250,7 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
   Future<void> _submit({
     String? linkExistingGuardianId,
     bool forceOutbox = false,
+    bool preserveIdempotencyKey = false,
   }) async {
     if (_isSubmitting) return;
     setState(() {
@@ -273,8 +277,12 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
           relationshipType: snapshot.guardian.relationshipType,
         ),
       );
+      if (!preserveIdempotencyKey || _pendingIdempotencyKey == null) {
+        _pendingIdempotencyKey = UuidUtils.v4();
+      }
     } else if (forceOutbox && _pendingValidatedRequest != null) {
       childRequest = _pendingValidatedRequest!;
+      _pendingIdempotencyKey ??= UuidUtils.v4();
     } else {
       if (!_formKey.currentState!.validate()) {
         _focusFirstInvalidField();
@@ -358,6 +366,9 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
         guardian: guardianInput,
       );
       _pendingValidatedRequest = childRequest;
+      if (!preserveIdempotencyKey || _pendingIdempotencyKey == null) {
+        _pendingIdempotencyKey = UuidUtils.v4();
+      }
     }
 
     setState(() {
@@ -367,13 +378,18 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
     try {
       final result = await ref
           .read(childActionsControllerProvider)
-          .registerChild(childRequest, forceOutbox: forceOutbox);
+          .registerChild(
+            childRequest,
+            forceOutbox: forceOutbox,
+            idempotencyKey: _pendingIdempotencyKey,
+          );
 
       if (!mounted) return;
 
       switch (result) {
         case ChildRegistrationSuccess(:final child):
           _pendingValidatedRequest = null;
+          _pendingIdempotencyKey = null;
           final isQueuedOffline =
               child.isProvisional ||
               forceOutbox ||
@@ -432,9 +448,13 @@ class _RegisterChildScreenState extends ConsumerState<RegisterChildScreen> {
       context,
       onSaveToOutbox: () => _submit(
         forceOutbox: true,
+        preserveIdempotencyKey: true,
         linkExistingGuardianId: linkExistingGuardianId,
       ),
-      onRetry: () => _submit(linkExistingGuardianId: linkExistingGuardianId),
+      onRetry: () => _submit(
+        preserveIdempotencyKey: true,
+        linkExistingGuardianId: linkExistingGuardianId,
+      ),
     );
   }
 

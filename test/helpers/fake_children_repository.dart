@@ -120,6 +120,7 @@ class FakeChildrenRepository implements ChildrenRepository {
   Future<ChildRegistrationResult> createChild(
     CreateChildRequest request, {
     bool forceOutbox = false,
+    String? idempotencyKey,
   }) async {
     createChildCallCount++;
     if (shouldFail) {

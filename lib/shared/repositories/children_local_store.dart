@@ -467,9 +467,12 @@ class ChildrenLocalStore {
   Future<ChildRegistrationResult> createChildOffline(
     CreateChildRequest request, {
     required String userId,
+    String? idempotencyKey,
   }) async {
     final clientId = UuidUtils.v4();
-    final operationId = UuidUtils.v4();
+    // Reuse the direct-request idempotency key so sync/push deduplicates
+    // against a child that may have committed before a mid-flight timeout.
+    final operationId = idempotencyKey ?? UuidUtils.v4();
     final guardianClientId = UuidUtils.v4();
 
     final payload = Map<String, dynamic>.from(request.toJson());

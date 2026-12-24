@@ -244,11 +244,13 @@ class ChildActionsController {
   Future<ChildRegistrationResult> registerChild(
     CreateChildRequest request, {
     bool forceOutbox = false,
+    String? idempotencyKey,
   }) async {
     final repository = _ref.read(childrenRepositoryProvider);
     final result = await repository.createChild(
       request,
       forceOutbox: forceOutbox,
+      idempotencyKey: idempotencyKey,
     );
 
     if (result is ChildRegistrationSuccess) {

@@ -99,11 +99,11 @@ void main() {
       expect(pushedOps.length, 1);
       final op = pushedOps.first;
       expect(op['operationId'], isNot('op-dup-guardian'));
-      expect(op['payload']['guardian'], {
+      expect(op['guardian'], {
         'relationshipType': 'MOTHER',
         'guardianProfileId': 'guardian-srv-1',
       });
-      expect(op['payload'].containsKey('guardianClientId'), isFalse);
+      expect(op.containsKey('guardianClientId'), isFalse);
       expect(await db.select(db.syncOutbox).get(), isEmpty);
     },
   );
@@ -187,7 +187,7 @@ void main() {
       expect(pushedOps.length, 1);
       final op = pushedOps.first;
       expect(op['operationId'], isNot('op-dup-dose'));
-      final imms = op['payload']['immunizations'] as List;
+      final imms = op['immunizations'] as List;
       expect(imms.first['overrideDuplicate'], isTrue);
       expect(await db.select(db.syncOutbox).get(), isEmpty);
     },
@@ -290,10 +290,10 @@ void main() {
       expect(pushedOps.length, 1);
       final op = pushedOps.first;
       expect(op['operationId'], isNot('op-dup-dose-rm'));
-      final imms = op['payload']['immunizations'] as List;
+      final imms = op['immunizations'] as List;
       expect(imms.length, 1);
       expect(imms.first['vaccineId'], 'vac-polio');
-      expect(op['payload']['kipiReports'], isEmpty);
+      expect(op['kipiReports'], isEmpty);
       expect(await db.select(db.syncOutbox).get(), isEmpty);
     },
   );
@@ -369,7 +369,7 @@ void main() {
 
       expect(pushedOps.length, 1);
       expect(pushedOps.first['operationId'], isNot('op-dup-g-edit'));
-      expect(pushedOps.first['payload']['guardian']['nik'], '3201010101019999');
+      expect(pushedOps.first['guardian']['nik'], '3201010101019999');
       expect(await db.select(db.syncOutbox).get(), isEmpty);
     },
   );
