@@ -8,7 +8,7 @@ import 'package:forui/forui.dart';
 import 'package:aldol/core/database/database_executor.dart';
 import 'package:aldol/core/storage/token_storage.dart';
 import 'package:aldol/core/utils/date_utils.dart';
-import 'package:aldol/features/home/presentation/widgets/dashboard_quick_actions.dart';
+import 'package:aldol/features/home/presentation/home_page.dart';
 import 'package:aldol/features/schedules/presentation/views/schedules_screen.dart';
 import 'package:aldol/shared/models/posyandu_schedule.dart';
 import 'package:aldol/shared/repositories/auth_repository.dart';
@@ -97,17 +97,23 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> openSchedules(WidgetTester tester) async {
+      final viewAll = find.byKey(const Key('view_all_schedules_button'));
+      await tester.ensureVisible(viewAll);
+      await tester.pumpAndSettle();
+      await tester.tap(viewAll);
+      await tester.pumpAndSettle();
+    }
+
     testWidgets(
-      'Quick action navigates to /schedules, preserves shell nav, and back returns to /home',
+      'View all navigates to /schedules, preserves shell nav, and back returns to /home',
       (tester) async {
         final fakeRepo = buildTodayRepo();
         await pumpAppAtWidth(tester, width: 400, schedulesRepo: fakeRepo);
 
-        expect(find.byType(DashboardQuickActions), findsOneWidget);
-        expect(find.byKey(const Key('quick_action_schedules')), findsOneWidget);
+        expect(find.byType(HomePage), findsOneWidget);
 
-        await tester.tap(find.byKey(const Key('quick_action_schedules')));
-        await tester.pumpAndSettle();
+        await openSchedules(tester);
 
         expect(find.byType(SchedulesScreen), findsOneWidget);
         expect(find.text('Posyandu Schedules'), findsOneWidget);
@@ -116,7 +122,7 @@ void main() {
         await tester.tap(find.byKey(const Key('schedules_back_button')));
         await tester.pumpAndSettle();
 
-        expect(find.byType(DashboardQuickActions), findsOneWidget);
+        expect(find.byType(HomePage), findsOneWidget);
       },
     );
 
@@ -128,8 +134,7 @@ void main() {
         for (final width in [400.0, 700.0, 1000.0, 1400.0]) {
           await pumpAppAtWidth(tester, width: width, schedulesRepo: fakeRepo);
 
-          await tester.tap(find.byKey(const Key('quick_action_schedules')));
-          await tester.pumpAndSettle();
+          await openSchedules(tester);
 
           expect(find.byType(SchedulesScreen), findsOneWidget);
           expect(
@@ -161,8 +166,7 @@ void main() {
         final fakeRepo = buildTodayRepo();
         await pumpAppAtWidth(tester, width: 400, schedulesRepo: fakeRepo);
 
-        await tester.tap(find.byKey(const Key('quick_action_schedules')));
-        await tester.pumpAndSettle();
+        await openSchedules(tester);
 
         expect(find.byType(FScaffold), findsWidgets);
         expect(find.byKey(const Key('schedules_back_button')), findsOneWidget);

@@ -214,7 +214,8 @@ void main() {
     expect(find.text('—'), findsOneWidget);
     await tester.tap(find.text('Budi Santoso').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(RemixIcons.close_line));
+    expect(find.byKey(const Key('record_visit_ch_ov_1')), findsOneWidget);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('record_visit_ch_ov_1')), findsNothing);
   });

@@ -17,7 +17,7 @@ import 'package:aldol/app/theme.dart';
 import 'package:aldol/core/errors/app_exception.dart';
 import 'package:aldol/core/storage/token_storage.dart';
 import 'package:aldol/features/home/presentation/home_page.dart';
-import 'package:aldol/features/home/presentation/widgets/dashboard_kpi_card.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:aldol/features/home/presentation/widgets/no_facilities_warning_banner.dart';
 import 'package:aldol/features/home/presentation/widgets/recent_children_preview_card.dart';
 import 'package:aldol/features/home/presentation/widgets/top_overdue_preview_card.dart';
@@ -192,7 +192,7 @@ void main() {
 
   group('Field Dashboard KPI Summary & Semantic Tone', () {
     testWidgets(
-      'renders KPI cards with correct counts and overdue danger tone when > 0',
+      'renders KPI cards with correct counts and a coral overdue alert icon',
       (tester) async {
         final childrenRepo = FakeChildrenRepository(
           childrenList: PaginatedChildren(
@@ -252,15 +252,14 @@ void main() {
           findsOneWidget,
         );
 
-        // Verify Overdue KPI Card uses ClinicalStatusColors.overdue
-        final overdueKpiCard = tester.widget<DashboardKpiCard>(
-          find.byKey(const Key('kpi_overdue_children')),
+        final alert = find.descendant(
+          of: find.byKey(const Key('kpi_overdue_children')),
+          matching: find.byIcon(RemixIcons.alert_fill),
         );
+        final tokens = tester.element(alert).visualTokens;
         expect(
-          overdueKpiCard.valueColor,
-          AppTheme.buildForui(ColorThemeId.sage)
-              .extension<ClinicalStatusColors>()
-              .overdue,
+          tester.widget<Icon>(alert).color,
+          Color.lerp(tokens.coral, tokens.coralSoft, 0.25),
         );
       },
     );
@@ -453,24 +452,18 @@ void main() {
   });
 
   group('Field Dashboard Quick Actions & Pull to Refresh', () {
-    testWidgets(
-      'renders quick action buttons for Scan KMS Card and Register Child',
-      (tester) async {
-        final childrenRepo = FakeChildrenRepository();
-        final overdueRepo = FakeOverdueRepository();
+    testWidgets('shows the scan action and children tile', (tester) async {
+      final childrenRepo = FakeChildrenRepository();
+      final overdueRepo = FakeOverdueRepository();
 
-        await tester.pumpWidget(
-          createTestWidget(
-            childrenRepo: childrenRepo,
-            overdueRepo: overdueRepo,
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        createTestWidget(childrenRepo: childrenRepo, overdueRepo: overdueRepo),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('quick_action_scan')), findsOneWidget);
-        expect(find.byKey(const Key('quick_action_register')), findsOneWidget);
-      },
-    );
+      expect(find.byKey(const Key('quick_action_scan')), findsOneWidget);
+      expect(find.byKey(const Key('kpi_total_children')), findsOneWidget);
+    });
 
     testWidgets('appbar refresh button triggers dashboard refresh', (
       tester,

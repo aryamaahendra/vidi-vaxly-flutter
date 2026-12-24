@@ -184,7 +184,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(UpcomingSchedulesPreviewCard), findsOneWidget);
-        expect(find.text('Posyandu Schedules'), findsNWidgets(2));
+        expect(
+          find.descendant(
+            of: find.byType(UpcomingSchedulesPreviewCard),
+            matching: find.text('Posyandu Schedules'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Posyandu Melati'), findsOneWidget);
         expect(find.text('Today'), findsOneWidget);
 

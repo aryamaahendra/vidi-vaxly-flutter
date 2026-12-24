@@ -18,7 +18,6 @@ import 'package:aldol/features/children/presentation/providers/children_provider
 import 'package:aldol/features/children/presentation/views/child_detail_screen.dart';
 import 'package:aldol/features/children/presentation/views/register_child_screen.dart';
 import 'package:aldol/features/children/presentation/widgets/kms_card.dart';
-import 'package:aldol/features/home/presentation/widgets/dashboard_quick_actions.dart';
 import 'package:aldol/shared/models/catalogs.dart';
 import 'package:aldol/shared/models/facility.dart';
 import 'package:aldol/shared/models/immunization_status.dart';
@@ -333,12 +332,13 @@ void main() {
       find.byKey(const Key('home_user_header_profile_tap')),
       findsOneWidget,
     );
-    expect(find.byType(DashboardQuickActions), findsOneWidget);
+    final scanAction = find.byKey(const Key('quick_action_scan'));
+    expect(scanAction, findsOneWidget);
 
     // =========================================================================
     // Step 3: Scanner Triage
     // =========================================================================
-    await tester.tap(find.text('Scanner'));
+    await tester.tap(scanAction);
     await tester.pumpAndSettle();
 
     expect(find.text('Barcode / QR Lookup'), findsOneWidget);
