@@ -100,7 +100,7 @@ class HomeConnectivityCard extends ConsumerWidget {
         return;
       }
 
-      await ref.read(syncEngineProvider.notifier).syncNow();
+      await ref.read(syncEngineProvider.notifier).syncNow(bypassBackoff: true);
       if (!context.mounted) return;
 
       final after = ref.read(syncEngineProvider);
@@ -133,6 +133,14 @@ class HomeConnectivityCard extends ConsumerWidget {
             (l10n) => l10n.connectivitySyncConflictsFound(after.conflictCount),
           ),
           icon: const Icon(RemixIcons.alert_line),
+        );
+      } else if (after.pendingCount > 0) {
+        showFToast(
+          context: context,
+          title: LocalizedText(
+            (l10n) => l10n.connectivitySyncIncomplete(after.pendingCount),
+          ),
+          icon: const Icon(RemixIcons.time_line),
         );
       } else {
         showFToast(

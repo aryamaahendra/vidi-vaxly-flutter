@@ -6,12 +6,15 @@ import 'package:forui/forui.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../core/auth/session_provider.dart';
+import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/l10n/error_localizer.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/l10n/localized_text.dart';
 import '../../../../core/sync/sync_constants.dart';
 import '../../../../core/sync/sync_engine.dart';
+import '../../../../core/sync/sync_state.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_surface_card.dart';
@@ -143,6 +146,15 @@ class OutboxItemCard extends ConsumerWidget {
       0,
       item.operationId.length.clamp(0, 8),
     );
+    final isOnline = ref.watch(connectivityProvider).isEffectivelyOnline;
+    final isPaused = ref.watch(syncPausedProvider);
+    final isSyncing = ref.watch(
+      syncEngineProvider.select((s) => s.status == SyncStatus.syncing),
+    );
+    final canRetryItem = isOnline && !isPaused && !isSyncing;
+    final isRetryableReject =
+        item.status == OutboxStatus.rejected &&
+        isRetryableRejection(item.errorCode);
     final isWarning = item.status == OutboxStatus.dependencyFailed;
     final bannerBg = isWarning ? tokens.ochreSoft : tokens.coralSoft;
     final bannerFg = isWarning ? tokens.warnText : tokens.crimson;
@@ -245,6 +257,27 @@ class OutboxItemCard extends ConsumerWidget {
                     child: Flexible(
                       child: Text(
                         l10n.syncOutboxDiscardLocalChange,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                if (isRetryableReject)
+                  FButton(
+                    key: Key('retry_outbox_${item.operationId}'),
+                    variant: FButtonVariant.outline,
+                    onPress: canRetryItem
+                        ? () => ref
+                              .read(syncEngineProvider.notifier)
+                              .retryOutboxItem(operationId: item.operationId)
+                        : null,
+                    prefix: Icon(
+                      RemixIcons.refresh_line,
+                      size: 16,
+                      color: canRetryItem ? tokens.ink : tokens.inkMuted,
+                    ),
+                    child: Flexible(
+                      child: Text(
+                        l10n.syncOutboxRetryItem,
                         textAlign: TextAlign.center,
                       ),
                     ),

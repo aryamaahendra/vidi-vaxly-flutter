@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:remixicon/remixicon.dart';
 
+import '../../core/database/database_executor.dart';
 import '../../core/l10n/l10n_extensions.dart';
 import '../../core/l10n/localized_text.dart';
 import '../../core/sync/sync_engine.dart';
@@ -77,24 +78,58 @@ const List<AppDestination> appDestinations = [
 
 /// 2-state adaptive application shell switching between a floating icon dock
 /// (< 600 logical px) and [FSidebar] (>= 600 logical px).
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
   void _onDestinationSelected(int index) {
-    navigationShell.goBranch(
+    widget.navigationShell.goBranch(
       index,
-      initialLocation: index == navigationShell.currentIndex,
+      initialLocation: index == widget.navigationShell.currentIndex,
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _consumeDatabaseResetNotice();
+    });
+  }
+
+  void _consumeDatabaseResetNotice() {
+    if (!ref.read(databaseResetNoticeProvider)) return;
+    ref.read(databaseResetNoticeProvider.notifier).clear();
+    showFToast(
+      context: context,
+      title: LocalizedText((l10n) => l10n.shellDbResetNoticeTitle),
+      description: LocalizedText((l10n) => l10n.shellDbResetNoticeBody),
+      icon: const Icon(RemixIcons.information_line),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final overdueCount = ref.watch(overdueBadgeCountProvider).value ?? 0;
     final syncState = ref.watch(syncEngineProvider);
-    final currentIndex = navigationShell.currentIndex;
+    final currentIndex = widget.navigationShell.currentIndex;
+
+    ref.listen<bool>(databaseResetNoticeProvider, (prev, next) {
+      if (next && context.mounted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _consumeDatabaseResetNotice();
+        });
+      }
+    });
 
     ref.listen<SyncNotice?>(syncEngineProvider.select((s) => s.lastNotice), (
       prev,
@@ -118,7 +153,7 @@ class AppShell extends ConsumerWidget {
           )
         : null;
 
-    final shellChild = navigationShell;
+    final shellChild = widget.navigationShell;
 
     if (width < Breakpoints.medium) {
       return FScaffold(

@@ -33,3 +33,16 @@ abstract final class SyncErrorCode {
   static const String duplicateImmunizationDose = 'DUPLICATE_IMMUNIZATION_DOSE';
   static const String visitAlreadyCommitted = 'VISIT_ALREADY_COMMITTED';
 }
+
+/// Permanently unrecoverable error codes on `rejected` outbox rows.
+abstract final class PermanentRejectErrorCode {
+  static const String invalidPayload = 'INVALID_PAYLOAD';
+  static const String parentDiscarded = 'PARENT_DISCARDED';
+
+  static const Set<String> all = {invalidPayload, parentDiscarded};
+}
+
+/// Whether a `rejected` outbox row with [errorCode] may be manually retried.
+bool isRetryableRejection(String? errorCode) {
+  return errorCode == null || !PermanentRejectErrorCode.all.contains(errorCode);
+}

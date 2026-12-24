@@ -32,6 +32,7 @@ class SyncEngineState {
     int? pendingCount,
     int? conflictCount,
     DateTime? lastSyncedAt,
+    bool clearLastSyncedAt = false,
     String? errorMessage,
     bool clearError = false,
     SyncNotice? lastNotice,
@@ -40,7 +41,9 @@ class SyncEngineState {
       status: status ?? this.status,
       pendingCount: pendingCount ?? this.pendingCount,
       conflictCount: conflictCount ?? this.conflictCount,
-      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      lastSyncedAt: clearLastSyncedAt
+          ? null
+          : (lastSyncedAt ?? this.lastSyncedAt),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       lastNotice: lastNotice ?? this.lastNotice,
     );

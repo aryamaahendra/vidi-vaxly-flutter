@@ -2613,4 +2613,47 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get profileSignOutSyncFailed =>
       'Tidak dapat menyinkronkan semua perubahan. Selesaikan item tertunda atau coba lagi.';
+
+  @override
+  String get dbRecoveryTitle => 'Basis Data Lokal Tidak Dapat Dibuka';
+
+  @override
+  String get dbRecoveryBody =>
+      'Basis data lokal terenkripsi tidak dapat dibuka. Catatan klinis yang belum tersinkron mungkin masih tersimpan di perangkat ini. Coba lagi terlebih dahulu sebelum mereset data lokal.';
+
+  @override
+  String get dbRecoveryResetButton => 'Reset Data Lokal';
+
+  @override
+  String get dbRecoveryRetryFailed =>
+      'Basis data lokal masih belum dapat dibuka. Silakan coba lagi atau reset data lokal.';
+
+  @override
+  String get dbRecoveryConfirmTitle => 'Reset Data Lokal?';
+
+  @override
+  String get dbRecoveryConfirmBody =>
+      'Tindakan ini akan menghapus permanen basis data lokal terenkripsi dan semua catatan Sync Outbox yang belum tersinkron di perangkat ini, lalu menyinkronkan ulang dari server.';
+
+  @override
+  String get dbRecoveryConfirmAction => 'Reset & Sinkron Ulang';
+
+  @override
+  String get dbRecoveryResetFailed =>
+      'Tidak dapat mereset basis data lokal. Silakan coba lagi.';
+
+  @override
+  String get shellDbResetNoticeTitle => 'Data lokal telah direset';
+
+  @override
+  String get shellDbResetNoticeBody =>
+      'Ruang kerja Anda sedang dibangun ulang dari server. Perubahan yang sebelumnya belum tersinkron telah dihapus.';
+
+  @override
+  String connectivitySyncIncomplete(int count) {
+    return 'Sinkronisasi belum selesai — $count perubahan masih tertunda';
+  }
+
+  @override
+  String get syncOutboxRetryItem => 'Coba Lagi';
 }

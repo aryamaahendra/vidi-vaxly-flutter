@@ -1367,5 +1367,22 @@
   },
   "profileSignOutSyncing": "Syncing pending changes…",
   "profileSignOutSyncSuccess": "Pending changes synced.",
-  "profileSignOutSyncFailed": "Could not sync all changes. Resolve pending items or try again."
+  "profileSignOutSyncFailed": "Could not sync all changes. Resolve pending items or try again.",
+  "dbRecoveryTitle": "Local Database Unavailable",
+  "dbRecoveryBody": "Your encrypted local database could not be opened. Unsynced clinical records may still be stored on this device. Retry first before resetting local data.",
+  "dbRecoveryResetButton": "Reset Local Data",
+  "dbRecoveryRetryFailed": "Still unable to open the local database. Please try again or reset local data.",
+  "dbRecoveryConfirmTitle": "Reset Local Data?",
+  "dbRecoveryConfirmBody": "This will permanently delete the local encrypted database and any unsynced Sync Outbox records on this device, then re-sync from the server.",
+  "dbRecoveryConfirmAction": "Reset and Re-Sync",
+  "dbRecoveryResetFailed": "Could not reset the local database. Please try again.",
+  "shellDbResetNoticeTitle": "Local data was reset",
+  "shellDbResetNoticeBody": "Your workspace is being rebuilt from the server. Any previously unsynced changes were cleared.",
+  "connectivitySyncIncomplete": "{count, plural, =1{Sync incomplete — 1 change still pending} other{Sync incomplete — {count} changes still pending}}",
+  "@connectivitySyncIncomplete": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncOutboxRetryItem": "Retry"
 }

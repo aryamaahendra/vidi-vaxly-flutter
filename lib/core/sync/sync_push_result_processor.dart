@@ -404,7 +404,8 @@ class SyncPushResultProcessor {
       final queuedOps = await db.select(db.syncOutbox).get();
       for (final op in queuedOps) {
         if (op.operationId == row.operationId) continue;
-        final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
+        final payload = _tryDecodeMap(op.payloadJson);
+        if (payload == null) continue;
         var changed = false;
 
         if (clientId != null &&

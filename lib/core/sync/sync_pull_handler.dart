@@ -7,6 +7,21 @@ import '../config/app_config.dart';
 import '../database/app_database.dart';
 import 'sync_constants.dart';
 
+/// Result of running delta/bootstrap pull syncing.
+class SyncPullResult {
+  const SyncPullResult({
+    required this.completed,
+    required this.syncedAt,
+    required this.hasMore,
+    this.cancelled = false,
+  });
+
+  final bool completed;
+  final DateTime? syncedAt;
+  final bool hasMore;
+  final bool cancelled;
+}
+
 /// Handles delta/bootstrap pull syncing (`GET /api/v1/sync/pull`) and
 /// persisting pulled clinical/catalog pages into Drift.
 class SyncPullHandler {
@@ -15,14 +30,31 @@ class SyncPullHandler {
   static const int pageLimit = 100;
   static const int maxPages = 200;
 
-  /// Runs bootstrap or incremental delta pull until `hasMore == false`.
+  /// Runs bootstrap or incremental delta pull until `hasMore == false`,
+  /// checkpointing the cursor inside each page's persistence transaction.
   ///
-  /// Returns the timestamp at which the pull completed.
-  static Future<DateTime> runPull(
+  /// Only stamps `lastSyncedAt` when `hasMore == false`. Returns a
+  /// [SyncPullResult] indicating completion, truncation, or cancellation.
+  static Future<SyncPullResult> runPull(
     AppDatabase db,
     Dio dio,
-    String userId,
-  ) async {
+    String userId, {
+    CancelToken? cancelToken,
+    bool Function()? isStillActive,
+  }) async {
+    bool isActive() =>
+        !(cancelToken?.isCancelled ?? false) &&
+        (isStillActive == null || isStillActive());
+
+    if (!isActive()) {
+      return const SyncPullResult(
+        completed: false,
+        syncedAt: null,
+        hasMore: true,
+        cancelled: true,
+      );
+    }
+
     final syncStateRow = await (db.select(
       db.syncStates,
     )..where((t) => t.userId.equals(userId))).getSingleOrNull();
@@ -31,15 +63,48 @@ class SyncPullHandler {
     var pageCount = 0;
 
     while (true) {
+      if (!isActive()) {
+        return const SyncPullResult(
+          completed: false,
+          syncedAt: null,
+          hasMore: true,
+          cancelled: true,
+        );
+      }
+
       final queryParams = <String, dynamic>{'limit': pageLimit};
       if (cursor != null && cursor.isNotEmpty) {
         queryParams['cursor'] = cursor;
       }
 
-      final response = await dio.get<Map<String, dynamic>>(
-        AppConfig.syncPullEndpoint,
-        queryParameters: queryParams,
-      );
+      final Response<Map<String, dynamic>> response;
+      try {
+        response = await dio.get<Map<String, dynamic>>(
+          AppConfig.syncPullEndpoint,
+          queryParameters: queryParams,
+          cancelToken: cancelToken,
+        );
+      } on DioException catch (e) {
+        if (e.type == DioExceptionType.cancel || !isActive()) {
+          return const SyncPullResult(
+            completed: false,
+            syncedAt: null,
+            hasMore: true,
+            cancelled: true,
+          );
+        }
+        rethrow;
+      }
+
+      if (!isActive()) {
+        return const SyncPullResult(
+          completed: false,
+          syncedAt: null,
+          hasMore: true,
+          cancelled: true,
+        );
+      }
+
       final data = response.data ?? const <String, dynamic>{};
 
       final resetRequired = data['resetRequired'] as bool? ?? false;
@@ -48,73 +113,84 @@ class SyncPullHandler {
           throw StateError('Repeated resetRequired from sync/pull');
         }
         hasReset = true;
+        if (!isActive()) {
+          return const SyncPullResult(
+            completed: false,
+            syncedAt: null,
+            hasMore: true,
+            cancelled: true,
+          );
+        }
         await db.clearSyncedClinicalDataPreservingOutbox();
         cursor = null;
         pageCount++;
-        if (pageCount >= maxPages) break;
+        if (pageCount >= maxPages) {
+          return const SyncPullResult(
+            completed: false,
+            syncedAt: null,
+            hasMore: true,
+          );
+        }
         continue;
       }
-
-      await _persistPullPage(db, data);
-      pageCount++;
 
       final hasMore = data['hasMore'] as bool? ?? false;
       final nextCursor = data['nextCursor'] as String?;
+      final isStagnant =
+          hasMore &&
+          (nextCursor == null || nextCursor.isEmpty || nextCursor == cursor);
+      final completedAt = hasMore ? null : DateTime.now();
+      final checkpointCursor = nextCursor != null && nextCursor.isNotEmpty
+          ? nextCursor
+          : null;
+
+      if (!isActive()) {
+        return const SyncPullResult(
+          completed: false,
+          syncedAt: null,
+          hasMore: true,
+          cancelled: true,
+        );
+      }
+
+      await _persistPullPage(
+        db,
+        data,
+        userId: userId,
+        checkpointCursor: checkpointCursor,
+        completedAt: completedAt,
+      );
+      pageCount++;
 
       if (hasMore) {
-        // Stop safely if the server signals more pages without advancing cursor
-        // or if we hit the safety page cap.
-        if (nextCursor == null || nextCursor.isEmpty || nextCursor == cursor) {
-          break;
-        }
-        if (pageCount >= maxPages) {
-          cursor = nextCursor;
-          break;
+        // Stop safely without stamping lastSyncedAt when cursor does not advance
+        // or when hitting the safety page cap.
+        if (isStagnant || pageCount >= maxPages) {
+          return const SyncPullResult(
+            completed: false,
+            syncedAt: null,
+            hasMore: true,
+          );
         }
         cursor = nextCursor;
         continue;
       }
 
-      if (nextCursor != null) {
-        cursor = nextCursor;
-      }
-      break;
-    }
-
-    final now = DateTime.now();
-    final existingState = await (db.select(
-      db.syncStates,
-    )..where((t) => t.userId.equals(userId))).getSingleOrNull();
-    if (existingState == null) {
-      await db
-          .into(db.syncStates)
-          .insert(
-            SyncStatesCompanion.insert(
-              userId: userId,
-              cursor: Value(cursor),
-              lastSyncedAt: Value(now),
-              resetPending: const Value(false),
-            ),
-          );
-    } else {
-      await (db.update(
-        db.syncStates,
-      )..where((t) => t.userId.equals(userId))).write(
-        SyncStatesCompanion(
-          cursor: cursor != null ? Value(cursor) : const Value.absent(),
-          lastSyncedAt: Value(now),
-          resetPending: const Value(false),
-        ),
+      return SyncPullResult(
+        completed: true,
+        syncedAt: completedAt,
+        hasMore: false,
       );
     }
-
-    return now;
   }
 
   static Future<void> _persistPullPage(
     AppDatabase db,
-    Map<String, dynamic> data,
-  ) async {
+    Map<String, dynamic> data, {
+    required String userId,
+    required String? checkpointCursor,
+    required DateTime? completedAt,
+  }) async {
     await db.transaction(() async {
       final protectedIds = await _loadProtectedOutboxIds(db);
 
@@ -236,7 +312,49 @@ class SyncPullHandler {
           removedChildIds.whereType<String>().toList(),
         );
       }
+
+      await _checkpointSyncState(
+        db,
+        userId: userId,
+        cursor: checkpointCursor,
+        completedAt: completedAt,
+      );
     });
+  }
+
+  static Future<void> _checkpointSyncState(
+    AppDatabase db, {
+    required String userId,
+    required String? cursor,
+    required DateTime? completedAt,
+  }) async {
+    final existingState = await (db.select(
+      db.syncStates,
+    )..where((t) => t.userId.equals(userId))).getSingleOrNull();
+    if (existingState == null) {
+      await db
+          .into(db.syncStates)
+          .insert(
+            SyncStatesCompanion.insert(
+              userId: userId,
+              cursor: Value(cursor),
+              lastSyncedAt: Value(completedAt),
+              resetPending: const Value(false),
+            ),
+          );
+    } else {
+      await (db.update(
+        db.syncStates,
+      )..where((t) => t.userId.equals(userId))).write(
+        SyncStatesCompanion(
+          cursor: cursor != null ? Value(cursor) : const Value.absent(),
+          lastSyncedAt: completedAt != null
+              ? Value(completedAt)
+              : const Value.absent(),
+          resetPending: const Value(false),
+        ),
+      );
+    }
   }
 
   static Future<void> _upsertCatalogs(

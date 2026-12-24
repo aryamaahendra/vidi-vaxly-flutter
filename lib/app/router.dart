@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/session_provider.dart';
+import '../core/database/database_executor.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/children/presentation/views/child_detail_screen.dart';
 import '../features/children/presentation/views/children_screen.dart';
@@ -18,14 +19,19 @@ import '../features/overdue/presentation/views/overdue_screen.dart';
 import '../features/schedules/presentation/views/schedules_screen.dart';
 import '../features/schedules/presentation/views/schedule_detail_screen.dart';
 import '../features/sync_conflicts/presentation/views/sync_conflicts_screen.dart';
+import 'local_database_recovery_screen.dart';
 import 'shell/app_shell.dart';
 import 'splash_screen.dart';
 
-/// Bridges Riverpod session status changes to GoRouter's refreshListenable.
+/// Bridges Riverpod session and database recovery changes to GoRouter.
 class RouterRefreshNotifier extends ChangeNotifier {
   RouterRefreshNotifier(Ref ref) {
     ref.listen<SessionState>(
       sessionProvider,
+      (previous, next) => notifyListeners(),
+    );
+    ref.listen<DatabaseRecoveryState>(
+      databaseRecoveryProvider,
       (previous, next) => notifyListeners(),
     );
   }
@@ -40,6 +46,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/splash',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      final recovery = ref.read(databaseRecoveryProvider);
+      final isDbRecovery = state.matchedLocation == '/db-recovery';
+      if (recovery.isUnreadable) {
+        return isDbRecovery ? null : '/db-recovery';
+      }
+      if (isDbRecovery) {
+        return '/splash';
+      }
+
       final session = ref.read(sessionProvider);
       final isSplash = state.matchedLocation == '/splash';
       final isLoggingIn = state.matchedLocation == '/login';
@@ -56,6 +71,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       };
     },
     routes: [
+      GoRoute(
+        path: '/db-recovery',
+        builder: (context, state) => const LocalDatabaseRecoveryScreen(),
+      ),
       GoRoute(
         path: '/splash',
         builder: (context, state) => const SplashScreen(),

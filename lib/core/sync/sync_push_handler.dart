@@ -15,31 +15,43 @@ class SyncPushOutcome {
   const SyncPushOutcome({
     required this.mutated,
     required this.autoReconciledVisit,
+    this.cancelled = false,
   });
 
   final bool mutated;
   final bool autoReconciledVisit;
+  final bool cancelled;
 }
 
 /// Handles outbox push batching (`POST /api/v1/sync/push`), `in_flight` state
-/// transitions, and retry backoff scheduling.
+/// transitions, same-target FIFO barriers, 400/422 bisection, and backoff.
 class SyncPushHandler {
   const SyncPushHandler._();
 
   static const int pageLimit = 100;
 
   /// Pushes all eligible `pending` outbox operations in ordered batches of up
-  /// to [pageLimit].
-  ///
-  /// Recovers any stale `in_flight` rows from an interrupted push first,
-  /// marks each batch as `in_flight` before sending, and reverts rows to
-  /// `pending` (with backoff on network/5xx errors) if the request fails.
+  /// to [pageLimit], keeping at most one mutation per target entity per batch.
   static Future<SyncPushOutcome> runPush(
     AppDatabase db,
     Dio dio,
     String userId, {
     void Function()? onBatchInFlight,
+    CancelToken? cancelToken,
+    bool Function()? isStillActive,
   }) async {
+    bool isActive() =>
+        !(cancelToken?.isCancelled ?? false) &&
+        (isStillActive == null || isStillActive());
+
+    if (!isActive()) {
+      return const SyncPushOutcome(
+        mutated: false,
+        autoReconciledVisit: false,
+        cancelled: true,
+      );
+    }
+
     final now = DateTime.now();
     var lastSeq = 0;
     var mutated = false;
@@ -55,9 +67,19 @@ class SyncPushHandler {
     final blockedIds = <String>{};
 
     while (true) {
+      if (!isActive()) {
+        return SyncPushOutcome(
+          mutated: mutated,
+          autoReconciledVisit: autoReconciledVisit,
+          cancelled: true,
+        );
+      }
+
       blockedIds.addAll(await _loadBlockedIds(db, userId, now));
       final eligible = <SyncOutboxData>[];
+      final batchTargetIds = <String>{};
       var exhausted = false;
+      var stoppedOnTargetCollision = false;
 
       while (eligible.length < pageLimit) {
         final rows =
@@ -80,20 +102,25 @@ class SyncPushHandler {
         }
 
         for (final row in rows) {
-          lastSeq = row.seq;
+          final targetIds = _extractTargetIds(row);
           if (_isBlockedByUpstream(row, blockedIds)) {
-            if (row.targetClientId != null && row.targetClientId!.isNotEmpty) {
-              blockedIds.add(row.targetClientId!);
-            }
-            if (row.targetServerId != null && row.targetServerId!.isNotEmpty) {
-              blockedIds.add(row.targetServerId!);
-            }
+            lastSeq = row.seq;
+            blockedIds.addAll(targetIds);
             continue;
           }
+          // Stop filling on the first same-target collision without advancing
+          // lastSeq so version propagation / ID rewiring runs before the next op.
+          if (targetIds.any(batchTargetIds.contains)) {
+            stoppedOnTargetCollision = true;
+            break;
+          }
+          lastSeq = row.seq;
           eligible.add(row);
+          batchTargetIds.addAll(targetIds);
           if (eligible.length == pageLimit) break;
         }
 
+        if (stoppedOnTargetCollision) break;
         if (rows.length < pageLimit && eligible.length < pageLimit) {
           exhausted = true;
           break;
@@ -107,12 +134,19 @@ class SyncPushHandler {
       final validBatch = <SyncOutboxData>[];
       final operations = <Map<String, dynamic>>[];
       for (final row in eligible) {
+        if (!isActive()) {
+          return SyncPushOutcome(
+            mutated: mutated,
+            autoReconciledVisit: autoReconciledVisit,
+            cancelled: true,
+          );
+        }
         final payload = _tryDecodePayload(row.payloadJson);
         if (payload == null) {
           await _markRowRejected(
             db,
             row.operationId,
-            errorCode: 'INVALID_PAYLOAD',
+            errorCode: PermanentRejectErrorCode.invalidPayload,
             errorMessage: 'Corrupt local operation payload',
           );
           mutated = true;
@@ -134,47 +168,37 @@ class SyncPushHandler {
         continue;
       }
 
+      if (!isActive()) {
+        return SyncPushOutcome(
+          mutated: mutated,
+          autoReconciledVisit: autoReconciledVisit,
+          cancelled: true,
+        );
+      }
+
       await _markBatchStatus(db, validBatch, OutboxStatus.inFlight);
       onBatchInFlight?.call();
 
-      try {
-        final response = await dio.post<Map<String, dynamic>>(
-          AppConfig.syncPushEndpoint,
-          data: {'operations': operations},
+      final outcome = await _sendBatchWithBisection(
+        db,
+        dio,
+        validBatch,
+        operations,
+        cancelToken: cancelToken,
+        isActive: isActive,
+      );
+      mutated = mutated || outcome.mutated;
+      autoReconciledVisit = autoReconciledVisit || outcome.autoReconciledVisit;
+      if (outcome.cancelled) {
+        return SyncPushOutcome(
+          mutated: mutated,
+          autoReconciledVisit: autoReconciledVisit,
+          cancelled: true,
         );
-        final results =
-            (response.data?['results'] as List<dynamic>? ?? const [])
-                .whereType<Map<String, dynamic>>()
-                .toList();
+      }
 
-        final reconciled = await SyncPushResultProcessor.processResults(
-          db,
-          validBatch,
-          results,
-        );
-        mutated = true;
-        if (reconciled) autoReconciledVisit = true;
-
-        if (exhausted) {
-          break;
-        }
-      } on DioException catch (e) {
-        final statusCode = e.response?.statusCode ?? 0;
-        if (isNetworkOrTimeoutError(e) ||
-            statusCode >= 500 ||
-            statusCode == 408 ||
-            statusCode == 429) {
-          await _scheduleBackoff(db, validBatch);
-        } else if (statusCode >= 400 && statusCode < 500 && statusCode != 401) {
-          final message = _extractDioErrorMessage(e, statusCode);
-          await _markBatchRejected(db, validBatch, message);
-        } else {
-          await _markBatchStatus(db, validBatch, OutboxStatus.pending);
-        }
-        rethrow;
-      } catch (_) {
-        await _markBatchStatus(db, validBatch, OutboxStatus.pending);
-        rethrow;
+      if (exhausted && !stoppedOnTargetCollision) {
+        break;
       }
     }
 
@@ -182,6 +206,126 @@ class SyncPushHandler {
       mutated: mutated,
       autoReconciledVisit: autoReconciledVisit,
     );
+  }
+
+  static Future<SyncPushOutcome> _sendBatchWithBisection(
+    AppDatabase db,
+    Dio dio,
+    List<SyncOutboxData> batch,
+    List<Map<String, dynamic>> operations, {
+    CancelToken? cancelToken,
+    required bool Function() isActive,
+  }) async {
+    if (!isActive()) {
+      return const SyncPushOutcome(
+        mutated: false,
+        autoReconciledVisit: false,
+        cancelled: true,
+      );
+    }
+
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        AppConfig.syncPushEndpoint,
+        data: {'operations': operations},
+        cancelToken: cancelToken,
+      );
+      if (!isActive()) {
+        return const SyncPushOutcome(
+          mutated: false,
+          autoReconciledVisit: false,
+          cancelled: true,
+        );
+      }
+      final results = (response.data?['results'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .toList();
+
+      final reconciled = await SyncPushResultProcessor.processResults(
+        db,
+        batch,
+        results,
+      );
+      return SyncPushOutcome(mutated: true, autoReconciledVisit: reconciled);
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.cancel || !isActive()) {
+        return const SyncPushOutcome(
+          mutated: false,
+          autoReconciledVisit: false,
+          cancelled: true,
+        );
+      }
+      final statusCode = e.response?.statusCode ?? 0;
+      if (isNetworkOrTimeoutError(e) ||
+          statusCode >= 500 ||
+          statusCode == 408 ||
+          statusCode == 429 ||
+          statusCode == 403) {
+        await _scheduleBackoff(db, batch);
+        rethrow;
+      } else if (statusCode == 400 || statusCode == 422) {
+        if (batch.length > 1) {
+          final mid = batch.length ~/ 2;
+          final left = await _sendBatchWithBisection(
+            db,
+            dio,
+            batch.sublist(0, mid),
+            operations.sublist(0, mid),
+            cancelToken: cancelToken,
+            isActive: isActive,
+          );
+          if (left.cancelled) {
+            return left;
+          }
+          final right = await _sendBatchWithBisection(
+            db,
+            dio,
+            batch.sublist(mid),
+            operations.sublist(mid),
+            cancelToken: cancelToken,
+            isActive: isActive,
+          );
+          return SyncPushOutcome(
+            mutated: left.mutated || right.mutated,
+            autoReconciledVisit:
+                left.autoReconciledVisit || right.autoReconciledVisit,
+            cancelled: right.cancelled,
+          );
+        }
+        final message = _extractDioErrorMessage(e, statusCode);
+        await _markRowRejected(
+          db,
+          batch.single.operationId,
+          errorMessage: message,
+        );
+        return const SyncPushOutcome(mutated: true, autoReconciledVisit: false);
+      } else if (statusCode >= 400 && statusCode < 500 && statusCode != 401) {
+        final message = _extractDioErrorMessage(e, statusCode);
+        await _markBatchRejected(db, batch, message);
+        rethrow;
+      } else {
+        if (isActive()) {
+          await _markBatchStatus(db, batch, OutboxStatus.pending);
+        }
+        rethrow;
+      }
+    } catch (_) {
+      if (isActive()) {
+        await _markBatchStatus(db, batch, OutboxStatus.pending);
+      }
+      rethrow;
+    }
+  }
+
+  static Set<String> _extractTargetIds(SyncOutboxData row) {
+    final ids = <String>{};
+    if (row.targetClientId != null && row.targetClientId!.isNotEmpty) {
+      ids.add(row.targetClientId!);
+    }
+    if (row.targetServerId != null && row.targetServerId!.isNotEmpty) {
+      ids.add(row.targetServerId!);
+    }
+    return ids;
   }
 
   static Future<void> _markBatchStatus(

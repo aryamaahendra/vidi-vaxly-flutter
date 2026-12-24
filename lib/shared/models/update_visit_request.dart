@@ -17,6 +17,9 @@ class UpdateVisitRequest {
     this.kipiReports,
   });
 
+  /// Nullable visit fields that can be explicitly cleared with JSON `null`.
+  static const clearableFields = {'temperature', 'growthMeasurement'};
+
   factory UpdateVisitRequest.fromJson(Map<String, dynamic> json) {
     return UpdateVisitRequest(
       visitDate: json['visitDate'] != null

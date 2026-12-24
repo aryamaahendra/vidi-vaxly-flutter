@@ -292,7 +292,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           context: context,
           title: LocalizedText((l10n) => l10n.profileSignOutSyncing),
         );
-        await ref.read(syncEngineProvider.notifier).syncNow();
+        await ref
+            .read(syncEngineProvider.notifier)
+            .syncNow(bypassBackoff: true);
         if (!mounted) return;
         final remaining = await guard.getPendingOutboxCount();
         if (!mounted) return;

@@ -392,6 +392,7 @@ void main() {
     final container = makeContainer();
     container.read(sessionProvider);
     await container.read(sessionProvider.notifier).initFuture;
+    await Future<void>.delayed(Duration.zero);
 
     await container.read(sessionProvider.notifier).logout();
 
@@ -465,6 +466,7 @@ void main() {
 
       container.read(sessionProvider);
       await container.read(sessionProvider.notifier).initFuture;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
       expect(
         container.read(sessionProvider),

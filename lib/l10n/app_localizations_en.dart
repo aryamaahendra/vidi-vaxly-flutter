@@ -2667,4 +2667,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileSignOutSyncFailed =>
       'Could not sync all changes. Resolve pending items or try again.';
+
+  @override
+  String get dbRecoveryTitle => 'Local Database Unavailable';
+
+  @override
+  String get dbRecoveryBody =>
+      'Your encrypted local database could not be opened. Unsynced clinical records may still be stored on this device. Retry first before resetting local data.';
+
+  @override
+  String get dbRecoveryResetButton => 'Reset Local Data';
+
+  @override
+  String get dbRecoveryRetryFailed =>
+      'Still unable to open the local database. Please try again or reset local data.';
+
+  @override
+  String get dbRecoveryConfirmTitle => 'Reset Local Data?';
+
+  @override
+  String get dbRecoveryConfirmBody =>
+      'This will permanently delete the local encrypted database and any unsynced Sync Outbox records on this device, then re-sync from the server.';
+
+  @override
+  String get dbRecoveryConfirmAction => 'Reset and Re-Sync';
+
+  @override
+  String get dbRecoveryResetFailed =>
+      'Could not reset the local database. Please try again.';
+
+  @override
+  String get shellDbResetNoticeTitle => 'Local data was reset';
+
+  @override
+  String get shellDbResetNoticeBody =>
+      'Your workspace is being rebuilt from the server. Any previously unsynced changes were cleared.';
+
+  @override
+  String connectivitySyncIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sync incomplete — $count changes still pending',
+      one: 'Sync incomplete — 1 change still pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncOutboxRetryItem => 'Retry';
 }

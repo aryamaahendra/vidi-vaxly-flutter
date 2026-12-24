@@ -393,6 +393,17 @@ class VisitsRepository {
         e.type == DioExceptionType.sendTimeout;
   }
 
+  String _requireAuthenticatedUserId() {
+    final userId = _currentUserId?.call() ?? '';
+    if (userId.isEmpty) {
+      throw const AppException(
+        'Authentication required',
+        code: AppErrorCode.unauthorized,
+      );
+    }
+    return userId;
+  }
+
   Future<Visit> _enqueueCreateVisit(
     CreateVisitRequest request, {
     required String idempotencyKey,
@@ -405,10 +416,11 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     }
+    final userId = _requireAuthenticatedUserId();
     final visit = await local.enqueueCreateVisit(
       request,
       idempotencyKey: idempotencyKey,
-      userId: _currentUserId?.call() ?? '',
+      userId: userId,
     );
     _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return visit;
@@ -427,10 +439,11 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     }
+    final userId = _requireAuthenticatedUserId();
     final visit = await local.enqueueUpdateVisit(
       id,
       request,
-      userId: _currentUserId?.call() ?? '',
+      userId: userId,
       existing: existing,
     );
     _onOutboxEnqueued?.call(triggerSync: triggerSync);
@@ -449,9 +462,10 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     }
+    final userId = _requireAuthenticatedUserId();
     final visit = await local.enqueueCommitVisit(
       id,
-      userId: _currentUserId?.call() ?? '',
+      userId: userId,
       existing: existing,
     );
     _onOutboxEnqueued?.call(triggerSync: triggerSync);

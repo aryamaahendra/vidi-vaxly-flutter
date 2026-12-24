@@ -9,7 +9,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// lowercase hex string. On desktop/web, secure storage is development-only.
 class DatabaseKeyStorage {
   DatabaseKeyStorage({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(resetOnError: false),
+          );
 
   final FlutterSecureStorage _storage;
 
@@ -17,6 +21,19 @@ class DatabaseKeyStorage {
 
   /// Strict 256-bit (64-character hex) pattern required for raw SQLCipher keys.
   static final RegExp validHexKeyPattern = RegExp(r'^[0-9a-fA-F]{64}$');
+
+  /// Reads the existing valid 256-bit hex key without generating a new one.
+  ///
+  /// Returns `null` if no key is stored or the stored value is invalid.
+  /// Platform/Keystore errors are intentionally propagated so callers never
+  /// mistake a transient failure for a first-run state.
+  Future<String?> readKey() async {
+    final existing = await _storage.read(key: _dbKeyStorageKey);
+    if (existing != null && validHexKeyPattern.hasMatch(existing)) {
+      return existing;
+    }
+    return null;
+  }
 
   /// Returns the existing 256-bit hex key, or generates and persists a new one.
   Future<String> getOrCreateKey() async {

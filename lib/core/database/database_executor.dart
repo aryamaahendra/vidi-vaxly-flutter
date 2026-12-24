@@ -13,14 +13,50 @@ import 'database_key_storage.dart';
 /// Default filename for the encrypted local SQLite database.
 const String encryptedDatabaseFileName = 'aldol_offline.db';
 
-/// Opens a SQLCipher-encrypted [QueryExecutor] with automatic
-/// delete-and-recreate recovery if the database cannot be opened due to
-/// confirmed key loss or file corruption.
+/// Error thrown when an existing local encrypted database cannot be opened
+/// and requires explicit Staff recovery (Retry or confirmed Reset Local Data).
+class LocalDatabaseUnreadableException implements Exception {
+  const LocalDatabaseUnreadableException(this.message, {this.cause});
+
+  final String message;
+  final Object? cause;
+
+  @override
+  String toString() => message;
+}
+
+/// Recovery state exposed when the encrypted local database fails to open.
+class DatabaseRecoveryState {
+  const DatabaseRecoveryState.ok() : isUnreadable = false, error = null;
+
+  const DatabaseRecoveryState.unreadable({this.error}) : isUnreadable = true;
+
+  final bool isUnreadable;
+  final Object? error;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DatabaseRecoveryState &&
+          other.isUnreadable == isUnreadable &&
+          other.error == error);
+
+  @override
+  int get hashCode => Object.hash(isUnreadable, error);
+}
+
+/// Opens a SQLCipher-encrypted [QueryExecutor] without silently deleting an
+/// existing database on Keystore errors, missing keys, or corruption.
+///
+/// On true first-run (no database file on disk), a fresh 256-bit key is
+/// generated and persisted. If an existing file cannot be opened,
+/// [onDatabaseUnreadable] is invoked and an exception is thrown so the app
+/// can gate on the explicit Local Database Recovery screen.
 QueryExecutor createEncryptedDatabaseExecutor({
   required DatabaseKeyStorage keyStorage,
   Future<Directory> Function()? directoryProvider,
   void Function()? setupSqlCipher,
-  void Function()? onDatabaseRecreated,
+  void Function(Object error)? onDatabaseUnreadable,
   @visibleForTesting bool verifySqlCipher = true,
 }) {
   return LazyDatabase(() async {
@@ -30,23 +66,52 @@ QueryExecutor createEncryptedDatabaseExecutor({
     final dir = await (directoryProvider ?? getApplicationDocumentsDirectory)();
     final dbFile = File(p.join(dir.path, encryptedDatabaseFileName));
 
-    var key = await keyStorage.getOrCreateKey();
-    _assertValidHexKey(key);
-
-    // If an existing database file cannot be opened with the current key due to
-    // confirmed corruption/wrong key, delete it and recreate cleanly.
-    if (await dbFile.exists()) {
-      final isReadable = await _canOpenWithKey(
-        dbFile,
-        key,
-        verifySqlCipher: verifySqlCipher,
-      );
-      if (!isReadable) {
-        await _deleteDatabaseFiles(dbFile);
-        key = await keyStorage.regenerateKey();
-        _assertValidHexKey(key);
-        onDatabaseRecreated?.call();
+    final fileExists = await dbFile.exists();
+    final String key;
+    if (fileExists) {
+      final String? existingKey;
+      try {
+        existingKey = await keyStorage.readKey();
+      } catch (e) {
+        onDatabaseUnreadable?.call(e);
+        rethrow;
       }
+      if (existingKey == null) {
+        final error = LocalDatabaseUnreadableException(
+          'Database encryption key is missing while local database exists.',
+        );
+        onDatabaseUnreadable?.call(error);
+        throw error;
+      }
+      key = existingKey;
+      _assertValidHexKey(key);
+
+      final bool isReadable;
+      try {
+        isReadable = await _canOpenWithKey(
+          dbFile,
+          key,
+          verifySqlCipher: verifySqlCipher,
+        );
+      } catch (e) {
+        onDatabaseUnreadable?.call(e);
+        rethrow;
+      }
+      if (!isReadable) {
+        final error = LocalDatabaseUnreadableException(
+          'Existing local encrypted database could not be opened.',
+        );
+        onDatabaseUnreadable?.call(error);
+        throw error;
+      }
+    } else {
+      try {
+        key = await keyStorage.getOrCreateKey();
+      } catch (e) {
+        onDatabaseUnreadable?.call(e);
+        rethrow;
+      }
+      _assertValidHexKey(key);
     }
 
     return _openBackgroundDatabase(
@@ -55,6 +120,19 @@ QueryExecutor createEncryptedDatabaseExecutor({
       verifySqlCipher: verifySqlCipher,
     );
   });
+}
+
+/// Deletes existing local database files and regenerates a fresh SQLCipher key.
+///
+/// Must only be invoked after explicit destructive user confirmation.
+Future<void> resetEncryptedDatabaseFiles({
+  required DatabaseKeyStorage keyStorage,
+  Future<Directory> Function()? directoryProvider,
+}) async {
+  final dir = await (directoryProvider ?? getApplicationDocumentsDirectory)();
+  final dbFile = File(p.join(dir.path, encryptedDatabaseFileName));
+  await _deleteDatabaseFiles(dbFile);
+  await keyStorage.regenerateKey();
 }
 
 void _assertValidHexKey(String key) {
@@ -170,8 +248,8 @@ class _NoOpQueryExecutorUser extends QueryExecutorUser {
   ) async {}
 }
 
-/// Tracks whether the encrypted local DB was recreated after key loss or
-/// corruption and therefore requires a fresh bootstrap pull when online.
+/// Tracks whether the encrypted local DB was recreated after confirmed reset
+/// and therefore requires a fresh bootstrap pull when online.
 class DatabaseRecreatedNotifier extends Notifier<bool> {
   @override
   bool build() => false;
@@ -186,16 +264,106 @@ final databaseRecreatedProvider =
       DatabaseRecreatedNotifier.new,
     );
 
+/// Tracks whether the AppShell should display a visible post-reset notice.
+///
+/// Separate from [databaseRecreatedProvider] so clearing the bootstrap flag on
+/// cold-start does not swallow the warning toast before [AppShell] mounts.
+class DatabaseResetNoticeNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void markPending() => state = true;
+
+  void clear() => state = false;
+}
+
+final databaseResetNoticeProvider =
+    NotifierProvider<DatabaseResetNoticeNotifier, bool>(
+      DatabaseResetNoticeNotifier.new,
+    );
+
+/// Provides the directory containing the local encrypted SQLite database.
+final databaseDirectoryProvider = Provider<Future<Directory> Function()>((ref) {
+  return getApplicationDocumentsDirectory;
+});
+
+/// Tracks unreadable local encrypted database errors and exposes explicit
+/// Retry and confirmed Reset Local Data recovery operations.
+class DatabaseRecoveryNotifier extends Notifier<DatabaseRecoveryState> {
+  @override
+  DatabaseRecoveryState build() => const DatabaseRecoveryState.ok();
+
+  void markUnreadable(Object error) {
+    state = DatabaseRecoveryState.unreadable(error: error);
+  }
+
+  void clear() {
+    state = const DatabaseRecoveryState.ok();
+  }
+
+  /// Re-attempts opening the existing encrypted database without deleting data.
+  ///
+  /// Returns `true` if the database opened cleanly.
+  Future<bool> retryOpen() async {
+    state = const DatabaseRecoveryState.ok();
+    ref.invalidate(databaseExecutorProvider);
+    try {
+      final db = ref.read(appDatabaseProvider);
+      await db.customSelect('SELECT 1;').get();
+      if (!ref.mounted) return false;
+      return !state.isUnreadable;
+    } catch (e) {
+      if (!ref.mounted) return false;
+      if (!state.isUnreadable) {
+        state = DatabaseRecoveryState.unreadable(error: e);
+      }
+      return false;
+    }
+  }
+
+  /// Deletes existing database files, regenerates the encryption key, marks the
+  /// database as recreated (and schedules a visible post-reset notice), then
+  /// clears the recovery gate so fresh bootstrap can run online.
+  Future<void> resetLocalDatabase() async {
+    final oldDb = ref.read(appDatabaseProvider);
+    try {
+      await oldDb.close();
+    } catch (_) {
+      // Closing an already-failed LazyDatabase may throw; continue with reset.
+    }
+    if (!ref.mounted) return;
+    await resetEncryptedDatabaseFiles(
+      keyStorage: ref.read(databaseKeyStorageProvider),
+      directoryProvider: ref.read(databaseDirectoryProvider),
+    );
+    if (!ref.mounted) return;
+    ref.read(databaseRecreatedProvider.notifier).markRecreated();
+    ref.read(databaseResetNoticeProvider.notifier).markPending();
+    ref.invalidate(databaseExecutorProvider);
+    state = const DatabaseRecoveryState.ok();
+  }
+}
+
+final databaseRecoveryProvider =
+    NotifierProvider<DatabaseRecoveryNotifier, DatabaseRecoveryState>(
+      DatabaseRecoveryNotifier.new,
+    );
+
 /// Testable database executor seam.
 ///
 /// Override this provider in tests with `NativeDatabase.memory()` to run
 /// against real SQLite without requiring native SQLCipher libraries.
 final databaseExecutorProvider = Provider<QueryExecutor>((ref) {
   final keyStorage = ref.watch(databaseKeyStorageProvider);
+  final directoryProvider = ref.watch(databaseDirectoryProvider);
   return createEncryptedDatabaseExecutor(
     keyStorage: keyStorage,
-    onDatabaseRecreated: () =>
-        ref.read(databaseRecreatedProvider.notifier).markRecreated(),
+    directoryProvider: directoryProvider,
+    onDatabaseUnreadable: (error) {
+      if (ref.mounted) {
+        ref.read(databaseRecoveryProvider.notifier).markUnreadable(error);
+      }
+    },
   );
 });
 

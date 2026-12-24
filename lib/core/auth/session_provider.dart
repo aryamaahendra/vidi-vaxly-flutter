@@ -110,7 +110,14 @@ class SessionNotifier extends Notifier<SessionState> {
   Future<void> _initSession() async {
     final startEpoch = _sessionEpoch;
     final tokenStorage = ref.read(tokenStorageProvider);
-    final hasToken = await tokenStorage.hasToken();
+    final bool hasToken;
+    try {
+      hasToken = await tokenStorage.hasToken();
+    } catch (e) {
+      if (!ref.mounted || _sessionEpoch != startEpoch) return;
+      state = SessionBootError(e.toString(), error: e);
+      return;
+    }
 
     if (!ref.mounted || _sessionEpoch != startEpoch) return;
 
@@ -136,6 +143,7 @@ class SessionNotifier extends Notifier<SessionState> {
       if (!ref.mounted || _sessionEpoch != startEpoch) return;
       if (cachedUser != null) {
         state = SessionAuthenticated(cachedUser, isOfflineSession: true);
+        unawaited(ref.read(syncEngineProvider.notifier).hydrateFromDb());
         return;
       }
       state = const SessionBootError(
@@ -154,12 +162,15 @@ class SessionNotifier extends Notifier<SessionState> {
       await ref.read(tokenStorageProvider).saveUserSnapshot(user);
       if (!ref.mounted) return;
       state = SessionAuthenticated(user);
-      // If the encrypted local DB was recreated after key loss, trigger a fresh
-      // bootstrap pull now that the session is verified online.
+      final engine = ref.read(syncEngineProvider.notifier);
+      // If the encrypted local DB was recreated after confirmed reset, trigger
+      // a fresh bootstrap pull now that the session is verified online.
       if (ref.read(databaseRecreatedProvider) &&
           ref.read(connectivityProvider).isEffectivelyOnline) {
         ref.read(databaseRecreatedProvider.notifier).clear();
-        unawaited(ref.read(syncEngineProvider.notifier).triggerBootstrap());
+        unawaited(engine.triggerBootstrap());
+      } else {
+        unawaited(_hydrateAndSyncOnline(engine));
       }
     } on AppException catch (e) {
       if (!ref.mounted) return;
@@ -183,6 +194,7 @@ class SessionNotifier extends Notifier<SessionState> {
         if (!ref.mounted) return;
         if (cachedUser != null) {
           state = SessionAuthenticated(cachedUser, isOfflineSession: true);
+          unawaited(ref.read(syncEngineProvider.notifier).hydrateFromDb());
         } else {
           state = SessionBootError(e.message, error: e);
         }
@@ -193,9 +205,19 @@ class SessionNotifier extends Notifier<SessionState> {
       if (!ref.mounted) return;
       if (cachedUser != null) {
         state = SessionAuthenticated(cachedUser, isOfflineSession: true);
+        unawaited(ref.read(syncEngineProvider.notifier).hydrateFromDb());
       } else {
         state = SessionBootError(e.toString(), error: e);
       }
+    }
+  }
+
+  Future<void> _hydrateAndSyncOnline(SyncEngine engine) async {
+    await engine.hydrateFromDb();
+    if (!ref.mounted) return;
+    if (ref.read(connectivityProvider).isEffectivelyOnline &&
+        state is SessionAuthenticated) {
+      await engine.syncNow();
     }
   }
 
@@ -207,6 +229,7 @@ class SessionNotifier extends Notifier<SessionState> {
       await ref.read(tokenStorageProvider).saveUserSnapshot(user);
       if (!ref.mounted) return;
       state = SessionAuthenticated(user, isOfflineSession: false);
+      unawaited(ref.read(syncEngineProvider.notifier).hydrateFromDb());
     } on AppException catch (e) {
       if (!ref.mounted) return;
       final isAuthIneligible =
@@ -218,6 +241,7 @@ class SessionNotifier extends Notifier<SessionState> {
       if (isAuthIneligible) {
         // 401/403 pauses sync and prompts re-auth while preserving local DB & outbox.
         ref.read(syncPausedProvider.notifier).pause();
+        ref.read(syncEngineProvider.notifier).cancelActiveSync();
         await ref.read(tokenStorageProvider).clearToken();
         if (!ref.mounted) return;
         state = const SessionUnauthenticated();
@@ -234,8 +258,20 @@ class SessionNotifier extends Notifier<SessionState> {
     ref.read(tokenStorageProvider).saveUserSnapshot(user);
     ref.read(syncPausedProvider.notifier).resume();
     state = SessionAuthenticated(user);
+    final engine = ref.read(syncEngineProvider.notifier);
     if (ref.read(connectivityProvider).isEffectivelyOnline) {
-      unawaited(ref.read(syncEngineProvider.notifier).triggerBootstrap());
+      unawaited(_hydrateAndBootstrapOnline(engine));
+    } else {
+      unawaited(engine.hydrateFromDb());
+    }
+  }
+
+  Future<void> _hydrateAndBootstrapOnline(SyncEngine engine) async {
+    await engine.hydrateFromDb();
+    if (!ref.mounted) return;
+    if (ref.read(connectivityProvider).isEffectivelyOnline &&
+        state is SessionAuthenticated) {
+      await engine.triggerBootstrap();
     }
   }
 
@@ -243,19 +279,22 @@ class SessionNotifier extends Notifier<SessionState> {
   void setUnauthenticated() {
     _sessionEpoch++;
     ref.read(syncPausedProvider.notifier).pause();
+    ref.read(syncEngineProvider.notifier).cancelActiveSync();
     state = const SessionUnauthenticated();
   }
 
-  /// Clears token storage, user snapshot, pauses sync, signs out best-effort,
-  /// and marks session as unauthenticated.
+  /// Cancels in-flight sync, clears token storage and user snapshot, pauses
+  /// sync, signs out best-effort, and marks session as unauthenticated.
   Future<void> logout() async {
     _sessionEpoch++;
+    ref.read(syncPausedProvider.notifier).pause();
+    await ref.read(syncEngineProvider.notifier).cancelAndAwaitSync();
+    if (!ref.mounted) return;
     await _bestEffortSignOut();
     final tokenStorage = ref.read(tokenStorageProvider);
     await tokenStorage.clearToken();
     await tokenStorage.clearUserSnapshot();
     if (!ref.mounted) return;
-    ref.read(syncPausedProvider.notifier).pause();
     state = const SessionUnauthenticated();
   }
 

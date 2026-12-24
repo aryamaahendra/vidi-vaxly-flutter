@@ -397,10 +397,12 @@ void main() {
         }, status: 400);
       });
 
-      await expectLater(
-        () => SyncPushHandler.runPush(db, createDio(adapter), 'user-1'),
-        throwsA(isA<DioException>()),
+      final outcome = await SyncPushHandler.runPush(
+        db,
+        createDio(adapter),
+        'user-1',
       );
+      expect(outcome.mutated, isTrue);
 
       final corruptRow = await (db.select(
         db.syncOutbox,

@@ -435,7 +435,7 @@ void main() {
     },
   );
 
-  test('createEncryptedDatabaseExecutor fires onDatabaseRecreated on corrupted DB recovery', () async {
+  test('createEncryptedDatabaseExecutor fires onDatabaseUnreadable and preserves file on corrupted DB', () async {
     final tempDir = await Directory.systemTemp.createTemp('aldol_recreate_');
     addTearDown(() async {
       if (await tempDir.exists()) {
@@ -447,20 +447,29 @@ void main() {
     await dbFile.writeAsBytes(List<int>.filled(4096, 0xFF));
 
     final keyStorage = DatabaseKeyStorage(storage: _InMemorySecureStorage());
-    var recreated = false;
+    await keyStorage.getOrCreateKey();
+    Object? reported;
     final executor = createEncryptedDatabaseExecutor(
       keyStorage: keyStorage,
       directoryProvider: () async => tempDir,
       setupSqlCipher: () {},
-      onDatabaseRecreated: () => recreated = true,
+      onDatabaseUnreadable: (error) => reported = error,
       verifySqlCipher: false,
     );
 
     final db = AppDatabase(executor);
-    await db.select(db.syncStates).get();
-    await db.close();
+    addTearDown(() async {
+      try {
+        await db.close();
+      } catch (_) {}
+    });
+    await expectLater(
+      () => db.select(db.syncStates).get(),
+      throwsA(isA<LocalDatabaseUnreadableException>()),
+    );
 
-    expect(recreated, isTrue);
+    expect(reported, isA<LocalDatabaseUnreadableException>());
+    expect(await dbFile.exists(), isTrue);
   });
 
   test(

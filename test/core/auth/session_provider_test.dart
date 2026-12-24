@@ -3,10 +3,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:aldol/core/auth/session_provider.dart';
 import 'package:aldol/core/errors/app_exception.dart';
 import 'package:aldol/core/storage/token_storage.dart';
+import 'package:aldol/core/sync/sync_engine.dart';
+import 'package:aldol/core/sync/sync_state.dart';
 import 'package:aldol/shared/repositories/auth_repository.dart';
 
 import '../../helpers/fake_auth_repository.dart';
 import '../../helpers/fake_token_storage.dart';
+
+class _NoOpSyncEngine extends SyncEngine {
+  @override
+  SyncEngineState build() => const SyncEngineState();
+
+  @override
+  Future<void> hydrateFromDb() async {}
+
+  @override
+  Future<void> syncNow({bool bypassBackoff = false}) async {}
+
+  @override
+  Future<void> triggerBootstrap() async {}
+
+  @override
+  void cancelActiveSync() {}
+
+  @override
+  Future<void> cancelAndAwaitSync() async {}
+}
 
 void main() {
   late FakeTokenStorage tokenStorage;
@@ -20,6 +42,7 @@ void main() {
   ProviderContainer createContainer() {
     final container = ProviderContainer(
       overrides: [
+        syncEngineProvider.overrideWith(_NoOpSyncEngine.new),
         tokenStorageProvider.overrideWithValue(tokenStorage),
         authRepositoryProvider.overrideWithValue(authRepository),
       ],

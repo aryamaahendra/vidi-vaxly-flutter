@@ -12,6 +12,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_alert_banner.dart';
 import '../../../../shared/l10n/enum_localizer.dart';
 import '../../../../shared/models/child_guardian.dart';
+import '../../../../shared/models/update_child_request.dart';
+import '../../../../shared/models/update_visit_request.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import 'conflict_dialog_helpers.dart';
 
@@ -197,12 +199,19 @@ class _VersionConflictDialogBodyState
       final merged = Map<String, dynamic>.from(_localPayload);
       for (final field in _fields) {
         final rawText = field.controller.text.trim();
+        final serverVal = _lookupServerValue(field.key);
+        final isClearable =
+            UpdateChildRequest.clearableFields.contains(field.key) ||
+            UpdateVisitRequest.clearableFields.contains(field.key);
         if (field.isBool) {
           merged[field.key] = rawText.toLowerCase() == 'true';
+        } else if (rawText.isEmpty &&
+            (serverVal == null ||
+                _localPayload[field.key] == null ||
+                isClearable)) {
+          merged[field.key] = null;
         } else if (field.isNumeric) {
           merged[field.key] = num.tryParse(rawText) ?? rawText;
-        } else if (rawText.isEmpty && _localPayload[field.key] == null) {
-          merged[field.key] = null;
         } else {
           merged[field.key] = rawText;
         }

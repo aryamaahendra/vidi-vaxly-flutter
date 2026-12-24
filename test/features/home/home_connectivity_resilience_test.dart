@@ -44,7 +44,7 @@ class _FixedSyncEngine extends SyncEngine {
   SyncEngineState build() => _initial;
 
   @override
-  Future<void> syncNow() async {}
+  Future<void> syncNow({bool bypassBackoff = false}) async {}
 }
 
 class _ErrorDashboardNotifier extends DashboardNotifier {

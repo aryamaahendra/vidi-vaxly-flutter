@@ -4556,6 +4556,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not sync all changes. Resolve pending items or try again.'**
   String get profileSignOutSyncFailed;
+
+  /// No description provided for @dbRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Database Unavailable'**
+  String get dbRecoveryTitle;
+
+  /// No description provided for @dbRecoveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your encrypted local database could not be opened. Unsynced clinical records may still be stored on this device. Retry first before resetting local data.'**
+  String get dbRecoveryBody;
+
+  /// No description provided for @dbRecoveryResetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Local Data'**
+  String get dbRecoveryResetButton;
+
+  /// No description provided for @dbRecoveryRetryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still unable to open the local database. Please try again or reset local data.'**
+  String get dbRecoveryRetryFailed;
+
+  /// No description provided for @dbRecoveryConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Local Data?'**
+  String get dbRecoveryConfirmTitle;
+
+  /// No description provided for @dbRecoveryConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete the local encrypted database and any unsynced Sync Outbox records on this device, then re-sync from the server.'**
+  String get dbRecoveryConfirmBody;
+
+  /// No description provided for @dbRecoveryConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset and Re-Sync'**
+  String get dbRecoveryConfirmAction;
+
+  /// No description provided for @dbRecoveryResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset the local database. Please try again.'**
+  String get dbRecoveryResetFailed;
+
+  /// No description provided for @shellDbResetNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local data was reset'**
+  String get shellDbResetNoticeTitle;
+
+  /// No description provided for @shellDbResetNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workspace is being rebuilt from the server. Any previously unsynced changes were cleared.'**
+  String get shellDbResetNoticeBody;
+
+  /// No description provided for @connectivitySyncIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Sync incomplete — 1 change still pending} other{Sync incomplete — {count} changes still pending}}'**
+  String connectivitySyncIncomplete(int count);
+
+  /// No description provided for @syncOutboxRetryItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get syncOutboxRetryItem;
 }
 
 class _AppLocalizationsDelegate

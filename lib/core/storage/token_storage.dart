@@ -12,7 +12,11 @@ import '../../shared/models/user.dart';
 /// On desktop and web platforms, treat secure storage as development only.
 class TokenStorage {
   TokenStorage({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(resetOnError: false),
+          );
 
   final FlutterSecureStorage _storage;
 

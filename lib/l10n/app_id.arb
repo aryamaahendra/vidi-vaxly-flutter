@@ -800,5 +800,17 @@
   "syncVersionConflictNestedKipi": "{localCount} laporan KIPI lokal vs {serverCount} server",
   "profileSignOutSyncing": "Menyinkronkan perubahan tertunda…",
   "profileSignOutSyncSuccess": "Perubahan tertunda berhasil disinkronkan.",
-  "profileSignOutSyncFailed": "Tidak dapat menyinkronkan semua perubahan. Selesaikan item tertunda atau coba lagi."
+  "profileSignOutSyncFailed": "Tidak dapat menyinkronkan semua perubahan. Selesaikan item tertunda atau coba lagi.",
+  "dbRecoveryTitle": "Basis Data Lokal Tidak Dapat Dibuka",
+  "dbRecoveryBody": "Basis data lokal terenkripsi tidak dapat dibuka. Catatan klinis yang belum tersinkron mungkin masih tersimpan di perangkat ini. Coba lagi terlebih dahulu sebelum mereset data lokal.",
+  "dbRecoveryResetButton": "Reset Data Lokal",
+  "dbRecoveryRetryFailed": "Basis data lokal masih belum dapat dibuka. Silakan coba lagi atau reset data lokal.",
+  "dbRecoveryConfirmTitle": "Reset Data Lokal?",
+  "dbRecoveryConfirmBody": "Tindakan ini akan menghapus permanen basis data lokal terenkripsi dan semua catatan Sync Outbox yang belum tersinkron di perangkat ini, lalu menyinkronkan ulang dari server.",
+  "dbRecoveryConfirmAction": "Reset & Sinkron Ulang",
+  "dbRecoveryResetFailed": "Tidak dapat mereset basis data lokal. Silakan coba lagi.",
+  "shellDbResetNoticeTitle": "Data lokal telah direset",
+  "shellDbResetNoticeBody": "Ruang kerja Anda sedang dibangun ulang dari server. Perubahan yang sebelumnya belum tersinkron telah dihapus.",
+  "connectivitySyncIncomplete": "Sinkronisasi belum selesai — {count} perubahan masih tertunda",
+  "syncOutboxRetryItem": "Coba Lagi"
 }

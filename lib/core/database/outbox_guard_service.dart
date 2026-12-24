@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../storage/token_storage.dart';
+import '../sync/sync_engine.dart';
 import 'app_database.dart';
 import 'database_executor.dart';
 
@@ -21,10 +22,15 @@ class OutboxGuardService {
   const OutboxGuardService({
     required this.database,
     required this.tokenStorage,
+    this.cancelSync,
   });
 
   final AppDatabase database;
   final TokenStorage tokenStorage;
+
+  /// Optional barrier awaited before clearing local tables so in-flight sync
+  /// writes cannot land after wipe.
+  final Future<void> Function()? cancelSync;
 
   /// Returns the number of unsynced operations blocking manual Sign Out.
   Future<int> getPendingOutboxCount() {
@@ -52,9 +58,12 @@ class OutboxGuardService {
     return OutboxGuardConflict(pendingCount: count, ownerUserId: ownerUserId);
   }
 
-  /// Clears all local clinical tables, sync outbox, sync checkpoint, and
-  /// cached user snapshot.
+  /// Cancels and awaits any in-flight sync, then clears all local clinical
+  /// tables, sync outbox, sync checkpoint, and cached user snapshot.
   Future<void> discardAndClearLocalData() async {
+    if (cancelSync != null) {
+      await cancelSync!();
+    }
     await database.clearAllLocalData();
     await tokenStorage.clearUserSnapshot();
   }
@@ -65,5 +74,9 @@ final outboxGuardServiceProvider = Provider<OutboxGuardService>((ref) {
   return OutboxGuardService(
     database: ref.watch(appDatabaseProvider),
     tokenStorage: ref.watch(tokenStorageProvider),
+    // Lazy read prevents circular provider initialization between outbox guard
+    // and sync engine while guaranteeing the cancellation barrier before wipe.
+    cancelSync: () =>
+        ref.read(syncEngineProvider.notifier).cancelAndAwaitSync(),
   );
 });
