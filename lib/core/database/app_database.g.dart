@@ -4440,6 +4440,30 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedChildrenTable cachedChildren = $CachedChildrenTable(this);
   late final $CachedVisitsTable cachedVisits = $CachedVisitsTable(this);
   late final $ReadCacheTable readCache = $ReadCacheTable(this);
+  late final Index idxSyncOutboxUserStatusSeq = Index(
+    'idx_sync_outbox_user_status_seq',
+    'CREATE INDEX idx_sync_outbox_user_status_seq ON sync_outbox (user_id, status, seq)',
+  );
+  late final Index idxChildrenClientId = Index(
+    'idx_children_client_id',
+    'CREATE INDEX idx_children_client_id ON children (client_id)',
+  );
+  late final Index idxChildrenMedicalRecordId = Index(
+    'idx_children_medical_record_id',
+    'CREATE INDEX idx_children_medical_record_id ON children (medical_record_id)',
+  );
+  late final Index idxVisitsChildServerId = Index(
+    'idx_visits_child_server_id',
+    'CREATE INDEX idx_visits_child_server_id ON visits (child_server_id)',
+  );
+  late final Index idxVisitsChildClientId = Index(
+    'idx_visits_child_client_id',
+    'CREATE INDEX idx_visits_child_client_id ON visits (child_client_id)',
+  );
+  late final Index idxVisitsClientId = Index(
+    'idx_visits_client_id',
+    'CREATE INDEX idx_visits_client_id ON visits (client_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4455,6 +4479,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedChildren,
     cachedVisits,
     readCache,
+    idxSyncOutboxUserStatusSeq,
+    idxChildrenClientId,
+    idxChildrenMedicalRecordId,
+    idxVisitsChildServerId,
+    idxVisitsChildClientId,
+    idxVisitsClientId,
   ];
 }
 

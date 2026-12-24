@@ -11,7 +11,10 @@ import 'package:aldol/core/connectivity/connectivity_source.dart';
 import 'package:aldol/core/sync/offline_read_helper.dart';
 import 'package:aldol/core/sync/sync_engine.dart';
 import 'package:aldol/core/sync/sync_state.dart';
+import 'package:aldol/core/utils/date_utils.dart';
 import 'package:aldol/features/home/presentation/widgets/home_connectivity_card.dart';
+import 'package:aldol/l10n/app_localizations_en.dart';
+import 'package:aldol/l10n/app_localizations_id.dart';
 import 'package:aldol/shared/models/user.dart';
 
 import '../../../../helpers/forui_test_wrapper.dart';
@@ -216,6 +219,53 @@ void main() {
         },
       );
     }
+
+    test('formatRelativeTimestamp formats today, same year, and prior year in local time', () {
+      final en = AppLocalizationsEn();
+      final id = AppLocalizationsId();
+      final now = DateTime(2026, 12, 24, 15, 30);
+
+      // Same local calendar day -> HH:mm
+      expect(
+        formatRelativeTimestamp(
+          DateTime(2026, 12, 24, 9, 5),
+          l10n: en,
+          now: now,
+        ),
+        '09:05',
+      );
+      // Earlier day in same year -> D Mmm, HH:mm (localized)
+      expect(
+        formatRelativeTimestamp(
+          DateTime(2026, 12, 23, 14, 5),
+          l10n: en,
+          now: now,
+        ),
+        '23 Dec, 14:05',
+      );
+      expect(
+        formatRelativeTimestamp(
+          DateTime(2026, 12, 23, 14, 5),
+          l10n: id,
+          now: now,
+        ),
+        '23 Des, 14:05',
+      );
+      // Different year -> D Mmm YYYY, HH:mm
+      expect(
+        formatRelativeTimestamp(
+          DateTime(2025, 12, 31, 23, 59),
+          l10n: en,
+          now: now,
+        ),
+        '31 Dec 2025, 23:59',
+      );
+      // UTC timestamp is converted to local time before comparing/formatting.
+      final utc = DateTime.utc(2026, 12, 23, 14, 5);
+      final local = utc.toLocal();
+      final expectedLocal = formatRelativeTimestamp(local, l10n: en, now: now);
+      expect(formatRelativeTimestamp(utc, l10n: en, now: now), expectedLocal);
+    });
   });
 }
 

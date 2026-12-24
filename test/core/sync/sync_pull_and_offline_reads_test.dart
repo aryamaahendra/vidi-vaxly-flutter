@@ -15,6 +15,7 @@ import 'package:aldol/core/network/api_client.dart';
 import 'package:aldol/core/storage/token_storage.dart';
 import 'package:aldol/core/sync/offline_read_helper.dart';
 import 'package:aldol/core/sync/sync_engine.dart';
+import 'package:aldol/core/sync/sync_pull_handler.dart';
 import 'package:aldol/shared/models/user.dart';
 import 'package:aldol/shared/repositories/children_repository.dart';
 import 'package:aldol/shared/repositories/immunization_status_repository.dart';
@@ -450,4 +451,85 @@ void main() {
       throwsA(predicate((e) => e.toString().contains('Available when online'))),
     );
   });
+
+  test(
+    'lookupReadCacheBatch chunks >500 keys and ignores malformed JSON',
+    () async {
+      expect(await lookupReadCacheBatch(db, cacheKeys: const []), isEmpty);
+
+      for (var i = 0; i < 520; i++) {
+        await upsertReadCache(db, cacheKey: 'k_$i', payload: {'i': i});
+      }
+      await db
+          .into(db.readCache)
+          .insert(
+            ReadCacheCompanion.insert(
+              cacheKey: 'k_bad',
+              payloadJson: '{not-json',
+              fetchedAt: DateTime.now().toUtc(),
+            ),
+          );
+
+      final keys = [for (var i = 0; i < 520; i++) 'k_$i', 'k_bad', 'k_missing'];
+      final results = await lookupReadCacheBatch(db, cacheKeys: keys);
+      expect(results.length, 520);
+      expect(results['k_0']?['i'], 0);
+      expect(results['k_519']?['i'], 519);
+      expect(results.containsKey('k_bad'), isFalse);
+      expect(results.containsKey('k_missing'), isFalse);
+    },
+  );
+
+  test(
+    'SyncPullHandler prunes read_cache >30d only when pull completes',
+    () async {
+      final now = DateTime.now().toUtc();
+      await db
+          .into(db.readCache)
+          .insert(
+            ReadCacheCompanion.insert(
+              cacheKey: 'old_entry',
+              payloadJson: '{"v":1}',
+              fetchedAt: now.subtract(const Duration(days: 31)),
+            ),
+          );
+      await db
+          .into(db.readCache)
+          .insert(
+            ReadCacheCompanion.insert(
+              cacheKey: 'fresh_entry',
+              payloadJson: '{"v":2}',
+              fetchedAt: now.subtract(const Duration(days: 29)),
+            ),
+          );
+
+      // Incomplete/stagnant pull (hasMore: true, no cursor advance) must NOT prune.
+      final incompleteDio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..httpClientAdapter = _FakeHttpClientAdapter((_) async {
+          return _jsonResponse({'hasMore': true, 'nextCursor': null});
+        });
+      final incomplete = await SyncPullHandler.runPull(
+        db,
+        incompleteDio,
+        'user-1',
+      );
+      expect(incomplete.completed, isFalse);
+      expect(
+        (await db.select(db.readCache).get()).map((r) => r.cacheKey).toSet(),
+        {'old_entry', 'fresh_entry'},
+      );
+
+      // Completed pull (hasMore: false) prunes entries older than 30 days.
+      final completeDio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+        ..httpClientAdapter = _FakeHttpClientAdapter((_) async {
+          return _jsonResponse({'hasMore': false, 'nextCursor': 'cur-1'});
+        });
+      final complete = await SyncPullHandler.runPull(db, completeDio, 'user-1');
+      expect(complete.completed, isTrue);
+      expect(
+        (await db.select(db.readCache).get()).map((r) => r.cacheKey).toSet(),
+        {'fresh_entry'},
+      );
+    },
+  );
 }

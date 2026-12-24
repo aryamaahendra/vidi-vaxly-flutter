@@ -394,5 +394,69 @@ void main() {
         'local-protected-2',
       });
     });
+
+    test(
+      'migrates schemaVersion 1 database to 2 and creates expected indexes',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp(
+          'aldol_mig_v1_v2_',
+        );
+        addTearDown(() async {
+          if (await tempDir.exists()) {
+            await tempDir.delete(recursive: true);
+          }
+        });
+        final dbFile = File('${tempDir.path}/v1_to_v2.sqlite');
+
+        // Seed a raw v1 schema without the 6 v2 indexes.
+        final seedDb = AppDatabase(NativeDatabase(dbFile));
+        await seedDb.customStatement(
+          'DROP INDEX IF EXISTS idx_children_client_id',
+        );
+        await seedDb.customStatement(
+          'DROP INDEX IF EXISTS idx_children_medical_record_id',
+        );
+        await seedDb.customStatement(
+          'DROP INDEX IF EXISTS idx_visits_child_server_id',
+        );
+        await seedDb.customStatement(
+          'DROP INDEX IF EXISTS idx_visits_child_client_id',
+        );
+        await seedDb.customStatement(
+          'DROP INDEX IF EXISTS idx_visits_client_id',
+        );
+        await seedDb.customStatement(
+          'DROP INDEX IF EXISTS idx_sync_outbox_user_status_seq',
+        );
+        await seedDb.customStatement('PRAGMA user_version = 1');
+        await seedDb.close();
+
+        final upgradedDb = AppDatabase(NativeDatabase(dbFile));
+        addTearDown(upgradedDb.close);
+
+        // Trigger open + migration.
+        await upgradedDb.select(upgradedDb.syncStates).get();
+
+        final versionRow = await upgradedDb
+            .customSelect('PRAGMA user_version')
+            .getSingle();
+        expect(versionRow.read<int>('user_version'), 2);
+
+        final indexRows = await upgradedDb
+            .customSelect(
+              "SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'",
+            )
+            .get();
+        final indexNames = indexRows.map((r) => r.read<String>('name')).toSet();
+        expect(indexNames, {
+          'idx_children_client_id',
+          'idx_children_medical_record_id',
+          'idx_visits_child_server_id',
+          'idx_visits_child_client_id',
+          'idx_visits_client_id',
+          'idx_sync_outbox_user_status_seq',
+        });
+      },
+    );
   });
 }

@@ -70,6 +70,8 @@ class CachedPosyanduSchedules extends Table {
 }
 
 /// Cached child records (both synced and provisional offline records).
+@TableIndex(name: 'idx_children_client_id', columns: {#clientId})
+@TableIndex(name: 'idx_children_medical_record_id', columns: {#medicalRecordId})
 class CachedChildren extends Table {
   @override
   String get tableName => 'children';
@@ -91,6 +93,9 @@ class CachedChildren extends Table {
 }
 
 /// Cached visit records (both synced and provisional offline records).
+@TableIndex(name: 'idx_visits_child_server_id', columns: {#childServerId})
+@TableIndex(name: 'idx_visits_child_client_id', columns: {#childClientId})
+@TableIndex(name: 'idx_visits_client_id', columns: {#clientId})
 class CachedVisits extends Table {
   @override
   String get tableName => 'visits';

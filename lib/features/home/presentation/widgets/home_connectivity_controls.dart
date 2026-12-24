@@ -6,6 +6,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/connectivity/connectivity_provider.dart';
 import '../../../../core/l10n/l10n_extensions.dart';
 import '../../../../core/sync/sync_state.dart';
+import '../../../../core/utils/date_utils.dart';
 
 /// Resolved visual data for [HomeConnectivityCard].
 class ConnectivityCardData {
@@ -47,9 +48,6 @@ class ConnectivityCardData {
 
   bool get hasSecondaryMeta => isOfflineSession || servingCached;
 
-  static String _formatHm(DateTime dt) =>
-      '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-
   factory ConnectivityCardData.from({
     required BuildContext context,
     required ConnectivityState connectivity,
@@ -57,6 +55,7 @@ class ConnectivityCardData {
     required bool isOfflineSession,
     required bool servingCached,
     required DateTime? cachedFetchedAt,
+    DateTime? now,
   }) {
     final l10n = context.l10n;
     final tokens = context.visualTokens;
@@ -93,7 +92,11 @@ class ConnectivityCardData {
       pendingCount: syncState.pendingCount,
       conflictCount: syncState.conflictCount,
       syncedTimestamp: syncState.lastSyncedAt != null
-          ? _formatHm(syncState.lastSyncedAt!)
+          ? formatRelativeTimestamp(
+              syncState.lastSyncedAt!,
+              l10n: l10n,
+              now: now,
+            )
           : null,
       isOnline: connectivity.mode == ConnectivityMode.online,
       isManualOffline: connectivity.isManualOffline,
@@ -101,7 +104,7 @@ class ConnectivityCardData {
       isOfflineSession: isOfflineSession,
       servingCached: servingCached,
       cachedTimestamp: cachedFetchedAt != null
-          ? _formatHm(cachedFetchedAt)
+          ? formatRelativeTimestamp(cachedFetchedAt, l10n: l10n, now: now)
           : null,
       syncStatus: syncState.status,
       syncErrorMessage: syncState.errorMessage,

@@ -24,11 +24,10 @@ class ChildrenLocalStore {
 
   final AppDatabase db;
 
-  /// Lists cached children filtered by [search], [sex], [facilityId],
-  /// [wilayahId], [guardianProfileId], and [immunizationStatus].
-  Future<PaginatedChildren> getChildren({
-    required int page,
-    required int pageSize,
+  /// Filters [rows] by search and clinical roster criteria, batch-loading
+  /// missing `read_cache` immunization statuses in a single query.
+  Future<List<ChildListItem>> _filterChildrenRows(
+    List<CachedChildrenData> rows, {
     String? search,
     ChildSex? sex,
     String? facilityId,
@@ -36,13 +35,14 @@ class ChildrenLocalStore {
     String? guardianProfileId,
     ChildOverallStatus? immunizationStatus,
   }) async {
-    final rows = await db.select(db.cachedChildren).get();
     final query = search?.trim().toLowerCase() ?? '';
     final trimmedFacilityId = facilityId?.trim();
     final trimmedWilayahId = wilayahId?.trim();
     final trimmedGuardianId = guardianProfileId?.trim();
 
-    final filtered = <ChildListItem>[];
+    final candidates = <({ChildListItem item, ChildOverallStatus? status})>[];
+    final missingStatusKeys = <String>[];
+
     for (final r in rows) {
       if (query.isNotEmpty) {
         final matchesQuery =
@@ -80,33 +80,73 @@ class ChildrenLocalStore {
         if (!hasGuardian) continue;
       }
 
+      ChildOverallStatus? resolvedStatus;
       if (immunizationStatus != null) {
         final rawRosterStatus = item.immunizationStatus?.childOverallStatus;
-        var resolvedStatus = rawRosterStatus != null
+        resolvedStatus = rawRosterStatus != null
             ? ChildOverallStatus.fromString(rawRosterStatus)
             : null;
         if (resolvedStatus == null) {
-          final cachedImm = await lookupReadCache(
-            db,
-            cacheKey: 'immunization_status_${item.id}',
-          );
-          if (cachedImm != null) {
+          missingStatusKeys.add('immunization_status_${item.id}');
+        }
+      }
+
+      candidates.add((item: item, status: resolvedStatus));
+    }
+
+    final cachedStatuses =
+        immunizationStatus != null && missingStatusKeys.isNotEmpty
+        ? await lookupReadCacheBatch(db, cacheKeys: missingStatusKeys)
+        : const <String, Map<String, dynamic>>{};
+
+    final filtered = <ChildListItem>[];
+    for (final candidate in candidates) {
+      if (immunizationStatus != null) {
+        var resolvedStatus = candidate.status;
+        if (resolvedStatus == null) {
+          final payload =
+              cachedStatuses['immunization_status_${candidate.item.id}'];
+          if (payload != null) {
             try {
-              resolvedStatus = ImmunizationStatus.fromJson(cachedImm.payload)
+              resolvedStatus = ImmunizationStatus.fromJson(payload)
                   .childOverallStatus;
             } catch (_) {}
           }
         }
         if (resolvedStatus != immunizationStatus) continue;
       }
-
-      filtered.add(item);
+      filtered.add(candidate.item);
     }
 
     filtered.sort((a, b) {
       final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
       return byName != 0 ? byName : a.id.compareTo(b.id);
     });
+    return filtered;
+  }
+
+  /// Lists cached children filtered by [search], [sex], [facilityId],
+  /// [wilayahId], [guardianProfileId], and [immunizationStatus].
+  Future<PaginatedChildren> getChildren({
+    required int page,
+    required int pageSize,
+    String? search,
+    ChildSex? sex,
+    String? facilityId,
+    String? wilayahId,
+    String? guardianProfileId,
+    ChildOverallStatus? immunizationStatus,
+  }) async {
+    final rows = await db.select(db.cachedChildren).get();
+    final filtered = await _filterChildrenRows(
+      rows,
+      search: search,
+      sex: sex,
+      facilityId: facilityId,
+      wilayahId: wilayahId,
+      guardianProfileId: guardianProfileId,
+      immunizationStatus: immunizationStatus,
+    );
 
     final start = ((page - 1) * pageSize).clamp(0, filtered.length);
     final end = (start + pageSize).clamp(0, filtered.length);
@@ -119,6 +159,196 @@ class ChildrenLocalStore {
       page: page,
       pageSize: pageSize,
       totalPages: totalPages,
+    );
+  }
+
+  /// Merges local provisional children (on `page == 1`) and overlays pending
+  /// local demographic edits onto online [server] items without write-through.
+  Future<PaginatedChildren> mergeOnlineChildren(
+    PaginatedChildren server, {
+    required int page,
+    String? search,
+    ChildSex? sex,
+    String? facilityId,
+    String? wilayahId,
+    String? guardianProfileId,
+    ChildOverallStatus? immunizationStatus,
+  }) async {
+    final pendingOps =
+        await (db.select(db.syncOutbox)..where(
+              (t) =>
+                  t.status.isIn(OutboxStatus.activeStatuses) &
+                  t.type.isIn(const [
+                    OutboxOpType.createChild,
+                    OutboxOpType.updateChild,
+                  ]),
+            ))
+            .get();
+
+    final pendingIds = <String>{};
+    for (final op in pendingOps) {
+      if (op.targetServerId != null && op.targetServerId!.isNotEmpty) {
+        pendingIds.add(op.targetServerId!);
+      }
+      if (op.targetClientId != null && op.targetClientId!.isNotEmpty) {
+        pendingIds.add(op.targetClientId!);
+      }
+    }
+
+    final pendingById = <String, ChildListItem>{};
+    if (pendingIds.isNotEmpty) {
+      final pendingRows =
+          await (db.select(db.cachedChildren)..where(
+                (t) =>
+                    t.localId.isIn(pendingIds) |
+                    t.serverId.isIn(pendingIds) |
+                    t.clientId.isIn(pendingIds),
+              ))
+              .get();
+      for (final row in pendingRows) {
+        try {
+          final item = ChildListItem.fromJson(
+            jsonDecode(row.rawJson) as Map<String, dynamic>,
+          );
+          pendingById[row.localId] = item;
+          if (row.serverId != null) pendingById[row.serverId!] = item;
+          if (row.clientId != null) pendingById[row.clientId!] = item;
+        } catch (_) {}
+      }
+    }
+
+    var provisionalItems = const <ChildListItem>[];
+    if (page == 1) {
+      final provisionalRows =
+          await (db.select(db.cachedChildren)..where(
+                (t) => t.isProvisional.equals(true) | t.serverId.isNull(),
+              ))
+              .get();
+      if (provisionalRows.isNotEmpty) {
+        provisionalItems = await _filterChildrenRows(
+          provisionalRows,
+          search: search,
+          sex: sex,
+          facilityId: facilityId,
+          wilayahId: wilayahId,
+          guardianProfileId: guardianProfileId,
+          immunizationStatus: immunizationStatus,
+        );
+      }
+    }
+
+    // Batch-resolve empty Wilayah names written by offline child creates/edits.
+    final missingWilayahIds = <String>{
+      for (final item in pendingById.values)
+        if (item.wilayah.name.isEmpty && item.wilayah.id.isNotEmpty)
+          item.wilayah.id,
+      for (final item in provisionalItems)
+        if (item.wilayah.name.isEmpty && item.wilayah.id.isNotEmpty)
+          item.wilayah.id,
+    };
+    final wilayahNames = <String, String>{};
+    if (missingWilayahIds.isNotEmpty) {
+      final wRows = await (db.select(
+        db.cachedWilayah,
+      )..where((t) => t.id.isIn(missingWilayahIds))).get();
+      for (final w in wRows) {
+        if (w.name.isNotEmpty) wilayahNames[w.id] = w.name;
+      }
+    }
+
+    ChildWilayahSummary resolveWilayah(ChildWilayahSummary w) {
+      if (w.name.isNotEmpty) return w;
+      final resolved = wilayahNames[w.id];
+      if (resolved == null) return w;
+      return ChildWilayahSummary(
+        id: w.id,
+        name: resolved,
+        code: w.code,
+        level: w.level,
+      );
+    }
+
+    final seenIds = <String>{};
+    final mergedServerItems = <ChildListItem>[];
+    for (final serverItem in server.items) {
+      seenIds.add(serverItem.id);
+      if (serverItem.clientId != null) seenIds.add(serverItem.clientId!);
+
+      final localOverride =
+          pendingById[serverItem.id] ??
+          (serverItem.clientId != null
+              ? pendingById[serverItem.clientId!]
+              : null);
+      if (localOverride == null) {
+        mergedServerItems.add(serverItem);
+      } else {
+        // Overlay local demographic edits while keeping server roster metrics.
+        mergedServerItems.add(
+          ChildListItem(
+            id: serverItem.id,
+            name: localOverride.name,
+            medicalRecordId: serverItem.medicalRecordId,
+            dateOfBirth: localOverride.dateOfBirth,
+            sex: localOverride.sex,
+            wilayah: resolveWilayah(localOverride.wilayah),
+            guardians: localOverride.guardians.isNotEmpty
+                ? localOverride.guardians
+                : serverItem.guardians,
+            immunizationStatus: serverItem.immunizationStatus,
+            lastVisitDate: serverItem.lastVisitDate,
+            latestGrowthMeasurement: serverItem.latestGrowthMeasurement,
+            version: serverItem.version,
+            clientId: serverItem.clientId ?? localOverride.clientId,
+            isProvisional: serverItem.isProvisional,
+          ),
+        );
+      }
+    }
+
+    final prepended = <ChildListItem>[];
+    for (final prov in provisionalItems) {
+      if (seenIds.contains(prov.id) ||
+          (prov.clientId != null && seenIds.contains(prov.clientId!))) {
+        continue;
+      }
+      final resolvedWilayah = resolveWilayah(prov.wilayah);
+      prepended.add(
+        resolvedWilayah == prov.wilayah
+            ? prov
+            : ChildListItem(
+                id: prov.id,
+                name: prov.name,
+                medicalRecordId: prov.medicalRecordId,
+                dateOfBirth: prov.dateOfBirth,
+                sex: prov.sex,
+                wilayah: resolvedWilayah,
+                guardians: prov.guardians,
+                immunizationStatus: prov.immunizationStatus,
+                lastVisitDate: prov.lastVisitDate,
+                latestGrowthMeasurement: prov.latestGrowthMeasurement,
+                version: prov.version,
+                clientId: prov.clientId,
+                isProvisional: prov.isProvisional,
+              ),
+      );
+    }
+
+    if (prepended.isEmpty) {
+      return PaginatedChildren(
+        items: mergedServerItems,
+        total: server.total,
+        page: server.page,
+        pageSize: server.pageSize,
+        totalPages: server.totalPages,
+      );
+    }
+
+    return PaginatedChildren(
+      items: [...prepended, ...mergedServerItems],
+      total: server.total + prepended.length,
+      page: server.page,
+      pageSize: server.pageSize,
+      totalPages: server.totalPages,
     );
   }
 

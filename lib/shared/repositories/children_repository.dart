@@ -115,8 +115,21 @@ class ChildrenRepository {
         );
       }
 
+      final serverPage = PaginatedChildren.fromJson(data);
+      final result = local != null
+          ? await local.mergeOnlineChildren(
+              serverPage,
+              page: page,
+              search: search,
+              sex: sex,
+              facilityId: facilityId,
+              wilayahId: wilayahId,
+              guardianProfileId: guardianProfileId,
+              immunizationStatus: immunizationStatus,
+            )
+          : serverPage;
       _onServingCached?.call(false);
-      return PaginatedChildren.fromJson(data);
+      return result;
     } on DioException catch (e) {
       if (isNetworkOrTimeoutError(e) && local != null) {
         _onServingCached?.call(true);

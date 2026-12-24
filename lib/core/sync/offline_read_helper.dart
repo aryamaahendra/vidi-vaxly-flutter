@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/app_database.dart';
@@ -63,6 +64,53 @@ Future<({Map<String, dynamic> payload, DateTime fetchedAt})?> lookupReadCache(
   final decoded = jsonDecode(row.payloadJson);
   if (decoded is! Map<String, dynamic>) return null;
   return (payload: decoded, fetchedAt: row.fetchedAt);
+}
+
+/// Batch-reads and decodes payloads for [cacheKeys] from `read_cache`.
+///
+/// Chunks queries at 500 keys to stay below SQLite's bind-parameter limit.
+Future<Map<String, Map<String, dynamic>>> lookupReadCacheBatch(
+  AppDatabase db, {
+  required Iterable<String> cacheKeys,
+}) async {
+  final uniqueKeys = cacheKeys.toSet().toList();
+  if (uniqueKeys.isEmpty) return const {};
+
+  const chunkSize = 500;
+  final result = <String, Map<String, dynamic>>{};
+  for (var i = 0; i < uniqueKeys.length; i += chunkSize) {
+    final end = (i + chunkSize).clamp(0, uniqueKeys.length);
+    final chunk = uniqueKeys.sublist(i, end);
+    final rows = await (db.select(
+      db.readCache,
+    )..where((t) => t.cacheKey.isIn(chunk))).get();
+    for (final row in rows) {
+      try {
+        final decoded = jsonDecode(row.payloadJson);
+        if (decoded is Map<String, dynamic>) {
+          result[row.cacheKey] = decoded;
+        }
+      } catch (_) {}
+    }
+  }
+  return result;
+}
+
+/// Default retention window for derived `read_cache` entries (1 monthly cycle).
+const Duration defaultReadCacheTtl = Duration(days: 30);
+
+/// Deletes `read_cache` rows older than [maxAge] relative to [now].
+///
+/// Returns the number of deleted rows.
+Future<int> pruneExpiredReadCache(
+  AppDatabase db, {
+  Duration maxAge = defaultReadCacheTtl,
+  DateTime? now,
+}) {
+  final cutoff = (now ?? DateTime.now()).toUtc().subtract(maxAge);
+  return (db.delete(
+    db.readCache,
+  )..where((t) => t.fetchedAt.isSmallerThanValue(cutoff))).go();
 }
 
 /// Returns true if any non-terminal outbox operation targets [childId]

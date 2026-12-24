@@ -19,6 +19,10 @@ class SyncStates extends Table {
 }
 
 /// Stores queued offline clinical mutations awaiting sync with the server.
+@TableIndex(
+  name: 'idx_sync_outbox_user_status_seq',
+  columns: {#userId, #status, #seq},
+)
 class SyncOutbox extends Table {
   @override
   String get tableName => 'sync_outbox';
@@ -60,7 +64,23 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // Explicit indexes added in v2 for offline roster/triage/outbox queries.
+        await m.createIndex(idxChildrenClientId);
+        await m.createIndex(idxChildrenMedicalRecordId);
+        await m.createIndex(idxVisitsChildServerId);
+        await m.createIndex(idxVisitsChildClientId);
+        await m.createIndex(idxVisitsClientId);
+        await m.createIndex(idxSyncOutboxUserStatusSeq);
+      }
+    },
+  );
 
   /// Returns the number of unsynced operations currently in `sync_outbox`.
   Future<int> getPendingOutboxCount() async {

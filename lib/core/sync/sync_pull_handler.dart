@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import '../config/app_config.dart';
 import '../database/app_database.dart';
+import 'offline_read_helper.dart';
 import 'sync_constants.dart';
 
 /// Result of running delta/bootstrap pull syncing.
@@ -319,6 +320,12 @@ class SyncPullHandler {
         cursor: checkpointCursor,
         completedAt: completedAt,
       );
+
+      // Prune stale read_cache entries only after a full pull completes so
+      // offline devices never lose cached derived views mid-session.
+      if (completedAt != null) {
+        await pruneExpiredReadCache(db, now: completedAt);
+      }
     });
   }
 
