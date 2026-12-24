@@ -5,7 +5,21 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/app_database.dart';
+import '../errors/app_exception.dart';
 import 'sync_constants.dart';
+
+/// Returns the non-empty authenticated user ID or throws an unauthorized
+/// [AppException] to prevent enqueueing orphaned outbox records.
+String requireAuthenticatedUserId(String Function()? currentUserId) {
+  final userId = currentUserId?.call() ?? '';
+  if (userId.isEmpty) {
+    throw const AppException(
+      'Authentication required',
+      code: AppErrorCode.unauthorized,
+    );
+  }
+  return userId;
+}
 
 /// Returns true when [e] is a network or timeout error eligible for offline fallback.
 bool isNetworkOrTimeoutError(DioException e) {

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show LazyDatabase;
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,9 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:aldol/app/app.dart';
 import 'package:aldol/app/shell/app_shell.dart';
+import 'package:aldol/core/database/app_database.dart';
 import 'package:aldol/core/database/database_executor.dart';
+import 'package:aldol/core/database/database_key_storage.dart';
 import 'package:aldol/core/l10n/locale_provider.dart';
 import 'package:aldol/core/storage/token_storage.dart';
 import 'package:aldol/shared/repositories/auth_repository.dart';
@@ -280,7 +283,54 @@ void main() {
       },
     );
 
-    test('DatabaseRecoveryNotifier.resetLocalDatabase deletes files cleanly without throwing', () async {
+    test('DatabaseRecoveryNotifier.retryOpen keeps state unreadable until open succeeds', () async {
+      var shouldFail = true;
+      final container = ProviderContainer(
+        overrides: [
+          databaseExecutorProvider.overrideWith((ref) {
+            if (shouldFail) {
+              return LazyDatabase(() async {
+                final err = StateError('still locked');
+                ref.read(databaseRecoveryProvider.notifier).markUnreadable(err);
+                throw err;
+              });
+            }
+            return NativeDatabase.memory();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final emitted = <bool>[];
+      container.listen<DatabaseRecoveryState>(
+        databaseRecoveryProvider,
+        (prev, next) => emitted.add(next.isUnreadable),
+        fireImmediately: false,
+      );
+
+      container
+          .read(databaseRecoveryProvider.notifier)
+          .markUnreadable(StateError('initial'));
+      expect(container.read(databaseRecoveryProvider).isUnreadable, isTrue);
+      emitted.clear();
+
+      final firstAttempt = await container
+          .read(databaseRecoveryProvider.notifier)
+          .retryOpen();
+      expect(firstAttempt, isFalse);
+      expect(container.read(databaseRecoveryProvider).isUnreadable, isTrue);
+      // Never flashes ok() mid-retry when opening fails.
+      expect(emitted.contains(false), isFalse);
+
+      shouldFail = false;
+      final secondAttempt = await container
+          .read(databaseRecoveryProvider.notifier)
+          .retryOpen();
+      expect(secondAttempt, isTrue);
+      expect(container.read(databaseRecoveryProvider).isUnreadable, isFalse);
+    });
+
+    test('DatabaseRecoveryNotifier.resetLocalDatabase invalidates executor before marking recreated', () async {
       final tempDir = await Directory.systemTemp.createTemp('aldol_rec_');
       addTearDown(() async {
         if (await tempDir.exists()) {
@@ -293,17 +343,50 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           databaseDirectoryProvider.overrideWithValue(() async => tempDir),
-          databaseExecutorProvider.overrideWithValue(NativeDatabase.memory()),
+          databaseKeyStorageProvider.overrideWithValue(_FakeKeyStorage()),
+          databaseExecutorProvider.overrideWith(
+            (ref) => NativeDatabase.memory(),
+          ),
         ],
       );
       addTearDown(container.dispose);
 
-      // Sanity check file exists; real keyStorage is not invoked in unit test
-      // if platform channels are absent. File deletion itself is covered in
-      // app_database_test.dart.
-      expect(await dbFile.exists(), isTrue);
+      final oldDb = container.read(appDatabaseProvider);
+      AppDatabase? dbSeenByRecreatedListener;
+      container.listen<bool>(databaseRecreatedProvider, (prev, next) {
+        if (next) {
+          dbSeenByRecreatedListener = container.read(appDatabaseProvider);
+        }
+      });
+
+      await container
+          .read(databaseRecoveryProvider.notifier)
+          .resetLocalDatabase();
+
+      expect(await dbFile.exists(), isFalse);
+      expect(dbSeenByRecreatedListener, isNotNull);
+      expect(identical(dbSeenByRecreatedListener, oldDb), isFalse);
+      expect(container.read(databaseResetNoticeProvider), isTrue);
+      expect(container.read(databaseRecoveryProvider).isUnreadable, isFalse);
     });
   });
+}
+
+class _FakeKeyStorage extends DatabaseKeyStorage {
+  String _key =
+      '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
+  @override
+  Future<String?> readKey() async => _key;
+
+  @override
+  Future<String> getOrCreateKey() async => _key;
+
+  @override
+  Future<String> regenerateKey() async {
+    _key = 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
+    return _key;
+  }
 }
 
 class _InitiallyTrueNotice extends DatabaseResetNoticeNotifier {

@@ -242,14 +242,15 @@ class SyncEngine extends Notifier<SyncEngineState> {
         .write(const SyncOutboxCompanion(nextRetryAt: Value(null)));
   }
 
+  bool _canScheduleRetry() =>
+      ref.mounted &&
+      !ref.read(syncPausedProvider) &&
+      ref.read(connectivityProvider).isEffectivelyOnline &&
+      ref.read(sessionProvider) is SessionAuthenticated;
+
   Future<void> _scheduleNextRetryTimer(String userId) async {
     _cancelRetryTimer();
-    if (!ref.mounted ||
-        ref.read(syncPausedProvider) ||
-        !ref.read(connectivityProvider).isEffectivelyOnline ||
-        ref.read(sessionProvider) is! SessionAuthenticated) {
-      return;
-    }
+    if (!_canScheduleRetry()) return;
     final db = ref.read(appDatabaseProvider);
     final nextRow =
         await (db.select(db.syncOutbox)
@@ -262,12 +263,7 @@ class SyncEngine extends Notifier<SyncEngineState> {
               ..orderBy([(t) => OrderingTerm.asc(t.nextRetryAt)])
               ..limit(1))
             .getSingleOrNull();
-    if (!ref.mounted ||
-        ref.read(syncPausedProvider) ||
-        !ref.read(connectivityProvider).isEffectivelyOnline ||
-        ref.read(sessionProvider) is! SessionAuthenticated) {
-      return;
-    }
+    if (!_canScheduleRetry()) return;
     final nextRetryAt = nextRow?.nextRetryAt;
     if (nextRetryAt == null) return;
 
@@ -275,12 +271,7 @@ class SyncEngine extends Notifier<SyncEngineState> {
     final delay = diff <= Duration.zero ? _minRetryDelay : diff;
     _retryTimer = Timer(delay, () {
       _retryTimer = null;
-      if (!ref.mounted ||
-          ref.read(syncPausedProvider) ||
-          !ref.read(connectivityProvider).isEffectivelyOnline ||
-          ref.read(sessionProvider) is! SessionAuthenticated) {
-        return;
-      }
+      if (!_canScheduleRetry()) return;
       unawaited(syncNow());
     });
   }
@@ -424,7 +415,14 @@ class SyncEngine extends Notifier<SyncEngineState> {
   /// to `pending` and triggers an immediate sync when online and authenticated.
   ///
   /// Returns `false` without mutating queue statuses when offline or paused.
-  Future<bool> retryOutbox() async {
+  Future<bool> retryOutbox() => _retryOutboxInternal();
+
+  /// Resets a single retryable outbox item (including retryable `rejected`
+  /// items) to `pending` and triggers an immediate sync.
+  Future<bool> retryOutboxItem({required String operationId}) =>
+      _retryOutboxInternal(operationId: operationId);
+
+  Future<bool> _retryOutboxInternal({String? operationId}) async {
     await _waitForInFlightSync();
     if (!ref.mounted) return false;
     if (ref.read(syncPausedProvider)) {
@@ -443,58 +441,17 @@ class SyncEngine extends Notifier<SyncEngineState> {
       return false;
     }
     final db = ref.read(appDatabaseProvider);
-    await (db.update(db.syncOutbox)..where(
-          (t) =>
+    await (db.update(db.syncOutbox)..where((t) {
+          final isRetryable =
               t.status.equals(OutboxStatus.dependencyFailed) |
               t.status.equals(OutboxStatus.pending) |
               (t.status.equals(OutboxStatus.rejected) &
                   (t.errorCode.isNull() |
-                      t.errorCode.isNotIn(PermanentRejectErrorCode.all))),
-        ))
-        .write(
-          const SyncOutboxCompanion(
-            status: Value(OutboxStatus.pending),
-            retryCount: Value(0),
-            nextRetryAt: Value(null),
-            errorCode: Value(null),
-            errorMessage: Value(null),
-          ),
-        );
-    await refreshCounts();
-    await syncNow(bypassBackoff: true);
-    return true;
-  }
-
-  /// Resets a single retryable outbox item (including retryable `rejected`
-  /// items) to `pending` and triggers an immediate sync.
-  Future<bool> retryOutboxItem({required String operationId}) async {
-    await _waitForInFlightSync();
-    if (!ref.mounted) return false;
-    if (ref.read(syncPausedProvider)) {
-      await refreshCounts();
-      if (!ref.mounted) return false;
-      state = state.copyWith(
-        status: SyncStatus.pausedAuthRequired,
-        clearError: true,
-      );
-      return false;
-    }
-    if (!ref.read(connectivityProvider).isEffectivelyOnline) {
-      await refreshCounts();
-      if (!ref.mounted) return false;
-      state = state.copyWith(status: SyncStatus.offline, clearError: true);
-      return false;
-    }
-    final db = ref.read(appDatabaseProvider);
-    await (db.update(db.syncOutbox)..where(
-          (t) =>
-              t.operationId.equals(operationId) &
-              (t.status.equals(OutboxStatus.dependencyFailed) |
-                  t.status.equals(OutboxStatus.pending) |
-                  (t.status.equals(OutboxStatus.rejected) &
-                      (t.errorCode.isNull() |
-                          t.errorCode.isNotIn(PermanentRejectErrorCode.all)))),
-        ))
+                      t.errorCode.isNotIn(PermanentRejectErrorCode.all)));
+          return operationId == null
+              ? isRetryable
+              : (t.operationId.equals(operationId) & isRetryable);
+        }))
         .write(
           const SyncOutboxCompanion(
             status: Value(OutboxStatus.pending),

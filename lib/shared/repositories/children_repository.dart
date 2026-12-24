@@ -195,17 +195,6 @@ class ChildrenRepository {
     return _createChildOffline(request, triggerSync: !forceOutbox);
   }
 
-  String _requireAuthenticatedUserId() {
-    final userId = _currentUserId?.call() ?? '';
-    if (userId.isEmpty) {
-      throw const AppException(
-        'Authentication required',
-        code: AppErrorCode.unauthorized,
-      );
-    }
-    return userId;
-  }
-
   Future<ChildRegistrationResult> _createChildOffline(
     CreateChildRequest request, {
     bool triggerSync = true,
@@ -217,7 +206,7 @@ class ChildrenRepository {
         code: AppErrorCode.networkError,
       );
     }
-    final userId = _requireAuthenticatedUserId();
+    final userId = requireAuthenticatedUserId(_currentUserId);
     final result = await local.createChildOffline(request, userId: userId);
     _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return result;
@@ -344,7 +333,7 @@ class ChildrenRepository {
         code: AppErrorCode.networkError,
       );
     }
-    final userId = _requireAuthenticatedUserId();
+    final userId = requireAuthenticatedUserId(_currentUserId);
     final updated = await local.updateChildOffline(id, request, userId: userId);
     _onOutboxEnqueued?.call(triggerSync: triggerSync);
     return updated;

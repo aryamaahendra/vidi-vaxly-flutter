@@ -393,17 +393,6 @@ class VisitsRepository {
         e.type == DioExceptionType.sendTimeout;
   }
 
-  String _requireAuthenticatedUserId() {
-    final userId = _currentUserId?.call() ?? '';
-    if (userId.isEmpty) {
-      throw const AppException(
-        'Authentication required',
-        code: AppErrorCode.unauthorized,
-      );
-    }
-    return userId;
-  }
-
   Future<Visit> _enqueueCreateVisit(
     CreateVisitRequest request, {
     required String idempotencyKey,
@@ -416,7 +405,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     }
-    final userId = _requireAuthenticatedUserId();
+    final userId = requireAuthenticatedUserId(_currentUserId);
     final visit = await local.enqueueCreateVisit(
       request,
       idempotencyKey: idempotencyKey,
@@ -439,7 +428,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     }
-    final userId = _requireAuthenticatedUserId();
+    final userId = requireAuthenticatedUserId(_currentUserId);
     final visit = await local.enqueueUpdateVisit(
       id,
       request,
@@ -462,7 +451,7 @@ class VisitsRepository {
         code: AppErrorCode.internalError,
       );
     }
-    final userId = _requireAuthenticatedUserId();
+    final userId = requireAuthenticatedUserId(_currentUserId);
     final visit = await local.enqueueCommitVisit(
       id,
       userId: userId,

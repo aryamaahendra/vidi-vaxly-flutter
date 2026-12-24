@@ -9,6 +9,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_database.dart';
 import 'database_key_storage.dart';
+import 'database_recovery_provider.dart';
+export 'database_recovery_provider.dart';
 
 /// Default filename for the encrypted local SQLite database.
 const String encryptedDatabaseFileName = 'aldol_offline.db';
@@ -23,26 +25,6 @@ class LocalDatabaseUnreadableException implements Exception {
 
   @override
   String toString() => message;
-}
-
-/// Recovery state exposed when the encrypted local database fails to open.
-class DatabaseRecoveryState {
-  const DatabaseRecoveryState.ok() : isUnreadable = false, error = null;
-
-  const DatabaseRecoveryState.unreadable({this.error}) : isUnreadable = true;
-
-  final bool isUnreadable;
-  final Object? error;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is DatabaseRecoveryState &&
-          other.isUnreadable == isUnreadable &&
-          other.error == error);
-
-  @override
-  int get hashCode => Object.hash(isUnreadable, error);
 }
 
 /// Opens a SQLCipher-encrypted [QueryExecutor] without silently deleting an
@@ -248,106 +230,10 @@ class _NoOpQueryExecutorUser extends QueryExecutorUser {
   ) async {}
 }
 
-/// Tracks whether the encrypted local DB was recreated after confirmed reset
-/// and therefore requires a fresh bootstrap pull when online.
-class DatabaseRecreatedNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void markRecreated() => state = true;
-
-  void clear() => state = false;
-}
-
-final databaseRecreatedProvider =
-    NotifierProvider<DatabaseRecreatedNotifier, bool>(
-      DatabaseRecreatedNotifier.new,
-    );
-
-/// Tracks whether the AppShell should display a visible post-reset notice.
-///
-/// Separate from [databaseRecreatedProvider] so clearing the bootstrap flag on
-/// cold-start does not swallow the warning toast before [AppShell] mounts.
-class DatabaseResetNoticeNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void markPending() => state = true;
-
-  void clear() => state = false;
-}
-
-final databaseResetNoticeProvider =
-    NotifierProvider<DatabaseResetNoticeNotifier, bool>(
-      DatabaseResetNoticeNotifier.new,
-    );
-
 /// Provides the directory containing the local encrypted SQLite database.
 final databaseDirectoryProvider = Provider<Future<Directory> Function()>((ref) {
   return getApplicationDocumentsDirectory;
 });
-
-/// Tracks unreadable local encrypted database errors and exposes explicit
-/// Retry and confirmed Reset Local Data recovery operations.
-class DatabaseRecoveryNotifier extends Notifier<DatabaseRecoveryState> {
-  @override
-  DatabaseRecoveryState build() => const DatabaseRecoveryState.ok();
-
-  void markUnreadable(Object error) {
-    state = DatabaseRecoveryState.unreadable(error: error);
-  }
-
-  void clear() {
-    state = const DatabaseRecoveryState.ok();
-  }
-
-  /// Re-attempts opening the existing encrypted database without deleting data.
-  ///
-  /// Returns `true` if the database opened cleanly.
-  Future<bool> retryOpen() async {
-    state = const DatabaseRecoveryState.ok();
-    ref.invalidate(databaseExecutorProvider);
-    try {
-      final db = ref.read(appDatabaseProvider);
-      await db.customSelect('SELECT 1;').get();
-      if (!ref.mounted) return false;
-      return !state.isUnreadable;
-    } catch (e) {
-      if (!ref.mounted) return false;
-      if (!state.isUnreadable) {
-        state = DatabaseRecoveryState.unreadable(error: e);
-      }
-      return false;
-    }
-  }
-
-  /// Deletes existing database files, regenerates the encryption key, marks the
-  /// database as recreated (and schedules a visible post-reset notice), then
-  /// clears the recovery gate so fresh bootstrap can run online.
-  Future<void> resetLocalDatabase() async {
-    final oldDb = ref.read(appDatabaseProvider);
-    try {
-      await oldDb.close();
-    } catch (_) {
-      // Closing an already-failed LazyDatabase may throw; continue with reset.
-    }
-    if (!ref.mounted) return;
-    await resetEncryptedDatabaseFiles(
-      keyStorage: ref.read(databaseKeyStorageProvider),
-      directoryProvider: ref.read(databaseDirectoryProvider),
-    );
-    if (!ref.mounted) return;
-    ref.read(databaseRecreatedProvider.notifier).markRecreated();
-    ref.read(databaseResetNoticeProvider.notifier).markPending();
-    ref.invalidate(databaseExecutorProvider);
-    state = const DatabaseRecoveryState.ok();
-  }
-}
-
-final databaseRecoveryProvider =
-    NotifierProvider<DatabaseRecoveryNotifier, DatabaseRecoveryState>(
-      DatabaseRecoveryNotifier.new,
-    );
 
 /// Testable database executor seam.
 ///
@@ -371,6 +257,9 @@ final databaseExecutorProvider = Provider<QueryExecutor>((ref) {
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final executor = ref.watch(databaseExecutorProvider);
   final db = AppDatabase(executor);
-  ref.onDispose(db.close);
+  ref.onDispose(() {
+    // Ignore errors when disposing a LazyDatabase that failed to open.
+    db.close().catchError((_) {});
+  });
   return db;
 });
