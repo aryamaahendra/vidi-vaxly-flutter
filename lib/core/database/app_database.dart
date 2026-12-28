@@ -71,13 +71,24 @@ class AppDatabase extends _$AppDatabase {
     onCreate: (m) async => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from < 2) {
-        // Explicit indexes added in v2 for offline roster/triage/outbox queries.
-        await m.createIndex(idxChildrenClientId);
-        await m.createIndex(idxChildrenMedicalRecordId);
-        await m.createIndex(idxVisitsChildServerId);
-        await m.createIndex(idxVisitsChildClientId);
-        await m.createIndex(idxVisitsClientId);
-        await m.createIndex(idxSyncOutboxUserStatusSeq);
+        // Older startup checks marked v2 databases as v1. Keep any indexes
+        // already present so affected devices can reopen without a reset.
+        final rows = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'index'",
+        ).get();
+        final existing = rows.map((row) => row.read<String>('name')).toSet();
+        for (final index in [
+          idxChildrenClientId,
+          idxChildrenMedicalRecordId,
+          idxVisitsChildServerId,
+          idxVisitsChildClientId,
+          idxVisitsClientId,
+          idxSyncOutboxUserStatusSeq,
+        ]) {
+          if (!existing.contains(index.entityName)) {
+            await m.createIndex(index);
+          }
+        }
       }
     },
   );

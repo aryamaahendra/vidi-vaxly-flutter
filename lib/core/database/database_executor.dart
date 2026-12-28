@@ -190,6 +190,8 @@ Future<bool> _canOpenWithKey(
   NativeDatabase? probe;
   try {
     probe = NativeDatabase(
+      // A readability check must never change the stored schema version.
+      enableMigrations: false,
       dbFile,
       setup: (db) {
         _applySqlCipherKey(db, key, verifySqlCipher: verifySqlCipher);

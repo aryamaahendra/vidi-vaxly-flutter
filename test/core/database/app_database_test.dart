@@ -68,6 +68,50 @@ class _InMemorySecureStorage extends FlutterSecureStorage {
 }
 
 void main() {
+  for (final staleVersion in [false, true]) {
+    test(
+      'reopens queued edit and checks login owner (stale version: $staleVersion)',
+      () async {
+        final dir = await Directory.systemTemp.createTemp();
+        addTearDown(() => dir.delete(recursive: true));
+        final storage = DatabaseKeyStorage(storage: _InMemorySecureStorage());
+        AppDatabase open() => AppDatabase(
+          createEncryptedDatabaseExecutor(
+            keyStorage: storage,
+            directoryProvider: () async => dir,
+          ),
+        );
+        final first = open();
+        await first
+            .into(first.syncOutbox)
+            .insert(
+              SyncOutboxCompanion.insert(
+                operationId: 'op',
+                userId: 'user',
+                type: 'edit',
+                payloadJson: '{}',
+              ),
+            );
+        if (staleVersion) {
+          // Earlier startup checks wrote version 1 over an existing v2 schema.
+          await first.customStatement('PRAGMA user_version = 1');
+        }
+        await first.close();
+
+        final second = open();
+        addTearDown(second.close);
+        expect(await second.getPendingOutboxCount(), 1);
+        expect(await second.getOutboxOwnerUserId(), 'user');
+        final version = await second
+            .customSelect('PRAGMA user_version')
+            .getSingle();
+        expect(version.read<int>('user_version'), second.schemaVersion);
+        await second.clearAllLocalData();
+        expect(await second.getPendingOutboxCount(), 0);
+      },
+    );
+  }
+
   group('AppDatabase (NativeDatabase.memory)', () {
     test(
       'persists and queries SyncState via databaseExecutorProvider',
