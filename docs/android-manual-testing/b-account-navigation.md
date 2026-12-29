@@ -4,6 +4,8 @@
 
 **Before testing**
 
+On the dedicated QA server, open **Development → Manual Testing → B → Prepare** as the test admin. Keep the run reference open. [Account and device setup](README.md#manual-testing-menu).
+
 - **B01–B03** — Start signed out with Field credentials and a working connection. Have one deliberately incorrect password ready. Sign out after B02 so B03 starts without a session.
 - **B04–B08** — Use Field with a visible child in village A. Record the child's name, MRID and a dated visit with vaccine and notes for the language check. Prepare a resizable emulator and note the original Android font size, theme and language. Restore settings after B08 and discard the unfinished form.
 - **B09** — Sign out and use Unassigned. Confirm the backend still lists zero assignments. Have a known test MRID for manual lookup. Record which entry points are reachable if the roster is empty.

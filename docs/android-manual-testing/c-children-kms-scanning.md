@@ -4,6 +4,8 @@
 
 **Before testing**
 
+On the dedicated QA server, open **Development → Manual Testing → C → Prepare** as the test admin. Keep the run reference open. [Account and device setup](README.md#manual-testing-menu).
+
 - **C01–C02** — Use District. Prepare at least 18 visible children for the default 15-row page, with both sexes and both villages represented. Ensure one sex and village combination spans two pages. Record the expected filtered total _____ and a unique search term _____.
 - **C03–C07** — Prepare two districts with selectable villages, valid fictional registration details and unused NIKs. For C06 open a new form as Field, then sign out and repeat as District. Return to District for C07.
 - **C08–C11** — Prepare a child with a known 16-digit child NIK, MRID, guardian NIK and several visits. Record the guardian profile, visit dates, growth values and doses. Prepare a second child without visits. Use a new guardian NIK for C08 and a new child identity for C09. Use an editable test record for C10.

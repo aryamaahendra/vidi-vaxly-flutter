@@ -4,6 +4,8 @@
 
 **Before testing**
 
+On the dedicated QA server, open **Development → Manual Testing → A → Prepare** as the test admin. Keep the run reference open. [Account and device setup](README.md#manual-testing-menu).
+
 - **Account and device** — Start online with a fresh test installation and Field credentials. Verify the assigned Posyandu is available for visits.
 - **Registration** — Prepare a unique child name, birth date, sex, village A, fictional guardian name, unused 16-digit guardian NIK and phone. Check the name and guardian NIK are absent on the server. Leave child NIK blank for this run.
 - **Baseline** — Record the roster count _____ and today's visit date _____. After A03 write down the generated MRID _____. After A08 verify one committed visit for that MRID on the server.

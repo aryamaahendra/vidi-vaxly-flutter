@@ -20,6 +20,16 @@ Start with **A01–A10** on every build. Run B–F for broader coverage, then G 
 - Use the server origin without an added `/api` suffix. Confirm `GET /api/health` responds from the Android device. Check that the admin dashboard and the app use the same test database.
 - Run any section independently using its setup below. Before switching accounts or sections, return online and check **Dashboard → Sync & Conflicts**. Finish pending work first. Never clear app storage, reset, or discard on a device holding real records.
 
+### Manual Testing menu
+
+On a dedicated test server configured using the backend guide `docs/manual-testing.md`, sign in to the web dashboard as the fixed test administrator. Choose Development → Manual Testing. Use the listed staff accounts on Android with credentials supplied privately. Prepare one section at a time after syncing all devices. Refresh the app online after preparation. The run reference supplies fictional inputs, record IDs and expected results. A leaves registration to the tester. C includes two valid QR codes and an unknown code. Use the unused NIKs for registrations and collisions. In F05 create the walk-in on B only after A disconnects.
+
+Runs add records. E replaces generated schedules. Reset removes generated records and their visits, preserving app registrations and accounts. Only reset on disposable installations after all queues are empty. Start with fresh local test storage after a reset.
+
+For G07–G10 refresh Field sessions and identify A by login time. Choose Delay next visit save, Revoke session or Fail next list as instructed. Delays and list errors expire after two minutes or one use. Cancel fault disarms the current fault. Revoked sessions require login.
+
+For G11 add `--dart-define=MANUAL_TESTING=true` to the debug launch command. After closing the disposable app, run `adb shell run-as com.aldol.app touch app_flutter/qa-block-open`. Launch and check retry and cancellation. Run `adb shell run-as com.aldol.app rm app_flutter/qa-block-open` before retrying. This flag affects database opening only in debug builds with an existing database.
+
 ### Backend preparation for the test administrator
 
 1. Sign in to the test web dashboard as an active `ADMIN`. In Facilities (`/dashboard/facilities`), verify a Posyandu in village A and a Puskesmas covering a district with villages A and B. Check the full Wilayah path from province to village. Prepare a second Posyandu for E06.

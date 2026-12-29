@@ -4,6 +4,8 @@
 
 **Before testing**
 
+On the dedicated QA server, open **Development → Manual Testing → D → Prepare** as the test admin. Keep the run reference open. [Account and device setup](README.md#manual-testing-menu).
+
 - **D01** — Use Field with a village A child. From the server's immunization status, identify two allowed visit dates on opposite sides of a recommendation change. Record both dates and expected doses _____.
 - **D02–D05** — Prepare a child with a recommended dose available in the vaccine list. Use valid values in all other fields while testing one limit at a time. Have a fictional lot number ready.
 - **D06** — Prepare one child without immunizations and another with a committed prior dose. Record the prior visit date, vaccine and dose number. Verify at least one reaction type is selectable.

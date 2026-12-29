@@ -4,6 +4,8 @@
 
 **Before testing**
 
+On the dedicated QA server, open **Development → Manual Testing → G → Prepare** as the test admin. Keep the run reference open. [Account and device setup](README.md#manual-testing-menu).
+
 - **G01–G06** — Use Field on A and Peer on B. Verify both have access to the same test records. Start each case with a fresh record and empty queues. Sync A, disconnect it, make the local change, then save the competing change online on B. Confirm B's change reached the server before reconnecting A. Run Sync Now and inspect **Sync & Conflicts → Resolve Conflict** where offered.
 - **G01** — Pick two editable fields. Record the original values and give each device distinct replacements for both fields so each choice can be verified.
 - **G02–G04** — Reserve unused fictional 16-digit NIKs. For G02 and G03 share only the child NIK across devices and use different guardian NIKs. For G04 use distinct child NIKs and share only the guardian NIK. Prepare spare unused NIKs for corrections and a fresh pair for the second G04 run.

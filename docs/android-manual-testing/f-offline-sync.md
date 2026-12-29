@@ -4,6 +4,8 @@
 
 **Before testing**
 
+On the dedicated QA server, open **Development → Manual Testing → F → Prepare** as the test admin. Keep the run reference open. [Account and device setup](README.md#manual-testing-menu).
+
 - **Devices** — Sign in online as Field on A and Peer on B. Keep B online. Verify both can open the same editable village A child. On A run Sync Now, check that the queue is empty and confirm the child opens offline. Return online before F01.
 - **F01–F04** — Run these in order. Record the original field value _____ and planned edit _____. Prepare an unused guardian NIK, phone and unique child name for F03. Compare by MRID on B after refreshing from the server.
 - **F05** — Disconnect A first. Only then register another village A child on B. Copy its server MRID _____ to A manually while A remains offline. This prevents an earlier sync from caching the child.

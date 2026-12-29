@@ -50,6 +50,14 @@ QueryExecutor createEncryptedDatabaseExecutor({
 
     final fileExists = await dbFile.exists();
     final String key;
+    if (kDebugMode &&
+        const bool.fromEnvironment('MANUAL_TESTING') &&
+        fileExists &&
+        await File(p.join(dir.path, 'qa-block-open')).exists()) {
+      const error = LocalDatabaseUnreadableException('G11');
+      onDatabaseUnreadable?.call(error);
+      throw error;
+    }
     if (fileExists) {
       final String? existingKey;
       try {

@@ -4,6 +4,8 @@
 
 **Before testing**
 
+On the dedicated QA server, open **Development → Manual Testing → E → Prepare** as the test admin. Keep the run reference open. [Account and device setup](README.md#manual-testing-menu).
+
 - **E01–E04** — Sign in as Field. Record current dashboard totals and recent MRIDs after earlier tests. Prepare an overdue child with a guardian phone and a known vaccine due date. Choose evaluation dates on and after that date. Verify the Empty account has zero results with filters cleared. Switch back to Field after E03.
 - **E05** — As admin, open Schedules (`/dashboard/schedules`). Prepare past, today and future Posyandu sessions using the test server's calendar date. Include one assigned to Field and one assigned only to Peer. Record which sessions Field can see and which belong in My Schedules.
 - **E06** — Assign the same staff member to two different Posyandu on the same day, for example 09:00–10:00 and 09:30–10:30. The backend rejects overlapping slots at the same facility. Record both session IDs and the shared staff name.
